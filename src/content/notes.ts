@@ -1,6 +1,6 @@
 // Notes: a small set of evergreen explainers (/notes and /notes/[slug]). The bar is that every sentence
 // can be defended. Every figure is a stat of src/content/stats.ts, rendered from its id (a `{ stat }` run,
-// a quote of its detail, or `v()` in an answer), never retyped, rounded or prefaced with "around"; the
+// its detail set apart as a cited summary, or `v()` in an answer), never retyped, rounded or prefaced with "around"; the
 // note's text itself holds no digits. Anything about Lienry is design intent: it is at concept stage and
 // nothing is in service. No savings, results, approvals or customers. Australian spelling.
 
@@ -29,7 +29,7 @@ export type Text = string | readonly Run[];
 export type NoteBlock =
   | { kind: "p"; text: Text }
   | { kind: "list"; items: readonly Text[] }
-  /** A stat's detail, quoted exactly, with its index. */
+  /** A stat's detail, set apart as a cited summary (stats.ts's words, not the source's), with its index. */
   | { kind: "quote"; stat: string }
   /** Key figures: each stat's value in the serif, its label and its source. */
   | { kind: "figures"; stats: readonly string[] }
@@ -38,7 +38,7 @@ export type NoteBlock =
 export type NoteSection = { id: string; title: string; blocks: readonly NoteBlock[] };
 
 /** What stands in a note's card in place of a picture where no existing still truly fits. */
-export type NoteCard = { stat: string; caption: string } | { picture: { id: string; position?: string } } | { drawing: "years" };
+export type NoteCard = { picture: { id: string; position?: string } } | { drawing: "years" };
 
 export type Note = {
   slug: string;
@@ -89,7 +89,7 @@ export const notes: readonly Note[] = [
           { stat: "iea-soiling" },
           ". UNSW modelling found reductions of ",
           { stat: "unsw-soiling" },
-          " at most operational Australian solar farms. A study in Joule put global revenue lost in a single year at ",
+          " at most operational Australian solar farms. A study in Joule put global revenue lost in a single year at no less than ",
           { stat: "joule-soiling" },
           ".",
         ],
@@ -129,7 +129,7 @@ export const notes: readonly Note[] = [
               ["UNSW modelling, Applied Energy", [{ stat: "unsw-soiling" }, " ", { label: "unsw-soiling" }], "Share of energy, modelled for Australian solar farms"],
               ["Ilse et al., Joule", [{ stat: "joule-soiling" }, " ", { label: "joule-soiling" }], "Revenue in euros, worldwide, for a single year"],
             ],
-            source: "Each figure and its words are quoted exactly from the sources listed at the end of this note.",
+            source: "Each figure is quoted exactly; the descriptions beside them are ours, from the sources listed at the end of this note.",
           },
           { kind: "p", text: "The International Energy Agency's photovoltaic programme (IEA PVPS) published a fact sheet on soiling losses. It gives a global average:" },
           { kind: "quote", stat: "iea-soiling" },
@@ -183,7 +183,7 @@ export const notes: readonly Note[] = [
       {
         id: "euros",
         q: "Why is one figure in euros?",
-        a: `The Joule study estimated the revenue lost to soiling worldwide, at ${v("joule-soiling")} for a single year. It is money for the whole industry, not a share of one array's output.`,
+        a: `The Joule study estimated the revenue lost to soiling worldwide, at no less than ${v("joule-soiling")} for a single year. It is money for the whole industry, not a share of one array's output.`,
       },
       {
         id: "lienry-results",
@@ -201,7 +201,7 @@ export const notes: readonly Note[] = [
       { href: "/platform", label: "How the platform works" },
     ],
     ask: "calculator",
-    card: { stat: "iea-soiling", caption: "Average global energy loss to soiling" },
+    card: { picture: { id: "p5-solar-farm" } },
   },
   {
     slug: "rooftop-solar-and-rented-homes",
@@ -224,7 +224,7 @@ export const notes: readonly Note[] = [
         id: "how-common-is-rooftop-solar",
         title: "How common is rooftop solar?",
         blocks: [
-          { kind: "p", text: "The Clean Energy Regulator tracks small-scale renewable energy installations, rooftop solar among them. Its announcement said:" },
+          { kind: "p", text: "The Clean Energy Regulator tracks small-scale renewable energy installations, rooftop solar among them. Its announcement reported, in summary:" },
           { kind: "quote", stat: "cer-rooftop" },
           { kind: "p", text: "The share is of suitable homes, not of every home." },
         ],
@@ -233,7 +233,7 @@ export const notes: readonly Note[] = [
         id: "how-many-homes-are-rented",
         title: "How many homes are rented?",
         blocks: [
-          { kind: "p", text: "The Australian Bureau of Statistics counts how homes are held in the Census. Of all occupied private dwellings, it found:" },
+          { kind: "p", text: "The Australian Bureau of Statistics counts how homes are held in the Census. Across all occupied private dwellings, in summary, it found:" },
           { kind: "quote", stat: "abs-renting" },
           {
             kind: "p",
@@ -585,7 +585,7 @@ export function noteDate(iso: string): string {
 /** The index page's words. */
 export const notesIndex = {
   headline: "Notes on drones, dust and upkeep",
-  lead: "Short explainers on exterior cleaning, solar soiling and how Lienry's system is designed to work. Every figure is quoted exactly from its source, and everything about Lienry is design intent: it is at concept stage and nothing is in service.",
+  lead: "Short explainers on exterior cleaning, solar soiling and how Lienry's system is designed to work. Every figure is quoted exactly from its source, the words around it are ours, and everything about Lienry is design intent: it is at concept stage and nothing is in service.",
   more: "More notes",
   action: "Read the note",
   close: {

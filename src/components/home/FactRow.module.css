@@ -4,11 +4,14 @@
    ([data-running]), stops while focus is inside it, and FactRow eases its rate to about 0.35 under the
    pointer. */
 .viewport {
-  mask-image: linear-gradient(to right, transparent, black 2.5rem, black calc(100% - 2.5rem), transparent);
+  --fade: 2.5rem;
+  mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+  /* A card that takes keyboard focus is scrolled clear of the faded edges. */
+  scroll-padding-inline: var(--fade);
 }
 @media (min-width: 48rem) {
   .viewport {
-    mask-image: linear-gradient(to right, transparent, black 6rem, black calc(100% - 6rem), transparent);
+    --fade: 6rem;
   }
 }
 .track {
@@ -21,14 +24,28 @@
 .viewport:focus-within .track {
   animation-play-state: paused;
 }
+/* Keyboard focus takes the drift out of play, so the track stands at its start, its ends clear of the
+   faded edges, and every card can be scrolled wholly into view; the loop starts again when focus leaves. */
+.viewport:has(:focus-visible) .track {
+  animation: none;
+  padding-inline: var(--fade);
+}
 @keyframes drift {
   to {
     translate: -50% 0;
   }
 }
 
-/* Reduced motion: no drift and no copy. The cards stand as a wrapping list, centred on the rail. */
-@media (prefers-reduced-motion: reduce) {
+/* Forced colours replace the cards' grounds, so each card keeps an edge. */
+@media (forced-colors: active) {
+  .card {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Reduced motion, or no script to start the drift: no drift and no copy. The cards stand as a wrapping
+   list, centred on the rail, and the pause control goes. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   .viewport {
     mask-image: none;
     margin-inline: 0;
@@ -46,7 +63,11 @@
     row-gap: 1.5rem;
     padding-right: 0;
   }
-  .copy {
+  .copy,
+  .pause {
     display: none;
+  }
+  .viewport:has(:focus-visible) .track {
+    padding-inline: 0;
   }
 }

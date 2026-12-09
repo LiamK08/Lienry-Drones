@@ -76,6 +76,15 @@ export function FaqAnswer({ item, className = "" }: { item: FaqItem; className?:
       {item.after ? (
         <p className="mt-3 max-w-prose">
           {item.after}
+          {item.source ? (
+            <>
+              {" Source: "}
+              <a href={item.source.href} target="_blank" rel="noopener noreferrer" className="link-copy">
+                {item.source.label}
+              </a>
+              .
+            </>
+          ) : null}
           {link}
         </p>
       ) : last === "points" && link ? (

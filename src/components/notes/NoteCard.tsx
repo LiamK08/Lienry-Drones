@@ -1,4 +1,4 @@
-import { noteDate, noteHref, notesIndex, statById, type Note } from "@/content/notes";
+import { noteDate, noteHref, notesIndex, type Note } from "@/content/notes";
 import { LinkCard } from "@/components/ui/LinkCard";
 
 /**
@@ -21,19 +21,15 @@ function YearsDrawing() {
 
 /**
  * A note as a linked card (LinkCard): its topic, its title and "Read the note", with its published date in
- * the meta slot. On top, an existing still where one truly fits the note, else its key figure in the
- * serif with a short line, or the years drawing. The stand repeats what the note itself cites, so it is
- * hidden from assistive tech: the title names the card.
+ * the meta slot. On top, an existing still where one truly fits the note, else the years drawing (no
+ * figure: a figure on a card would stand without its source). The drawing is hidden from assistive
+ * tech: the title names the card.
  */
-export function NoteCard({ note, ground = "tint", tall = false }: { note: Note; ground?: "tint" | "white"; tall?: boolean }) {
+/** `priority`: the card is first on the page, so its still may be the LCP (the notes index). */
+export function NoteCard({ note, ground = "tint", tall = false, heading, priority = false }: { note: Note; ground?: "tint" | "white"; tall?: boolean; heading?: "h2" | "h3"; priority?: boolean }) {
   const c = note.card;
   const stand =
-    "stat" in c ? (
-      <span aria-hidden="true" className="flex flex-col items-center gap-3 px-6 text-center">
-        <span className="font-display text-[3.5rem] leading-none tracking-[-0.02em] text-ink md:text-[4rem]">{statById(c.stat).value}</span>
-        <span className="text-small text-fg-muted">{c.caption}</span>
-      </span>
-    ) : "drawing" in c ? (
+    "drawing" in c ? (
       <span aria-hidden="true">
         <YearsDrawing />
       </span>
@@ -42,10 +38,11 @@ export function NoteCard({ note, ground = "tint", tall = false }: { note: Note; 
     <LinkCard
       href={noteHref(note)}
       title={note.title}
+      heading={heading}
       action={notesIndex.action}
       topic={note.topic}
       meta={<time dateTime={note.published}>{noteDate(note.published)}</time>}
-      picture={"picture" in c ? { ...c.picture, sizes: tall ? "(min-width: 1248px) 588px, (min-width: 768px) 50vw, 100vw" : undefined } : undefined}
+      picture={"picture" in c ? { ...c.picture, priority, sizes: tall ? "(min-width: 1248px) 588px, (min-width: 768px) 50vw, 100vw" : undefined } : undefined}
       stand={stand}
       ground={ground}
       tall={tall}

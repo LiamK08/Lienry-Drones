@@ -211,14 +211,14 @@ export const bento = {
  * The slow row between the steps and the settings, in place of the reference's row of quotes (Lienry
  * has none): three looks in turn. A night card states a design fact the site already makes, marked
  * Design intent; a mist card sets one figure from src/content/stats.ts, quoted exactly, with its label,
- * an Industry figure line and its linked source; a picture card sets a design fact over a render of the
+ * a Cited figure line and its linked source; a picture card sets a design fact over a render of the
  * H1 the home page shows nowhere else (check 14), under a night scrim. Each opens the page that explains
  * it. The cited note (StatBand's CITED_NOTE) sits under the row: check 11 looks for it in the band.
  */
 export const factRow = {
   label: "Design facts and industry figures",
   intent: "Design intent",
-  industry: "Industry figure",
+  industry: "Cited figure",
   pause: "Pause the moving row",
   play: "Play the moving row",
   cards: [
@@ -289,7 +289,7 @@ export const systems = {
         { id: "cer-rooftop", label: "Suitable homes with solar", source: "CER" },
       ],
       // The cited note, word for word (check 11 looks for it beside every cited figure).
-      note: "These figures describe the industry, not Lienry's results. Lienry Drones is pre-launch and has no customer results to report.",
+      note: "These figures come from the sources cited, not from Lienry's results. Lienry Drones is pre-launch and has no customer results to report.",
       link: { label: "See solar", href: "/solar" },
     },
   ],

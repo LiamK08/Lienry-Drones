@@ -9,7 +9,7 @@ type ExpectCardsProps = {
   id: string;
   headline: string;
   building: PictureCard;
-  system: PictureCard & { chip: string };
+  system: PictureCard;
   next: { title: string; steps: readonly { n: string; text: string }[] };
 };
 
@@ -28,8 +28,8 @@ const sizes = "(min-width: 1280px) 336px, (min-width: 768px) 30vw, calc(100vw - 
  * What to expect (/register-interest, under the form band; enquiry-expect-cards): the inner section title
  * centred, then three tall cards (the card corners) on the pale tint, the accent and night. Each opens on
  * its title (the card-title step) and one line. The first two end on an existing still (the image
- * corners, 4:3) with a coded detail over its foot: the fit check's first question as a row with its three
- * answers, Yes chosen; then a small chip naming the software preview and its Demo data. The night card is
+ * corners, 4:3): the first with a coded detail over its foot, the fit check's first question as a row with
+ * its three answers, Yes chosen; the second, the render alone, with no label over it. The night card is
  * what happens next, its three steps as a checklist. The details are decoration (the lines say the same),
  * so they are hidden from assistive technology. The cards are not links: no hover. One column below 768.
  */
@@ -65,13 +65,9 @@ export function ExpectCards({ id, headline, building, system, next }: ExpectCard
           <li className="on-dark flex flex-col rounded-card bg-accent p-6 lg:p-8">
             <h3 className="text-h3 text-balance text-white">{system.title}</h3>
             <p className="mt-3 text-body leading-[1.6] text-white/85">{system.line}</p>
-            <div className="relative mt-8 md:mt-auto md:pt-8">
+            {/* The render alone: no label or caption over the picture. */}
+            <div className="mt-8 md:mt-auto md:pt-8">
               <Picture id={system.image.id} alt={system.image.alt} position={system.image.position} aspect="4/3" rounded="image" sizes={sizes} />
-              <p aria-hidden="true" className="absolute bottom-3 left-3 flex items-center gap-2 rounded-pill bg-white py-1.5 pl-2.5 pr-1.5 text-caption font-medium leading-none text-ink shadow-[0_12px_28px_-12px_rgb(17_26_34/0.35)]">
-                <span className="size-1.5 rounded-pill bg-accent" />
-                {system.chip}
-                <span className="rounded-pill bg-tint px-2 py-1 text-accent">Demo data</span>
-              </p>
             </div>
           </li>
           <li className="on-dark flex flex-col rounded-card bg-night p-6 lg:p-8">

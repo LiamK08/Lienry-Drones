@@ -8,11 +8,14 @@ export type LinkCardProps = {
   href: string;
   /** The title, in the serif at the small card step (24px, 21 on phones). It is part of the link's name. */
   title: string;
+  /** Sets the title as a heading inside the link, where the cards are a page's own list of items (the
+   *  notes index: h2), so a screen reader can move by them. */
+  heading?: "h2" | "h3";
   /** The action the card leads to, shown as a pill's face at the foot ("Read the note", "Open the tool"). */
   action: string;
   /** The picture on top, flush with the card's edges: a manifest id (Picture). It is decorative (the
    *  title names the card), so it carries no alt text. `sizes` should follow the grid the card sits in. */
-  picture?: { id: string; position?: string; sizes?: string };
+  picture?: { id: string; position?: string; sizes?: string; priority?: boolean };
   /** In place of a picture: anything set in the picture's frame, at the picture's height, so a row of
    *  cards with and without pictures stays even (a key figure in the serif, a coded drawing). */
   stand?: ReactNode;
@@ -44,14 +47,15 @@ export type LinkCardProps = {
  * `className="flex"` on the `li`, so a row's cards share a height). For the cards' entrance, make the
  * grid a `RevealList animate` and each `li` a `RevealItem` (Reveal.tsx).
  */
-export function LinkCard({ href, title, action, picture, stand, topic, meta, tall = false, ground = "tint", className = "" }: LinkCardProps) {
+export function LinkCard({ href, title, heading, action, picture, stand, topic, meta, tall = false, ground = "tint", className = "" }: LinkCardProps) {
+  const Title = heading ?? "span";
   const frame = `relative block h-[11.25rem] shrink-0 overflow-hidden md:h-[12.5rem] ${tall ? "min-[75rem]:h-[18.75rem]" : ""}`;
   return (
     <Link href={href} data-link-card={ground} className={`group group/card link-card relative flex w-full flex-col rounded-card ${className}`}>
       <span className="on-light flex flex-1 flex-col overflow-hidden rounded-card">
         {picture ? (
           <span className={frame}>
-            <Picture id={picture.id} alt="" position={picture.position} fit="fill" rounded="none" zoom sizes={picture.sizes ?? "(min-width: 1248px) 384px, (min-width: 768px) 50vw, 100vw"} className="absolute inset-0" />
+            <Picture id={picture.id} alt="" position={picture.position} priority={picture.priority} fit="fill" rounded="none" zoom sizes={picture.sizes ?? "(min-width: 1248px) 384px, (min-width: 768px) 50vw, 100vw"} className="absolute inset-0" />
           </span>
         ) : stand ? (
           <span data-link-card-stand="" className={`${frame} flex items-center justify-center`}>
@@ -60,7 +64,7 @@ export function LinkCard({ href, title, action, picture, stand, topic, meta, tal
         ) : null}
         <span className="flex flex-1 flex-col p-5 md:px-6 md:pb-6 md:pt-5">
           {topic ? <span className="mb-2 block text-caption font-medium text-muted">{topic}</span> : null}
-          <span className="block text-balance font-display text-[1.3125rem] leading-[1.2] text-ink md:text-[1.5rem]">{title}</span>
+          <Title className="block text-balance font-display text-[1.3125rem] leading-[1.2] text-ink md:text-[1.5rem]">{title}</Title>
           <span className="mt-auto flex items-center justify-between gap-4 pt-8">
             <ButtonFace className="group-hover/card:border-ink group-hover/card:bg-ink group-hover/card:text-white group-focus-visible/card:border-ink group-focus-visible/card:bg-ink group-focus-visible/card:text-white">{action}</ButtonFace>
             {meta ? <span className="min-w-0 text-right text-small text-muted">{meta}</span> : null}

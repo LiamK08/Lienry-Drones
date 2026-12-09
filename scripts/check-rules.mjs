@@ -119,8 +119,9 @@
 //     a[aria-label^="Source "] and the figure tiles' index sup[data-source-index]) is a token of some
 //     stats.ts value, label, detail or source, or of the calculator's own two output labels (note (c)'s
 //     table), so no figure is retyped or rounded; each note lists a source (#source-n) or a page of the
-//     site under its Sources; and src/content/notes.ts holds no digit in a string but ISO dates,
-//     picture positions, picture ids and stat ids.
+//     site under its Sources; no "around", "about", "nearly", "roughly" or "approximately" stands right
+//     before a figure; and src/content/notes.ts holds no digit in a string (any quotes) but ISO dates,
+//     picture positions, picture ids and stat ids. The note routes are read from notes.ts.
 // 44  References never load: no request from any page this script opens goes to refresh.tech,
 //     legora.com or a subdomain of either, and no address in the page (href, src, srcset, poster,
 //     action, data: a preconnect or a link makes no request) is on one; no text in the page (hidden
@@ -163,7 +164,15 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The site's own 404 page, served with status 404 (as in check:a11y and check:layout).
 const NOT_FOUND = "/this-page-does-not-exist";
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs", NOT_FOUND];
+// The note pages, read from src/content/notes.ts, so a note added there is judged too (check 47).
+const NOTE_ROUTES = (() => {
+  try {
+    return [...readFileSync(path.join(ROOT, "src/content/notes.ts"), "utf8").matchAll(/^\s*slug:\s*"([^"]+)"/gm)].map((m) => `/notes/${m[1]}`);
+  } catch {
+    return [];
+  }
+})();
+const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", ...NOTE_ROUTES, NOT_FOUND];
 const VIEWPORTS = {
   1440: { width: 1440, height: 900, mobile: false },
   1024: { width: 1024, height: 768, mobile: false },
@@ -179,7 +188,7 @@ const SPEC = {
   windowNote: "Model is illustrative. The software will render each property from its scan.",
   readoutsNote: "Demo data. These readings are illustrative, not operating specifications.",
   appPanelLabel: "Illustrative mobile app, demo data",
-  citedNote: "These figures describe the industry, not Lienry's results. Lienry Drones is pre-launch and has no customer results to report.",
+  citedNote: "These figures come from the sources cited, not from Lienry's results. Lienry Drones is pre-launch and has no customer results to report.",
   approvalsPhrase: "We do not claim any approvals",
   // E2 check 24.
   enquiryLabels: { "": "Register interest", homeowner: "Register interest", commercial: "Book a pilot conversation", investor: "Investor enquiries", landlord: "I own rentals" },
@@ -1947,6 +1956,8 @@ function judgeNoteFigures(scan, add) {
   const bad = new Map();
   for (const text of scan.texts) for (const t of figureTokens(text)) if (!noteAllowed.has(t) && !bad.has(t)) bad.set(t, norm(text).slice(0, 90));
   for (const [t, where] of bad) add(47, "#note", `figure "${t}" is not in any stats.ts value, label, detail or source`, `"${where}"`);
+  // A figure is never softened: no "around", "about", "nearly", "roughly" or "approximately" right before one.
+  for (const text of scan.texts) for (const m of norm(text).matchAll(/\b(around|about|nearly|roughly|approximately)\s+[^\s,;:()]*\d/gi)) add(47, "#note", `"${m[1]}" before a figure`, `"${m[0]}"`);
   if (!scan.sources && !scan.onSite) add(47, "#note", "a note whose Sources list no source and no page of the site", "");
 }
 
@@ -3153,8 +3164,8 @@ for (const [where, text] of served) {
     const code = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     const pictureIds = new Set([...code.matchAll(/picture:\s*\{\s*id:\s*"([^"]+)"/g)].map((m) => m[1]));
     const statIds = new Set(content.statIds ?? []);
-    for (const m of code.matchAll(/"((?:[^"\\\n]|\\.)*)"|`([^`]*)`/g)) {
-      const text = m[1] ?? m[2];
+    for (const m of code.matchAll(/"((?:[^"\\\n]|\\.)*)"|`([^`]*)`|'((?:[^'\\\n]|\\.)*)'/g)) {
+      const text = m[1] ?? m[2] ?? m[3];
       if (!/\d/.test(text)) continue;
       if (/^\d{4}-\d{2}-\d{2}$/.test(text) || /^\d+(?:\.\d+)?% \d+(?:\.\d+)?%$/.test(text) || pictureIds.has(text) || statIds.has(text)) continue;
       siteAdd(47, "a digit in a string in src/content/notes.ts (a figure renders from stats.ts)", `"${text.slice(0, 90)}"`);

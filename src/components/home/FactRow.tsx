@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { factRow } from "@/content/home";
 import { australiaStats, solarStats } from "@/content/stats";
 import { Band, Container } from "@/components/ui/Band";
@@ -9,6 +9,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Picture } from "@/components/ui/Picture";
 import { CITED_NOTE } from "@/components/sections/StatBand";
 import { useOnScreen } from "@/lib/hooks";
+import { usePageVisible } from "@/components/home/useScenes";
 import s from "./FactRow.module.css";
 
 const stats = [...solarStats, ...australiaStats];
@@ -17,18 +18,6 @@ type Card = (typeof factRow.cards)[number];
 // About 40px a second at rest, eased to about 0.35 of that under the pointer.
 const SPEED = 40;
 const SLOW = 0.35;
-
-// Whether the tab is visible: the row stands still in a background tab.
-const subscribe = (cb: () => void) => {
-  document.addEventListener("visibilitychange", cb);
-  return () => document.removeEventListener("visibilitychange", cb);
-};
-const usePageVisible = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => document.visibilityState === "visible",
-    () => false,
-  );
 
 /** A card's marker at its foot: what kind of statement it is. */
 function Marker({ text, dark }: { text: string; dark: boolean }) {
@@ -56,7 +45,7 @@ function CardLink({ link, dark, copy }: { link: Card["link"]; dark: boolean; cop
   );
 }
 
-const cardBox = "relative flex h-[23rem] w-[18.5rem] shrink-0 flex-col overflow-hidden rounded-panel p-6 md:h-[24.5rem] md:w-[21rem] md:p-7";
+const cardBox = `${s.card} relative flex h-[23rem] w-[18.5rem] shrink-0 flex-col overflow-hidden rounded-panel p-6 md:h-[24.5rem] md:w-[21rem] md:p-7`;
 // The design fact's line: PT Serif at the card-title step, kept out of the heading tree.
 const factCls = "font-display text-[1.625rem] leading-[1.22] tracking-[-0.015em] md:text-[1.75rem]";
 
@@ -166,6 +155,12 @@ export function FactRow() {
         className={`${s.viewport} -mx-(--page-margin) overflow-hidden py-2`}
         onPointerEnter={(e) => e.pointerType !== "touch" && ease(SLOW)}
         onPointerLeave={(e) => e.pointerType !== "touch" && ease(1)}
+        onFocus={(e) => {
+          // Keyboard focus takes the drift out of play (FactRow.module.css), so the track stands at its
+          // start; the focused card is then brought wholly into view, clear of the faded edges (the
+          // viewport's scroll padding). A focus scroll alone leaves a card that is half in view.
+          if (e.target.matches(":focus-visible")) e.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}
         onBlur={(e) => {
           // Focus that left the row: a focus scroll inside it is undone, so the loop stays whole.
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.scrollLeft = 0;
@@ -178,7 +173,7 @@ export function FactRow() {
       </div>
       <Container className="mt-6 flex items-start justify-between gap-6">
         <p className="max-w-[44rem] text-caption leading-[1.5] text-muted">{CITED_NOTE}</p>
-        <IconButton label={paused ? factRow.play : factRow.pause} onClick={() => setPaused((p) => !p)} className="shrink-0 motion-reduce:hidden">
+        <IconButton label={paused ? factRow.play : factRow.pause} onClick={() => setPaused((p) => !p)} className={`${s.pause} shrink-0 motion-reduce:hidden`}>
           {paused ? (
             <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4" fill="currentColor">
               <path d="M5 3.5v9l7.5-4.5L5 3.5Z" />

@@ -20,7 +20,7 @@ export function MoreNotes({ current }: { current: Note }) {
         <RevealList animate className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {others.map((n) => (
             <RevealItem key={n.slug} className="flex">
-              <NoteCard note={n} ground="white" />
+              <NoteCard note={n} ground="white" heading="h3" />
             </RevealItem>
           ))}
         </RevealList>

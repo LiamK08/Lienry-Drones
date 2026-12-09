@@ -498,25 +498,28 @@ export type StagePanelId = keyof typeof BEAT_PANELS | "clean";
  * stage is not held, back at its start once the step is left. Under reduced motion it stands in its
  * second scene, finished, with no pointer.
  */
-function useStagePlay(active: boolean, held: boolean, epoch: number): Play {
+function useStagePlay(active: boolean, held: boolean, fading: boolean, epoch: number): Play {
   const reduce = !!usePrefersReducedMotion();
   const visible = usePageVisible();
-  const now = useSceneClock(STAGE_STORY.cues, { run: active && !held && visible && !reduce, reset: !active, epoch });
+  // A panel fading out keeps where it got to, and starts again only once it is wholly hidden.
+  const now = useSceneClock(STAGE_STORY.cues, { run: active && !held && visible && !reduce, reset: !active && !fading, epoch });
   const one = sceneAt(STAGE_STORY, now, 0, reduce);
   const two = sceneAt(STAGE_STORY, now, 1, reduce);
-  return { scene: two.shown ? 2 : one.shown ? 1 : null, n: one.n, phase: one.phase, beat: two.n, pointer: !reduce };
+  // A hold that lands in the blank between the scenes keeps the first scene, finished, on screen.
+  return { scene: two.shown ? 2 : one.shown || held ? 1 : null, n: one.n, phase: one.phase, beat: two.n, pointer: !reduce };
 }
 
 /**
  * A step's panel on the stage, playing its story while its step is shown and `held` is false (the
  * pointer on the stage or the keyboard in the steps, as the step's timer holds), and from its start again
- * with each new `epoch` (its tab picked again, which restarts the step's timer). `map` mounts the facade
+ * with each new `epoch` (its tab picked again, which restarts the step's timer); a panel `fading` out holds
+ * where it got to, so it never jumps back to its start in view. `map` mounts the facade
  * map (the shown step and the one fading out), so the page does not keep five maps of 320 cells alive.
  * The clean's panel is the visitor's to work; `onWash` hears each change they make to it, and whether
  * the map is all washed (null when a gesture the page took is undone).
  */
-export function StagePanel({ id, active, held = false, epoch = 0, map, onWash }: { id: StagePanelId; active: boolean; held?: boolean; epoch?: number; map: boolean; onWash?: (done: boolean | null) => void }) {
-  const play = useStagePlay(active, held, epoch);
+export function StagePanel({ id, active, held = false, fading = false, epoch = 0, map, onWash }: { id: StagePanelId; active: boolean; held?: boolean; fading?: boolean; epoch?: number; map: boolean; onWash?: (done: boolean | null) => void }) {
+  const play = useStagePlay(active, held, fading, epoch);
   if (id === "clean") return <Clean active={active} map={map} play={play} onWash={onWash} />;
   const Panel = BEAT_PANELS[id];
   return <Panel play={play} map={map} />;

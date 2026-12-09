@@ -122,14 +122,18 @@ the new value over about 450ms (a first figure arrives at once, and the live reg
 values; check 33); under reduced motion steps swap at once and nothing counts.
 
 Notes (the owner's brief, 9 December 2026): /notes holds a few evergreen explainers (`src/content/notes.ts`),
-only where every sentence can be defended. Every figure is a stat of `stats.ts` rendered from its id (a cited run
-with its Sources index, a quote of its detail, or its value), never retyped, rounded or prefaced with "around",
-and a note's own text holds no digits. Anything about Lienry is design intent: concept stage, nothing in
+only where every sentence can be defended. Every statistic is a stat of `stats.ts` rendered from its id (a cited
+run with its Sources index, its detail set apart as a cited summary, never marked up as the source's own words, or
+its value), never retyped, rounded or prefaced with "around"; a note's own text holds no digits, so design facts and
+the tools' own numbers are written as words. Where a note says its figures are quoted exactly, it says too that the
+words around them are the site's. A figure on a note's card would stand without its source, so a card shows an
+existing still or a coded drawing. Anything about Lienry is design intent: concept stage, nothing in
 service, no savings, results, approvals or customers. Each note opens on In short, asks its sections as
 questions and ends with its questions, What we do not know yet and Sources (each cited source exactly, linked,
 then the cited note). Its meta line shows a published and a reviewed date; review every note when the pilot's
 status or a stat changes. The index shows every note at once (topic chips only from six notes), and More notes
-never shows the note being read. Check 47 encodes it.
+never shows the note being read. Check 47 encodes its figures (no softening word before one) and its Sources, on every
+note that `notes.ts` lists.
 
 Intro (the owner's brief, 28 October 2026): when a browser session starts on the home page, a first-visit
 intro plays over it, after breakerindustries.com's loader in Lienry's own logo, colours and code: on the

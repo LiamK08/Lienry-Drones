@@ -114,18 +114,22 @@ export function SplitHero({
               ) : null}
             </div>
           </div>
-          <div className="relative hidden lg:col-span-6 lg:col-start-7 lg:block">
-            <Picture
-              id={image.id}
-              alt={image.alt}
-              position={image.position}
-              aspect="7/8"
-              rounded="image"
-              priority
-              drawFrom="lg"
-              sizes="(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 36px), 1px"
-            />
-            <HeroDemoCard cards={cards} className={`${sides[place.side]} ${heights[place.y]}`} buttonClassName={buttons[place.side]} />
+          <div className="hidden lg:col-span-6 lg:col-start-7 lg:block">
+            <div className="relative">
+              <Picture
+                id={image.id}
+                alt={image.alt}
+                position={image.position}
+                aspect="7/8"
+                rounded="image"
+                priority
+                drawFrom="lg"
+                sizes="(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 36px), 1px"
+              />
+              <HeroDemoCard cards={cards} className={`${sides[place.side]} ${heights[place.y]}`} buttonClassName={buttons[place.side]} />
+            </div>
+            {/* The cycling cards carry Demo data; the hero says the interface is illustrative. */}
+            <p className="mt-3 text-caption text-fg-muted">The cards are illustrative interfaces with demo data.</p>
           </div>
         </div>
       </Container>

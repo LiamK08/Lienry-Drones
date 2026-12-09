@@ -8,7 +8,7 @@ import type { PressPhase } from "@/components/home/useScenes";
  * A coded pointer arrow in the palette's ink, its tip at the top left of its box. Its glide in (600ms,
  * GLIDE_MS), fade and press are CSS transitions, so the story's clock only sets the phase.
  */
-export function Pointer({ phase, className = "" }: { phase: PressPhase; className?: string }) {
+function Pointer({ phase, className = "" }: { phase: PressPhase; className?: string }) {
   const off = phase === "off";
   return (
     <svg

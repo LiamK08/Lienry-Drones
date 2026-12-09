@@ -1,12 +1,13 @@
 import type { Text } from "@/content/notes";
 import { NoteText, type SourceIndex } from "@/components/notes/NoteText";
+import { ScrollBox } from "@/components/notes/ScrollBox";
 
 /**
  * A note's table: its caption above in Inter 600, then the table in Inter 15/1.5 (14 on phones) in ink,
  * the header row on the pale glass-blue tint at 600, hairline rows, 12px 16px cells, inside a hairline
  * frame with the card corners; under it, a muted line saying where its figures come from. A table of
- * more than two columns keeps its width on phones and scrolls sideways inside its frame (a named,
- * focusable region, so the keyboard can scroll it too); a two-column table fits the phone column.
+ * more than two columns keeps its width on phones and scrolls sideways inside its frame (ScrollBox: a
+ * named, focusable region while it scrolls, with a line saying so); a two-column table fits the phone column.
  */
 export function NoteTable({ id, caption, head, rows, source, index }: { id: string; caption: string; head: readonly string[]; rows: readonly (readonly Text[])[]; source: Text; index: SourceIndex }) {
   const wide = head.length > 2;
@@ -15,7 +16,7 @@ export function NoteTable({ id, caption, head, rows, source, index }: { id: stri
       <figcaption id={id} className="text-body font-semibold leading-[1.4] text-fg">
         {caption}
       </figcaption>
-      <div role="region" aria-labelledby={id} tabIndex={0} className="mt-3 overflow-x-auto rounded-card border border-line">
+      <ScrollBox labelledBy={id} hint="The table scrolls sideways to show every column.">
         <table className={`w-full border-collapse text-left text-[0.875rem] leading-[1.5] text-fg md:text-[0.9375rem] ${wide ? "min-w-[36rem] md:min-w-0" : ""}`}>
           <thead>
             <tr className="bg-tint">
@@ -44,7 +45,7 @@ export function NoteTable({ id, caption, head, rows, source, index }: { id: stri
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
       <p className="mt-3 text-caption text-fg-muted">
         <NoteText text={source} index={index} />
       </p>

@@ -143,7 +143,7 @@ export function StepTimer() {
                   };
                   return (
                     <div key={s.id} aria-hidden={!on} inert={!on} className={`flex w-full max-w-[21.25rem] justify-center transition-opacity duration-500 ease-instrument [grid-area:1/1] motion-reduce:transition-none md:max-w-[26rem] lg:max-w-[21.25rem] xl:max-w-[26rem] ${on ? "opacity-100" : "opacity-0"}`}>
-                      <StagePanel id={s.id as StagePanelId} active={on && inView} held={pointerIn || keyboardIn} epoch={cycle} map={on || i === previous} onWash={s.id === "clean" ? onWash : undefined} />
+                      <StagePanel id={s.id as StagePanelId} active={on && inView} held={pointerIn || keyboardIn} fading={!on && i === previous} epoch={cycle} map={on || i === previous} onWash={s.id === "clean" ? onWash : undefined} />
                     </div>
                   );
                 })}

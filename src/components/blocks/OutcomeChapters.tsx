@@ -31,6 +31,9 @@ export type OutcomeChapter = {
 };
 
 /** A tick: a 20px tint square with the 4px corners and a 1.5px accent tick (FeatureRows' check). */
+/** The illustrative note under each chapter's coded panel (CLAUDE.md: Demo data and an illustrative note). */
+const DEMO_NOTE = "The panels are illustrative interfaces with demo data.";
+
 function Tick() {
   return (
     <span aria-hidden="true" className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-hard bg-tint text-accent">
@@ -158,6 +161,8 @@ export function OutcomeChapters({ items }: { items: readonly OutcomeChapter[] })
                 </div>
                 <div className={`relative lg:col-span-6 lg:row-start-1 ${mediaRight ? "lg:col-start-7" : "lg:col-start-1"}`}>
                   <Media visual={c.visual} mediaRight={mediaRight} />
+                  {/* Each chapter's coded panel carries Demo data; the band says the interface is illustrative. */}
+                  <p className="mt-3 text-caption text-fg-muted">{DEMO_NOTE}</p>
                 </div>
               </div>
             </Container>

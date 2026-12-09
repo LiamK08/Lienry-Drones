@@ -29,13 +29,13 @@ export default function NotesPage() {
             <p className="mt-4 max-w-prose text-lead text-fg-muted">{notesIndex.lead}</p>
           </header>
           <RevealList animate className="mt-12 grid gap-6 md:grid-cols-2 lg:mt-14">
-            {notes.map((n) => (
+            {notes.map((n, i) => (
               <RevealItem key={n.slug} className="flex">
-                <NoteCard note={n} tall />
+                <NoteCard note={n} tall heading="h2" priority={i === 0} />
               </RevealItem>
             ))}
           </RevealList>
-          <p className="mt-8 max-w-prose text-small leading-[1.6] text-fg-muted">{CITED_NOTE} Each figure is quoted exactly from the source its note lists.</p>
+          <p className="mt-8 max-w-prose text-small leading-[1.6] text-fg-muted">{CITED_NOTE} Each figure is quoted exactly from the source its note lists; the words around it are ours.</p>
         </Container>
       </Band>
       <AccentPanel id="closing" band="close" headline={notesIndex.close.headline} action={notesIndex.close.action} secondary={notesIndex.close.secondary} />

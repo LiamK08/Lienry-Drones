@@ -61,7 +61,6 @@ export const registerPage = {
       title: "See the system",
       line: "The drone, its dock, the tether and the software, as designed. None of it is in service yet.",
       image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "50% 55%" },
-      chip: "Software preview",
     },
   },
   // The enquiry questions on the night band (faq.ts, set "enquiry"); the payoff in the night's pale glass blue.

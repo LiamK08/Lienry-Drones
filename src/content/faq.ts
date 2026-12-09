@@ -4,7 +4,11 @@
 // reference's do. Every claim is in docs/SITE-PLAN.md or the site's own content, or is marked "still
 // being finalised".
 import type { Action } from "@/lib/types";
-import type { FaqPoint } from "@/components/sections/Faq";
+import type { FaqPoint, FaqSource } from "@/components/sections/Faq";
+import { solarStats } from "@/content/stats";
+
+// The one figure an answer cites, rendered from stats.ts with its primary source, never retyped.
+const unsw = solarStats.find((s) => s.id === "unsw-soiling")!;
 
 export type FaqId = "surfaces" | "height" | "safety" | "weather" | "water" | "roof" | "approvals" | "app" | "pilot" | "cost" | "score" | "result" | "calc-how" | "calc-data" | EnquiryFaqId | FitCheckFaqId;
 
@@ -13,7 +17,7 @@ type EnquiryFaqId = "enquiry-who" | "enquiry-ready" | "enquiry-booked" | "enquir
 // r2-fitcheck-page (9 December 2026): where the fit check's questions come from, and changing an answer.
 type FitCheckFaqId = "questions" | "change";
 
-export type FaqEntry = { id: FaqId; q: string; a: string; points?: readonly FaqPoint[]; after?: string; link?: Action };
+export type FaqEntry = { id: FaqId; q: string; a: string; points?: readonly FaqPoint[]; after?: string; source?: FaqSource; link?: Action };
 
 export const faqIntro = "Straight answers, including what is still being finalised.";
 
@@ -29,11 +33,10 @@ export const faqItems: readonly FaqEntry[] = [
       { label: "Roofing", text: "metal roofing among them" },
       { label: "Driveways", text: "on the home system, chosen in the app" },
     ],
-    // r2-home-bands (9 December 2026): where an answer rests on a figure, it is quoted exactly from
-    // src/content/stats.ts (unsw-soiling) with its publisher and year, and the answer closes on Lienry's
-    // own page that links the source.
-    after:
-      "The drone sets its pressure for each material before it washes. On solar, dust matters: a 2022 study in Applied Energy (Prasad, Nishant and Kay) found 8–9% energy reduction at most operational Australian solar farms studied, from dust between rain events.",
+    // Where an answer rests on a figure, the figure and its label come from src/content/stats.ts
+    // (unsw-soiling) and the answer links its primary source, then Lienry's own page on it.
+    after: `The drone sets its pressure for each material before it washes. On solar, dust matters: one study found ${unsw.value} ${unsw.label}.`,
+    source: { label: unsw.source.split(", doi:")[0], href: unsw.sourceUrl },
     link: { label: "See what dust costs a solar array", href: "/solar#soiling" },
   },
   {

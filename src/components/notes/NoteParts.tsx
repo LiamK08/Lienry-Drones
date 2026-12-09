@@ -42,17 +42,20 @@ export function NoteInShort({ items, index }: { items: Note["inShort"]; index: S
   );
 }
 
-/** A stat's detail, quoted exactly, behind an accent rule, with its index and its source under it. */
+/**
+ * A stat's detail behind an accent rule, with its index and its source under it: a cited summary in
+ * stats.ts's words, so it is not marked up as the source's own words (no blockquote).
+ */
 export function NoteQuote({ stat, index }: { stat: string; index: SourceIndex }) {
   const s = statById(stat);
   return (
     <figure className="my-6 border-l-2 border-accent pl-5">
-      <blockquote className={noteProse}>
+      <div className={noteProse}>
         <p>
           {s.detail}
           <SourceMark n={index(stat)} />
         </p>
-      </blockquote>
+      </div>
       <figcaption className="mt-2 max-w-prose text-caption text-fg-muted">{s.source}</figcaption>
     </figure>
   );

@@ -24,9 +24,9 @@ export type StatBandProps = {
   action?: Action;
 };
 
-/** The note under every cited band: the figures describe the industry, never Lienry. */
+/** The note under every cited band: the figures come from their sources, never from Lienry. */
 export const CITED_NOTE =
-  "These figures describe the industry, not Lienry's results. Lienry Drones is pre-launch and has no customer results to report.";
+  "These figures come from the sources cited, not from Lienry's results. Lienry Drones is pre-launch and has no customer results to report.";
 
 /** The stats of `list` named by `ids`, in that order. Throws on an id that is not in `list`. */
 export function pickStats(list: readonly Stat[], ids: readonly string[]): Stat[] {

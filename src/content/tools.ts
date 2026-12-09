@@ -23,7 +23,7 @@ export const fitCheckPage = {
       { id: "score", title: "A score out of 100", body: "Your answers, weighted as the design brief is: a Yes counts in full and a Partly counts half." },
       { id: "zone", title: "Where your building lands", body: "One of three results: Worth a conversation, A likely fit or A strong fit." },
       { id: "answers", title: "Your seven answers", body: "Each statement with its Yes, Partly or No, and each one can be changed in place." },
-      { id: "points", title: "The points to talk through", body: "Every No and every Partly comes back as a point worth a conversation, the building's first." },
+      { id: "points", title: "The points to talk through", body: "Up to three of your Nos and Partlys, the building's first, come back as points worth a conversation." },
       { id: "next", title: "A next step", body: "Book a pilot conversation, or send us your result. We read every one and reply personally." },
     ],
     // A made-up set of answers, scored by the check's own sums (74, "A likely fit", two points).

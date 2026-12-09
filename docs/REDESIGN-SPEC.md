@@ -509,7 +509,7 @@ export type StatBandProps = {
 - After the columns: 32, then a last row with `note` on the left (`text-caption muted-on-dark`, 45ch) and, when present, the `inverse` primary `md` on the right.
 - **390:** columns stack, then the note, then the action.
 - **Notes:**
-  - cited: "These figures describe the industry, not Lienry's results. Lienry Drones is pre-launch and has no customer results to report.";
+  - cited: "These figures come from the sources cited, not from Lienry's results. Lienry Drones is pre-launch and has no customer results to report.";
   - design: "Design intent. Concept stage."
 - Nothing counts up.
 

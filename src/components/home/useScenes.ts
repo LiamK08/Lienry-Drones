@@ -79,9 +79,9 @@ export function useSceneClock(cues: readonly number[], { run, reset, loop, lead 
 export type PressPhase = "off" | "go" | "press" | "done";
 /** The pointer's glide to the button, and the press that follows it. */
 export const GLIDE_MS = 600;
-export const PRESS_MS = 100;
+const PRESS_MS = 100;
 /** The blank between two scenes. */
-export const BLANK_MS = 250;
+const BLANK_MS = 250;
 
 /**
  * One scene of a story: how long it shows; its rows or tags, the first `first` ms in and then one every

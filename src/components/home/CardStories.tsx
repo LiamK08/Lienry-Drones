@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { project, solarZones, zones } from "@/content/software";
 import { useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { Bar, shellSizes, Tick, type CardPanelId } from "@/components/home/DemoPanels";
@@ -300,7 +300,7 @@ const LEAD_MS = 500;
 
 /**
  * A reason card's story, playing while `active` (its card is open), on screen and the tab visible, and
- * back at its start whenever its card closes.
+ * from its start again whenever its card opens.
  */
 export function CardStory({ id, active }: { id: CardPanelId; active: boolean }) {
   const { label, scenes } = STORIES[id];
@@ -308,7 +308,11 @@ export function CardStory({ id, active }: { id: CardPanelId; active: boolean }) 
   const visible = usePageVisible();
   const [ref, onScreen] = useOnScreen<HTMLDivElement>();
   const st = useMemo(() => story(scenes, { loop: true }), [scenes]);
-  const now = useSceneClock(st.cues, { run: active && onScreen && visible && !reduce, reset: !active, loop: st.loop, lead: LEAD_MS });
+  // Each opening starts the story again (a new epoch); a card closing keeps its panel where it got to
+  // while it fades out, so it never jumps back to its start in view.
+  const [opened, setOpened] = useState({ active, epoch: 0 });
+  if (opened.active !== active) setOpened({ active, epoch: active ? opened.epoch + 1 : opened.epoch });
+  const now = useSceneClock(st.cues, { run: active && onScreen && visible && !reduce, reset: false, loop: st.loop, lead: LEAD_MS, epoch: opened.epoch });
   return (
     <div ref={ref} data-ui="" role="img" aria-label={`${label} Demo data.`} className={`relative grid grid-rows-[minmax(0,1fr)] overflow-hidden rounded-card bg-white text-ink ${shellSizes.card}`}>
       <span className="absolute right-4 top-4 rounded-hard border border-line px-1.5 py-0.5 text-[0.6875rem] leading-none text-muted">Demo data</span>
