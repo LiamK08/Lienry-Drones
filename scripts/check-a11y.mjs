@@ -60,7 +60,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NOT_FOUND = "/this-page-does-not-exist";
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", NOT_FOUND];
+const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs", NOT_FOUND];
 const VIEWPORTS = {
   1440: { width: 1440, height: 900 },
   1024: { width: 1024, height: 768 },
@@ -76,7 +76,7 @@ function usage() {
 Runs the design pass's accessibility checks (34 keyboard, 35 focus and targets, 36 axe, 37 states).
 
   <baseUrl>          the served build, e.g. http://localhost:3000 (default)
-  route              one or more routes (default: all nine and ${NOT_FOUND})
+  route              one or more routes (default: all sixteen and ${NOT_FOUND})
   --widths 1440,390  viewport widths (1440x900 and 390x844 by default); check 37 runs at 1440
   --json <file>      also write the full report as JSON`);
 }

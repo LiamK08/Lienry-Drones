@@ -74,7 +74,7 @@ export function NoteFigures({ stats, index }: { stats: readonly string[]; index:
               <p className="numeral text-[clamp(2.75rem,1.5rem+3vw,3.5rem)] text-fg">{s.value}</p>
               <p className="mt-4 text-body leading-[1.5] text-fg">{s.label}</p>
               <p className="mt-3 text-caption text-fg-muted">
-                <sup className="mr-2 text-label">{index(id)}</sup>
+                <sup data-source-index className="mr-2 text-label">{index(id)}</sup>
                 {s.source}.{" "}
                 <TextLink external href={s.sourceUrl}>
                   Source

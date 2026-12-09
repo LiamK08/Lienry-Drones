@@ -89,7 +89,7 @@ function Glyph({ d }: { d: string }) {
 function Ring({ r, start, cls, items }: { r: number; start: number; cls: string; items: ReactNode[] }) {
   return (
     <span className={`${cls} absolute inset-0`}>
-      <span className="absolute top-1/2 left-1/2 rounded-pill border border-dashed border-border-strong" style={{ width: r * 2, height: r * 2, translate: "-50% -50%" }} />
+      <span aria-hidden="true" className="absolute top-1/2 left-1/2 rounded-pill border border-dashed border-border-strong" style={{ width: r * 2, height: r * 2, translate: "-50% -50%" }} />
       {items.map((item, i) => {
         const a = ((start + (360 / items.length) * i) * Math.PI) / 180;
         return (

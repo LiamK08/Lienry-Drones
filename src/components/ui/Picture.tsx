@@ -38,6 +38,9 @@ export type PictureProps = {
   overlay?: ReactNode;
   /** The page's LCP image: eager, sync decode, fetchpriority high. */
   priority?: boolean;
+  /** "lg": shown only from 1024 (its wrapper is display:none below), so below 1024 the first source is an
+   * empty inline image and nothing is fetched, even for an eager priority still. */
+  drawFrom?: "lg";
   /** The frame's corners: "hard" (4px, default), "card" (16px), "image" (12px, 8px from 1024), "media" (10px) or "none". */
   rounded?: "hard" | "card" | "image" | "media" | "none";
   className?: string;
@@ -91,6 +94,9 @@ export function stillSources(id: string, sizes: string, frame: FrameAspects | nu
   };
 }
 
+/** A 1x1 transparent GIF, inline: the source of a still below the width it is drawn from (drawFrom). */
+const EMPTY_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 const corners = { hard: "rounded-hard", card: "rounded-card", image: "rounded-[0.75rem] lg:rounded-[0.5rem]", media: "rounded-[0.625rem]", none: "" } as const;
 
 /**
@@ -124,6 +130,7 @@ export function Picture({
   zoom = false,
   overlay,
   priority = false,
+  drawFrom,
   rounded = "hard",
   className = "",
   imgClassName = "",
@@ -171,6 +178,7 @@ export function Picture({
 
   const picture = (
     <picture>
+      {drawFrom === "lg" ? <source media="(max-width: 1023px)" srcSet={EMPTY_IMAGE} /> : null}
       {sources}
       <img
         src={largest(id, "webp") ?? ""}

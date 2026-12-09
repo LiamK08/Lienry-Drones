@@ -122,6 +122,7 @@ export function SplitHero({
               aspect="7/8"
               rounded="image"
               priority
+              drawFrom="lg"
               sizes="(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 36px), 1px"
             />
             <HeroDemoCard cards={cards} className={`${sides[place.side]} ${heights[place.y]}`} buttonClassName={buttons[place.side]} />

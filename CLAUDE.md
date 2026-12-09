@@ -83,11 +83,29 @@ lighter ground on night bands, and their picture grows to 1.04 (500ms). Grids of
 scroll into view (`RevealList animate`: 16px, 450ms, 40ms apart); headings and body text never do. The strip runs
 at about 20px a second, and the footer's pictures arrive once. None of it moves under reduced motion.
 
+Product motion (the refresh update's second round, 9 December 2026): from 1200 each open home reason card's Demo
+data panel loops a coded story of about 10s (three scenes, a coded pointer pressing a Next step bar at 0.96), and
+the steps stage gives each step 9s with the same press; both run only on screen in a visible tab, the stage holds
+on hover and focus, and under reduced motion each shows its finished last scene with no pointer. From 1200 the
+home setting cards lean (-1.5deg, 2deg, -1.5deg, the middle one 32px lower) and settle straight at 1.02 under
+the pointer or focus. The bento (`#one-system`) assembles each panel's coded Demo data screen once as it arrives,
+within about 2.2s. The fact row (`#facts`) drifts at about 40px a second, eases to about a third under the
+pointer, stops while focus is inside it, has a pause control, plays only on screen in a visible tab, and stands
+still as a wrapping list under reduced motion. The /platform hero window plays one Demo data event per view
+(`LiveEvent`). Solution pages open on a split hero from 1024 (`SplitHero`: the text in columns 1-5, the hero
+still at 7:8 in 7-12, drawn only from 1024, under three coded Demo data cards taking turns on a 10.5s loop, held
+on hover and focus, with a pause button); below 1024 the centred hero. The /company values cards and picture
+fan straighten and lift under the pointer from 768 (they are not links, so focus does not move them), and its
+founder's statement lights word by word as it scrolls (`data-scroll-lit`, the one scroll-driven effect): colour
+only, every word in place, never dimmer than white 40% on night (3.8:1), and fully lit without scroll timelines,
+JavaScript or motion (check 21). The /register-interest form card switches between Write to us and Book a call
+(`?mode=call` or `#book` opens the call). None of it moves under reduced motion.
+
 Checks: `check:a11y`, `perf:vitals`, `check:layout` and `check:rules` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
 the token sizes, no eyebrows, centred heads centred where they sit,
 content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px phone margins, the band palette and Band's pads. Their
-honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora)
+honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures)
 never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
 visitor in a session that has seen the intro (its key seeded); `perf:vitals` and `check:a11y` load home as
 a first visit, intro and all; check 45 (in `check:rules`) proves the intro's own rules, and check 46 the page entrances. Change a check only together with the rule here that it encodes. Hero headings hold
@@ -102,6 +120,16 @@ from 1024, where the card keeps one height through every step and the result; be
 height and the result opens downward. The score, and the calculator's totals when an input changes, count to
 the new value over about 450ms (a first figure arrives at once, and the live region reads only the final
 values; check 33); under reduced motion steps swap at once and nothing counts.
+
+Notes (the owner's brief, 9 December 2026): /notes holds a few evergreen explainers (`src/content/notes.ts`),
+only where every sentence can be defended. Every figure is a stat of `stats.ts` rendered from its id (a cited run
+with its Sources index, a quote of its detail, or its value), never retyped, rounded or prefaced with "around",
+and a note's own text holds no digits. Anything about Lienry is design intent: concept stage, nothing in
+service, no savings, results, approvals or customers. Each note opens on In short, asks its sections as
+questions and ends with its questions, What we do not know yet and Sources (each cited source exactly, linked,
+then the cited note). Its meta line shows a published and a reviewed date; review every note when the pilot's
+status or a stat changes. The index shows every note at once (topic chips only from six notes), and More notes
+never shows the note being read. Check 47 encodes it.
 
 Intro (the owner's brief, 28 October 2026): when a browser session starts on the home page, a first-visit
 intro plays over it, after breakerindustries.com's loader in Lienry's own logo, colours and code: on the

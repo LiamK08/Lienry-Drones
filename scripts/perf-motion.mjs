@@ -40,7 +40,7 @@ import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy"];
+const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs"];
 const ALLOWED = new Set(["opacity", "transform", "translate", "scale", "rotate", "will-change", "visibility"]);
 const GATE = { loafMs: 50, longTaskMs: 50, layouts: 2, p95: 17.5, slowShare: 0.05, maxFrame: 50 };
 const SWIFTSHADER = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
@@ -56,7 +56,7 @@ Runs the design pass's motion checks: 39 (main-thread work and layouts while thi
 (only opacity and transforms animate).
 
   <baseUrl>                  the served build, e.g. http://localhost:3000 (default)
-  route                      one or more routes (default: all nine)
+  route                      one or more routes (default: all fourteen)
   --profile desktop|mobile   1440x900 with a mouse (default) or 390x844 with touch
   --gpu                      the machine's GPU and live WebGL; frame pacing gates too
   --json <file>              also write the full report as JSON`);

@@ -71,7 +71,8 @@
 //     block holding a heading, a nav or a form, never a band (a [data-band], a section, a block of
 //     <main> or one holding a band) nor over two thirds of its band's width; nothing moves with the
 //     scroll (what an infinite animation moves, by transform, translate, offset, inset or margin, is
-//     not sampled) and no figure counts up. The form clause is wider than the spec's "holds a heading
+//     not sampled; the one scroll-driven effect is a [data-scroll-lit] statement whose words light in
+//     place, their keyframes colour alone, 9 Dec 2026) and no figure counts up. The form clause is wider than the spec's "holds a heading
 //     or is a nav": the home FAQ's sticky block is its enquiry card (FaqForm.tsx), which has no heading.
 //     Every pass sees a page as a visitor in a session that has already seen the first-visit intro
 //     (SPEC.introKey is seeded), so the intro's overlay never shows here; check 45 judges it.
@@ -113,6 +114,13 @@
 //     /platform (SPEC.pageEnterAnchor) brings it in with one animation that only fades (no transform in
 //     its keyframes) and lands at the scroll position a hard load of the same address does (within 2px);
 //     under reduced motion there is no entrance at all.
+// 47  Notes figures (CLAUDE.md "Notes", 9 Dec 2026): on each /notes/<slug>, every token in the #note
+//     band that holds a digit (hidden states included; but its <time> dates, the Sources index links
+//     a[aria-label^="Source "] and the figure tiles' index sup[data-source-index]) is a token of some
+//     stats.ts value, label, detail or source, or of the calculator's own two output labels (note (c)'s
+//     table), so no figure is retyped or rounded; each note lists a source (#source-n) or a page of the
+//     site under its Sources; and src/content/notes.ts holds no digit in a string but ISO dates,
+//     picture positions, picture ids and stat ids.
 // 44  References never load: no request from any page this script opens goes to refresh.tech,
 //     legora.com or a subdomain of either, and no address in the page (href, src, srcset, poster,
 //     action, data: a preconnect or a link makes no request) is on one; no text in the page (hidden
@@ -155,7 +163,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The site's own 404 page, served with status 404 (as in check:a11y and check:layout).
 const NOT_FOUND = "/this-page-does-not-exist";
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", NOT_FOUND];
+const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs", NOT_FOUND];
 const VIEWPORTS = {
   1440: { width: 1440, height: 900, mobile: false },
   1024: { width: 1024, height: 768, mobile: false },
@@ -270,6 +278,7 @@ const CHECKS = {
   44: "references never load",
   45: "first-visit intro",
   46: "page entrances",
+  47: "notes figures",
 };
 // Checks that run with the motion passes (--no-motion skips them).
 const MOTION_CHECKS = new Set(["21", "41", "45", "46"]);
@@ -277,10 +286,10 @@ const MOTION_CHECKS = new Set(["21", "41", "45", "46"]);
 function usage() {
   console.log(`Usage: node scripts/check-rules.mjs <baseUrl> [route ...] [options]
 
-Runs the rule checks (5-14, 21-24, 26, 29, 33, 41, 44 and 45) against a served build.
+Runs the rule checks (5-14, 21-24, 26, 29, 33, 41 and 44 to 47) against a served build.
 
   <baseUrl>          the served build, e.g. http://localhost:3000 (default)
-  route              one or more routes (default: all eleven and ${NOT_FOUND}, the 404 page)
+  route              one or more routes (default: all sixteen and ${NOT_FOUND}, the 404 page)
   --widths 1440,390  viewport widths (1440x900 and 390x844 by default; 1024 and 768 are known too)
   --json <file>      also write the full report as JSON
   --no-sweep         skip the tab, disclosure and filter state sweeps
@@ -410,6 +419,7 @@ function loadContent() {
   const homes = tryLoad("src/content/homes.ts") ?? home;
   const commercial = tryLoad("src/content/commercial.ts") ?? home;
   const stats = tryLoad("src/content/stats.ts");
+  const calculator = tryLoad("src/content/calculator.ts");
   const site = tryLoad("src/lib/site.ts");
   // Tolerant getters: a path that is not there is recorded, and only the check that needs it fails.
   const missing = [];
@@ -452,6 +462,12 @@ function loadContent() {
     stats: get(() => [...stats.solarStats, ...stats.australiaStats], "stats.solarStats and stats.australiaStats") ?? [],
     designFacts,
     appNote: get(() => homes.appPanel.note, "homes.appPanel.note"),
+    // Check 47: the strings a note's figures may come from, and the stat ids notes.ts may name.
+    noteFigureText: get(
+      () => [...stats.solarStats, ...stats.australiaStats].flatMap((s) => [s.value, s.label, s.detail, s.source]).concat(calculator.calculatorCopy.outputs.five, calculator.calculatorCopy.outputs.ten).join(" "),
+      "notes figures: stats and calculatorCopy.outputs",
+    ),
+    statIds: get(() => [...stats.solarStats, ...stats.australiaStats].map((s) => s.id), "notes figures: stat ids") ?? [],
     missing,
     loadErrors,
   };
@@ -464,6 +480,7 @@ const NEEDS = [
   [/^site\.(pageTitle|siteUrl)/, 22],
   [/^site\.footer\.tagline/, 6],
   [/^site\.footer\.tagline/, 9],
+  [/^notes figures/, 47],
 ];
 
 // ---------------------------------------------------------------------------------------------------
@@ -1118,6 +1135,9 @@ function pageLib() {
     // band (a [data-band], a section, a block of <main> or one holding a band) and at most two thirds
     // of its band's width.
     const header = document.querySelector("body > header, header.nav-bar") || document.querySelector("header");
+    // The one scroll-driven effect CLAUDE.md allows (9 Dec 2026): the words of a [data-scroll-lit]
+    // statement lighting in place, their keyframes colour alone (the view timeline on the statement).
+    const litInPlace = (el) => !!el.closest("[data-scroll-lit]") && el.getAnimations().every((a) => (a.effect?.getKeyframes?.() ?? []).every((k) => Object.keys(k).every((p) => ["offset", "computedOffset", "easing", "composite", "color"].includes(p))));
     const mainBlocks = new Set(R.state.items.map((it) => it.el));
     for (const el of document.body.querySelectorAll("*")) {
       const cs = getComputedStyle(el);
@@ -1132,7 +1152,7 @@ function pageLib() {
         if (why.length) add(21, el, "sticky element other than a nav or a heading, nav or form column in <main> that sticks under the header", `(top ${cs.top}: ${why.join(", ")})`);
       }
       if (cs.position === "fixed" && !(header && header.contains(el)) && !el.matches('a[href="#main"]')) add(21, el, "fixed element other than the header");
-      if ((cs.animationTimeline && !/^(auto|none)$/.test(cs.animationTimeline)) || (cs.viewTimelineName && cs.viewTimelineName !== "none") || (cs.scrollTimelineName && cs.scrollTimelineName !== "none")) add(21, el, "scroll-driven animation");
+      if (((cs.animationTimeline && !/^(auto|none)$/.test(cs.animationTimeline)) || (cs.viewTimelineName && cs.viewTimelineName !== "none") || (cs.scrollTimelineName && cs.scrollTimelineName !== "none")) && !litInPlace(el)) add(21, el, "scroll-driven animation");
     }
 
     // Check 23: placeholders.
@@ -1896,6 +1916,40 @@ function judgeLinks(links, add) {
   }
 }
 
+// Check 47: a figure-shaped token is any run holding a digit, between spaces and , ; : ( ), its
+// closing full stop or comma dropped.
+const figureTokens = (text) => (norm(text).match(/[^\s,;:()]*\d[^\s,;:()]*/g) ?? []).map((t) => t.replace(/[.,]+$/, ""));
+const noteAllowed = new Set(figureTokens(content.noteFigureText ?? ""));
+function noteScan() {
+  const band = document.querySelector("#note");
+  if (!band) return null;
+  const SKIP = 'time, a[aria-label^="Source "], sup[data-source-index]';
+  const BLOCK = "p, li, td, th, h1, h2, h3, h4, h5, h6, dt, dd, figcaption, caption, summary, blockquote, button, label";
+  // Each block's own text, its inline runs joined as they read; hidden states included.
+  const parts = new Map();
+  const walker = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!el || el.closest(SKIP)) continue;
+    const block = el.closest(BLOCK) ?? el;
+    parts.set(block, `${parts.get(block) ?? ""}${n.data}`);
+  }
+  const sources = document.querySelector('section[aria-labelledby="sources"]');
+  return {
+    texts: [...parts.values()],
+    sources: sources ? sources.querySelectorAll('li[id^="source-"]').length : 0,
+    onSite: sources ? sources.querySelectorAll('a[href^="/"]').length : 0,
+  };
+}
+function judgeNoteFigures(scan, add) {
+  if (content.error || !content.noteFigureText) return add(47, "page", "notes figures not checked", content.error ?? "content path missing: stats or calculatorCopy.outputs");
+  if (!scan) return add(47, "page", "a note page without its #note band", "");
+  const bad = new Map();
+  for (const text of scan.texts) for (const t of figureTokens(text)) if (!noteAllowed.has(t) && !bad.has(t)) bad.set(t, norm(text).slice(0, 90));
+  for (const [t, where] of bad) add(47, "#note", `figure "${t}" is not in any stats.ts value, label, detail or source`, `"${where}"`);
+  if (!scan.sources && !scan.onSite) add(47, "#note", "a note whose Sources list no source and no page of the site", "");
+}
+
 // The canonical link and the share card (check 22): one of each tag, with the page's own address and words.
 function judgeHead(route, head, add) {
   const single = { canonical: "canonical links", description: "meta descriptions", "og:url": "og:url tags", "og:title": "og:title tags", "og:description": "og:description tags", "twitter:title": "twitter:title tags", "twitter:description": "twitter:description tags" };
@@ -1938,7 +1992,7 @@ let totalFailures = 0;
 const byCheck = {};
 
 console.log(`check:rules  ${opts.base}`);
-console.log(`Checks 5-14, 21-24, 26, 29, 33, 41 and 44-46 at ${opts.widths.join(" and ")}${opts.sweep ? ", sweeping tabs, stage parts, story beats and filters" : ""}${opts.motion ? ", with the motion passes" : ""}`);
+console.log(`Checks 5-14, 21-24, 26, 29, 33, 41 and 44-47 at ${opts.widths.join(" and ")}${opts.sweep ? ", sweeping tabs, stage parts, story beats and filters" : ""}${opts.motion ? ", with the motion passes" : ""}`);
 if (content.error) console.log(`  note: ${content.error}; the checks that compare against content report it.`);
 if (opts.inject) console.log(`  note: injecting ${path.relative(process.cwd(), opts.inject.file) || opts.inject.file} on every page`);
 for (const e of content.loadErrors ?? []) console.log(`  note: could not load ${e}`);
@@ -2017,6 +2071,7 @@ for (const route of opts.routes) {
     judgeItalics(pageRes.italics, add);
     judgeClaims(pageRes.texts, pageRes.numerals, add);
     judgeLinks(pageRes.links, add);
+    if (/^\/notes\/[^/]+$/.test(route)) judgeNoteFigures(await call(page, noteScan), add);
     // Check 22 is about the site's own routes: the 404 page has no entry in pageTitles and no address.
     if (route === NOT_FOUND) notes.push(`HTTP 404: check 22 (titles and links) does not apply to the not-found page`);
     else {
@@ -3088,6 +3143,23 @@ for (const url of styles) {
 for (const [where, text] of served) {
   const named = namesReference(text);
   if (named) siteAdd(44, "served HTML, JS or CSS names a reference site (refresh.tech, Legora or ReFresh)", `${where}: "…${text.slice(Math.max(0, named.index - 40), named.index + 50).replace(/\s+/g, " ")}…"`);
+}
+
+// Check 47 in source: notes.ts's strings hold no digit but ISO dates, picture positions, picture ids and
+// stat ids (a note's figures render from stats.ts, never typed into the note).
+{
+  const file = path.join(ROOT, "src/content/notes.ts");
+  if (existsSync(file)) {
+    const code = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    const pictureIds = new Set([...code.matchAll(/picture:\s*\{\s*id:\s*"([^"]+)"/g)].map((m) => m[1]));
+    const statIds = new Set(content.statIds ?? []);
+    for (const m of code.matchAll(/"((?:[^"\\\n]|\\.)*)"|`([^`]*)`/g)) {
+      const text = m[1] ?? m[2];
+      if (!/\d/.test(text)) continue;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(text) || /^\d+(?:\.\d+)?% \d+(?:\.\d+)?%$/.test(text) || pictureIds.has(text) || statIds.has(text)) continue;
+      siteAdd(47, "a digit in a string in src/content/notes.ts (a figure renders from stats.ts)", `"${text.slice(0, 90)}"`);
+    }
+  }
 }
 
 // Content paths the checks needed and could not find: each fails only the checks that need it.

@@ -34,6 +34,11 @@ const ROUTES = [
   ["download", "/download"],
   ["register-interest", "/register-interest?type=commercial"],
   ["privacy", "/privacy"],
+  ["notes", "/notes"],
+  ["note-dust", "/notes/what-dust-costs-solar"],
+  ["note-rentals", "/notes/rooftop-solar-and-rented-homes"],
+  ["note-costs", "/notes/cleaning-costs-over-ten-years"],
+  ["note-clean", "/notes/how-a-lienry-clean-runs"],
 ];
 const VIEWPORTS = { 1440: [1440, 900, false], 390: [390, 844, true] };
 

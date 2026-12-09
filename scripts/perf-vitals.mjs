@@ -31,7 +31,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import os from "node:os";
 import path from "node:path";
 
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator"];
+const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs"];
 const LIGHTHOUSE = "lighthouse@13.5.0";
 const LCP_BUDGET_MS = 2500;
 const CLS_BUDGET = 0.1;
@@ -41,9 +41,9 @@ const OTHER_KB = 100;
 const EXPECTED_LCP = {
   "/": "h2-hero-frame 768w on phones (h4-hero-frame-tall 608w once the portrait cut is added), 1280w on desktop",
   "/platform": "the software window's tall poster (software-view-tall-poster.webp, about 32 KB)",
-  "/commercial": "c1 m43 (about 41 KB), or c1 1280w (63 KB) before P9",
-  "/homes-and-rentals": "ho1 1280w (57 KB)",
-  "/solar": "so1 (54 KB)",
+  "/commercial": "text (the split hero's still is drawn only from 1024, 9 Dec 2026)",
+  "/homes-and-rentals": "text (the split hero's still is drawn only from 1024, 9 Dec 2026)",
+  "/solar": "text (the split hero's still is drawn only from 1024, 9 Dec 2026)",
   "/company": "co1 (44 KB)",
 };
 const PROFILES = {
@@ -65,7 +65,7 @@ function usage() {
 Runs the design pass's load checks: 38 (Lighthouse LCP and CLS, the gate) and 42 (posters, LCP bytes).
 
   <baseUrl>                  the served build, e.g. http://localhost:3000 (default)
-  route                      one or more routes (default: all nine)
+  route                      one or more routes (default: all sixteen)
   --runs 3                   Lighthouse runs per route (the median gates)
   --profile mobile|desktop   mobile (default) or desktop
   --json <file>              also write the full report as JSON`);
