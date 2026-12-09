@@ -76,6 +76,7 @@ export function Shell({ label, title, sub, size, interactive = false, dim = fals
   return (
     <div
       data-ui=""
+      data-demo=""
       role={interactive ? "group" : "img"}
       aria-label={`${label} Demo data.`}
       className={`group/wash flex flex-col overflow-hidden rounded-card bg-white text-ink ${shellSizes[size]}`}

@@ -253,7 +253,7 @@ export function AppPanel({ demo }: { demo: CleanDemo }) {
   };
 
   return (
-    <div role="group" aria-label="Illustrative mobile app, demo data" data-ui="" className="on-light relative flex flex-col rounded-hard border border-hairline bg-raised p-4 text-ink xl:p-5">
+    <div role="group" aria-label="Illustrative mobile app, demo data" data-ui="" data-demo="" className="on-light relative flex flex-col rounded-hard border border-hairline bg-raised p-4 text-ink xl:p-5">
       <Header pad="pb-3" />
       <p className="mt-4 text-lead font-medium">{appPanel.property}</p>
       <fieldset disabled={running} className="mt-1 min-w-0">

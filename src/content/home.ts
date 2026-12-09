@@ -302,7 +302,8 @@ export const systems = {
  * its kind; no date is invented). Every card links to a page or an anchor that exists, and each picture
  * appears nowhere else on the home page (check 14), with no open dock beside the closed ones (the
  * dock pairing rule). `all` is the six that "All" shows, one of each kind at least; a filter shows its
- * own, six at most.
+ * own, six at most. Notes are two of the short explainers (src/content/notes.ts), each on a still of the
+ * owner's model that no other card or band of the home page shows.
  */
 export const explore = {
   headline: "Inside the platform",
@@ -312,11 +313,12 @@ export const explore = {
     { id: "solutions", label: "Solutions" },
     { id: "platform", label: "Platform" },
     { id: "tools", label: "Tools" },
+    { id: "notes", label: "Notes" },
     { id: "company", label: "Company" },
   ],
   // What a card of each kind leads to, said on its pill.
-  actions: { Solutions: "See the system", Platform: "Open the part", Tools: "Try the tool", Company: "Read our story" } as Record<string, string>,
-  all: ["commercial", "homes", "platform", "fit-check", "solar", "company"],
+  actions: { Solutions: "See the system", Platform: "Open the part", Tools: "Try the tool", Notes: "Read the note", Company: "Read our story" } as Record<string, string>,
+  all: ["commercial", "homes", "platform", "fit-check", "note-costs", "company"],
   cards: [
     { id: "commercial", kind: "Solutions", tag: "Commercial", title: "A dock on the roof, and nobody on a rope", href: "/commercial", image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck, the drone lifting off above it", position: "50% 40%" } },
     { id: "homes", kind: "Solutions", tag: "Homes", title: "Homes and rentals, cleaned from your phone", href: "/homes-and-rentals", image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white house", position: "45% 50%" } },
@@ -328,6 +330,8 @@ export const explore = {
     { id: "drone", kind: "Platform", tag: "Drone", title: "Built to wash, not to fly far", href: "/platform#drone", image: { id: "f3-surface", alt: "The Lienry drone washing a window in a rendered wall", position: "50% 50%" } },
     { id: "fit-check", kind: "Tools", tag: "Fit check", title: "Seven questions: is your building a fit?", href: "/fit-check", image: { id: "p5-solar-farm", alt: "The drone low over a solar farm row", position: "50% 60%" } },
     { id: "calculator", kind: "Tools", tag: "Calculator", title: "What outsourced cleaning adds up to", href: "/calculator", image: { id: "f4-dock", alt: "The Lienry dock closed on a wet roof, the drone inside", position: "50% 50%" } },
+    { id: "note-costs", kind: "Notes", tag: "Costs", title: "What exterior cleaning adds up to over ten years", href: "/notes/cleaning-costs-over-ten-years", image: { id: "y1-story-before", alt: "A house before its clean, the Lienry dock on the patio near the garden tap, its lids closed over the drone", position: "50% 50%" } },
+    { id: "note-clean", kind: "Notes", tag: "Platform", title: "How a Lienry clean is meant to run", href: "/notes/how-a-lienry-clean-runs", image: { id: "m3-pod-master", alt: "The Lienry dock open on a garden patio near the tap, the drone inside", position: "35% 50%" } },
     { id: "company", kind: "Company", tag: "Our story", title: "Why we are building Lienry", href: "/company", image: { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "50% 50%" } },
     { id: "round", kind: "Company", tag: "Pre-seed", action: "See the round", title: "Concept stage, raising pre-seed, with a pilot next", href: "/company#round", image: { id: "f1-tether", alt: "The drone on its tether at the corner of a glass tower", position: "43% 45%" } },
   ],

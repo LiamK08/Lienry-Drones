@@ -78,7 +78,8 @@ export function NoteFigures({ stats, index }: { stats: readonly string[]; index:
               <p className="mt-4 text-body leading-[1.5] text-fg">{s.label}</p>
               <p className="mt-3 text-caption text-fg-muted">
                 <sup data-source-index className="mr-2 text-label">{index(id)}</sup>
-                {s.source}.{" "}
+                {/* The source as its own unit, so check 47 matches it whole against stats.ts. */}
+                <cite className="not-italic">{s.source}</cite>.{" "}
                 <TextLink external href={s.sourceUrl}>
                   Source
                 </TextLink>

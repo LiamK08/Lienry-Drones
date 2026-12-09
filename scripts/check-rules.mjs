@@ -52,7 +52,13 @@
 // 13  Coded demos: each software window shows "Demo data" and the illustrative-model note beneath it
 //     once, and its panel data keeps its Demo data line; the app panel (role="group") shows "Demo data"
 //     and its note. Windows on /platform, /commercial, /solar (its solar array) and /download, the app
-//     panel on /homes-and-rentals.
+//     panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the app
+//     panel, every coded panel and card: DemoPanels' Shell, CardStory); each one shown (rendered, at
+//     least 5% opaque) shows a "Demo data" tag that is rendered, inside the screen's box and at least
+//     half as opaque as the screen, in every state the audit puts the page in; and its band (the
+//     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A header
+//     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
+//     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
 //     renditions --r included); every manifest id appears on the site (judged when every route runs on both
 //     sides of 768, where the home hero swaps cuts) but those SPEC.unplaced lists (each with its
@@ -114,14 +120,19 @@
 //     /platform (SPEC.pageEnterAnchor) brings it in with one animation that only fades (no transform in
 //     its keyframes) and lands at the scroll position a hard load of the same address does (within 2px);
 //     under reduced motion there is no entrance at all.
-// 47  Notes figures (CLAUDE.md "Notes", 9 Dec 2026): on each /notes/<slug>, every token in the #note
-//     band that holds a digit (hidden states included; but its <time> dates, the Sources index links
-//     a[aria-label^="Source "] and the figure tiles' index sup[data-source-index]) is a token of some
-//     stats.ts value, label, detail or source, or of the calculator's own two output labels (note (c)'s
-//     table), so no figure is retyped or rounded; each note lists a source (#source-n) or a page of the
-//     site under its Sources; no "around", "about", "nearly", "roughly" or "approximately" stands right
-//     before a figure; and src/content/notes.ts holds no digit in a string (any quotes) but ISO dates,
-//     picture positions, picture ids and stat ids. The note routes are read from notes.ts.
+// 47  Notes figures (CLAUDE.md "Notes", 9 Dec 2026): on each /notes/<slug>, in every block of the #note
+//     band (hidden states included, scripts not), every token that holds a digit is a figure as it stands
+//     in stats.ts, token for token with its unit or sign: a stat's value whole ("1 in 3", "30.6%") or a
+//     digit-bearing token of a stat's label ("2018"), so "30%" for "30.6%" or a bare "3" fails; a block
+//     whose whole text is a stat's detail or source, or one of the calculator's two output labels (note
+//     (c)'s table), is set out whole and passes as a whole. The allow-list beside it: a <time> (a datetime
+//     and a "day month year"), and a source index (a[aria-label^="Source "], sup[data-source-index]) that
+//     is a bare number; the notes have no ordinal markers in their text. Each note lists a source
+//     (#source-n) or a page of the site under its Sources; no "around", "about", "nearly", "roughly" or
+//     "approximately" stands right before a figure; src/content/notes.ts holds no digit in a string (any
+//     quotes) but ISO dates, picture positions, picture ids and stat ids; and no JSX text (or string
+//     literal standing as a JSX child) in src/components/notes/*.tsx holds a digit. The note routes are
+//     read from notes.ts.
 // 44  References never load: no request from any page this script opens goes to refresh.tech,
 //     legora.com or a subdomain of either, and no address in the page (href, src, srcset, poster,
 //     action, data: a preconnect or a link makes no request) is on one; no text in the page (hidden
@@ -188,6 +199,16 @@ const SPEC = {
   windowNote: "Model is illustrative. The software will render each property from its scan.",
   readoutsNote: "Demo data. These readings are illustrative, not operating specifications.",
   appPanelLabel: "Illustrative mobile app, demo data",
+  // Check 13: the illustrative notes a coded screen's band may carry (the window's own note, the app
+  // panel's, and the notes under the coded panels and cards: CLAUDE.md "The rules this site is built on").
+  demoNotes: [
+    "Model is illustrative. The software will render each property from its scan.",
+    "Illustrative app interface.",
+    "The panels are illustrative interfaces with demo data.",
+    "The cards are illustrative interfaces with demo data.",
+    "The card is an illustrative interface with demo data.",
+    "Demo data. The building is illustrative; the software will model each property from its scan.",
+  ],
   citedNote: "These figures come from the sources cited, not from Lienry's results. Lienry Drones is pre-launch and has no customer results to report.",
   approvalsPhrase: "We do not claim any approvals",
   // E2 check 24.
@@ -243,13 +264,16 @@ const SPEC = {
   // /platform, /commercial and /download, the solar array on /solar). They are recordings of the coded
   // model, not imagery, so a model's window may bring its own; nothing else may be added to public/video.
   windowRecordings: ["software-view", "solar-view"],
-  // Where the coded demos are (check 13): the home page no longer carries the window.
+  // Where the coded demos are (check 13): the home page no longer carries the window. `screens` is the
+  // fewest [data-demo] screens a route shows at rest at either width (a solution hero shows one of its
+  // three cards at 390; the home page's reasons open theirs only when a card is opened).
   demos: {
-    "/platform": { windows: 1 },
-    "/commercial": { windows: 1 },
-    "/homes-and-rentals": { apps: 1 },
-    "/solar": { windows: 1 },
-    "/download": { windows: 1 },
+    "/": { screens: 6 },
+    "/platform": { windows: 1, screens: 5 },
+    "/commercial": { windows: 1, screens: 3 },
+    "/homes-and-rentals": { apps: 1, screens: 3 },
+    "/solar": { windows: 1, screens: 3 },
+    "/download": { windows: 1, screens: 1 },
   },
   // Check 45 (CLAUDE.md "Intro"): the intro's session key (INTRO_SEEN_KEY in src/lib/intro.ts), its
   // overlay, and how long after the navigation it may still be playing by itself (WCAG 2.2.2's five
@@ -471,11 +495,17 @@ function loadContent() {
     stats: get(() => [...stats.solarStats, ...stats.australiaStats], "stats.solarStats and stats.australiaStats") ?? [],
     designFacts,
     appNote: get(() => homes.appPanel.note, "homes.appPanel.note"),
-    // Check 47: the strings a note's figures may come from, and the stat ids notes.ts may name.
-    noteFigureText: get(
-      () => [...stats.solarStats, ...stats.australiaStats].flatMap((s) => [s.value, s.label, s.detail, s.source]).concat(calculator.calculatorCopy.outputs.five, calculator.calculatorCopy.outputs.ten).join(" "),
-      "notes figures: stats and calculatorCopy.outputs",
-    ),
+    // Check 47: the figures a note's body may carry (each stat's value whole, and the digit-bearing
+    // tokens of its label), the blocks a note may quote whole (a stat's detail or source, the
+    // calculator's two output labels), and the stat ids notes.ts may name.
+    noteFigures: get(() => {
+      const all = [...stats.solarStats, ...stats.australiaStats];
+      return {
+        values: all.map((s) => s.value),
+        labels: all.map((s) => s.label),
+        verbatim: all.flatMap((s) => [s.detail, s.source]).concat(calculator.calculatorCopy.outputs.five, calculator.calculatorCopy.outputs.ten),
+      };
+    }, "notes figures: stats and calculatorCopy.outputs"),
     statIds: get(() => [...stats.solarStats, ...stats.australiaStats].map((s) => s.id), "notes figures: stat ids") ?? [],
     missing,
     loadErrors,
@@ -961,8 +991,14 @@ function pageLib() {
   function leafWithText(scope, text) {
     return [...scope.querySelectorAll("*")].filter((e) => clean(e.textContent) === text && present(e) && ![...e.children].some((k) => clean(k.textContent) === text));
   }
+  // The opacity an element shows at, from itself up to (not including) `stop`, or to the root.
+  function opacityTo(el, stop = null) {
+    let o = 1;
+    for (let e = el; e && e !== stop && e.nodeType === 1; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity) || 0;
+    return o;
+  }
   function demos(scope, add) {
-    const found = { windows: 0, apps: 0 };
+    const found = { windows: 0, apps: 0, screens: 0 };
     for (const w of scope.querySelectorAll("[role='group'][aria-label$='demo window']")) {
       if (!present(w)) continue;
       found.windows++;
@@ -981,6 +1017,29 @@ function pageLib() {
       if (a.getAttribute("role") !== "group") add(13, a, 'app panel\'s label is not on a role="group"');
       if (!leafWithText(a, R.cfg.demoData).length) add(13, a, `app panel without "${R.cfg.demoData}"`);
       if (R.cfg.appNote && !leafWithText(a, R.cfg.appNote).length) add(13, a, `app panel without "${R.cfg.appNote}"`);
+    }
+    // Every coded product screen: a visible Demo data tag, and an illustrative note in its band.
+    for (const s of scope.querySelectorAll("[data-demo]")) {
+      if (!present(s) || opacityTo(s) < 0.05) continue;
+      found.screens++;
+      const name = `(${clean(s.getAttribute("aria-label") || s.textContent, 70)})`;
+      const box = s.getBoundingClientRect();
+      const tags = leafWithText(s, R.cfg.demoData).filter((t) => {
+        const r = t.getBoundingClientRect();
+        return opacityTo(t, s) >= 0.5 && r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+      });
+      if (!tags.length) add(13, s, `coded screen without a visible "${R.cfg.demoData}" tag`, name);
+      if (s.getAttribute("data-demo") === "tray") {
+        if (!s.closest("body > header")) add(13, s, 'data-demo="tray" outside the header menus', name);
+        continue;
+      }
+      const band = s.closest("[data-band]");
+      if (!band) {
+        add(13, s, "coded screen outside a band, so no illustrative note covers it", name);
+        continue;
+      }
+      const notes = R.cfg.demoNotes.flatMap((n) => leafWithText(band, n)).filter((n) => opacityTo(n) >= 0.5);
+      if (!notes.length) add(13, s, "coded screen whose band shows no illustrative note", name);
     }
     R.lastDemos = found;
     return found;
@@ -1132,7 +1191,7 @@ function pageLib() {
         item: quotes(clean(item.textContent)),
         block: block ? quotes(clean(block.textContent)) : "",
         links: [...item.querySelectorAll("a[href]")].map((a) => ({ href: a.getAttribute("href"), text: clean(a.textContent), target: a.getAttribute("target") || "", rel: a.getAttribute("rel") || "" })),
-        demo: !!n.closest("[data-software-preview], [role='group'][aria-label$='demo window'], [role='group'][aria-label$='demo data'], [role='img']"),
+        demo: !!n.closest("[data-demo], [data-software-preview], [role='group'][aria-label$='demo window'], [role='group'][aria-label$='demo data'], [role='img']"),
         where: where(n),
         sample: R.describe(n),
       };
@@ -1755,6 +1814,7 @@ const cfg = {
   retiredCaption: SPEC.retiredCaption,
   demoData: SPEC.demoData,
   windowNote: SPEC.windowNote,
+  demoNotes: SPEC.demoNotes,
   windowRecordings: SPEC.windowRecordings,
   readoutsNote: SPEC.readoutsNote,
   appPanelLabel: SPEC.appPanelLabel,
@@ -1928,34 +1988,67 @@ function judgeLinks(links, add) {
 // Check 47: a figure-shaped token is any run holding a digit, between spaces and , ; : ( ), its
 // closing full stop or comma dropped.
 const figureTokens = (text) => (norm(text).match(/[^\s,;:()]*\d[^\s,;:()]*/g) ?? []).map((t) => t.replace(/[.,]+$/, ""));
-const noteAllowed = new Set(figureTokens(content.noteFigureText ?? ""));
+// The figures a note's body may carry, token for token: each stat's value whole ("1 in 3", "30.6%",
+// "€3–5bn"), and each digit-bearing token of a stat's label ("2018"), unit and sign included. A block
+// whose whole text is a stat's detail or source, or one of the calculator's two output labels, sets that
+// string out whole and is compared whole instead.
+const noteFigures = content.noteFigures ?? null;
+const notePhrases = noteFigures ? [...new Set([...noteFigures.values.map(norm), ...noteFigures.labels.flatMap(figureTokens)])].filter((t) => /\d/.test(t)).sort((a, b) => b.length - a.length) : [];
+const noteVerbatim = new Set((noteFigures?.verbatim ?? []).map(norm));
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const notePhraseRes = notePhrases.map((t) => new RegExp(`(^|[\\s,;:()])${escapeRe(t)}(?=$|[\\s,;:()]|[.,](?:\\s|$))`, "g"));
 function noteScan() {
   const band = document.querySelector("#note");
   if (!band) return null;
+  // The allow-list: a date in a <time datetime>, a source index (the Sources links a[aria-label^="Source "]
+  // and the figure tiles' sup[data-source-index]), each read apart and held to its own shape. The notes
+  // have no ordinal list markers in their text (the Sources list numbers itself in CSS).
   const SKIP = 'time, a[aria-label^="Source "], sup[data-source-index]';
-  const BLOCK = "p, li, td, th, h1, h2, h3, h4, h5, h6, dt, dd, figcaption, caption, summary, blockquote, button, label";
-  // Each block's own text, its inline runs joined as they read; hidden states included.
+  // A link's .sr-only words (", opens in a new tab") are read apart from the words they follow, and a
+  // <cite> (a figure tile's source) is read apart from the words around it, so a source set out whole is
+  // still that source alone; each is judged as a block of its own.
+  const BLOCK = ".sr-only, cite, p, li, td, th, h1, h2, h3, h4, h5, h6, dt, dd, figcaption, caption, summary, blockquote, button, label";
+  // Each block's own text, its inline runs joined as they read; hidden states included, never a script.
   const parts = new Map();
   const walker = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
-    if (!el || el.closest(SKIP)) continue;
+    if (!el || el.closest("script, style, template, noscript") || el.closest(SKIP)) continue;
     const block = el.closest(BLOCK) ?? el;
     parts.set(block, `${parts.get(block) ?? ""}${n.data}`);
   }
+  const skipped = [...band.querySelectorAll(SKIP)].map((e) => ({
+    kind: e.matches("time") ? "time" : "index",
+    text: e.textContent.replace(/\s+/g, " ").trim(),
+    datetime: e.getAttribute("datetime") || "",
+  }));
   const sources = document.querySelector('section[aria-labelledby="sources"]');
   return {
     texts: [...parts.values()],
+    skipped,
     sources: sources ? sources.querySelectorAll('li[id^="source-"]').length : 0,
     onSite: sources ? sources.querySelectorAll('a[href^="/"]').length : 0,
   };
 }
+// The tokens of a block that are not a figure of stats.ts: none if the block sets out a string whole,
+// else what holds a digit once every allowed figure is taken out where it stands as a token.
+function strayNoteTokens(text) {
+  const t = norm(text);
+  if (noteVerbatim.has(t) || noteVerbatim.has(t.replace(/^["']|["']$/g, ""))) return [];
+  let rest = t;
+  for (const re of notePhraseRes) rest = rest.replace(re, "$1 ");
+  return figureTokens(rest);
+}
 function judgeNoteFigures(scan, add) {
-  if (content.error || !content.noteFigureText) return add(47, "page", "notes figures not checked", content.error ?? "content path missing: stats or calculatorCopy.outputs");
+  if (content.error || !noteFigures) return add(47, "page", "notes figures not checked", content.error ?? "content path missing: stats or calculatorCopy.outputs");
   if (!scan) return add(47, "page", "a note page without its #note band", "");
   const bad = new Map();
-  for (const text of scan.texts) for (const t of figureTokens(text)) if (!noteAllowed.has(t) && !bad.has(t)) bad.set(t, norm(text).slice(0, 90));
-  for (const [t, where] of bad) add(47, "#note", `figure "${t}" is not in any stats.ts value, label, detail or source`, `"${where}"`);
+  for (const text of scan.texts) for (const t of strayNoteTokens(text)) if (!bad.has(t)) bad.set(t, norm(text).slice(0, 90));
+  for (const [t, where] of bad) add(47, "#note", `figure "${t}" is not a stats.ts value or a token of a stats.ts label, as it stands there`, `"${where}"`);
+  for (const k of scan.skipped) {
+    if (k.kind === "time" && !(/^\d{4}-\d{2}-\d{2}/.test(k.datetime) && /^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(k.text))) add(47, "#note", "a <time> that is not a dated day (datetime and a day month year)", `"${k.text}" datetime="${k.datetime}"`);
+    if (k.kind === "index" && !/^\d{1,2}$/.test(k.text)) add(47, "#note", "a source index that is not a bare index number", `"${k.text}"`);
+  }
   // A figure is never softened: no "around", "about", "nearly", "roughly" or "approximately" right before one.
   for (const text of scan.texts) for (const m of norm(text).matchAll(/\b(around|about|nearly|roughly|approximately)\s+[^\s,;:()]*\d/gi)) add(47, "#note", `"${m[1]}" before a figure`, `"${m[0]}"`);
   if (!scan.sources && !scan.onSite) add(47, "#note", "a note whose Sources list no source and no page of the site", "");
@@ -2075,8 +2168,10 @@ for (const route of opts.routes) {
     const want = SPEC.demos[route];
     if (want) {
       for (const [k, n] of Object.entries(want)) {
-        const name = { windows: "software window", apps: "app panel" }[k];
-        if ((found[k] ?? 0) < n) add(13, "page", `no ${name} on this route, where section C puts one`, "");
+        const name = { windows: "software window", apps: "app panel", screens: "coded screen ([data-demo])" }[k];
+        if (k === "screens") {
+          if ((found[k] ?? 0) < n) add(13, "page", `${found[k] ?? 0} coded screens ([data-demo]) shown on this route, where SPEC.demos counts ${n}`, "");
+        } else if ((found[k] ?? 0) < n) add(13, "page", `no ${name} on this route, where section C puts one`, "");
       }
     }
     judgeItalics(pageRes.italics, add);
@@ -3169,6 +3264,39 @@ for (const [where, text] of served) {
       if (!/\d/.test(text)) continue;
       if (/^\d{4}-\d{2}-\d{2}$/.test(text) || /^\d+(?:\.\d+)?% \d+(?:\.\d+)?%$/.test(text) || pictureIds.has(text) || statIds.has(text)) continue;
       siteAdd(47, "a digit in a string in src/content/notes.ts (a figure renders from stats.ts)", `"${text.slice(0, 90)}"`);
+    }
+  }
+}
+
+// Check 47 in source: no figure is typed into a note's components. JSX text in src/components/notes/*.tsx,
+// and a string literal or template that stands as a JSX child ({"30%"}, {`3`}), holds no digit; class
+// names, labels and the like are attributes, not text.
+{
+  const dir = path.join(ROOT, "src/components/notes");
+  let ts = null;
+  try {
+    ts = createRequire(path.join(ROOT, "package.json"))("typescript");
+  } catch {
+    siteAdd(47, "notes components not read", "typescript is not installed in this project");
+  }
+  if (ts && existsSync(dir)) {
+    for (const name of readdirSync(dir).filter((f) => f.endsWith(".tsx"))) {
+      const file = path.join(dir, name);
+      const sf = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.ES2022, true, ts.ScriptKind.TSX);
+      const flag = (node, text) => {
+        const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+        siteAdd(47, "a digit typed into a note component's JSX text (a figure renders from stats.ts)", `src/components/notes/${name}:${line + 1}: "${text.replace(/\s+/g, " ").trim().slice(0, 80)}"`);
+      };
+      const literal = (e) => (e && (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) ? e.text : e && ts.isTemplateExpression(e) ? [e.head.text, ...e.templateSpans.map((x) => x.literal.text)].join(" ") : null);
+      const visit = (node) => {
+        if (ts.isJsxText(node) && /\d/.test(node.text)) flag(node, node.text);
+        if (ts.isJsxExpression(node) && node.parent && (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))) {
+          const text = literal(node.expression);
+          if (text && /\d/.test(text)) flag(node, text);
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sf);
     }
   }
 }

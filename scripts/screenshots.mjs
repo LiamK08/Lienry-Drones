@@ -3,7 +3,9 @@
 // Usage: node scripts/screenshots.mjs [baseUrl] [--bands [outDir]] [--states] [--frames] [--out dir]
 //                                     [--widths 1440,390] [route ...]
 //   baseUrl defaults to http://localhost:3000 (npm run start).
-//   default: one full-page capture per route and width into docs/screenshots (or --out).
+//   default: one full-page capture per route and width into docs/screenshots (or --out). A page is
+//            captured in tiles of at most TILE px (each a clip in page coordinates), stitched with sharp:
+//            one capture of a page over about 8192px tall repeats its top past that point.
 //   --bands: the pull request set into outDir (default docs/screenshots/redesign/): the top of each
 //            page as the visitor first sees it, then one frame per band and the footer, each captured
 //            whole with the fixed header hidden. The app story is opened on its progress beat first;
@@ -34,6 +36,8 @@ const ROUTES = [
   ["download", "/download"],
   ["register-interest", "/register-interest?type=commercial"],
   ["privacy", "/privacy"],
+  ["fit-check", "/fit-check"],
+  ["calculator", "/calculator"],
   ["notes", "/notes"],
   ["note-dust", "/notes/what-dust-costs-solar"],
   ["note-rentals", "/notes/rooftop-solar-and-rented-homes"],
@@ -41,6 +45,8 @@ const ROUTES = [
   ["note-clean", "/notes/how-a-lienry-clean-runs"],
 ];
 const VIEWPORTS = { 1440: [1440, 900, false], 390: [390, 844, true] };
+// The tallest single capture: Chromium repeats the top of the page past about 8192px in one capture.
+const TILE = 4096;
 
 function fail(message) {
   console.error(message);
@@ -114,6 +120,20 @@ try {
   browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 } catch (err) {
   fail(`Chromium could not start: ${String(err.message).split("\n")[0]}\nInstall it with: npm i -D playwright && npx playwright install chromium`);
+}
+
+// The whole page, top to bottom, as one image: clips of at most TILE px in page coordinates (the fixed
+// header lands at the top, as in one full-page capture), stitched by sharp onto one canvas.
+async function fullPageShot(page, file) {
+  const sharp = createRequire(import.meta.url)("sharp");
+  const { width, height } = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.scrollHeight }));
+  const tiles = [];
+  for (let y = 0; y < height; y += TILE) {
+    const h = Math.min(TILE, height - y);
+    tiles.push({ input: await page.screenshot({ type: "png", fullPage: true, clip: { x: 0, y, width, height: h } }), top: y, left: 0 });
+  }
+  await sharp({ create: { width, height, channels: 3, background: "#ffffff" } }).composite(tiles).jpeg({ quality: 82 }).toFile(file);
+  return { height, tiles: tiles.length };
 }
 
 // Walk the page so whileInView reveals and lazy images settle before any capture.
@@ -277,8 +297,8 @@ for (const width of opts.widths) {
     if (opts.states || opts.frames) continue;
     const total = await settle(page, h);
     if (!opts.bands) {
-      await page.screenshot({ path: path.join(out, `${name}-${width}.jpg`), type: "jpeg", quality: 82, fullPage: true });
-      console.log(`captured ${name} @ ${width} (${total}px tall)`);
+      const shot = await fullPageShot(page, path.join(out, `${name}-${width}.jpg`));
+      console.log(`captured ${name} @ ${width} (${shot.height}px tall, ${shot.tiles} tile${shot.tiles === 1 ? "" : "s"}; ${total}px when walked)`);
       continue;
     }
 

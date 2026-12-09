@@ -135,6 +135,8 @@ export const faqItems: readonly FaqEntry[] = [
       { label: "Over 5 and 10 years", text: "those years added up" },
       { label: "Per m² each year", text: "one year of your spend over your facade or panel area" },
     ],
+    // Further reading (only /calculator shows this question): the note that walks through the same sums.
+    link: { label: "Further reading: what cleaning adds up to over ten years", href: "/notes/cleaning-costs-over-ten-years" },
   },
   {
     id: "calc-data",

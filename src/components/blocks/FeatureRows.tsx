@@ -48,6 +48,9 @@ export type FeatureRowItem = {
  * A check: a 20px tint square with the 4px corners and a 1.5px accent tick. On a tinted band (tint,
  * paper, mist) it turns white, so it still reads as a chip; on a white card (`onCard`) it stays tint.
  */
+/** The note under a row's still card (RowPanel): CLAUDE.md, each coded screen sits under an illustrative note. */
+const ROW_PANEL_NOTE = "The card is an illustrative interface with demo data.";
+
 function Check({ onCard = false }: { onCard?: boolean }) {
   return (
     <span
@@ -177,6 +180,8 @@ export function FeatureRows({
         <div className={`relative z-[1] -mt-10 flex px-4 xl:absolute xl:bottom-6 xl:mt-0 xl:w-[16rem] xl:px-0 ${end ? "justify-end xl:right-6" : "justify-start xl:left-6"}`}>
           <RowPanel id={r.panel.id} solarFirst={r.panel.solarFirst} />
         </div>
+        {/* The card carries Demo data; the row says the interface is illustrative (check 13). */}
+        <p className="mt-3 text-caption text-fg-muted">{ROW_PANEL_NOTE}</p>
       </>
     );
   };

@@ -16,7 +16,10 @@ owner's own dock design), set into CC0 photographs or built in code under CC0 sk
 2026), its masters in `scripts/media/masters` (docs/MEDIA.md): no signage, landmarks or people in frame.
 The owner removed the Concept render captions on
 26 September 2026, so no image or film carries one, and `npm run check:rules` fails if one returns.
-The coded software preview carries Demo data and an illustrative-model note.
+The coded software preview carries Demo data and an illustrative-model note, and so does every coded product
+screen (the window, the app panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
+tag and its band shows an illustrative note (check 13, which counts each route's screens); a header menu's small
+decorative tray (`data-demo="tray"`) carries the tag.
 No new or replacement media without the user's instructions. The software window's own recordings
 (`public/video/<model>-view-*`, recorded from the coded model by `scripts/record-software-view.mjs`)
 are part of the window, not imagery: each model's window brings its own (check 14 lists the stems).
@@ -132,8 +135,12 @@ service, no savings, results, approvals or customers. Each note opens on In shor
 questions and ends with its questions, What we do not know yet and Sources (each cited source exactly, linked,
 then the cited note). Its meta line shows a published and a reviewed date; review every note when the pilot's
 status or a stat changes. The index shows every note at once (topic chips only from six notes), and More notes
-never shows the note being read. Check 47 encodes its figures (no softening word before one) and its Sources, on every
-note that `notes.ts` lists.
+never shows the note being read. Check 47 encodes it on every note that `notes.ts` lists: each figure in a note's
+body is a stat's value whole or a figure of its label, token for token with its unit or sign (so "30%" for "30.6%",
+or a bare "3", fails), and a block that sets out a stat's detail or source, or one of the calculator's two output
+labels, matches it whole; beyond them only the dates in `<time>` and the bare source index numbers carry digits; no
+softening word stands before a figure; every note lists its Sources; and neither `notes.ts`'s strings nor the JSX
+text of `src/components/notes` holds a digit.
 
 Intro (the owner's brief, 28 October 2026): when a browser session starts on the home page, a first-visit
 intro plays over it, after breakerindustries.com's loader in Lienry's own logo, colours and code: on the

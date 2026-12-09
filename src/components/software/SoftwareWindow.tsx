@@ -448,6 +448,7 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
       {event ? <span ref={eventRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-3/4 h-px" /> : null}
       <div
         role="group"
+        data-demo=""
         aria-label={`${project.app}, demo window`}
         className={`on-light @container overflow-hidden border border-line bg-plaster text-fg ${frame === "inset" ? "rounded-[0.5rem]" : "rounded-[0.75rem] shadow-[0_1px_2px_rgb(17_26_34/0.05),0_28px_56px_-28px_rgb(17_26_34/0.22)]"}`}
       >
