@@ -2,6 +2,7 @@
 
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { booking } from "@/content/home";
+import { registerPage } from "@/content/register";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { Icon } from "@/components/blocks/Icon";
 import { useMediaQuery } from "@/lib/hooks";
@@ -66,8 +67,11 @@ const focusOnMount = (el: HTMLElement | null) => el?.focus();
  * the day is still open, and a person confirms it by email. If the day has closed meanwhile (it turned
  * today while the card was open), the card goes back to the calendar with the route's line over it.
  * "Register interest instead" skips the time.
+ *
+ * With `showNext` (/register-interest), a status line under the facts names the first open time, worked
+ * out from the card's own calendar in the visitor's clock (NextOpen).
  */
-export function BookingCard() {
+export function BookingCard({ showNext = false }: { showNext?: boolean } = {}) {
   const today = useSyncExternalStore(noop, todayKey, () => "");
   const zone = useSyncExternalStore(noop, zoneKey, () => BOOKING_ZONE);
   const phone = useMediaQuery("(max-width: 47.99rem)");
@@ -135,6 +139,7 @@ export function BookingCard() {
           show the calendar leaves the flow, so the card ends under the six times). */}
       <Step on={step === "calendar"} collapse={phone && step === "times"}>
         <Facts elsewhere={elsewhere} zone={zone} />
+        {showNext ? <NextOpen today={today} zone={zone} /> : null}
         {rejected ? (
           <p ref={rejectedRef} tabIndex={-1} className="mt-5 text-small font-medium text-error focus-visible:outline-none">
             {rejected}
@@ -283,6 +288,34 @@ function Facts({ elsewhere, zone }: { elsewhere: boolean; zone: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The first open time as a status line: the first open day's first time, read in the visitor's clock
+ * ("Thursday 10 December, 9:30 am Sydney time", or their own time and day where those differ). The
+ * small step on the pale tint with the hard corners and an accent dot. Its line is held from the first
+ * paint (today is known on the client only), so it never moves the calendar, and it is left out if no
+ * day is open.
+ */
+function NextOpen({ today, zone }: { today: DayKey; zone: string }) {
+  let text = "";
+  const first = today ? Array.from({ length: booking.daysAhead }, (_, i) => addDays(today, i + 1)).find((d) => isOpenDay(d, today, booking.daysAhead)) : undefined;
+  const at = first ? slotInstant(first, booking.times[0]) : null;
+  if (first && at) {
+    const k = dayIn(at, zone);
+    const t = timeIn(at, zone);
+    text = k === first && t === booking.times[0] ? `${longDay(first)}, ${t} Sydney time` : `${longDay(k)}, ${t} ${booking.yours}`;
+  }
+  if (today && !text) return null;
+  return (
+    // The dot sits in its own column, so a line that wraps keeps its words aligned.
+    <p className={`mt-4 flex items-baseline gap-2 self-start rounded-hard bg-tint px-2.5 py-1 text-small leading-[1.5] text-ink ${text ? "" : "invisible"}`}>
+      <span aria-hidden="true" className="size-1.5 shrink-0 -translate-y-px rounded-pill bg-accent forced-colors:bg-[CanvasText]" />
+      <span>
+        {registerPage.nextOpen}: {text || booking.pick}
+      </span>
+    </p>
   );
 }
 

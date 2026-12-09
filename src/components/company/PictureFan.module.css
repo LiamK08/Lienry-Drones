@@ -1,0 +1,39 @@
+/* The fan parts around the card under the pointer (old p5 item 2). Each card carries its tilts inline:
+   --sm below 768, --rest from 768, --fan with the fan open, and --y (the middle card sits 8px lower).
+   From 768, with motion allowed and a pointer that hovers: hovering the fan opens it 1.5 degrees, and
+   the card under the pointer straightens, grows to 1.03, rises 10px and comes to the front over 300ms
+   while the other two keep the open fan. Its stacking drops back only once it has settled. */
+.card {
+  rotate: var(--sm);
+  transition:
+    rotate 300ms var(--ease-settle),
+    translate 300ms var(--ease-settle),
+    scale 300ms var(--ease-settle),
+    z-index 0s linear 300ms;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    rotate: var(--rest);
+    translate: 0 var(--y);
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .fan:hover .card {
+      rotate: var(--fan);
+      translate: 0 calc(var(--y) - 0.25rem);
+    }
+    .fan .card:hover {
+      rotate: 0deg;
+      scale: 1.03;
+      translate: 0 -0.625rem;
+      z-index: 20;
+      transition-delay: 0s;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

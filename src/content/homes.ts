@@ -2,6 +2,8 @@
 // phrase of its `headline`; images are ImageRef-compatible `{ id, alt, position }` with manifest still
 // ids; links are Action-compatible `{ label, href }`. Facts come from docs/SITE-PLAN.md only.
 
+import type { HeroCard } from "@/components/blocks/HeroDemoCard";
+
 export const homesPage = {
   hero: {
     eyebrow: "Homes and rentals",
@@ -10,6 +12,37 @@ export const homesPage = {
     lead: "A waterproof dock that powers the drone and feeds it water, a drone that knows each material, and an app that starts the clean wherever you are. For houses, townhouses and rentals.",
     primary: { label: "Register interest", href: "/register-interest?type=homeowner" },
     secondary: { label: "Check your property", href: "/fit-check" },
+    // From 1024 (SplitHero): design facts the rows below state, the page's own hero still, and the
+    // three Demo data cards that take turns over it (the app's clean, from choosing to done; appPanel).
+    ticks: ["Waterproof dock", "Power and water through one tether", "Pressure you can adjust", "Started from the app"],
+    image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "40% 50%" },
+    place: { side: "start" as const, y: "bottom" as const },
+    cards: [
+      {
+        kind: "rows",
+        label: "The app on a rental in Sydney: the driveway, the solar panels and the windows chosen, ready to start the clean.",
+        title: "Choose what to clean",
+        sub: "Rental, Sydney",
+        rows: [{ text: "Driveway" }, { text: "Solar panels" }, { text: "Windows" }],
+        foot: { button: "Start clean" },
+      },
+      {
+        kind: "rows",
+        label: "The clean under way: the driveway complete, the solar panels being cleaned, the windows next.",
+        title: "Clean in progress",
+        sub: "Rental, Sydney",
+        rows: [{ text: "Driveway", note: "Complete" }, { text: "Solar panels", note: "Cleaning" }, { text: "Windows", note: "Next", waiting: true }],
+        foot: { label: "Cleaning the solar panels", value: "2 of 3" },
+      },
+      {
+        kind: "rows",
+        label: "The clean complete: all three areas done and the drone back in its dock.",
+        title: "Clean complete",
+        sub: "Rental, Sydney",
+        rows: [{ text: "Driveway", note: "Complete" }, { text: "Solar panels", note: "Complete" }, { text: "Windows", note: "Complete" }],
+        foot: { label: "Drone", value: "Back in the dock" },
+      },
+    ] as [HeroCard, HeroCard, HeroCard],
   },
   strip: { label: "Designed for the exterior of a home", items: ["Windows", "Solar panels", "Rendered walls", "Roofing", "Driveways", "Rentals"] },
   // Each row is a chapter band (tint, white, then the app on tint and the figures on white). A row's
@@ -19,7 +52,7 @@ export const homesPage = {
     {
       id: "pod",
       title: "A dock that powers the drone and feeds it water",
-      paragraphs: ["The dock sits beside the house, near the garden tap. It shelters the drone between cleans and runs power and water through the same tether."],
+      paragraphs: [["The dock sits beside the house, near the garden tap. It shelters the drone between cleans and runs power and water through the same ", { text: "tether", href: "/platform#tether" }, "."]],
       checks: ["Waterproof dock", "Power and water through one tether", "Shelter between cleans"],
       image: { id: "m3-pod-master", alt: "The Lienry dock open on a garden patio near the tap, the drone inside", position: "35% 50%" },
       panel: { id: "ground-pod" as const, corner: "end" as const },
@@ -28,7 +61,7 @@ export const homesPage = {
       id: "materials",
       title: "Each surface gets the pressure it needs",
       paragraphs: [
-        "The property is mapped first, so the drone knows every surface it can reach. As it cleans it identifies each material and adjusts its pressure, and you can change it in the app.",
+        ["The property is mapped first, so the drone knows every surface it can reach. As it cleans it identifies each material and adjusts its pressure, and you can ", { text: "change it in the app", href: "#app" }, "."],
       ],
       checks: ["A detailed scan of the property", "Glass, panels, render, roofing and paving", "Pressure you can adjust"],
       image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "50% 28%", positionMd: "50% 10%" },

@@ -1,0 +1,61 @@
+/* The hero window's one Demo data event (LiveEvent.tsx). The server render, a page without JavaScript and
+   reduced motion all show the finished list: the new row in place and no ring. Only a browser that runs
+   scripts with motion allowed holds the row back (its space kept, so nothing moves) until the event. */
+
+.ring {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem 0 0 -0.5rem;
+  border: 1.5px solid var(--color-debris);
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-live-event="idle"] .row {
+    opacity: 0;
+  }
+
+  /* The new row drops 10px into place as it fades in. */
+  [data-live-event="on"] .row {
+    animation: arrive 1200ms var(--ease-settle) both;
+  }
+
+  /* Three soft rings from the flagged cell, one every 4.2s (each grows and fades over 2.6s), then rest.
+     The instrument ease holds each ring at the cell a moment before it opens out; the settle ease would
+     spend it in the first few frames. */
+  [data-live-event="on"] .ring {
+    animation: ring 4200ms var(--ease-instrument) 3 both;
+  }
+
+  /* Hover or focus anywhere in the window holds the rings. */
+  [data-live-event]:hover .ring,
+  [data-live-event]:focus-within .ring {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 1;
+    scale: 1;
+  }
+  62%,
+  100% {
+    opacity: 0;
+    scale: 2.4;
+  }
+}

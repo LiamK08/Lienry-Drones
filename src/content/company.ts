@@ -26,7 +26,7 @@ export const companyPage = {
       { id: "m2-capsule-master", alt: "", position: "0% 50%" },
     ],
   },
-  // The story, as one pale panel: where the company stands, three framed pictures, the plan, and how we work.
+  // The story, as one pale panel: where the company stands, three framed pictures and the plan.
   story: {
     headline: "From the drawing board to a Sydney roof",
     emphasis: "to a Sydney roof",
@@ -37,11 +37,6 @@ export const companyPage = {
       { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "52% 50%" },
       { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall", position: "55% 50%" },
     ],
-    values: {
-      lead: "How we work.",
-      // Cut to what Liam's statement just below does not already say (its closing sentence carries the rest).
-      text: "We design safety in rather than leaving it to supervision.",
-    },
   },
   // The plan, as a ruler of stems (PlanTimeline). It opens on the stage marked "now".
   plan: {
@@ -54,9 +49,14 @@ export const companyPage = {
       { id: "hose-free", title: "Hose-free model", line: "An idea in development for some sites, not part of the pilot.", phase: "exploring", tag: "Exploring" },
     ] satisfies PlanStage[],
   },
-  // The three rules. The page shows them as the story's closing line, but scripts/check-rules.mjs still
-  // reads them: check 11 allows "approvals" inside Honest by default.
+  // The three rules, as tilted cards after Liam's statement (ValuesCards), under the line that used to
+  // close the story panel. Their words stay exactly as they are: scripts/check-rules.mjs reads them, and
+  // check 11 allows "approvals" inside Honest by default. Each glyph is one of the menus' tiles.
   values: {
+    headline: "How we work",
+    // Cut to what Liam's statement just above does not already say (its closing sentence carries the rest).
+    lead: "We design safety in rather than leaving it to supervision.",
+    glyphs: ["check", "shield", "key"] as const,
     items: [
       { title: "Honest by default", body: "No invented customers, results or approvals, and every statistic is cited." },
       { title: "Safe by design", body: "The tether, camera and surface checks are the design, not add-ons." },
@@ -74,10 +74,15 @@ export const companyPage = {
     title: "Founder and CEO",
     image: { id: "h0-hero-still", alt: "", position: "62% 45%" },
   },
-  // The pre-seed round, centred: three facts from the round's own paragraph (what it funds, who we want to
-  // hear from, what we share), then the investor action. No amounts, no backers.
+  // The pre-seed round, as a night panel (RoundPanel): the heading and who replies, three facts from the
+  // round's own paragraph as tiles (what it funds, marked with the plan's own "Now"; who we want to hear
+  // from; what we share), then the media line and the investor action. No amounts, no backers.
   round: {
     headline: "Raising our pre-seed round",
+    emphasis: "our pre-seed round",
+    // The investor tab's own line on /register-interest.
+    line: "Liam, our founder, replies to investor enquiries himself.",
+    tag: "Now",
     // Each fact's glyph is one of the menus' tiles (MenuTile).
     facts: [
       { glyph: "chart", title: "What the round funds", text: "Building the system and running the Sydney pilot." },

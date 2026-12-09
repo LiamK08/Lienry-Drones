@@ -6,7 +6,12 @@
 import type { Action } from "@/lib/types";
 import type { FaqPoint } from "@/components/sections/Faq";
 
-export type FaqId = "surfaces" | "height" | "safety" | "weather" | "water" | "roof" | "approvals" | "app" | "pilot" | "cost" | "score" | "result" | "calc-how" | "calc-data";
+export type FaqId = "surfaces" | "height" | "safety" | "weather" | "water" | "roof" | "approvals" | "app" | "pilot" | "cost" | "score" | "result" | "calc-how" | "calc-data" | EnquiryFaqId | FitCheckFaqId;
+
+// r2-company (9 December 2026): the enquiry page's questions (/register-interest, on its night band).
+type EnquiryFaqId = "enquiry-who" | "enquiry-ready" | "enquiry-booked" | "enquiry-details" | "enquiry-service";
+// r2-fitcheck-page (9 December 2026): where the fit check's questions come from, and changing an answer.
+type FitCheckFaqId = "questions" | "change";
 
 export type FaqEntry = { id: FaqId; q: string; a: string; points?: readonly FaqPoint[]; after?: string; link?: Action };
 
@@ -24,7 +29,12 @@ export const faqItems: readonly FaqEntry[] = [
       { label: "Roofing", text: "metal roofing among them" },
       { label: "Driveways", text: "on the home system, chosen in the app" },
     ],
-    after: "The drone sets its pressure for each material before it washes.",
+    // r2-home-bands (9 December 2026): where an answer rests on a figure, it is quoted exactly from
+    // src/content/stats.ts (unsw-soiling) with its publisher and year, and the answer closes on Lienry's
+    // own page that links the source.
+    after:
+      "The drone sets its pressure for each material before it washes. On solar, dust matters: a 2022 study in Applied Energy (Prasad, Nishant and Kay) found 8–9% energy reduction at most operational Australian solar farms studied, from dust between rain events.",
+    link: { label: "See what dust costs a solar array", href: "/solar#soiling" },
   },
   {
     id: "height",
@@ -100,6 +110,18 @@ export const faqItems: readonly FaqEntry[] = [
     q: "What happens if I ask for my result?",
     a: "Nothing is sent until you ask. Then your answers and your score come to us with your name and email, and we read every one and reply personally with your result and what a pilot would need.",
   },
+  // r2-fitcheck-page: the small print of the retired "Indicative, not a site survey" card lives here now.
+  {
+    id: "questions",
+    q: "Where do the questions come from?",
+    a: "From the Lienry design brief. Each one is a thing the design rests on: the building's height, room for a dock, water and power nearby, what the outside is made of and how you clean it now.",
+    after: "Lienry is at concept stage and site requirements are still being finalised, so treat the result as the start of a conversation.",
+  },
+  {
+    id: "change",
+    q: "Can I change an answer?",
+    a: "Yes. Back returns to the statement before, and once all seven are answered your result lists them, each with its Yes, Partly and No to change in place. The score and the result follow.",
+  },
   {
     id: "calc-how",
     q: "How are the totals worked out?",
@@ -116,6 +138,43 @@ export const faqItems: readonly FaqEntry[] = [
     q: "Does anything I type leave this page?",
     a: "No. The calculator works in your browser, and it does not send or store your figures.",
   },
+  // r2-company (9 December 2026): the enquiry page's questions. Every answer is copy the site already
+  // says: register.ts (who replies), the fit check's first three questions, the booking card's note, the
+  // privacy policy's "How we use it" and the company story's line on where Lienry stands.
+  {
+    id: "enquiry-who",
+    q: "Who replies to my enquiry?",
+    a: "We read every enquiry ourselves, and every enquiry gets a personal reply. Liam, our founder, replies to investor enquiries himself.",
+  },
+  {
+    id: "enquiry-ready",
+    q: "What should I have ready?",
+    a: "If you know them, three things help us say more about your property:",
+    points: [
+      { label: "Height", text: "whether it is under 70 metres tall" },
+      { label: "A spot for the dock", text: "room on the roof or the ground" },
+      { label: "Water and power", text: "whether they are close to that spot" },
+    ],
+    after: "The fit check asks them too, among its seven questions from the design brief.",
+    link: { label: "Check your building", href: "/fit-check" },
+  },
+  {
+    id: "enquiry-booked",
+    q: "Is the call booked when I pick a time?",
+    a: "No. The day and time travel with your enquiry, and nothing is booked until we confirm it by email. The times are Sydney time.",
+  },
+  {
+    id: "enquiry-details",
+    q: "What happens to my details?",
+    a: "We use your details to reply to your enquiry, to keep you informed about the pilot program and the product, and to understand which kinds of properties people are asking about. We do not sell your details and we do not share them with advertisers.",
+    link: { label: "Privacy policy", href: "/privacy" },
+  },
+  {
+    id: "enquiry-service",
+    q: "Is Lienry in service yet?",
+    a: "No. Everything on this site describes the design, and none of it is in service yet. We are raising a pre-seed round to build the system and run a pilot with a small number of commercial buildings under 70 metres in Sydney.",
+    link: { label: "About the company", href: "/company" },
+  },
 ];
 
 /** The questions each page shows, in display order. */
@@ -125,9 +184,11 @@ export const faqSets = {
   commercial: ["roof", "safety", "weather", "water", "approvals", "pilot", "cost"],
   homes: ["app", "safety", "weather", "water", "approvals", "cost"],
   solar: ["surfaces", "weather", "water", "approvals"],
-  fitCheck: ["score", "result", "height", "roof", "surfaces", "pilot"],
+  fitCheck: ["score", "questions", "change", "result", "height", "roof", "surfaces", "pilot"],
   calculator: ["calc-how", "calc-data", "cost", "pilot"],
-} as const satisfies Record<"home" | "platform" | "commercial" | "homes" | "solar" | "fitCheck" | "calculator", readonly FaqId[]>;
+  // r2-company: /register-interest.
+  enquiry: ["enquiry-who", "enquiry-ready", "enquiry-booked", "enquiry-details", "enquiry-service"],
+} as const satisfies Record<"home" | "platform" | "commercial" | "homes" | "solar" | "fitCheck" | "calculator" | "enquiry", readonly FaqId[]>;
 
 /**
  * A page's questions from the bank, in its set's order. Given the page's own path (`here`), an answer

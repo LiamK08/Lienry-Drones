@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Action, ImageRef } from "@/lib/types";
+import { RichCopy, copyText, type CopyParagraph } from "@/components/blocks/RichCopy";
 import { RowPanel, type RowPanelId } from "@/components/blocks/RowPanel";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +16,8 @@ export type FeatureRowItem = {
   /** The trailing phrase of `title`, set in the accent italic. Solutions variant only, where the title
    *  labels its own band (check 9); the default rows share one band and ignore it. */
   emphasis?: string;
-  paragraphs: readonly string[];
+  /** Plain strings, or text with inline `.link-copy` links (RichCopy). */
+  paragraphs: readonly CopyParagraph[];
   checks?: readonly string[];
   /** A white card under the text: a title and a short list. */
   callout?: { title: string; items: readonly string[] };
@@ -188,8 +190,8 @@ export function FeatureRows({
           </h2>
           <div className="mt-5 space-y-4">
             {r.paragraphs.map((p) => (
-              <p key={p} className="text-body leading-[1.6] text-ink-hover">
-                {p}
+              <p key={copyText(p)} className="text-body leading-[1.6] text-ink-hover">
+                <RichCopy value={p} />
               </p>
             ))}
           </div>

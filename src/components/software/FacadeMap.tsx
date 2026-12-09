@@ -68,6 +68,9 @@ export const FACADE_ROWS: Map<string, FacadeRow> = (() => {
 /** The row (one block's floor) a cell belongs to. */
 export const facadeRowOf = (i: number) => FACADE_ROWS.get(ROW_OF[i])!;
 
+/** A cell's box in the map's own units (its viewBox): for a mark laid over the map (the hero's live event). */
+export const facadeCellBox = (i: number) => ({ x: PLACES[i].x, y: PLACES[i].y, width: CW - INSET, height: CH - INSET });
+
 /** The cell under a point of the map, in the map's own units, or -1 in a gap or outside it. */
 export function facadeCellAt(x: number, y: number): number {
   if (y < 0 || y >= HEIGHT || x < 0 || x >= WIDTH) return -1;

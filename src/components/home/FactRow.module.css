@@ -1,0 +1,52 @@
+/* The slow row. Two copies of the cards drift left as one track, the second aria-hidden and inert; at
+   -50% the first copy has moved exactly its own width, so the loop is seamless. --dur is set from the
+   measured width (about 40px a second). It plays only while the row is on screen and the tab visible
+   ([data-running]), stops while focus is inside it, and FactRow eases its rate to about 0.35 under the
+   pointer. */
+.viewport {
+  mask-image: linear-gradient(to right, transparent, black 2.5rem, black calc(100% - 2.5rem), transparent);
+}
+@media (min-width: 48rem) {
+  .viewport {
+    mask-image: linear-gradient(to right, transparent, black 6rem, black calc(100% - 6rem), transparent);
+  }
+}
+.track {
+  animation: drift var(--dur, 60s) linear infinite;
+  animation-play-state: paused;
+}
+.track[data-running] {
+  animation-play-state: running;
+}
+.viewport:focus-within .track {
+  animation-play-state: paused;
+}
+@keyframes drift {
+  to {
+    translate: -50% 0;
+  }
+}
+
+/* Reduced motion: no drift and no copy. The cards stand as a wrapping list, centred on the rail. */
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    mask-image: none;
+    margin-inline: 0;
+  }
+  .track {
+    animation: none;
+    width: auto;
+    max-width: var(--container-grid);
+    margin-inline: auto;
+  }
+  .set {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1.5rem;
+    padding-right: 0;
+  }
+  .copy {
+    display: none;
+  }
+}

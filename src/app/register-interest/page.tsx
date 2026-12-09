@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { faqFor } from "@/content/faq";
 import { registerPage } from "@/content/register";
 import { pageMetadata } from "@/lib/site";
+import { AccentPanel } from "@/components/blocks/AccentPanel";
+import { FaqRows } from "@/components/blocks/FaqRows";
 import { holdLines } from "@/components/blocks/holdLines";
-import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { EnquiryModes } from "@/components/forms/EnquiryModes";
 import { EnquiryTypeProvider, EnquiryTypeTabs } from "@/components/forms/EnquiryTypeTabs";
+import { ExpectCards } from "@/components/forms/ExpectCards";
 import { Band, Container } from "@/components/ui/Band";
 import { keepWhole } from "@/components/ui/keepWhole";
 import { Headline } from "@/components/ui/SectionHead";
@@ -24,62 +28,73 @@ function Tick() {
 }
 
 /**
- * /register-interest: one band on the page's rail. From 1024 the left six columns hold the h1 with its
- * accent italic, the lead and three ticks, then the enquirer card (tabs of the four enquirer types,
- * each with Lienry's own line and a link, tied to the form's "I am a" radios, then what happens next),
- * at its own height; the form takes columns 8-12 in its card beside them. Below 1024 the form follows
- * the ticks, and the enquirer card comes after it. One soft sky glow sits behind the middle of the band.
+ * /register-interest: the form band on the page's rail. From 1024 the left six columns hold the h1 with
+ * its accent italic, the lead and three ticks, then the enquirer card (tabs of the four enquirer types,
+ * each with Lienry's own line and a link, tied to the form's "I am a" radios), at its own height; the
+ * form card takes columns 8-12 beside them, opening on its switch between "Write to us" and "Book a call"
+ * (EnquiryModes; ?mode=call or #book opens the call). Below 1024 the form card follows the ticks, and the
+ * enquirer card comes after it. One soft sky glow sits behind the middle of the band.
+ *
+ * Then what to expect, three cards on paper (ExpectCards, ending on what happens next); the enquiry
+ * questions on a night band (the heading in columns 1-4, its payoff in the night's pale glass blue, the
+ * rows in 6-12); and the accent close, back up to the call or on to the fit check.
  */
 export default function RegisterInterestPage() {
   const r = registerPage;
   const hold = holdLines(1);
   return (
-    <Band id="register" tone="plaster" pad="hero" labelledBy="register-heading" className="overflow-hidden">
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[18rem] size-[28rem] -translate-x-1/2 rounded-pill bg-accent-on-dark/20 blur-3xl" />
-      <Container className="relative">
-        <EnquiryTypeProvider>
-          {/* grid-cols-1 (a minmax(0, 1fr) track) keeps the phone column to the page: the tab row inside the
+    <>
+      <Band id="register" tone="plaster" pad="hero" labelledBy="register-heading" className="overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[18rem] size-[28rem] -translate-x-1/2 rounded-pill bg-accent-on-dark/20 blur-3xl" />
+        <Container className="relative">
+          <EnquiryTypeProvider>
+            {/* grid-cols-1 (a minmax(0, 1fr) track) keeps the phone column to the page: the tab row inside the
               enquirer card is one line that scrolls, and would otherwise widen an auto track to its own width. */}
-          <div className="grid grid-cols-1 gap-10 lg:grid-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-10">
-            <div className="min-w-0 lg:col-span-6">
-              <h1 id="register-heading" className={`em-accent text-h1 ${hold.className}`} style={hold.style}>
-                <Headline text={r.headline} emphasis={r.emphasis} />
-              </h1>
-              {/* keepWhole keeps "pre-launch" whole by markup (a nowrap span), so copied text stays as written. */}
-              <p className="mt-4 max-w-[36rem] text-pretty text-lead leading-[1.55] text-fg-muted">{keepWhole(r.lead)}</p>
-              <ul className="mt-8 space-y-3">
-                {r.checks.map((c) => (
-                  <li key={c} className="flex items-start gap-2 text-body leading-[1.5] text-fg">
-                    <Tick />
-                    {c}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="min-w-0 rounded-card border border-line bg-white p-5 md:p-8 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-              <Suspense fallback={<div className="h-96" aria-hidden="true" />}>
-                <EnquiryForm />
-              </Suspense>
-            </div>
-            <div className="min-w-0 rounded-card border border-line bg-white p-5 md:p-8 lg:col-span-6 lg:row-start-2">
-              <EnquiryTypeTabs />
-              <div className="mt-8 border-t border-line pt-6">
-                <p className="text-small font-medium text-fg">{r.next.title}</p>
-                <ol className="mt-4 space-y-3">
-                  {r.next.steps.map((s) => (
-                    <li key={s.n} className="flex items-start gap-3 text-small leading-[1.5] text-fg">
-                      <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-pill bg-tint text-caption font-medium text-accent">
-                        {s.n}
-                      </span>
-                      <span className="pt-0.5">{s.text}</span>
+            <div className="grid grid-cols-1 gap-10 lg:grid-12 lg:grid-rows-[auto_1fr] lg:items-start lg:gap-y-10">
+              <div className="min-w-0 lg:col-span-6">
+                <h1 id="register-heading" className={`em-accent text-h1 ${hold.className}`} style={hold.style}>
+                  <Headline text={r.headline} emphasis={r.emphasis} />
+                </h1>
+                {/* keepWhole keeps "pre-launch" whole by markup (a nowrap span), so copied text stays as written. */}
+                <p className="mt-4 max-w-[36rem] text-pretty text-lead leading-[1.55] text-fg-muted">{keepWhole(r.lead)}</p>
+                <ul className="mt-8 space-y-3">
+                  {r.checks.map((c) => (
+                    <li key={c} className="flex items-start gap-2 text-body leading-[1.5] text-fg">
+                      <Tick />
+                      {c}
                     </li>
                   ))}
-                </ol>
+                </ul>
+              </div>
+              {/* #book: the close's way back up, which opens the card on the call. */}
+              <div id="book" className="min-w-0 scroll-mt-20 rounded-card border border-line bg-white p-5 md:p-8 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+                <Suspense fallback={<div className="h-96" aria-hidden="true" />}>
+                  <EnquiryModes />
+                </Suspense>
+              </div>
+              <div className="min-w-0 rounded-card border border-line bg-white p-5 md:p-8 lg:col-span-6 lg:row-start-2">
+                <EnquiryTypeTabs />
               </div>
             </div>
+          </EnquiryTypeProvider>
+        </Container>
+      </Band>
+      <ExpectCards id="expect" headline={r.expect.headline} building={r.expect.building} system={r.expect.system} next={r.next} />
+      <Band id="questions" tone="night" labelledBy="questions-heading">
+        <Container>
+          <div className="grid gap-10 lg:grid-12 lg:gap-y-0">
+            <h2 id="questions-heading" className="em-accent text-h2s text-balance text-white lg:col-span-4">
+              <Headline text={r.faq.headline} emphasis={r.faq.emphasis} />
+            </h2>
+            {/* FaqRows draws its rows for light grounds; on the night its questions, chevrons and labels
+              turn white and its hairlines the night's rule. */}
+            <div className="lg:col-span-7 lg:col-start-6 [&_details]:border-white/15 [&_strong]:text-white [&_summary_span]:text-white [&_summary_svg]:text-white">
+              <FaqRows id="questions" items={faqFor("enquiry", "/register-interest")} />
+            </div>
           </div>
-        </EnquiryTypeProvider>
-      </Container>
-    </Band>
+        </Container>
+      </Band>
+      <AccentPanel id="closing" headline={r.close.headline} action={r.close.action} secondary={r.close.secondary} />
+    </>
   );
 }

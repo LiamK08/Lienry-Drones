@@ -30,6 +30,12 @@ export const pageTitles = {
   "/privacy": "Privacy policy",
   "/fit-check": "Is your building a fit?",
   "/calculator": "What outsourced cleaning costs",
+  // Notes (src/content/notes.ts): the index, then each note, with its h1 as its tab title.
+  "/notes": "Notes on drones, dust and upkeep",
+  "/notes/what-dust-costs-solar": "What does dust cost a solar farm?",
+  "/notes/rooftop-solar-and-rented-homes": "Rooftop solar and rented homes: what the two figures say",
+  "/notes/cleaning-costs-over-ten-years": "What does exterior cleaning add up to over ten years?",
+  "/notes/how-a-lienry-clean-runs": "How is a Lienry clean meant to run?",
 } as const;
 
 export type Route = keyof typeof pageTitles;
@@ -189,6 +195,8 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
           { href: "/platform#faq", label: "Questions", note: "Straight answers, including what is undecided.", icon: "question" },
           { href: "/#how", label: "How a clean works", note: "Scan, plan, clean, check and report.", icon: "repeat" },
           { href: "/#safety", label: "Safety by design", note: "The tether, camera, checks and dock.", icon: "shield" },
+          // Notes: the short explainers (src/content/notes.ts).
+          { href: "/notes", label: "Notes", note: "Short explainers, each figure cited.", icon: "layers" },
         ],
       },
     ],
@@ -243,6 +251,7 @@ export const footer = {
       links: [
         { href: "/fit-check", label: "Fit check" },
         { href: "/calculator", label: "Cost calculator" },
+        { href: "/notes", label: "Notes" },
         { href: "/register-interest?type=commercial", label: "Book a pilot conversation" },
         { href: "/register-interest?type=landlord", label: "I own rentals" },
       ],

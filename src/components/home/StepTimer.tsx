@@ -7,8 +7,10 @@ import { Picture } from "@/components/ui/Picture";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { StagePanel, type StagePanelId } from "@/components/home/DemoPanels";
+import { usePageVisible } from "@/components/home/useScenes";
 
-const STEP_MS = 6000;
+// An even 9s a step, so each panel's two scenes fit (DemoPanels' STAGE_STORY).
+const STEP_MS = 9000;
 /** How long "Clean complete" shows before the stage moves on, once the visitor has washed the map. */
 const DONE_MS = 2000;
 
@@ -18,7 +20,7 @@ const DONE_MS = 2000;
  * order follows what is seen: the stage, then the tabs). Each tab shows its 3px rule, then its number as
  * a 12px caption and its name, ink when chosen; the rule fills while its step is shown, and each finished
  * step's rule stays full until the clean starts again, so the row reads as one progress bar; a white tile
- * glides on the paper to the chosen tab. After six seconds the next
+ * glides on the paper to the chosen tab. After nine seconds the next
  * step takes over, looping, while the band is on screen. Picking a tab shows it and restarts the timer
  * from there. The timer holds while the pointer is on the stage or the keyboard is in the steps (WCAG
  * 2.2.2), and under reduced motion nothing advances on its own. Once the visitor washes the map on step
@@ -26,8 +28,9 @@ const DONE_MS = 2000;
  *
  * The stage: the step's picture with its title and line on a scrim at its foot, and beside it (from 1024,
  * on the night the picture fades into; below the picture on smaller screens) the step's coded panel
- * playing in demo data: one demo building followed through the five steps on the software's facade map.
- * On step 03 the visitor can wash the map themselves; when they finish, the stage moves on to the check.
+ * playing in demo data: one demo building followed through the five steps on the software's facade map,
+ * each step a short story in two scenes (a Next step bar pressed by a coded pointer, then what it did)
+ * that holds with the timer. On step 03 the visitor can wash the map themselves; when they finish, the stage moves on to the check.
  */
 export function StepTimer() {
   const [active, setActive] = useState(0);
@@ -53,7 +56,9 @@ export function StepTimer() {
   const running = inView && !reduce;
   const [pointerIn, setPointerIn] = useState(false);
   const [keyboardIn, setKeyboardIn] = useState(false);
-  const ticking = running && !pointerIn && !keyboardIn && !washing;
+  // A hidden tab holds the step too, as it holds the panel's story.
+  const visible = usePageVisible();
+  const ticking = running && visible && !pointerIn && !keyboardIn && !washing;
 
   // The step's time left: a hold pauses it and the step carries on from there; leaving the screen,
   // or a new step, starts it whole. (This reset runs before the timer below in the same commit.)
@@ -138,7 +143,7 @@ export function StepTimer() {
                   };
                   return (
                     <div key={s.id} aria-hidden={!on} inert={!on} className={`flex w-full max-w-[21.25rem] justify-center transition-opacity duration-500 ease-instrument [grid-area:1/1] motion-reduce:transition-none md:max-w-[26rem] lg:max-w-[21.25rem] xl:max-w-[26rem] ${on ? "opacity-100" : "opacity-0"}`}>
-                      <StagePanel id={s.id as StagePanelId} active={on && inView} map={on || i === previous} onWash={s.id === "clean" ? onWash : undefined} />
+                      <StagePanel id={s.id as StagePanelId} active={on && inView} held={pointerIn || keyboardIn} epoch={cycle} map={on || i === previous} onWash={s.id === "clean" ? onWash : undefined} />
                     </div>
                   );
                 })}
@@ -179,7 +184,7 @@ export function StepTimer() {
                       <span aria-hidden="true" className="relative block h-[3px] overflow-hidden rounded-pill bg-hairline">
                         <span
                           key={i < active ? `${s.id}-done` : `${s.id}-${on ? cycle : "off"}-${on ? active : ""}`}
-                          className={`absolute inset-y-0 left-0 rounded-pill bg-accent ${i < active || (on && reduce) ? "w-full" : on && inView ? "animate-[fill_6s_linear_forwards]" : "w-0"}`}
+                          className={`absolute inset-y-0 left-0 rounded-pill bg-accent ${i < active || (on && reduce) ? "w-full" : on && inView ? "animate-[fill_9s_linear_forwards]" : "w-0"}`}
                           style={on && !reduce ? { animationPlayState: ticking ? "running" : "paused" } : undefined}
                         />
                       </span>

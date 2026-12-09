@@ -1,0 +1,38 @@
+/* The values as tilted cards (company-values-cards). From 768 the three overlap by 2.5rem, leaning -4, 3
+   and -2 degrees (--tilt, inline) and stacked left to right (--z). With motion allowed and a pointer
+   that hovers, the card under it straightens, grows to 1.03, rises 12px and comes to the front over
+   300ms while the others stay put; its stacking drops back only once it has settled. The cards are not
+   links, so they take no focus. Under reduced motion nothing moves; below 768 they are a plain column. */
+.card {
+  position: relative;
+}
+
+@media (min-width: 48rem) {
+  .card {
+    rotate: var(--tilt);
+    z-index: var(--z);
+    transition:
+      rotate 300ms var(--ease-settle),
+      translate 300ms var(--ease-settle),
+      scale 300ms var(--ease-settle),
+      z-index 0s linear 300ms;
+  }
+  .card + .card {
+    margin-left: -2.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .card:hover {
+      rotate: 0deg;
+      scale: 1.03;
+      translate: 0 -0.75rem;
+      z-index: 20;
+      transition-delay: 0s;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

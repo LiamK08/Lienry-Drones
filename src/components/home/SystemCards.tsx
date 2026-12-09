@@ -22,12 +22,22 @@ const TRACK = "(min-width: 48rem) and (max-width: 74.99rem)";
  * the rail, read by tone on the tint (no edge). Each holds one icon (the setting's, in a disc) beside its
  * name, a meta line, the statement in the serif (Lienry's design intent, never a customer's words), the
  * part that does the work, then, ruled off, three figures in light Inter with short labels, a
- * full-width outline pill whose link covers the whole card and, at the foot, the figures' note. Commercial and home figures are design intent
+ * full-width pill with the arrow badge whose link covers the whole card and, at the foot, the figures' note. Commercial and home figures are design intent
  * (commercial.ts designFacts, so check 11 can read them); solar's are cited, each with its source link
  * under it, beside the cited note. From 1200 the three cards share one subgrid of rows, so their
  * statements, parts, figure rows and links line up without reserved heights; any slack falls at the
  * foot, under the shorter notes. From 768 to 1199 they are a two-up track, the parts pushed to the foot.
+ * From 1200 the cards also lean, as the reference's do at about half its angles (these cards are taller
+ * and carry small source links): -1.5deg, +2deg and -1.5deg, the middle one 32px lower. Under the pointer
+ * or keyboard focus a card settles straight and grows to 1.02 (450ms in, 300ms back) while its pill
+ * floods. The lean is static, so under reduced motion the cards simply stand leaning and switch at once.
  */
+// Each card's lean from 1200, by its place in the row.
+const LEAN = ["min-[75rem]:-rotate-[1.5deg]", "min-[75rem]:rotate-2 min-[75rem]:translate-y-8", "min-[75rem]:-rotate-[1.5deg]"];
+// Straight and slightly larger under the pointer or keyboard focus (focus-visible inside, so a click
+// that focuses the link does not hold it), in on the settle curve, back on the instrument curve.
+const SETTLE =
+  "min-[75rem]:transition-[rotate,scale] min-[75rem]:duration-300 min-[75rem]:ease-instrument min-[75rem]:hover:rotate-0 min-[75rem]:hover:scale-[1.02] min-[75rem]:hover:duration-[450ms] min-[75rem]:hover:ease-settle min-[75rem]:has-[:focus-visible]:rotate-0 min-[75rem]:has-[:focus-visible]:scale-[1.02] min-[75rem]:has-[:focus-visible]:duration-[450ms] min-[75rem]:has-[:focus-visible]:ease-settle";
 export function SystemCards() {
   const trackRef = useRef<HTMLUListElement>(null);
   const track = useMediaQuery(TRACK);
@@ -48,7 +58,9 @@ export function SystemCards() {
             </Button>
           }
         />
-        {/* The track's own negative margins (room for focus rings) sit inside this gap, never across it. */}
+        {/* The track's own negative margins (room for focus rings) sit inside this gap, never across it.
+            From 1200 the row is inset 12px a side, so a leaning card's corners stay on the rail, and
+            keeps 32px under it for the lowered middle card. */}
         <div className="mt-(--head-gap)">
           <ul
             ref={trackRef}
@@ -58,9 +70,9 @@ export function SystemCards() {
             onKeyDown={(e) => {
               if (track) pagerKeys(e, index, positions, go);
             }}
-            className="no-scrollbar grid gap-4 md:-mx-2 md:-my-2 md:flex md:snap-x md:snap-mandatory md:scroll-px-2 md:overflow-x-auto md:px-2 md:py-2 min-[75rem]:m-0 min-[75rem]:grid min-[75rem]:grid-cols-3 min-[75rem]:gap-x-6 min-[75rem]:gap-y-0 min-[75rem]:overflow-visible min-[75rem]:p-0"
+            className="no-scrollbar grid gap-4 md:-mx-2 md:-my-2 md:flex md:snap-x md:snap-mandatory md:scroll-px-2 md:overflow-x-auto md:px-2 md:py-2 min-[75rem]:m-0 min-[75rem]:grid min-[75rem]:grid-cols-3 min-[75rem]:gap-x-6 min-[75rem]:gap-y-0 min-[75rem]:overflow-visible min-[75rem]:px-3 min-[75rem]:pt-0 min-[75rem]:pb-8"
           >
-            {systems.cards.map((c) => {
+            {systems.cards.map((c, i) => {
               const cited = "cited" in c && c.cited ? c.cited.map((x) => ({ ...stats.find((s) => s.id === x.id)!, short: x.label, sourceShort: x.source })) : null;
               const figures = cited
                 ? cited.map((s) => ({ value: s.value, unit: "", label: s.short, source: { href: s.sourceUrl, title: s.source, label: s.sourceShort } }))
@@ -70,7 +82,7 @@ export function SystemCards() {
               return (
                 <li
                   key={c.id}
-                  className="group relative flex flex-col rounded-card bg-white p-6 md:w-[calc((100%-1rem)/2)] md:shrink-0 md:snap-start md:p-8 min-[75rem]:row-span-6 min-[75rem]:grid min-[75rem]:w-auto min-[75rem]:grid-rows-subgrid min-[75rem]:gap-0"
+                  className={`group group/card relative flex flex-col rounded-card bg-white p-6 md:w-[calc((100%-1rem)/2)] md:shrink-0 md:snap-start md:p-8 min-[75rem]:row-span-6 min-[75rem]:grid min-[75rem]:w-auto min-[75rem]:grid-rows-subgrid min-[75rem]:gap-0 ${LEAN[i] ?? ""} ${SETTLE}`}
                 >
                   <div>
                     <div className="flex items-center gap-3">
@@ -108,15 +120,15 @@ export function SystemCards() {
                     ))}
                   </dl>
                   <div className="mt-6">
-                    {/* The card's one link, as a full-width outline pill: its ::after covers the card (the
-                        card is not a nested link) and carries the focus ring; the pill's edge turns ink as
-                        the card is hovered. */}
+                    {/* The card's one link, as a full-width pill with the arrow badge: its ::after covers
+                        the card (the card is not a nested link) and carries the focus ring; the pill
+                        floods as the card is hovered or the link takes keyboard focus. */}
                     <Link
                       href={c.link.href}
                       data-card-link=""
-                      className="block after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-focus"
+                      className="group/card block after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-focus"
                     >
-                      <ButtonFace className="w-full group-hover:border-ink">{c.link.label}</ButtonFace>
+                      <ButtonFace arrow className="w-full">{c.link.label}</ButtonFace>
                     </Link>
                   </div>
                   <p className="mt-3 text-caption leading-[1.5] text-muted">{c.note}</p>

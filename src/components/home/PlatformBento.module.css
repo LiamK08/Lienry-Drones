@@ -1,0 +1,175 @@
+/* The bento's panels. Linked like LinkCard: a card rises 3px on hover and keyboard focus (300ms), with a
+   soft slate shadow on the light grounds or a step lighter ground on night, and its arrow nudges 2px. */
+.card {
+  transition: translate 300ms var(--ease-settle), box-shadow 300ms var(--ease-settle), background-color 300ms var(--ease-settle);
+}
+.arrow {
+  transition: translate 300ms var(--ease-settle);
+}
+@media (hover: hover) {
+  .card:hover {
+    translate: 0 -3px;
+  }
+  .card:hover:not([data-ground="night"]) {
+    box-shadow: 0 12px 28px rgb(17 26 34 / 0.12);
+  }
+  .card[data-ground="night"]:hover {
+    background-color: var(--color-ink-raised);
+  }
+  .card:hover .arrow {
+    translate: 2px 0;
+  }
+}
+.card:has(a:focus-visible) {
+  translate: 0 -3px;
+}
+.card:has(a:focus-visible):not([data-ground="night"]) {
+  box-shadow: 0 12px 28px rgb(17 26 34 / 0.12);
+}
+.card[data-ground="night"]:has(a:focus-visible) {
+  background-color: var(--color-ink-raised);
+}
+.card:has(a:focus-visible) .arrow {
+  translate: 2px 0;
+}
+
+/* The screen assembles once as its card comes into view (data-phase from the reveal gate): the white
+   screen fades in and rises 24px, its bars grow, its chips and marks pop, the route draws down and the
+   rings turn into place. A panel on screen at load, or under reduced motion, stands finished ("shown").
+   --d staggers the cards of a row by 140ms; --i staggers the parts within a screen. */
+.card[data-phase="hidden"] .screen {
+  opacity: 0;
+  translate: 0 24px;
+}
+.card[data-phase="hidden"] .grow {
+  scale: 0 1;
+}
+.card[data-phase="hidden"] .pop {
+  opacity: 0;
+  scale: 0.6;
+}
+.card[data-phase="hidden"] .draw {
+  scale: 1 0;
+}
+.card[data-phase="hidden"] .fill {
+  background-color: var(--color-white);
+}
+.card[data-phase="hidden"] .ringIn {
+  rotate: 40deg;
+}
+.card[data-phase="hidden"] .ringOut {
+  rotate: -30deg;
+}
+
+.card[data-phase="visible"] .screen {
+  animation: rise 600ms var(--ease-settle) calc(var(--d, 0ms) + 170ms) both;
+}
+.card[data-phase="visible"] .grow {
+  transform-origin: left;
+  animation: grow 700ms var(--ease-settle) calc(var(--d, 0ms) + 500ms + var(--i, 0) * 120ms) both;
+}
+.card[data-phase="visible"] .pop {
+  animation: pop 300ms var(--ease-settle) calc(var(--d, 0ms) + 1000ms + var(--i, 0) * 90ms) both;
+}
+.card[data-phase="visible"] .draw {
+  transform-origin: top;
+  animation: draw 900ms var(--ease-settle) calc(var(--d, 0ms) + 450ms) both;
+}
+.card[data-phase="visible"] .fill {
+  animation: fill 400ms var(--ease-instrument) calc(var(--d, 0ms) + 1300ms) both;
+}
+.card[data-phase="visible"] .ringIn {
+  animation: ringIn 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
+}
+.card[data-phase="visible"] .ringOut {
+  animation: ringOut 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
+}
+/* A ring's glyphs turn back as their ring turns, so they stay upright. */
+.card[data-phase="hidden"] .ringIn .upright {
+  rotate: -40deg;
+}
+.card[data-phase="hidden"] .ringOut .upright {
+  rotate: 30deg;
+}
+.card[data-phase="visible"] .ringIn .upright {
+  animation: uprightIn 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
+}
+.card[data-phase="visible"] .ringOut .upright {
+  animation: uprightOut 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes draw {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes fill {
+  from {
+    background-color: var(--color-white);
+  }
+}
+@keyframes ringIn {
+  from {
+    rotate: 40deg;
+  }
+}
+@keyframes ringOut {
+  from {
+    rotate: -30deg;
+  }
+}
+@keyframes uprightIn {
+  from {
+    rotate: -40deg;
+  }
+}
+@keyframes uprightOut {
+  from {
+    rotate: 30deg;
+  }
+}
+
+/* Reduced motion: every screen stands finished and nothing moves on hover. */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card:hover,
+  .card:has(a:focus-visible) {
+    translate: none;
+    transition: none;
+  }
+  .card:hover .arrow,
+  .card:has(a:focus-visible) .arrow {
+    translate: none;
+  }
+  .card .screen,
+  .card .grow,
+  .card .pop,
+  .card .draw,
+  .card .fill,
+  .card .ringIn,
+  .card .ringOut,
+  .card .upright {
+    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+  }
+}

@@ -189,6 +189,49 @@ export const how = {
 };
 
 /**
+ * The bento between the reasons and the steps: five linked panels on night, tint and white grounds.
+ * Each has a title, one line of design intent the site already states, and a small coded screen drawn
+ * from the software's demo model (src/content/software.ts) in a view neither the reasons nor the steps
+ * show. Every screen carries the Demo data tag and the band closes on the illustrative note.
+ */
+export const bento = {
+  headline: "One system, from the dock to the desk",
+  intro: "The drone, its dock, the tether and the software are designed to work as one. Each panel opens the part it shows.",
+  note: "The panels are illustrative interfaces with demo data.",
+  cards: [
+    { id: "route", ground: "night", icon: "layers", title: "A plan for every zone", line: "Surface, pressure and route for each part of the building.", href: "/platform#software" },
+    { id: "supply", ground: "tint", icon: "tether", title: "One tether, water and power", line: "Fed from the dock for the whole clean, so nothing is carried and nothing runs out.", href: "/platform#tether" },
+    { id: "between", ground: "white", icon: "dock", title: "Home between cleans", line: "A weatherproof dock on the roof shelters the drone.", href: "/commercial" },
+    { id: "rows", ground: "night", icon: "sun", title: "Rows on your interval", line: "Panels washed at the pressure set for solar glass.", href: "/solar" },
+    { id: "tap", ground: "tint", icon: "home", title: "Fed from the garden tap", line: "Beside a house, power and water run on one tether.", href: "/homes-and-rentals" },
+  ],
+} as const;
+
+/**
+ * The slow row between the steps and the settings, in place of the reference's row of quotes (Lienry
+ * has none): three looks in turn. A night card states a design fact the site already makes, marked
+ * Design intent; a mist card sets one figure from src/content/stats.ts, quoted exactly, with its label,
+ * an Industry figure line and its linked source; a picture card sets a design fact over a render of the
+ * H1 the home page shows nowhere else (check 14), under a night scrim. Each opens the page that explains
+ * it. The cited note (StatBand's CITED_NOTE) sits under the row: check 11 looks for it in the band.
+ */
+export const factRow = {
+  label: "Design facts and industry figures",
+  intent: "Design intent",
+  industry: "Industry figure",
+  pause: "Pause the moving row",
+  play: "Play the moving row",
+  cards: [
+    { id: "height", look: "night", text: "The drone works on a tether from its dock, so nobody goes up on a rope or a lift.", link: { label: "Read about the tether", href: "/platform#tether" } },
+    { id: "abs-renting", look: "figure", stat: "abs-renting", link: { label: "See the home system", href: "/homes-and-rentals" } },
+    { id: "rescan", look: "picture", text: "On commercial buildings it re-scans every two days and cleans when the scan says so.", image: { id: "h0-hero-still", alt: "", position: "62% 45%" }, link: { label: "See the commercial system", href: "/commercial" } },
+    { id: "record", look: "night", text: "The desktop software shows what was cleaned, when, and what is due next.", link: { label: "See the software", href: "/platform#software" } },
+    { id: "joule-soiling", look: "figure", stat: "joule-soiling", link: { label: "See what dust costs", href: "/solar#soiling" } },
+    { id: "pressure", look: "picture", text: "Glass, panels, render, roofing and paving each get the pressure they need.", image: { id: "y3-story-driveway", alt: "", position: "50% 50%" }, link: { label: "See the drone", href: "/platform#drone" } },
+  ],
+} as const;
+
+/**
  * Three settings, as even white cards in the shape of a story card: the setting's icon and name, a
  * meta line, a statement in the serif (Lienry's own design intent from the brief, never a customer's
  * words), the part that does the work, three figures ruled off at the foot, one note and a link.

@@ -10,32 +10,81 @@ export const fitCheckPage = {
      *  how long they take, and that nothing leaves the page unless asked. */
     lead: "Seven questions from the design brief, for one building. It takes a minute, and nothing is sent unless you ask.",
   },
-  /** What the check covers and what it is not: three cards under the check, each over a small coded
-   *  picture drawn from the check's own parts (the example result is tagged as one). */
-  about: {
-    headline: "What the fit check tells you",
-    emphasis: "tells you",
+  /** The way back up to the check from each section under it: the check's anchor and the link's label. */
+  back: { to: "check", label: "Start the check" },
+  /** Under the check, three sections (r2, 9 December 2026: refresh replaced its three why-cards). First what
+   *  the result gives you: five numbered rows, one per part of the result sheet, beside two tilted copies
+   *  of an example sheet (tagged as one). It promises no emailed report: a person replies. */
+  gives: {
+    headline: "What the result gives you",
+    emphasis: "gives you",
+    lead: "It is worked out on the page from your seven answers, and nothing is sent unless you ask.",
+    rows: [
+      { id: "score", title: "A score out of 100", body: "Your answers, weighted as the design brief is: a Yes counts in full and a Partly counts half." },
+      { id: "zone", title: "Where your building lands", body: "One of three results: Worth a conversation, A likely fit or A strong fit." },
+      { id: "answers", title: "Your seven answers", body: "Each statement with its Yes, Partly or No, and each one can be changed in place." },
+      { id: "points", title: "The points to talk through", body: "Every No and every Partly comes back as a point worth a conversation, the building's first." },
+      { id: "next", title: "A next step", body: "Book a pilot conversation, or send us your result. We read every one and reply personally." },
+    ],
+    // A made-up set of answers, scored by the check's own sums (74, "A likely fit", two points).
+    example: { tag: "Example", answers: { height: "yes", dock: "partly", supply: "yes", surfaces: "yes", regular: "no", "height-work": "yes", remote: "yes" } },
+  },
+  /** What each question checks: the seven statements one by one, each with what a Yes means and a tag
+   *  for the design need it tests (the building's three) or the point it raises when it is not a Yes. */
+  checks: {
+    headline: "What each question checks",
+    body: "Each question is one of the seven things the Lienry design brief rests on. The first three are what the building needs, so they count most. The other four are about how you clean it now.",
+    links: [
+      { label: "See the roof and home systems", href: "/platform#systems" },
+      { label: "Read how the roof system works", href: "/commercial" },
+      { label: "See how nobody works at height", href: "/commercial#safety" },
+    ],
+    need: "Design need",
+    otherwise: "Otherwise",
+    /** "{n}": the question's weight, from the check's own sums. */
+    weight: "Counts {n} of 100",
+    /** One per question id, in the check's order. `need` is set for the building's three. */
+    rows: [
+      { id: "height", title: "Height", yes: "Yes if the building is under 70 metres tall.", need: "Under 70 metres tall" },
+      { id: "dock", title: "A place for the dock", yes: "Yes if there is room on the roof or the ground for a dock.", need: "Room for a dock, on the roof or the ground" },
+      { id: "supply", title: "Water and power", yes: "Yes if water and power are close to that spot.", need: "Water and power close to the dock" },
+      { id: "surfaces", title: "The exterior", yes: "Yes if most of it is glass, panels, render, roofing or paving." },
+      { id: "regular", title: "How often it is cleaned", yes: "Yes if you pay for exterior cleaning at least once a year." },
+      { id: "height-work", title: "Work at height", yes: "Yes if you would rather nobody worked at height." },
+      { id: "remote", title: "Starting a clean", yes: "Yes if you want to start a clean without booking anyone." },
+    ],
+  },
+  /** What each result means, before anyone answers: one card per zone of the check (its thresholds at 40
+   *  and 75, from home.ts), its range, its verdict and a next step. The bodies follow the verdicts in
+   *  home.ts, the middle one without the sheet's "below". The strong fit links on with check 24's label. */
+  means: {
+    headline: "What each result means",
+    lead: "The score sets the result. A No on height, the dock or water and power keeps it under 40, because the design needs all three.",
+    next: "What to do next",
     cards: [
       {
-        id: "questions",
-        title: "Seven questions, one score",
-        body: "It asks about the seven things the Lienry design brief rests on: the building's height, room for a dock, water and power nearby, what the outside is made of and how you clean it now.",
+        zone: "low",
+        range: "0 to 39",
+        body: "Some of it may not match the design yet. Tell us about the building and we will say what we can.",
+        next: "Talk through the points your answers raise, the building's first.",
+        link: { label: "How the score is worked out", href: "#faq-score" },
       },
       {
-        id: "points",
-        title: "The points to talk through",
-        body: "Every No and every Partly comes back as a point worth a conversation, the building's first.",
-        // A made-up set of answers, scored by the check's own sums (74, "A likely fit", two points).
-        example: { tag: "Example", answers: { height: "yes", dock: "partly", supply: "yes", surfaces: "yes", regular: "no", "height-work": "yes", remote: "yes" } },
+        zone: "mid",
+        range: "40 to 74",
+        body: "Most of it matches. The points your answers raise are worth a conversation before a pilot.",
+        next: "Check them against what the design needs, then talk them through with us.",
+        link: { label: "See what the design needs", href: "/platform#systems" },
       },
       {
-        id: "indicative",
-        title: "Indicative, not a site survey",
-        body: "Lienry is at concept stage and site requirements are still being finalised, so treat the result as the start of a conversation.",
-        needs: ["Under 70 metres tall", "Room for a dock, on the roof or the ground", "Water and power close to the dock"],
+        zone: "high",
+        range: "75 to 100",
+        body: "Your building matches the design closely. Tell us about it and we will be in touch about the pilot.",
+        next: "Start the pilot conversation. It covers the rest of the site.",
+        link: { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
       },
     ],
-    link: { label: "See the platform", href: "/platform" },
+    unsure: "Not sure where yours would land?",
   },
   faq: { headline: "Questions about the fit check" },
   close: {

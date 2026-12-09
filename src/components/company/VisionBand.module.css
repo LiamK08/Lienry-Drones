@@ -1,0 +1,25 @@
+/* The statement lights word by word as it scrolls (old p5 item 1). Each word's resting colour is set in
+   the markup (the lead's white at 60%, the line's white), so the band reads exactly as before wherever
+   scroll timelines are missing, without JavaScript and under reduced motion. Where they run, a word
+   starts at white 40% (about 3.8:1 on night, over the 3:1 large-text bar) and reaches its rest over its
+   own slice of the scroll, one after another, while the paragraph's top travels from 78% of the viewport
+   to 10%. Linear and reversible: scrolling back up dims the words again. */
+@keyframes lit {
+  from {
+    color: rgb(255 255 255 / 0.4);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .statement {
+      view-timeline: --vision block;
+    }
+    /* --a and --b: where the word's slice starts and ends, as fractions of the run (inline, per word). */
+    .word {
+      animation: lit linear both;
+      animation-timeline: --vision;
+      animation-range: cover calc(22vh + 68vh * var(--a)) cover calc(22vh + 68vh * var(--b));
+    }
+  }
+}

@@ -1,0 +1,130 @@
+/* The split hero's Demo data cards (HeroDemoCard.tsx): three cards in one grid cell, one showing at a
+   time on a 10.5s loop, 3.5s each. A card rises 16px into view over 500ms, holds, and leaves 8px up
+   over 300ms; the next starts 200ms after that begins. Inside, its rows rise 8px one by one (300ms,
+   300ms apart), map cells pop from 0.8 (200ms, 30ms apart) and bars widen from the left, then all of
+   them drop back out of sight while the card is hidden, ready for its next turn. Every element runs
+   on the same 10.5s clock, so a hold pauses them all in step. */
+
+.deck {
+  display: grid;
+}
+
+.card {
+  grid-area: 1 / 1;
+  animation: card 10.5s var(--card-delay, 0s) infinite both;
+}
+
+.card:nth-child(2) {
+  --card-delay: 3.5s;
+}
+
+.card:nth-child(3) {
+  --card-delay: 7s;
+}
+
+.rise {
+  animation: rise 10.5s calc(var(--card-delay, 0s) + 450ms + var(--i, 0) * 300ms) infinite both;
+}
+
+.pop {
+  animation: pop 10.5s calc(var(--card-delay, 0s) + 450ms + var(--i, 0) * 30ms) infinite both;
+}
+
+.grow {
+  transform-origin: left center;
+  animation: grow 10.5s calc(var(--card-delay, 0s) + 600ms + var(--i, 0) * 300ms) infinite both;
+}
+
+/* Held: off screen or in a hidden tab (data-hold, set by the component), paused with the button
+   (data-paused), or under the pointer or keyboard focus. */
+.root[data-hold] .deck *,
+.root[data-paused] .deck *,
+.root:hover .deck *,
+.root:has(:focus-visible) .deck * {
+  animation-play-state: paused;
+}
+
+@keyframes card {
+  0% {
+    opacity: 0;
+    translate: 0 16px;
+    animation-timing-function: var(--ease-settle);
+  }
+  4.762% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  31.429% {
+    opacity: 1;
+    translate: 0 0;
+    animation-timing-function: var(--ease-instrument);
+  }
+  34.286%,
+  100% {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@keyframes rise {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+    animation-timing-function: var(--ease-settle);
+  }
+  2.857%,
+  50% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    scale: 0.8;
+    animation-timing-function: var(--ease-settle);
+  }
+  1.905%,
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes grow {
+  0% {
+    scale: 0 1;
+    animation-timing-function: var(--ease-instrument);
+  }
+  6.667%,
+  50% {
+    scale: 1 1;
+  }
+  50.01%,
+  100% {
+    scale: 0 1;
+  }
+}
+
+/* Reduced motion: the first card, finished; the other two are gone (the global rule would otherwise
+   end each card on its last, hidden frame). */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card * {
+    animation: none !important;
+  }
+  .card:not(:first-child) {
+    display: none;
+  }
+}

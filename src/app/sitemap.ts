@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
+import { notes } from "@/content/notes";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator"];
+  const routes = ["", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", ...notes.map((n) => `/notes/${n.slug}`)];
   const now = new Date();
   return routes.map((route) => ({
     url: `${siteUrl}${route}`,

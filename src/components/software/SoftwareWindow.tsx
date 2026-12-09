@@ -9,6 +9,7 @@ import { bindPlayback } from "@/lib/video";
 import { layers as LAYERS, type LayerId, type StepId, type ZoneId } from "@/content/software";
 import { DEFAULT_LAYERS, createControl, type HoverInfo, type Layers, type SceneControl } from "@/components/three/software/control";
 import { MODELS, type Activity, type ModelId, type WindowModel } from "./models";
+import { LiveEventRing, LiveEventRow, useLiveEvent } from "./LiveEvent";
 
 export type { StepId } from "@/content/software";
 
@@ -63,6 +64,8 @@ export type SoftwareWindowProps = {
   frame?: "bare" | "inset";
   /** Which model the window runs: the 12-storey building (default) or the four-row solar array. */
   model?: ModelId;
+  /** /platform's hero: one Demo data event per view (LiveEvent.tsx), the building model only. Default off. */
+  liveEvent?: boolean;
 };
 
 /** Whether the window runs the live WebGL model: a capable device from 768px, and motion allowed. */
@@ -153,8 +156,10 @@ function Fact({ label, value }: { label: string; value: string }) {
  * row underneath takes the band's colours. The recording has no poster attribute: a lazy `<img>`
  * under the video stands in until its first frame.
  */
-export function SoftwareWindow({ preset, priority = false, frame = "bare", model = "building" }: SoftwareWindowProps) {
+export function SoftwareWindow({ preset, priority = false, frame = "bare", model = "building", liveEvent = false }: SoftwareWindowProps) {
   const M = MODELS[model];
+  const event = liveEvent && model === "building";
+  const [eventRef, eventPhase] = useLiveEvent(event);
   const { sharesOf, demoShares } = SHARES[model];
   const { project, zones } = M;
   const can3d = useCanRender3d();
@@ -428,7 +433,19 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
   );
 
   return (
-    <div ref={nearRef} data-ui="" data-software-preview data-model={model} data-preset={preset} data-live={live ? "" : undefined} data-painted={live && (paint === "painted" || paint === "settled") ? "" : undefined}>
+    <div
+      ref={nearRef}
+      data-ui=""
+      data-software-preview
+      data-model={model}
+      data-preset={preset}
+      data-live={live ? "" : undefined}
+      data-painted={live && (paint === "painted" || paint === "settled") ? "" : undefined}
+      data-live-event={event ? eventPhase : undefined}
+      className={event ? "relative" : undefined}
+    >
+      {/* The live event's sentinel, three quarters down the window: its lower half in view arms it. */}
+      {event ? <span ref={eventRef} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-3/4 h-px" /> : null}
       <div
         role="group"
         aria-label={`${project.app}, demo window`}
@@ -724,6 +741,7 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
                 </div>
 
                 <dl className="order-3 mt-auto border-t border-hairline px-4 py-1.5">
+                  {event ? <LiveEventRow /> : null}
                   <Fact label="Scan age" value={project.scanAge} />
                   <Fact label={M.debrisFact} value={String(project.debrisZones)} />
                   <Fact label="Next scheduled clean" value={project.nextClean} />
@@ -732,7 +750,8 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
 
               <div className="order-2 border-t border-hairline px-4 py-4 @min-[26rem]:@max-[38rem]:col-start-2 @min-[26rem]:@max-[38rem]:row-start-1 @min-[26rem]:@max-[38rem]:border-l @min-[26rem]:@max-[38rem]:border-t-0">
                 <p className="label text-muted">{M.mapLabel}</p>
-                <div className="mt-3">
+                <div className={event ? "relative mt-3" : "mt-3"}>
+                  {event ? <LiveEventRing /> : null}
                   <M.Map cells={cells} version={live ? mapVersion : -1} wash={live ? layers.wash : true} debris={live ? layers.debris : true} selected={live ? selected : null} />
                 </div>
                 {M.mapAxis ? (

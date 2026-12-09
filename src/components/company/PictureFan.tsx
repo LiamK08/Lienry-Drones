@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { ImageRef } from "@/lib/types";
 import { Picture } from "@/components/ui/Picture";
+import styles from "./PictureFan.module.css";
 
 // Each card's width, its tilt at rest and fanned, from 768 (the middle one narrower and in front), and its
 // overlap: 2.5rem with the card before it. Below 768 the first card is left out and the other two lean -3
@@ -14,27 +15,26 @@ const cards = [
 /**
  * Three stills as framed cards, fanned: each a white card (the card corners, 8px of frame, a long soft
  * shadow in the night's own value) holding a 3:4 picture with the image corners, the three overlapping
- * by 2.5rem and leaning -4, 1 and 4 degrees, the middle one in front and set a little lower. Hovering
- * the fan opens it 1.5 degrees further and lifts each card 4px (300ms); under reduced motion nothing
- * moves. Below 768 two cards show, 11rem wide at -3 and 3 degrees, inside the page margins.
+ * by 2.5rem and leaning -4, 1 and 4 degrees, the middle one in front and set a little lower. From 768,
+ * hovering the fan opens it 1.5 degrees further and lifts it 4px, and the card under the pointer
+ * straightens, grows to 1.03 and rises 10px in front of the others, so the fan parts around it (300ms,
+ * PictureFan.module.css). The cards are not links, so they take no focus and keep the default cursor.
+ * Under reduced motion nothing moves. Below 768 two cards show, 11rem wide at -3 and 3 degrees, inside
+ * the page margins.
  *
  * The tilt is static (no scroll link). Each still is framed once on the page.
  */
 export function PictureFan({ pictures }: { pictures: readonly ImageRef[] }) {
   return (
-    <div className="group/fan flex items-center justify-center">
+    <div className={`${styles.fan} flex items-center justify-center`}>
       {pictures.slice(0, cards.length).map((p, i) => {
         const c = cards[i];
-        const style = { "--rest": c.rest, "--fan": c.fan, "--sm": c.sm || c.rest } as CSSProperties;
+        const style = { "--rest": c.rest, "--fan": c.fan, "--sm": c.sm || c.rest, "--y": i === 1 ? "0.5rem" : "0rem" } as CSSProperties;
         return (
           <div
             key={p.id}
             style={style}
-            className={`${c.phone ? "" : "max-md:hidden"} ${c.width} ${c.overlap} relative shrink-0 rounded-card bg-white p-2 shadow-[0_24px_48px_-24px_rgb(17_26_34/0.35)] [rotate:var(--sm)] md:[rotate:var(--rest)] ${
-              i === 1 ? "z-10 md:translate-y-2" : ""
-            } transition-[rotate,translate] duration-300 ease-settle motion-reduce:transition-none md:motion-safe:group-hover/fan:[rotate:var(--fan)] md:motion-safe:group-hover/fan:-translate-y-1 ${
-              i === 1 ? "md:motion-safe:group-hover/fan:translate-y-1" : ""
-            }`}
+            className={`${styles.card} ${c.phone ? "" : "max-md:hidden"} ${c.width} ${c.overlap} relative shrink-0 rounded-card bg-white p-2 shadow-[0_24px_48px_-24px_rgb(17_26_34/0.35)] ${i === 1 ? "z-10" : ""}`}
           >
             <Picture
               id={p.id}

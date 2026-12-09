@@ -22,6 +22,8 @@ export type ProductHeroProps = {
   leadLines?: { narrow?: number; phone: number; wide: number };
   /** The calls to action under the lead (the pills, or Lienry Desktop's download set). */
   actions: ReactNode;
+  /** The window's one Demo data event per view (SoftwareWindow `liveEvent`): /platform. Default off. */
+  liveEvent?: boolean;
 };
 
 /**
@@ -38,7 +40,7 @@ export type ProductHeroProps = {
  * The window's poster is the page's LCP image (`priority`). The h1 and the lead hold their fallback-font
  * line counts, so the web fonts arriving never move the window.
  */
-export function ProductHero({ headingId = "hero-heading", headline, emphasis, lead, mobileLines, narrowLines, leadLines, actions }: ProductHeroProps) {
+export function ProductHero({ headingId = "hero-heading", headline, emphasis, lead, mobileLines, narrowLines, leadLines, actions, liveEvent = false }: ProductHeroProps) {
   const base = holdLines(mobileLines);
   const hold = narrowLines
     ? { className: `${base.className} max-[370px]:min-h-[calc(var(--h1-narrow)*1lh)]`, style: { ...base.style, "--h1-narrow": narrowLines } as CSSProperties }
@@ -79,7 +81,7 @@ export function ProductHero({ headingId = "hero-heading", headline, emphasis, le
         <Container>
           <div className="lg:grid-12">
             <div className="rounded-panel border border-white bg-white/60 p-2 shadow-[0_48px_96px_-48px_rgb(17_26_34/0.28)] md:p-3 lg:col-span-10 lg:col-start-2 xl:col-span-12 xl:col-start-1">
-              <SoftwareWindow priority frame="inset" />
+              <SoftwareWindow priority frame="inset" liveEvent={liveEvent} />
             </div>
           </div>
         </Container>

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { benefits } from "@/content/home";
 import { CardPanel, type CardPanelId } from "@/components/home/DemoPanels";
+import { CardStory } from "@/components/home/CardStories";
 import { Icon } from "@/components/blocks/Icon";
 import { Band, Container } from "@/components/ui/Band";
 import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
@@ -14,6 +15,9 @@ import { useMediaQuery } from "@/lib/hooks";
 // The width from which the cards stand in one expanding row (1400): below it five resting cards cannot hold
 // titles such as "Started from anywhere", so the carousel runs on to there.
 const ROW = "(min-width: 87.5rem)";
+// From 1200 a card's panel plays its short story (CardStories), as the reference's do; below it the
+// one-scene panel plays.
+const STORY = "(min-width: 75rem)";
 /** Moves focus to the close button as a card's demo opens. */
 const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
 
@@ -22,7 +26,7 @@ const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
  * content's 75rem), a gutter apart: the card under the pointer
  * (or holding focus) widens to about 4.7 times the others over 700ms (the owner's half-speed call), its near-black left side darkens
  * in under the text, its two-line description fades in with the grow, and just after, its coded panel
- * (demo data, DemoPanels) fades in above the title and plays through. Each picture is drawn once at the
+ * (demo data, DemoPanels) fades in above the title and plays its short story (CardStories). Each picture is drawn once at the
  * open card's width, centred, and the card is a window onto it, so widening pans the picture out to its
  * sides instead of scaling it up. While one card is open the others' titles fade.
  *
@@ -146,18 +150,20 @@ export function ExpandCards() {
 
 /**
  * A reason card's panel. In the row (from 1400) it fades in above the title once the card has opened and
- * plays while it stays open. On the carousel a round play button opens it inside the card, over the
+ * plays while it stays open: from 1200 its story loops (CardStories), back to its start when the card closes. On the carousel a round play button opens it inside the card, over the
  * dimmed picture, with a close button; it plays while open.
  */
 function ReasonPanel({ id, title, row, open, shown, onShow, onHide }: { id: CardPanelId; title: string; row: boolean; open: boolean; shown: boolean; onShow: () => void; onHide: () => void }) {
   const panelId = `why-${id}-panel`;
+  const stories = useMediaQuery(STORY);
+  const Panel = stories ? CardStory : CardPanel;
   return (
     <>
       <div
         aria-hidden="true"
         className="absolute bottom-[7.25rem] left-5 hidden w-[17.5rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100 group-focus-visible:delay-300 motion-reduce:transition-none motion-reduce:delay-0 min-[87.5rem]:block"
       >
-        <CardPanel id={id} active={row && open} />
+        <Panel id={id} active={row && open} />
       </div>
       {row ? null : (
         <>
@@ -180,7 +186,7 @@ function ReasonPanel({ id, title, row, open, shown, onShow, onHide }: { id: Card
           <div id={panelId} hidden={!shown} className="absolute inset-0 flex items-center justify-center bg-night/85 p-5 min-[87.5rem]:hidden">
             {shown ? (
               <>
-                <CardPanel id={id} active />
+                <Panel id={id} active />
                 <button
                   ref={focusOnMount}
                   type="button"
