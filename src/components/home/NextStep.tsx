@@ -52,8 +52,10 @@ export function NextStep({ lead, then, action, done, phase, pointer = true, size
       <span className="min-w-0 flex-1">
         <span className="block text-[0.6875rem] leading-none text-muted">Next step</span>
         <span className={`mt-1 grid font-medium leading-tight ${stage ? "text-[0.75rem] md:text-caption" : "text-[0.6875rem]"}`}>
-          <span className={`truncate [grid-area:1/1] transition-opacity duration-200 motion-reduce:transition-none ${then && finished ? "opacity-0" : ""}`}>{lead}</span>
-          {then ? <span className={`truncate [grid-area:1/1] transition-opacity duration-200 motion-reduce:transition-none ${finished ? "" : "opacity-0"}`}>{then}</span> : null}
+          {/* The press swaps the line over 200ms; a story starting again resets it at once, so the two
+              wordings never print over each other while the scene fades back in. */}
+          <span className={`truncate [grid-area:1/1] ${finished ? "transition-opacity duration-200 motion-reduce:transition-none" : ""} ${then && finished ? "opacity-0" : ""}`}>{lead}</span>
+          {then ? <span className={`truncate [grid-area:1/1] ${finished ? "transition-opacity duration-200 motion-reduce:transition-none" : "opacity-0"}`}>{then}</span> : null}
         </span>
       </span>
       <span className="relative shrink-0">

@@ -51,6 +51,9 @@ export function FitCheck({ id = "fit", titled = false }: FitCheckProps) {
   const [result, setResult] = useState(false);
   // Counts the restarts: the result's foot is keyed by it, so a sent form never outlives its answers.
   const [run, setRun] = useState(0);
+  // While an answer holds before the next statement, the live line keeps what it said, so each answer
+  // is announced once, after the move, with the next statement's place and the new score.
+  const [heldLine, setHeldLine] = useState<string | null>(null);
   const hold = useRef(0);
   // Set by a move, so focus follows the new statement (or the result) once it is on the page.
   const follow = useRef(false);
@@ -100,9 +103,18 @@ export function FitCheck({ id = "fit", titled = false }: FitCheckProps) {
     if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
   }, [answers]);
 
+  // What the live line says: the result once it shows; before it, the statement's place and the score so far.
+  const fresh = result
+    ? `${fitCheck.panel.label}: ${pct} out of 100, ${zoneLabel(verdict.zone)}.`
+    : dir || answered
+      ? `${fitCheck.steps.announce.replace("{n}", String(step + 1))}${answered ? ` ${pct} ${fitCheck.panel.soFar}.` : ""}`
+      : "";
+  const live = heldLine ?? fresh;
+
   const move = (to: number, way: "next" | "back") => {
     window.clearTimeout(hold.current);
     follow.current = true;
+    setHeldLine(null);
     if (to >= all.length) setResult(true);
     else {
       setStep(to);
@@ -113,6 +125,7 @@ export function FitCheck({ id = "fit", titled = false }: FitCheckProps) {
     setAnswers((s) => (s[q] === a ? s : { ...s, [q]: a }));
     if (!go) return;
     window.clearTimeout(hold.current);
+    setHeldLine(live);
     hold.current = window.setTimeout(() => move(step + 1, "next"), HOLD);
   };
   const restart = () => {
@@ -123,12 +136,6 @@ export function FitCheck({ id = "fit", titled = false }: FitCheckProps) {
     move(0, "back");
   };
 
-  // What the live line says: the result once it shows; before it, the statement's place and the score so far.
-  const live = result
-    ? `${fitCheck.panel.label}: ${pct} out of 100, ${zoneLabel(verdict.zone)}.`
-    : dir || answered
-      ? `${fitCheck.steps.announce.replace("{n}", String(step + 1))}${answered ? ` ${pct} ${fitCheck.panel.soFar}.` : ""}`
-      : "";
   // Until the result shows it only holds its room from 1024 (and none below): out of sight and inert.
   const rest = result ? styles.riseIn : "max-lg:hidden lg:invisible";
 

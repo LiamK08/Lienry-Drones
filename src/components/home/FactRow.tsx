@@ -35,7 +35,7 @@ function CardLink({ link, dark, copy }: { link: Card["link"]; dark: boolean; cop
     <Link
       href={link.href}
       tabIndex={copy ? -1 : undefined}
-      className={`group/fact mt-3 inline-flex items-center gap-1.5 text-small font-medium after:absolute after:inset-0 after:rounded-panel after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-focus ${dark ? "text-white" : "text-ink"}`}
+      className={`group/fact mt-3 inline-flex items-center gap-1.5 text-small font-medium after:absolute after:inset-0 after:rounded-panel after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-3 focus-visible:after:outline-solid focus-visible:after:outline-focus ${dark ? "text-white" : "text-ink"}`}
     >
       {link.label}
       <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 transition-transform duration-300 ease-settle group-hover/fact:translate-x-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -61,6 +61,7 @@ function FactCard({ card, copy }: { card: Card; copy: boolean }) {
           {/* The source, named and linked, above the card's own link. */}
           <a href={st.sourceUrl} target="_blank" rel="noopener noreferrer" title={st.source} tabIndex={copy ? -1 : undefined} className="link relative z-10 mt-2 text-caption leading-[1.4]">
             {st.source.split(", doi:")[0]}
+            <span className="sr-only">, opens in a new tab</span>
           </a>
           <CardLink link={card.link} dark={false} copy={copy} />
         </div>
@@ -69,13 +70,15 @@ function FactCard({ card, copy }: { card: Card; copy: boolean }) {
   }
   if (card.look === "picture") {
     return (
-      <li className={`${cardBox} on-dark bg-night text-white`}>
-        {/* A render of the H1 the home page shows nowhere else, under a night scrim. No caption. */}
-        <div aria-hidden="true" className="absolute inset-0">
+      <li className={`${cardBox} on-dark isolate bg-night text-white`}>
+        {/* A render of the H1 the home page shows nowhere else, under a night scrim. No caption. The
+            picture and the scrim sit under the copy in the card's own stack, so the copy needs no
+            positioning and the card link's ::after (and its focus ring) covers the whole card. */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
           <Picture id={card.image.id} alt="" position={card.image.position} fit="fill" frameAspect={0.86} sizes="(min-width: 768px) 336px, 296px" rounded="none" />
         </div>
-        <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(17_26_34/0.92)_0%,rgb(17_26_34/0.72)_45%,rgb(17_26_34/0.2)_100%)]" />
-        <div className="relative mt-auto flex flex-col items-start">
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(17_26_34/0.92)_0%,rgb(17_26_34/0.72)_45%,rgb(17_26_34/0.2)_100%)]" />
+        <div className="mt-auto flex flex-col items-start">
           <p className={`${factCls} text-white`}>{card.text}</p>
           <span className="mt-5">
             <Marker text={factRow.intent} dark />

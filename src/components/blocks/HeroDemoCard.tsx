@@ -73,8 +73,8 @@ function Card({ card }: { card: HeroCard }) {
             <li key={r.name} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 text-caption leading-tight ${s.rise}`} style={i(n)}>
               <span className="truncate">{r.name}</span>
               <span className="text-muted">{r.note}</span>
-              <span className="col-span-2 mt-1 block h-1.5 overflow-hidden rounded-pill bg-sunken">
-                <span className={`block h-full rounded-pill ${r.tone === "debris" ? "bg-debris" : "bg-accent"} ${s.grow}`} style={{ ...i(n), width: `${Math.round(r.share * 100)}%` }} />
+              <span className="col-span-2 mt-1 block h-1.5 overflow-hidden rounded-pill bg-sunken forced-colors:outline forced-colors:outline-1 forced-colors:outline-[CanvasText]">
+                <span className={`block h-full rounded-pill ${r.tone === "debris" ? "bg-debris" : "bg-accent"} forced-colors:bg-[CanvasText] forced-colors:[forced-color-adjust:none] ${s.grow}`} style={{ ...i(n), width: `${Math.round(r.share * 100)}%` }} />
               </span>
             </li>
           ))}
@@ -108,9 +108,9 @@ function Card({ card }: { card: HeroCard }) {
  * keyframes and their timing are in HeroDemoCard.module.css), about 10.5 seconds a loop. Nothing counts
  * or changes a figure: rows, panes and bars only arrive. It plays only while on screen in a visible tab
  * (this component sets `data-hold` otherwise, with no re-render), holds under the pointer and keyboard
- * focus, and the round button beside it pauses it for good (or plays it again). Without JavaScript it
- * simply plays. Under reduced motion the first card stands finished, the others are not drawn, and the
- * button is hidden: there is nothing to pause.
+ * focus, and the round button beside it pauses it for good (or plays it again). Under reduced motion, or
+ * without JavaScript (where nothing could hold it), the first card stands finished, the others are not
+ * drawn, and the button is hidden: there is nothing to pause.
  *
  * `className` places the card (absolute, over the still's frame); `buttonClassName` places the button.
  */
@@ -151,7 +151,7 @@ export function HeroDemoCard({ cards, className = "", buttonClassName = "" }: { 
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? "Play the demo cards" : "Pause the demo cards"}
-        className={`pointer-events-auto absolute flex size-9 items-center justify-center rounded-pill bg-white text-ink shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)] transition-colors duration-200 ease-instrument hover:bg-tint focus-visible:bg-tint motion-reduce:hidden ${buttonClassName}`}
+        className={`${s.pause} pointer-events-auto absolute flex size-9 items-center justify-center rounded-pill bg-white text-ink shadow-[0_8px_24px_-12px_rgb(0_0_0/0.45)] transition-colors duration-200 ease-instrument hover:bg-tint focus-visible:bg-tint motion-reduce:hidden ${buttonClassName}`}
       >
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {paused ? <path d="M5 3.5v9l7.5-4.5z" /> : <path d="M4.5 3.5h2.25v9H4.5zM9.25 3.5h2.25v9H9.25z" />}

@@ -82,7 +82,7 @@ export function SystemCards() {
               return (
                 <li
                   key={c.id}
-                  className={`group group/card relative flex flex-col rounded-card bg-white p-6 md:w-[calc((100%-1rem)/2)] md:shrink-0 md:snap-start md:p-8 min-[75rem]:row-span-6 min-[75rem]:grid min-[75rem]:w-auto min-[75rem]:grid-rows-subgrid min-[75rem]:gap-0 ${LEAN[i] ?? ""} ${SETTLE}`}
+                  className={`group group/card relative flex flex-col rounded-card bg-white p-6 forced-colors:border forced-colors:border-[CanvasText] md:w-[calc((100%-1rem)/2)] md:shrink-0 md:snap-start md:p-8 min-[75rem]:row-span-6 min-[75rem]:grid min-[75rem]:w-auto min-[75rem]:grid-rows-subgrid min-[75rem]:gap-0 ${LEAN[i] ?? ""} ${SETTLE}`}
                 >
                   <div>
                     <div className="flex items-center gap-3">

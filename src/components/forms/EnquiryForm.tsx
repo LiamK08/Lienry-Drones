@@ -225,7 +225,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
           {status === "sending" ? "Sending…" : submitLabel}
         </Button>
         <p id={`${id}-note`} className="text-caption text-fg-muted">
-          We only use your details to reply. See our <TextLink href="/privacy">privacy policy</TextLink>.
+          We use your details to reply, and as set out in our <TextLink href="/privacy">privacy policy</TextLink>. We do not sell them.
         </p>
       </div>
       {status === "failed" ? (

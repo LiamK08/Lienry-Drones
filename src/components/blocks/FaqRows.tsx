@@ -81,6 +81,7 @@ export function FaqAnswer({ item, className = "" }: { item: FaqItem; className?:
               {" Source: "}
               <a href={item.source.href} target="_blank" rel="noopener noreferrer" className="link-copy">
                 {item.source.label}
+                <span className="sr-only">, opens in a new tab</span>
               </a>
               .
             </>

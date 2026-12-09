@@ -54,7 +54,8 @@
 //     and its note. Windows on /platform, /commercial, /solar (its solar array) and /download, the app
 //     panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the app
 //     panel, every coded panel and card: DemoPanels' Shell, CardStory); each one shown (rendered, at
-//     least 5% opaque) shows a "Demo data" tag that is rendered, inside the screen's box and at least
+//     least 5% opaque and not wholly clipped away, as the solution hero's resting cards are) shows a
+//     "Demo data" tag that is rendered, inside the screen's box and at least
 //     half as opaque as the screen, in every state the audit puts the page in; and its band (the
 //     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
@@ -265,8 +266,10 @@ const SPEC = {
   // model, not imagery, so a model's window may bring its own; nothing else may be added to public/video.
   windowRecordings: ["software-view", "solar-view"],
   // Where the coded demos are (check 13): the home page no longer carries the window. `screens` is the
-  // fewest [data-demo] screens a route shows at rest at either width (a solution hero shows one of its
-  // three cards at 390; the home page's reasons open theirs only when a card is opened).
+  // fewest [data-demo] screens a route shows at rest at either width (a solution hero's three cards are
+  // drawn only from 1024, where one shows at a time and the resting two are clipped away, so the hero
+  // alone never meets a solution page's count; the home page's reasons open theirs only when a card is
+  // opened).
   demos: {
     "/": { screens: 6 },
     "/platform": { windows: 1, screens: 5 },
@@ -997,6 +1000,26 @@ function pageLib() {
     for (let e = el; e && e !== stop && e.nodeType === 1; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity) || 0;
     return o;
   }
+  // A screen a clip-path hides wholly (the solution hero's resting cards, inset to nothing) is not shown.
+  function clippedAway(el) {
+    const r = el.getBoundingClientRect();
+    let box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const m = (getComputedStyle(e).clipPath || "").match(/^inset\(([^)]*)\)/);
+      if (!m) continue;
+      const er = e.getBoundingClientRect();
+      const [top, right = top, bottom = top, left = right] = m[1].split(/\s+round\s+/)[0].trim().split(/\s+/);
+      const len = (v, size) => (v.endsWith("%") ? (parseFloat(v) / 100) * size : parseFloat(v) || 0);
+      box = {
+        l: Math.max(box.l, er.left + len(left, er.width)),
+        r: Math.min(box.r, er.right - len(right, er.width)),
+        t: Math.max(box.t, er.top + len(top, er.height)),
+        b: Math.min(box.b, er.bottom - len(bottom, er.height)),
+      };
+      if (box.r - box.l < 1 || box.b - box.t < 1) return true;
+    }
+    return false;
+  }
   function demos(scope, add) {
     const found = { windows: 0, apps: 0, screens: 0 };
     for (const w of scope.querySelectorAll("[role='group'][aria-label$='demo window']")) {
@@ -1020,7 +1043,7 @@ function pageLib() {
     }
     // Every coded product screen: a visible Demo data tag, and an illustrative note in its band.
     for (const s of scope.querySelectorAll("[data-demo]")) {
-      if (!present(s) || opacityTo(s) < 0.05) continue;
+      if (!present(s) || opacityTo(s) < 0.05 || clippedAway(s)) continue;
       found.screens++;
       const name = `(${clean(s.getAttribute("aria-label") || s.textContent, 70)})`;
       const box = s.getBoundingClientRect();

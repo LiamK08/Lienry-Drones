@@ -174,11 +174,15 @@ export function FeatureRows({
     const own = r.media ?? (r.image ? picture(r, r.image) : null);
     if (!r.panel || r.media || !r.image) return own;
     const end = (r.panel.corner ?? (right ? "end" : "start")) === "end";
+    // The picture and its card share their own frame, so the card measures its 24px from the picture's
+    // foot, not from the illustrative note under it.
     return (
       <>
-        {own}
-        <div className={`relative z-[1] -mt-10 flex px-4 xl:absolute xl:bottom-6 xl:mt-0 xl:w-[16rem] xl:px-0 ${end ? "justify-end xl:right-6" : "justify-start xl:left-6"}`}>
-          <RowPanel id={r.panel.id} solarFirst={r.panel.solarFirst} />
+        <div className="relative">
+          {own}
+          <div className={`relative z-[1] -mt-10 flex px-4 xl:absolute xl:bottom-6 xl:mt-0 xl:w-[16rem] xl:px-0 ${end ? "justify-end xl:right-6" : "justify-start xl:left-6"}`}>
+            <RowPanel id={r.panel.id} solarFirst={r.panel.solarFirst} />
+          </div>
         </div>
         {/* The card carries Demo data; the row says the interface is illustrative (check 13). */}
         <p className="mt-3 text-caption text-fg-muted">{ROW_PANEL_NOTE}</p>

@@ -591,13 +591,15 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
                     className="pointer-events-none absolute inset-0 h-full w-full object-cover md:object-contain"
                   />
                 </picture>
-                {/* One pixel short at the top: Chrome rounds the image's painted rect but floors the video's,
-                    so a full-size video can be one row larger than the image and take over as the page's
-                    largest paint. The strip shows the image's own background beneath. */}
+                {/* Strictly smaller than the image, so the recording never takes the page's largest paint from
+                    it (check 42): below 768 (the phone LCP on /platform and /download) 4px short at the top and
+                    at the foot, which outlasts Chrome's rounding and a pixel of late layout; the cover crop is
+                    width-led at 4:5 and wider, so the frame keeps the image's scale and centre and the strips
+                    show the image's own frame beneath. From 768 (contained) one pixel short at the top. */}
                 <video
                   key={variant}
                   ref={videoRef}
-                  className="absolute inset-x-0 bottom-0 top-px h-[calc(100%-1px)] w-full object-cover md:object-contain"
+                  className="absolute inset-x-0 top-1 h-[calc(100%-0.5rem)] w-full object-cover md:top-px md:h-[calc(100%-1px)] md:object-contain"
                   muted
                   loop
                   playsInline

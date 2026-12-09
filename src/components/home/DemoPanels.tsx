@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { FACADE_MAP_SIZE, FACADE_PENDING_STRONG, FacadeMap } from "@/components/software/FacadeMap";
+import { FACADE_MAP_SIZE, FACADE_PENDING_STRONG, FacadeMap, FacadeMapAxis } from "@/components/software/FacadeMap";
 import { CELLS } from "@/components/three/software/dims";
 import { project, solarZones, zones } from "@/content/software";
 import { usePrefersReducedMotion } from "@/lib/hooks";
@@ -295,6 +295,9 @@ function Stage({ label, title, status, widest, aside, interactive, map, below, p
       <span className="block" style={{ aspectRatio: `${FACADE_MAP_SIZE.width} / ${FACADE_MAP_SIZE.height}` }}>
         {map}
       </span>
+      {/* The blocks named as the software window names them; drawn with or without the map, so every
+          panel keeps one height. */}
+      <FacadeMapAxis />
       {below}
       <span className="mt-auto grid pt-3">
         <span className={`self-end [grid-area:1/1] ${first && one ? "invisible" : ""}`}>{children}</span>

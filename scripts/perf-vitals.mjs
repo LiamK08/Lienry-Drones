@@ -16,9 +16,10 @@
 //     CPU 4x, 562.5ms latency, 1.6 Mbps x 0.9 down and 750 kbps x 0.9 up; desktop: 1440x900, no
 //     throttling), with PerformanceObservers for LCP (and its element), layout shifts and long tasks,
 //     and every request that finished before LCP.
-// 42  From that load: no <video> carries a poster attribute (the <picture> under it is the poster);
-//     on the mobile profile the LCP image transfers 80 KB or less, and nothing else over 100 KB
-//     finishes before LCP.
+// 42  From that load: no <video> carries a poster attribute (the <picture> under it is the poster), and
+//     no <video> is the LCP element (a recording never takes the largest paint from its poster; CLAUDE.md,
+//     the software window's recordings); on the mobile profile the LCP image transfers 80 KB or less, and
+//     nothing else over 100 KB finishes before LCP.
 //
 // CHROME_PATH picks the Chrome Lighthouse drives (default: the Playwright Chromium in /opt/pw-browsers,
 // else Playwright's own). LIGHTHOUSE_BIN replaces the npx call (e.g. a local lighthouse 12.x) when the
@@ -307,6 +308,7 @@ for (const route of opts.routes) {
       const lcpRes = lcpUrl ? applied.resources.find((r) => r.name === lcpUrl) : null;
       notes.push(`applied load: LCP ${ms(lcp.startTime)} on ${lcp.element ?? "?"}${lcpRes ? ` (${kb(lcpRes.transfer)})` : ""}, CLS ${applied.cls.toFixed(3)}, ${applied.longtasks.length} long task${applied.longtasks.length === 1 ? "" : "s"} (${ms(applied.longtasks.reduce((s, t) => s + t.duration, 0))})`);
       if (EXPECTED_LCP[route]) notes.push(`expected LCP image (D4): ${EXPECTED_LCP[route]}`);
+      if ((lcp.element ?? "").startsWith("<video")) add(42, "a <video> is the LCP element (its poster must stay the largest paint)", `${lcp.element} at ${ms(lcp.startTime)}${lcpRes ? `, ${kb(lcpRes.transfer)}` : ""}`);
       const up = applied.intro.find((e) => e.on === "play");
       const down = applied.intro.find((e) => e.on === null && up && e.at >= up.at);
       if (up) notes.push(`intro: up ${ms(up.at)} to ${down ? ms(down.at) : "past the load"}; the LCP above is painted under it`);
@@ -333,7 +335,7 @@ rmSync(tmp, { recursive: true, force: true });
 console.log("");
 console.log(`Summary: ${totalFailures ? `${totalFailures} failure${totalFailures === 1 ? "" : "s"}` : "every check passes"} across ${opts.routes.length} route${opts.routes.length === 1 ? "" : "s"} (${opts.profile}).`);
 console.log(`  [38] median LCP <= ${LCP_BUDGET_MS}ms and CLS <= ${CLS_BUDGET}: ${byCheck[38] ? `${byCheck[38]} failing` : "pass"}`);
-console.log(`  [42] no video poster, LCP image <= ${LCP_IMAGE_KB} KB, nothing else over ${OTHER_KB} KB before LCP: ${byCheck[42] ? `${byCheck[42]} failing` : "pass"}`);
+console.log(`  [42] no video poster, no video LCP, LCP image <= ${LCP_IMAGE_KB} KB, nothing else over ${OTHER_KB} KB before LCP: ${byCheck[42] ? `${byCheck[42]} failing` : "pass"}`);
 if (benchmarks.length) console.log(`  Lighthouse benchmarkIndex: median ${Math.round(median(benchmarks))} (${Math.min(...benchmarks)} to ${Math.max(...benchmarks)}); simulated timings scale with it.`);
 if (opts.json) {
   writeFileSync(opts.json, JSON.stringify(report, null, 1));

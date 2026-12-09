@@ -332,7 +332,16 @@ function Calendar({ today, day, onPick, monthRef }: { today: DayKey; day: DayKey
   const start = today ? addDays(today, -((weekday(today) + 6) % 7)) : null;
   const cells = start ? Array.from({ length: WEEKS * 7 }, (_, i) => addDays(start, i)) : Array.from({ length: WEEKS * 7 }, () => null);
   const end = start ? addDays(start, WEEKS * 7 - 1) : null;
-  const span = start && end ? (partsOf(start)[1] === partsOf(end)[1] ? `${monthName(start)} ${partsOf(start)[0]}` : `${monthName(start)} – ${monthName(end)} ${partsOf(end)[0]}`) : booking.pick;
+  // One month: "December 2026"; two in one year: "November – December 2026"; across a new year each month
+  // keeps its own year: "December 2026 – January 2027".
+  const span =
+    start && end
+      ? partsOf(start)[1] === partsOf(end)[1]
+        ? `${monthName(start)} ${partsOf(start)[0]}`
+        : partsOf(start)[0] === partsOf(end)[0]
+          ? `${monthName(start)} – ${monthName(end)} ${partsOf(end)[0]}`
+          : `${monthName(start)} ${partsOf(start)[0]} – ${monthName(end)} ${partsOf(end)[0]}`
+      : booking.pick;
   const weeks = Array.from({ length: WEEKS }, (_, w) => cells.slice(w * 7, w * 7 + 7));
   return (
     <div className="mt-5 border-t border-line pt-5">

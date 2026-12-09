@@ -131,7 +131,9 @@ export function StepTimer() {
                 </div>
               </div>
               {/* Each step's coded panel (demo data), centred on the stage's solid night half, playing while
-                  its step is shown on screen. The steps not shown are hidden and inert, so nothing in them
+                  its step is shown on screen. A change is sequenced, never a cross-fade: the old panel fades
+                  out in 200ms, the stage stands blank for 250ms, then the new one fades in over 300ms (at
+                  once under reduced motion). The steps not shown are hidden and inert, so nothing in them
                   can be reached while they are faded out. */}
               <div className="grid grid-cols-[minmax(0,1fr)] justify-items-center p-5 md:p-8 lg:col-span-5 lg:self-center lg:p-0">
                 {how.steps.map((s, i) => {
@@ -142,7 +144,7 @@ export function StepTimer() {
                     setFinished(done ? i : null);
                   };
                   return (
-                    <div key={s.id} aria-hidden={!on} inert={!on} className={`flex w-full max-w-[21.25rem] justify-center transition-opacity duration-500 ease-instrument [grid-area:1/1] motion-reduce:transition-none md:max-w-[26rem] lg:max-w-[21.25rem] xl:max-w-[26rem] ${on ? "opacity-100" : "opacity-0"}`}>
+                    <div key={s.id} aria-hidden={!on} inert={!on} className={`flex w-full max-w-[21.25rem] justify-center transition-opacity ease-instrument [grid-area:1/1] motion-reduce:transition-none motion-reduce:delay-0 md:max-w-[26rem] lg:max-w-[21.25rem] xl:max-w-[26rem] ${on ? "opacity-100 duration-300 delay-[450ms]" : "opacity-0 duration-200"}`}>
                       <StagePanel id={s.id as StagePanelId} active={on && inView} held={pointerIn || keyboardIn} fading={!on && i === previous} epoch={cycle} map={on || i === previous} onWash={s.id === "clean" ? onWash : undefined} />
                     </div>
                   );

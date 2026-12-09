@@ -128,14 +128,18 @@
   }
 }
 
-/* Reduced motion: the first card, finished; the other two are gone (the global rule would otherwise
-   end each card on its last, hidden frame). */
-@media (prefers-reduced-motion: reduce) {
+/* Reduced motion, or no script (nothing could hold or pause the loop): the first card, finished; the
+   other two are gone (the global rule would otherwise end each card on its last, hidden frame), and so
+   is the pause button. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   .card,
   .card * {
     animation: none !important;
   }
   .card:not(:first-child) {
+    display: none;
+  }
+  .pause {
     display: none;
   }
 }

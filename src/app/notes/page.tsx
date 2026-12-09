@@ -4,7 +4,6 @@ import { pageMetadata } from "@/lib/site";
 import { AccentPanel } from "@/components/blocks/AccentPanel";
 import { holdLines } from "@/components/blocks/holdLines";
 import { NoteCard } from "@/components/notes/NoteCard";
-import { CITED_NOTE } from "@/components/sections/StatBand";
 import { Band, Container } from "@/components/ui/Band";
 import { RevealItem, RevealList } from "@/components/ui/Reveal";
 
@@ -13,8 +12,9 @@ export const metadata: Metadata = pageMetadata("/notes", "Short, sourced explain
 /**
  * /notes: every note at once on the white band, with no search, no count and no paging. The h1 and its
  * lead, left on the rail, then the notes two to a row as linked cards (a still where one truly fits the
- * note, else its key figure in the serif, or the years drawing), rising in once as they scroll into view;
- * under them, the cited note, as the cards' figures are the notes' own. Then the closing panel.
+ * note, else the years drawing, never a figure: a figure on a card would stand without its source),
+ * rising in once as they scroll into view; under them, a line saying each note cites its own figures.
+ * Then the closing panel.
  */
 export default function NotesPage() {
   const hold = holdLines(2);
@@ -35,7 +35,7 @@ export default function NotesPage() {
               </RevealItem>
             ))}
           </RevealList>
-          <p className="mt-8 max-w-prose text-small leading-[1.6] text-fg-muted">{CITED_NOTE} Each figure is quoted exactly from the source its note lists; the words around it are ours.</p>
+          <p className="mt-8 max-w-prose text-small leading-[1.6] text-fg-muted">Each note cites its figures where they stand and lists its sources at its end. Every figure is taken from those sources, not from {"Lienry's"} results, and the words around it are ours.</p>
         </Container>
       </Band>
       <AccentPanel id="closing" band="close" headline={notesIndex.close.headline} action={notesIndex.close.action} secondary={notesIndex.close.secondary} />

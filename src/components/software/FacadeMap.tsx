@@ -9,6 +9,22 @@ const UNITS = MAP.north.cols + MAP.east.cols + MAP.roof.cols + GAP * 2;
 /** The label row's columns, matching the blocks. */
 export const FACADE_MAP_COLUMNS = `${MAP.north.cols}fr ${GAP}fr ${MAP.east.cols}fr ${GAP}fr ${MAP.roof.cols}fr`;
 
+/**
+ * The map's captions under it, North, East and Roof, each under its block, as the software window
+ * names them: small, muted and hidden from assistive technology (the panel's label names the map).
+ */
+export function FacadeMapAxis({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`mt-1.5 grid text-[0.6875rem] leading-none text-muted ${className}`} style={{ gridTemplateColumns: FACADE_MAP_COLUMNS }}>
+      <span className="whitespace-nowrap">North</span>
+      <span />
+      <span className="whitespace-nowrap">East</span>
+      <span />
+      <span className="whitespace-nowrap">Roof</span>
+    </span>
+  );
+}
+
 /** The map in user units: a cell is 10 wide; the gap between cells is INSET. */
 const CW = 10;
 const CH = CW * CELL_H;

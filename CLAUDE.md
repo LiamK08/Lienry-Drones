@@ -22,7 +22,9 @@ tag and its band shows an illustrative note (check 13, which counts each route's
 decorative tray (`data-demo="tray"`) carries the tag.
 No new or replacement media without the user's instructions. The software window's own recordings
 (`public/video/<model>-view-*`, recorded from the coded model by `scripts/record-software-view.mjs`)
-are part of the window, not imagery: each model's window brings its own (check 14 lists the stems).
+are part of the window, not imagery: each model's window brings its own (check 14 lists the stems). A
+recording sits strictly inside its first-frame image, so it never takes the page's largest paint from it
+(check 42, in `perf:vitals`).
 `scripts/media/masters` holds only the renders of the owner's model that the manifest's `repo:` sources name, each
 committed, so the host's build can encode them (check 14).
 

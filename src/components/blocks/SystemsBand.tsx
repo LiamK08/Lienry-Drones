@@ -45,7 +45,7 @@ export function SystemsBand({ id, headline, intro, columns, shared }: { id: stri
               <Picture id={c.image.id} alt={c.image.alt} position={c.image.position} aspect="16/9" rounded="none" sizes="(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 36px), (min-width: 768px) calc(100vw - 3rem), calc(100vw - 2.5rem)" />
               <div className="flex flex-1 flex-col p-6 md:p-8">
                 <span className="self-start rounded-hard bg-white/10 px-2 py-1 text-small font-medium leading-none text-dot">{c.tag}</span>
-                <h3 className="mt-4 text-balance font-display text-[1.375rem] leading-[1.25] tracking-[-0.01em] text-fg md:text-[1.5rem]">{c.lead}</h3>
+                <h3 className="mt-4 text-balance text-h3 text-fg">{c.lead}</h3>
                 <ul className="mt-6 space-y-3">
                   {c.ticks.map((t) => (
                     <li key={t} className="flex gap-3 text-body leading-[1.5] text-fg">

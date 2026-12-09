@@ -44,8 +44,9 @@ Lienry.
   and stated design facts (never quotes). FAQ answers that rest on a figure quote it exactly, with its
   source.
 - **Platform:** the three feature rows become outcome chapters, each ending in a link deeper in; the two
-  systems become a night band; a row of cards leads on to the solution pages and the download page; the
-  hero's software window shows one Demo data event.
+  systems become a night band; the chapters' pills and the systems band lead on to the solution pages
+  and the download page (a row of onward cards, `OnwardCards`, was built and left off /platform, where it
+  would only repeat those links); the hero's software window shows one Demo data event.
 - **Solution pages:** the split hero with a cycling Demo data card, cards leading on before the FAQ, and
   inline links in the row copy, a cited figure linking to its source.
 - **Fit check page:** what the result gives you, what each statement checks, and what each result means,

@@ -129,13 +129,13 @@ export const notes: readonly Note[] = [
               ["UNSW modelling, Applied Energy", [{ stat: "unsw-soiling" }, " ", { label: "unsw-soiling" }], "Share of energy, modelled for Australian solar farms"],
               ["Ilse et al., Joule", [{ stat: "joule-soiling" }, " ", { label: "joule-soiling" }], "Revenue in euros, worldwide, for a single year"],
             ],
-            source: "Each figure is quoted exactly; the descriptions beside them are ours, from the sources listed at the end of this note.",
+            source: "Each figure is taken from the study in its row, listed at the end of this note; the descriptions beside them are ours.",
           },
-          { kind: "p", text: "The International Energy Agency's photovoltaic programme (IEA PVPS) published a fact sheet on soiling losses. It gives a global average:" },
+          { kind: "p", text: "The International Energy Agency's photovoltaic programme (IEA PVPS) published a fact sheet on soiling losses. In summary, it gives a global average:" },
           { kind: "quote", stat: "iea-soiling" },
-          { kind: "p", text: "Researchers at UNSW modelled operational solar farms in Australia and the dust that settles on them between rainfall events:" },
+          { kind: "p", text: "Researchers at UNSW modelled operational solar farms in Australia and the dust that settles on them between rainfall events. In summary, they found:" },
           { kind: "quote", stat: "unsw-soiling" },
-          { kind: "p", text: "A study in the journal Joule estimated what soiling cost solar power worldwide:" },
+          { kind: "p", text: "A study in the journal Joule estimated what soiling cost solar power worldwide. Its findings, in summary:" },
           { kind: "quote", stat: "joule-soiling" },
         ],
       },
@@ -585,7 +585,7 @@ export function noteDate(iso: string): string {
 /** The index page's words. */
 export const notesIndex = {
   headline: "Notes on drones, dust and upkeep",
-  lead: "Short explainers on exterior cleaning, solar soiling and how Lienry's system is designed to work. Every figure is quoted exactly from its source, the words around it are ours, and everything about Lienry is design intent: it is at concept stage and nothing is in service.",
+  lead: "Short explainers on exterior cleaning, solar soiling and how Lienry's system is designed to work. Every figure is taken from the source its note lists, the words around it are ours, and everything about Lienry is design intent: it is at concept stage and nothing is in service.",
   more: "More notes",
   action: "Read the note",
   close: {

@@ -2,7 +2,7 @@ import type { Action, ImageRef } from "@/lib/types";
 import { project } from "@/content/software";
 import { RowPanel } from "@/components/blocks/RowPanel";
 import { CardPanelStill, Rows, Shell } from "@/components/home/DemoPanels";
-import { FacadeMap } from "@/components/software/FacadeMap";
+import { FacadeMap, FacadeMapAxis } from "@/components/software/FacadeMap";
 import { CELLS } from "@/components/three/software/dims";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
@@ -59,6 +59,7 @@ function ScanPanel() {
         <Shell size="stage" label="The demo building's facade map from its last scan, every planned panel mapped and the built-up debris shaded." title="Facade map" sub={`${project.name} · scanned ${project.scanAge} ago`}>
           <div className="mt-1">
             <FacadeMap cells={SCANNED} version={0} wash={false} debris selected={null} decorative strong />
+            <FacadeMapAxis />
           </div>
           <span className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-caption leading-tight text-muted">
             <span className="flex items-center gap-1.5">
@@ -70,6 +71,9 @@ function ScanPanel() {
               Built-up debris
             </span>
           </span>
+          {/* The foot the re-scan week overlaps (40px, 64px from 640, less the card's 20px pad) plus 8px,
+              so the card crosses only this empty pad and never the map, its captions or its key. */}
+          <span aria-hidden="true" className="block h-7 shrink-0 sm:h-13" />
         </Shell>
       </div>
       {/* The re-scan week overlaps the map card's foot, at the panel's end. */}
@@ -103,13 +107,15 @@ const SIZES = "(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 36px),
 function Media({ visual, mediaRight }: { visual: ChapterVisual; mediaRight: boolean }) {
   if (visual.kind === "scan") return <ScanPanel />;
   const end = (visual.corner ?? (mediaRight ? "end" : "start")) === "end";
+  // The still and its card share their own frame, so the card measures its 24px from the still's foot,
+  // not from the illustrative note under the media.
   return (
-    <>
+    <div className="relative">
       <Picture id={visual.image.id} alt={visual.image.alt} position={visual.image.position} aspect="5/4" aspectMd="4/3" aspectSm="4/3" rounded="image" sizes={SIZES} />
       <div className={`relative z-[1] -mt-10 flex px-4 xl:absolute xl:bottom-6 xl:mt-0 xl:w-[16rem] xl:px-0 ${end ? "justify-end xl:right-6" : "justify-start xl:left-6"}`}>
         {visual.card === "pressure" ? <RowPanel id="right-pressure" /> : <HistoryCard />}
       </div>
-    </>
+    </div>
   );
 }
 

@@ -173,3 +173,11 @@
     rotate: none !important;
   }
 }
+
+/* Forced colours replace the panels' grounds and drop their shadows, so each panel keeps an edge (its
+   link's area); the bars keep their tracks and fills in PlatformBento.tsx. */
+@media (forced-colors: active) {
+  .card {
+    border: 1px solid CanvasText;
+  }
+}

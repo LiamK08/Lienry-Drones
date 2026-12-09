@@ -135,8 +135,8 @@ function Between() {
       </span>
       {/* Now to the next clean: the line grows to its dot, which fills as it lands. */}
       <span className="mt-5 flex items-center gap-3 text-caption leading-tight">
-        <span className="relative h-1.5 flex-1 overflow-hidden rounded-pill bg-sunken">
-          <span className={`${s.grow} absolute inset-y-0 left-0 w-3/5 rounded-pill bg-accent`} style={at(1)} />
+        <span className="relative h-1.5 flex-1 overflow-hidden rounded-pill bg-sunken forced-colors:outline forced-colors:outline-1 forced-colors:outline-[CanvasText]">
+          <span className={`${s.grow} absolute inset-y-0 left-0 w-3/5 rounded-pill bg-accent forced-colors:bg-[CanvasText] forced-colors:[forced-color-adjust:none]`} style={at(1)} />
         </span>
         <span aria-hidden="true" className={`${s.fill} size-3 rounded-pill border-2 border-accent bg-accent`} />
       </span>
@@ -158,8 +158,8 @@ function Rows() {
           return (
             <li key={z.id} className="grid grid-cols-[3rem_minmax(0,1fr)_3.75rem] items-center gap-x-3 text-caption leading-tight">
               <span className="font-medium">{z.name}</span>
-              <span className="h-1.5 overflow-hidden rounded-pill bg-sunken">
-                {washed ? <span className={`${s.grow} block h-full rounded-pill bg-accent`} style={at(i)} /> : null}
+              <span className="h-1.5 overflow-hidden rounded-pill bg-sunken forced-colors:outline forced-colors:outline-1 forced-colors:outline-[CanvasText]">
+                {washed ? <span className={`${s.grow} block h-full rounded-pill bg-accent forced-colors:bg-[CanvasText] forced-colors:[forced-color-adjust:none]`} style={at(i)} /> : null}
               </span>
               <span className={`${s.pop} text-right ${washed ? "text-accent" : "text-muted"}`} style={at(i)}>
                 {washed ? p.states.washed : p.states.queued}
@@ -224,7 +224,7 @@ function BentoCard({ card, index }: { card: Card; index: number }) {
       <h3 className="mt-6 text-h3">
         <Link
           href={card.href}
-          className="after:absolute after:inset-0 after:z-10 after:rounded-panel after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-solid focus-visible:after:outline-focus"
+          className="after:absolute after:inset-0 after:z-10 after:rounded-panel after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-3 focus-visible:after:outline-solid focus-visible:after:outline-focus"
         >
           {card.title}
         </Link>
