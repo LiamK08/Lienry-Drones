@@ -11,8 +11,8 @@ type Fact = { glyph: MenuGlyphName; title: string; text: string };
 type RoundPanelProps = {
   id: string;
   headline: string;
-  /** The heading's trailing phrase, in the italic (the night's pale glass blue). */
-  emphasis: string;
+  /** The heading's trailing phrase, in the italic (the night's pale glass blue), if it has one. */
+  emphasis?: string;
   /** Under the heading: who replies. */
   line: string;
   /** The first fact's tag: the plan's own stage tag ("Now"). */
@@ -34,7 +34,7 @@ type RoundPanelProps = {
  * investor names, logos, amounts or certifications.
  */
 export function RoundPanel({ id, headline, emphasis, line, tag, facts, action, media }: RoundPanelProps) {
-  const prefix = headline.endsWith(emphasis) ? headline.slice(0, headline.length - emphasis.length) : headline;
+  const prefix = emphasis && headline.endsWith(emphasis) ? headline.slice(0, headline.length - emphasis.length) : null;
   return (
     <Band id={id} tone="paper" labelledBy={`${id}-heading`}>
       <Container>
@@ -44,8 +44,14 @@ export function RoundPanel({ id, headline, emphasis, line, tag, facts, action, m
             <div className="lg:col-span-5">
               {/* keepWhole keeps "pre-seed" whole, so the heading breaks between words. */}
               <h2 id={`${id}-heading`} className="em-accent text-h2s text-balance text-white">
-                {prefix}
-                {prefix !== headline ? <em>{keepWhole(emphasis)}</em> : null}
+                {prefix !== null && emphasis ? (
+                  <>
+                    {prefix}
+                    <em>{keepWhole(emphasis)}</em>
+                  </>
+                ) : (
+                  keepWhole(headline)
+                )}
               </h2>
               <p className="mt-4 max-w-[26rem] text-body leading-[1.6] text-fg-muted">{line}</p>
             </div>

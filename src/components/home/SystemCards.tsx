@@ -30,14 +30,16 @@ const TRACK = "(min-width: 48rem) and (max-width: 74.99rem)";
  * From 1200 the cards also lean, as the reference's do at about half its angles (these cards are taller
  * and carry small source links): -1.5deg, +2deg and -1.5deg, the middle one 32px lower. Under the pointer
  * or keyboard focus a card settles straight and grows to 1.02 (450ms in, 300ms back) while its pill
- * floods. The lean is static, so under reduced motion the cards simply stand leaning and switch at once.
+ * floods. The lean is static; under reduced motion the cards stand leaning and never settle or grow
+ * (only the pill's colours switch, at once).
  */
 // Each card's lean from 1200, by its place in the row.
 const LEAN = ["min-[75rem]:-rotate-[1.5deg]", "min-[75rem]:rotate-2 min-[75rem]:translate-y-8", "min-[75rem]:-rotate-[1.5deg]"];
 // Straight and slightly larger under the pointer or keyboard focus (focus-visible inside, so a click
 // that focuses the link does not hold it), in on the settle curve, back on the instrument curve.
+// Under reduced motion none of it applies: the cards stand leaning and keep their lean and size.
 const SETTLE =
-  "min-[75rem]:transition-[rotate,scale] min-[75rem]:duration-300 min-[75rem]:ease-instrument min-[75rem]:hover:rotate-0 min-[75rem]:hover:scale-[1.02] min-[75rem]:hover:duration-[450ms] min-[75rem]:hover:ease-settle min-[75rem]:has-[:focus-visible]:rotate-0 min-[75rem]:has-[:focus-visible]:scale-[1.02] min-[75rem]:has-[:focus-visible]:duration-[450ms] min-[75rem]:has-[:focus-visible]:ease-settle";
+  "min-[75rem]:motion-safe:transition-[rotate,scale] min-[75rem]:motion-safe:duration-300 min-[75rem]:motion-safe:ease-instrument min-[75rem]:motion-safe:hover:rotate-0 min-[75rem]:motion-safe:hover:scale-[1.02] min-[75rem]:motion-safe:hover:duration-[450ms] min-[75rem]:motion-safe:hover:ease-settle min-[75rem]:motion-safe:has-[:focus-visible]:rotate-0 min-[75rem]:motion-safe:has-[:focus-visible]:scale-[1.02] min-[75rem]:motion-safe:has-[:focus-visible]:duration-[450ms] min-[75rem]:motion-safe:has-[:focus-visible]:ease-settle";
 export function SystemCards() {
   const trackRef = useRef<HTMLUListElement>(null);
   const track = useMediaQuery(TRACK);
@@ -112,6 +114,7 @@ export function SystemCards() {
                           {f.source ? (
                             <a href={f.source.href} target="_blank" rel="noopener noreferrer" title={f.source.title} className="link relative z-10 mt-0.5 inline-flex min-h-6 items-center">
                               {f.source.label}
+                              <span className="sr-only">, opens in a new tab</span>
                             </a>
                           ) : null}
                         </dt>

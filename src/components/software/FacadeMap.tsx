@@ -12,15 +12,21 @@ export const FACADE_MAP_COLUMNS = `${MAP.north.cols}fr ${GAP}fr ${MAP.east.cols}
 /**
  * The map's captions under it, North, East and Roof, each under its block, as the software window
  * names them: small, muted and hidden from assistive technology (the panel's label names the map).
+ * The roof glazing's two rows stand level with the top floors, so its caption is lifted from the
+ * captions' row to just under its own block: the row is as wide as the map (a size container), so the
+ * lift is the map's height below the glazing, in container widths.
  */
 export function FacadeMapAxis({ className = "" }: { className?: string }) {
+  const lift = ((HEIGHT - MAP.roof.rows * CH) / WIDTH) * 100;
   return (
-    <span aria-hidden="true" className={`mt-1.5 grid text-[0.6875rem] leading-none text-muted ${className}`} style={{ gridTemplateColumns: FACADE_MAP_COLUMNS }}>
+    <span aria-hidden="true" className={`mt-1.5 grid text-[0.6875rem] leading-none text-muted [container-type:inline-size] ${className}`} style={{ gridTemplateColumns: FACADE_MAP_COLUMNS }}>
       <span className="whitespace-nowrap">North</span>
       <span />
       <span className="whitespace-nowrap">East</span>
       <span />
-      <span className="whitespace-nowrap">Roof</span>
+      <span className="relative whitespace-nowrap" style={{ top: `-${lift.toFixed(3)}cqw` }}>
+        Roof
+      </span>
     </span>
   );
 }

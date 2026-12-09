@@ -38,7 +38,7 @@ function CardLink({ link, dark, copy }: { link: Card["link"]; dark: boolean; cop
       className={`group/fact mt-3 inline-flex items-center gap-1.5 text-small font-medium after:absolute after:inset-0 after:rounded-panel after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-3 focus-visible:after:outline-solid focus-visible:after:outline-focus ${dark ? "text-white" : "text-ink"}`}
     >
       {link.label}
-      <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 transition-transform duration-300 ease-settle group-hover/fact:translate-x-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 transition-transform duration-300 ease-settle motion-safe:group-hover/fact:translate-x-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 8h10M9 4l4 4-4 4" />
       </svg>
     </Link>

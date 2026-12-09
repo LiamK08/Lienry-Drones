@@ -62,11 +62,22 @@ export const weekday = (k: DayKey) => {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 };
 
-/** Whether a day is open for a call: a weekday from tomorrow to `daysAhead` days out, in Sydney. */
+/**
+ * Days no call is offered on: New South Wales public holidays (with their substitute days) through 2027.
+ * Extend the list before 2028 comes within the booking window, and add any days the office is closed.
+ */
+export const CLOSED_DAYS: ReadonlySet<DayKey> = new Set([
+  // 2026
+  "2026-01-01", "2026-01-26", "2026-04-03", "2026-04-06", "2026-06-08", "2026-10-05", "2026-12-25", "2026-12-28",
+  // 2027
+  "2027-01-01", "2027-01-26", "2027-03-26", "2027-03-29", "2027-06-14", "2027-10-04", "2027-12-27", "2027-12-28",
+]);
+
+/** Whether a day is open for a call: a weekday from tomorrow to `daysAhead` days out, in Sydney, not a public holiday. */
 export function isOpenDay(day: DayKey, today: DayKey, daysAhead: number) {
   const ahead = daysBetween(today, day);
   const wd = weekday(day);
-  return ahead >= 1 && ahead <= daysAhead && wd !== 0 && wd !== 6;
+  return ahead >= 1 && ahead <= daysAhead && wd !== 0 && wd !== 6 && !CLOSED_DAYS.has(day);
 }
 
 /** An instant's time of day in a zone, as "7:30 am". */

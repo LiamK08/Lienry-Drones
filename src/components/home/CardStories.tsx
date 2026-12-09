@@ -314,7 +314,7 @@ export function CardStory({ id, active }: { id: CardPanelId; active: boolean }) 
   if (opened.active !== active) setOpened({ active, epoch: active ? opened.epoch + 1 : opened.epoch });
   const now = useSceneClock(st.cues, { run: active && onScreen && visible && !reduce, reset: false, loop: st.loop, lead: LEAD_MS, epoch: opened.epoch });
   return (
-    <div ref={ref} data-ui="" data-demo="" role="img" aria-label={`${label} Demo data.`} className={`relative grid grid-rows-[minmax(0,1fr)] overflow-hidden rounded-card bg-white text-ink ${shellSizes.card}`}>
+    <div ref={ref} data-ui="" data-demo="" role="img" aria-label={`${label} Demo data.`} className={`relative grid grid-rows-[minmax(0,1fr)] overflow-hidden rounded-card bg-white text-ink forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] ${shellSizes.card}`}>
       <span className="absolute right-4 top-4 rounded-hard border border-line px-1.5 py-0.5 text-[0.6875rem] leading-none text-muted">Demo data</span>
       {scenes.map((s, i) => {
         const v = sceneAt(st, now, i, reduce);

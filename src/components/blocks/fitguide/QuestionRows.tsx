@@ -45,7 +45,7 @@ export function QuestionRows({ id, checks, back }: { id: string; checks: Checks;
                 <span className="w-6 shrink-0 pt-[0.3rem] text-[0.75rem] font-medium leading-[1.4] tracking-[0.02em] text-accent tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h3 className="font-display text-[1.125rem] leading-[1.2] tracking-[-0.01em] text-ink md:text-[1.25rem]">{row.title}</h3>
+                    <h3 className="font-display text-row leading-[1.2] text-ink">{row.title}</h3>
                     <span className="text-caption text-muted tabular-nums">{checks.weight.replace("{n}", String(q.weight))}</span>
                   </div>
                   <p className="mt-1.5 text-body text-fg-muted">{row.yes}</p>

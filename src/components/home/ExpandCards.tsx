@@ -116,7 +116,6 @@ export function ExpandCards() {
                 id={c.icon as CardPanelId}
                 title={c.title}
                 row={row}
-                open={open === i}
                 shown={shown === i}
                 onShow={() => setShown(i)}
                 onHide={() => {
@@ -124,7 +123,10 @@ export function ExpandCards() {
                   document.getElementById(`why-${c.icon}-play`)?.focus();
                 }}
               />
+              {/* The text block stands on the card's foot; from 1400 the open card's panel stacks above
+                  its title, 16px clear, so a two-line title or a longer body never runs under it. */}
               <div className={`why-text absolute inset-x-5 bottom-5 text-white transition-opacity duration-200 motion-reduce:transition-none ${shown === i ? "opacity-0" : ""}`}>
+                <RowPanel id={c.icon as CardPanelId} active={row && open === i} />
                 <h3 id={`why-${c.icon}`} className="max-w-[14rem] text-h3 min-[87.5rem]:max-w-[16rem]">
                   {c.title}
                 </h3>
@@ -148,23 +150,31 @@ export function ExpandCards() {
   );
 }
 
+/** The open card's panel in the row (from 1400), in the text block's flow above the title. */
+function RowPanel({ id, active }: { id: CardPanelId; active: boolean }) {
+  const stories = useMediaQuery(STORY);
+  const Panel = stories ? CardStory : CardPanel;
+  return (
+    <div
+      aria-hidden="true"
+      className="mb-4 hidden w-[17.5rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100 group-focus-visible:delay-300 motion-reduce:transition-none motion-reduce:delay-0 min-[87.5rem]:block"
+    >
+      <Panel id={id} active={active} />
+    </div>
+  );
+}
+
 /**
- * A reason card's panel. In the row (from 1400) it fades in above the title once the card has opened and
- * plays while it stays open: from 1200 its story loops (CardStories), back to its start when the card closes. On the carousel a round play button opens it inside the card, over the
- * dimmed picture, with a close button; it plays while open.
+ * A reason card's panel on the carousel (below 1400; RowPanel is the row's): a round play button opens it
+ * inside the card, over the dimmed picture, with a close button; it plays while open (from 1200 its story
+ * loops, CardStories).
  */
-function ReasonPanel({ id, title, row, open, shown, onShow, onHide }: { id: CardPanelId; title: string; row: boolean; open: boolean; shown: boolean; onShow: () => void; onHide: () => void }) {
+function ReasonPanel({ id, title, row, shown, onShow, onHide }: { id: CardPanelId; title: string; row: boolean; shown: boolean; onShow: () => void; onHide: () => void }) {
   const panelId = `why-${id}-panel`;
   const stories = useMediaQuery(STORY);
   const Panel = stories ? CardStory : CardPanel;
   return (
     <>
-      <div
-        aria-hidden="true"
-        className="absolute bottom-[7.25rem] left-5 hidden w-[17.5rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100 group-focus-visible:delay-300 motion-reduce:transition-none motion-reduce:delay-0 min-[87.5rem]:block"
-      >
-        <Panel id={id} active={row && open} />
-      </div>
       {row ? null : (
         <>
           <button

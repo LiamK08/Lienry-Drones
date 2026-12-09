@@ -17,8 +17,8 @@
 //     throttling), with PerformanceObservers for LCP (and its element), layout shifts and long tasks,
 //     and every request that finished before LCP.
 // 42  From that load: no <video> carries a poster attribute (the <picture> under it is the poster), and
-//     no <video> is the LCP element (a recording never takes the largest paint from its poster; CLAUDE.md,
-//     the software window's recordings); on the mobile profile the LCP image transfers 80 KB or less, and
+//     no <video> is the LCP element, there or in any good Lighthouse run (a recording never takes the
+//     largest paint from its poster; CLAUDE.md, the software window's recordings); on the mobile profile the LCP image transfers 80 KB or less, and
 //     nothing else over 100 KB finishes before LCP.
 //
 // CHROME_PATH picks the Chrome Lighthouse drives (default: the Playwright Chromium in /opt/pw-browsers,
@@ -288,6 +288,10 @@ for (const route of opts.routes) {
     for (const r of good) if (r.benchmarkIndex) benchmarks.push(r.benchmarkIndex);
     if (row.lcp > LCP_BUDGET_MS) add(38, `median LCP ${ms(row.lcp)} is over ${ms(LCP_BUDGET_MS)}`, `runs ${good.map((r) => ms(r.lcp)).join(", ")}; LCP element ${good[0].element || "unknown"}`);
     if (row.cls > CLS_BUDGET) add(38, `median CLS ${row.cls.toFixed(3)} is over ${CLS_BUDGET}`, `runs ${good.map((r) => r.cls.toFixed(3)).join(", ")}`);
+    // Check 42 in every good run too, so a recording that takes the largest paint now and then is caught.
+    good.forEach((r, i) => {
+      if (/<video\b/.test(r.element)) add(42, "a <video> is the LCP element in a Lighthouse run (its poster must stay the largest paint)", `run ${i + 1}: ${r.element} at ${ms(r.lcp)}`);
+    });
     notes.push(`lighthouse: median LCP ${ms(row.lcp)}, CLS ${row.cls.toFixed(3)}, FCP ${ms(row.fcp)}, TBT ${ms(row.tbt)} (runs ${good.map((r) => ms(r.lcp)).join(", ")}); benchmarkIndex ${good.map((r) => r.benchmarkIndex).join(", ")}`);
     notes.push(`lighthouse LCP element: ${good[0].element || "unknown"}${good[0].subparts ? ` (${good[0].subparts})` : ""}`);
   }

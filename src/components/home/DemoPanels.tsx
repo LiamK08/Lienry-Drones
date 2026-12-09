@@ -79,7 +79,7 @@ export function Shell({ label, title, sub, size, interactive = false, dim = fals
       data-demo=""
       role={interactive ? "group" : "img"}
       aria-label={`${label} Demo data.`}
-      className={`group/wash flex flex-col overflow-hidden rounded-card bg-white text-ink ${shellSizes[size]}`}
+      className={`group/wash flex flex-col overflow-hidden rounded-card bg-white text-ink forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] ${shellSizes[size]}`}
     >
       <div className="flex items-start justify-between gap-3">
         <span className={`min-w-0 ${fade}`}>

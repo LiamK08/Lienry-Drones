@@ -245,6 +245,8 @@ export function Nav() {
     closeTimer.current = window.setTimeout(() => setMenu(null), 160);
   };
   const active = menus.find((m) => m.id === menu);
+  // The open desktop panel's links, in order (its own body, not one still fading out).
+  const panelStops = () => (active ? [...(headerRef.current?.querySelectorAll<HTMLElement>(`#menu-${active.id} a[href], #menu-${active.id} button:not([disabled])`) ?? [])] : []);
   // A bar link's ground on hover and keyboard focus, the one an open menu's button rests on: a wash of
   // ink on the white bar. Over the film it is a near-white chip with the label in ink, which holds over
   // whatever passes behind it, the headline included (scripts/contrast-hero.mjs). Only the ground eases:
@@ -315,7 +317,16 @@ export function Nav() {
                 type="button"
                 aria-expanded={menu === m.id}
                 aria-controls={`menu-${m.id}`}
+                data-menu-button={m.id}
                 onClick={(e) => clickMenu(m.id, e.timeStamp)}
+                onKeyDown={(e) => {
+                  // The open panel follows its button in the focus order (it is drawn after the bar).
+                  if (e.key !== "Tab" || e.shiftKey || menu !== m.id) return;
+                  const first = panelStops()[0];
+                  if (!first) return;
+                  e.preventDefault();
+                  first.focus();
+                }}
                 className={`gap-1.5 ${barLink} ${menu === m.id ? "bg-ink/[0.06]" : ""}`}
               >
                 {m.label}
@@ -354,6 +365,24 @@ export function Nav() {
               key="panel"
               data-menu-panel=""
               onMouseEnter={() => hoverOpen(active.id)}
+              onKeyDown={(e) => {
+                // Out of the panel by Tab: back to its button, or on to the bar's next link, as if the
+                // panel sat between them.
+                if (e.key !== "Tab") return;
+                const stops = panelStops();
+                const button = headerRef.current?.querySelector<HTMLElement>(`[data-menu-button="${active.id}"]`);
+                if (!button || !stops.length) return;
+                if (e.shiftKey && document.activeElement === stops[0]) {
+                  e.preventDefault();
+                  button.focus();
+                } else if (!e.shiftKey && document.activeElement === stops[stops.length - 1]) {
+                  const next = button.closest("li")?.nextElementSibling?.querySelector<HTMLElement>("a, button");
+                  if (!next) return;
+                  e.preventDefault();
+                  setMenu(null);
+                  next.focus();
+                }
+              }}
               className="absolute left-1/2 top-[calc(var(--nav-h)-0.5rem)] hidden w-[min(62.5rem,calc(100vw-3rem))] -translate-x-1/2 overflow-hidden rounded-panel border border-line bg-white text-ink shadow-[0_24px_60px_-28px_rgb(17_26_34/0.3)] lg:block"
               initial={reduce ? false : { opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}

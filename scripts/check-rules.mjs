@@ -28,7 +28,7 @@
 //     never in the serif (display lines and the menus may be); the fonts loaded are
 //     files of src/fonts from the site's own origin (compared by content).
 //  7  Type: the tokens compute to CLAUDE.md's sizes (--text-h1 40/30, --text-h2 48/31, --text-h2s 36/30,
-//     --text-h3 32/26, --text-label 12, --text-body 16 at 1440/390); every h1 in <main> is on the h1
+//     --text-h3 32/26, --text-row 20/18, --text-label 12, --text-body 16 at 1440/390); every h1 in <main> is on the h1
 //     step but the home hero's and a [data-scatter] hero's; every h1-h3 is 16px or more with negative
 //     letter-spacing; no h4-h6 in <main>; no rendered text under 11px.
 //  8  Case and alignment: uppercase only at 12px or under, never in a heading or a [data-button]; no
@@ -43,8 +43,8 @@
 // 10  No eyebrows: no .eyebrow or .eyebrow-plain renders anywhere on a page (the header, <main> or the
 //     footer); headings stand alone (the owner retired the labels above them on 21 Oct 2026). No
 //     .label sits right before or right above an h1 or h2.
-// 11  No claims: the banned words appear only inside the allowed sentences ("$" also inside
-//     [data-calculator]); "approval" only inside the approvals phrase and the Honest by default rule;
+// 11  No claims: the banned words and claim phrases (SPEC.banned: work done, a figure saved, backing,
+//     a regulator's say-so) appear only inside the allowed sentences ("$" also inside [data-calculator]); "approval" only inside the approvals phrase and the Honest by default rule;
 //     every .numeral is a cited stat (with its source link and the cited note), a design fact (while
 //     the content still has them) or demo data inside a coded demo.
 // 12  No Concept render captions: no rendered text anywhere reads "Concept render". The owner removed
@@ -56,7 +56,9 @@
 //     panel, every coded panel and card: DemoPanels' Shell, CardStory); each one shown (rendered, at
 //     least 5% opaque and not wholly clipped away, as the solution hero's resting cards are) shows a
 //     "Demo data" tag that is rendered, inside the screen's box and at least
-//     half as opaque as the screen, in every state the audit puts the page in; and its band (the
+//     half as opaque as the screen, in every state the audit puts the page in; a screen not shown in
+//     a state (a hero card waiting its turn, a closed reason card's panel) still carries its tag, not
+//     hidden on its own, at least half as opaque as the screen and inside its box; and its band (the
 //     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
 //     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go.
@@ -216,8 +218,8 @@ const SPEC = {
   enquiryLabels: { "": "Register interest", homeowner: "Register interest", commercial: "Book a pilot conversation", investor: "Investor enquiries", landlord: "I own rentals" },
   // Check 7: CLAUDE.md's sizes, the tokens at each width.
   steps: {
-    1440: { h1: 40, h2: 48, h2s: 36, h3: 32, label: 12, body: 16 },
-    390: { h1: 30, h2: 36, h2s: 36, h3: 30, label: 12, body: 16 },
+    1440: { h1: 40, h2: 48, h2s: 36, h3: 32, row: 20, label: 12, body: 16 },
+    390: { h1: 30, h2: 36, h2s: 36, h3: 30, row: 18, label: 12, body: 16 },
   },
   // Check 7: the smallest rendered text and heading.
   minText: 11,
@@ -260,6 +262,13 @@ const SPEC = {
     ["per month", /\bper month\b/gi],
     ["$", /\$/g],
     ["price", /\bprices?\b/gi],
+    // Claims made without those words (CLAUDE.md: no results or approvals): work done, a figure saved,
+    // backing, and a regulator's say-so.
+    ["work done", /\b(?:completed|carried out|performed|delivered|finished)\s+(?:over\s+|more than\s+)?[\d,]+\+?\s+(?:cleans|jobs|projects|buildings|sites|installs|installations|flights)\b/gi],
+    ["a figure saved", /\b(?:save|saved|saving|cut|cuts)\s+(?:up to\s+|over\s+|more than\s+|about\s+|around\s+)?\$?\d/gi],
+    ["backed by", /\bbacked by\b/gi],
+    ["funded", /\bfunded\b/gi],
+    ["regulator", /\bCASA\b[^.]{0,40}\b(?:cleared|approved|passed|signed off|granted)\b|\b(?:cleared|approved|passed|signed off|granted)\b[^.]{0,40}\bCASA\b/gi],
   ],
   // Checks 14 and 21: the software window's recordings, one file stem per model (the building on
   // /platform, /commercial and /download, the solar array on /solar). They are recordings of the coded
@@ -600,7 +609,7 @@ function pageLib() {
     const probe = document.createElement("span");
     probe.textContent = "x";
     document.body.appendChild(probe);
-    for (const t of ["h1", "h2", "h2s", "h3", "label", "body"]) {
+    for (const t of ["h1", "h2", "h2s", "h3", "row", "label", "body"]) {
       probe.style.fontSize = `var(--text-${t})`;
       steps[t] = Math.round(parseFloat(getComputedStyle(probe).fontSize) * 100) / 100;
     }
@@ -1043,14 +1052,27 @@ function pageLib() {
     }
     // Every coded product screen: a visible Demo data tag, and an illustrative note in its band.
     for (const s of scope.querySelectorAll("[data-demo]")) {
-      if (!present(s) || opacityTo(s) < 0.05 || clippedAway(s)) continue;
-      found.screens++;
       const name = `(${clean(s.getAttribute("aria-label") || s.textContent, 70)})`;
       const box = s.getBoundingClientRect();
-      const tags = leafWithText(s, R.cfg.demoData).filter((t) => {
-        const r = t.getBoundingClientRect();
-        return opacityTo(t, s) >= 0.5 && r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
-      });
+      const inBox = (r) => r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+      if (!present(s) || opacityTo(s) < 0.05 || clippedAway(s)) {
+        // A screen not shown in this state (a solution hero's card waiting its turn, a closed reason
+        // card's panel, a step the stage has not reached) is not counted, but it shows in another state,
+        // so its tag is audited all the same: there, not hidden on its own, at least half as opaque as
+        // the screen and, where the screen has a box, inside it.
+        const boxedScreen = box.width > 0 && box.height > 0;
+        const tagged = [...s.querySelectorAll("*")].some((t) => {
+          if (clean(t.textContent) !== R.cfg.demoData || [...t.children].some((k) => clean(k.textContent) === R.cfg.demoData)) return false;
+          for (let e = t; e && e !== s; e = e.parentElement) if (getComputedStyle(e).display === "none" || e.hasAttribute("hidden")) return false;
+          if (getComputedStyle(t).visibility !== getComputedStyle(s).visibility || opacityTo(t, s) < 0.5) return false;
+          const r = t.getBoundingClientRect();
+          return !boxedScreen || (r.width > 0 && r.height > 0 && inBox(r));
+        });
+        if (!tagged) add(13, s, `coded screen (not shown in this state) without its "${R.cfg.demoData}" tag`, name);
+        continue;
+      }
+      found.screens++;
+      const tags = leafWithText(s, R.cfg.demoData).filter((t) => opacityTo(t, s) >= 0.5 && inBox(t.getBoundingClientRect()));
       if (!tags.length) add(13, s, `coded screen without a visible "${R.cfg.demoData}" tag`, name);
       if (s.getAttribute("data-demo") === "tray") {
         if (!s.closest("body > header")) add(13, s, 'data-demo="tray" outside the header menus', name);

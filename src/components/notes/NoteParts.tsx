@@ -28,7 +28,7 @@ export function NoteSection({ id, title, children }: { id: string; title: string
 export function NoteInShort({ items, index }: { items: Note["inShort"]; index: SourceIndex }) {
   return (
     <section aria-labelledby="in-short" className="rounded-card bg-paper p-6 md:p-8">
-      <h2 id="in-short" tabIndex={-1} className="scroll-mt-28 text-[1.5rem] leading-[1.2]">
+      <h2 id="in-short" tabIndex={-1} className="scroll-mt-28 text-h3">
         In short
       </h2>
       <ul className="mt-4 border-t border-line">

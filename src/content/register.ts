@@ -45,7 +45,7 @@ export const registerPage = {
   // close's own #book, opens it on the call.
   modes: { label: "How to get in touch", write: "Write to us", call: "Book a call" },
   // The booking card's status line here: the first open time, worked out from the card's own calendar.
-  nextOpen: "Next open time",
+  nextOpen: "Next open",
   // Under the band: three cards on what an enquiry covers (ExpectCards). Each line is copy the site
   // already says (the fit check's first questions; the plan's build stage and the story's "none of it is
   // in service yet"); the night card is what happens next, moved here from the enquirer card. Each still

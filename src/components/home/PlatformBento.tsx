@@ -108,12 +108,13 @@ function Ring({ r, start, cls, items }: { r: number; start: number; cls: string;
 
 function Supply() {
   return (
-    <Shell size="stage" label="What the roof dock connects: water and power on the tether to the drone, with the desktop software, the phone app and the obstacle camera around it." title="Dock supply" sub="Roof dock">
-      {/* Inner ring: what the tether carries. Outer: what the dock connects to. Three outer glyphs at
-          30, 150 and 270 degrees keep the lowest ones clear of the card's foot. */}
+    <Shell size="stage" label="What the roof dock connects: water and power on the tether to the drone, with the desktop software and the obstacle camera around it." title="Dock supply" sub="Roof dock">
+      {/* Inner ring: what the tether carries. Outer: what the dock connects to (the roof system's own
+          parts: no phone app, which only the home system has), at 30 and 210 degrees, so the lower one
+          stays clear of the card's foot. */}
       <span className="relative mx-auto block size-[13.5rem] shrink-0">
         <Ring r={50} start={0} cls={s.ringIn} items={[<Glyph key="w" d={glyphs.water} />, <Glyph key="p" d={glyphs.power} />]} />
-        <Ring r={88} start={30} cls={s.ringOut} items={[<Glyph key="d" d={glyphs.desktop} />, <Icon key="ph" name="phone" className="size-4" />, <Icon key="c" name="camera" className="size-4" />]} />
+        <Ring r={88} start={30} cls={s.ringOut} items={[<Glyph key="d" d={glyphs.desktop} />, <Icon key="c" name="camera" className="size-4" />]} />
         <span className={`${s.pop} absolute top-1/2 left-1/2 flex size-14 -translate-1/2 items-center justify-center rounded-pill bg-accent text-white`} style={at(0)}>
           <DroneGlyph className="size-8" />
         </span>
@@ -256,7 +257,7 @@ export function PlatformBento() {
             <BentoCard key={c.id} card={c} index={i} />
           ))}
         </ul>
-        <p className="mt-8 text-center text-caption leading-[1.5] text-muted">{bento.note}</p>
+        <p className="mx-auto mt-8 max-w-none text-center text-caption leading-[1.5] text-muted">{bento.note}</p>
       </Container>
     </Band>
   );

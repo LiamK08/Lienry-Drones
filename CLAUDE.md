@@ -10,7 +10,8 @@ The user's current project brief wins over older notes in this repository.
 ## The rules this site is built on
 
 Honesty: no customers, logos, testimonials, results, prices, certifications or approvals
-are claimed anywhere. Statistics come only from `src/content/stats.ts`, each cited to its
+are claimed anywhere (check 11 reads the words and the phrases that claim them: work done, a figure saved,
+backing, a regulator's say-so). Statistics come only from `src/content/stats.ts`, each cited to its
 primary source. Every image and film on the site is a Blender render of the owner's H1 model (the docks are the
 owner's own dock design), set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
 2026), its masters in `scripts/media/masters` (docs/MEDIA.md): no signage, landmarks or people in frame.
@@ -44,8 +45,9 @@ a second accent. Section heads may be centred.
 
 Type: two families only, both open-licensed and self-hosted: PT Serif (regular and italic) for
 headings and display lines, and Inter for everything else (its italic only in the
-footer tagline, loaded on demand). FAQ questions are display lines: PT Serif at 20px (18 on
-phones) on hairline rows. Sizes follow the reference: page titles 40px (30 on phones), home
+footer tagline, loaded on demand). FAQ questions and the fit guide's numbered row titles are display lines:
+PT Serif at the row step (`--text-row`, 20px, 18 on phones) on hairline rows; a note's In short and its
+closing ask are titled at the card step. Sizes follow the reference: page titles 40px (30 on phones), home
 section titles 48px (36), inner section titles 36px (36), card and row titles 32px (30), with tight
 negative tracking. Section heads may end on an italic payoff, about one heading in three: the heading's own
 trailing phrase, at most one per band and only in the heading that labels it (check 9), in the accent on

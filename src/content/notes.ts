@@ -77,13 +77,13 @@ export const notes: readonly Note[] = [
     phoneLines: 2,
     standfirst:
       "Three studies put a figure on what dirt on panels costs. They measure different things in different places, and none of them can tell you what dust costs one particular site.",
-    summary: "Three studies of soiling, what each one measured, and what none of them can say about one site.",
+    summary: "Three studies of soiling, what each one found, and what none of them can say about one site.",
     topic: "Solar",
     published: "2026-12-09",
     reviewed: "2026-12-09",
     inShort: [
       {
-        lead: "What was measured",
+        lead: "What each study found",
         text: [
           "An IEA PVPS fact sheet gives an average global energy loss to soiling of ",
           { stat: "iea-soiling" },

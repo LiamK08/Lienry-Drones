@@ -299,13 +299,19 @@ function Facts({ elsewhere, zone }: { elsewhere: boolean; zone: string }) {
  * day is open.
  */
 function NextOpen({ today, zone }: { today: DayKey; zone: string }) {
-  let text = "";
+  let text: ReactNode = "";
   const first = today ? Array.from({ length: booking.daysAhead }, (_, i) => addDays(today, i + 1)).find((d) => isOpenDay(d, today, booking.daysAhead)) : undefined;
   const at = first ? slotInstant(first, booking.times[0]) : null;
   if (first && at) {
     const k = dayIn(at, zone);
     const t = timeIn(at, zone);
-    text = k === first && t === booking.times[0] ? `${longDay(first)}, ${t} Sydney time` : `${longDay(k)}, ${t} ${booking.yours}`;
+    // The time and whose it is never part, so a line that wraps breaks after the day.
+    const when = k === first && t === booking.times[0] ? `${t} Sydney time` : `${t} ${booking.yours}`;
+    text = (
+      <>
+        {longDay(k)}, <span className="whitespace-nowrap">{when}</span>
+      </>
+    );
   }
   if (today && !text) return null;
   return (

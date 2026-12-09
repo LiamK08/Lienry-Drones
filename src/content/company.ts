@@ -78,8 +78,8 @@ export const companyPage = {
   // round's own paragraph as tiles (what it funds, marked with the plan's own "Now"; who we want to hear
   // from; what we share), then the media line and the investor action. No amounts, no backers.
   round: {
+    // No italic payoff: the hero and the story carry /company's, about one heading in three.
     headline: "Raising our pre-seed round",
-    emphasis: "our pre-seed round",
     // The investor tab's own line on /register-interest.
     line: "Liam, our founder, replies to investor enquiries himself.",
     tag: "Now",

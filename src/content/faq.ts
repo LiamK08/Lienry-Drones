@@ -37,7 +37,8 @@ export const faqItems: readonly FaqEntry[] = [
     // (unsw-soiling) and the answer links its primary source, then Lienry's own page on it.
     after: `The drone sets its pressure for each material before it washes. On solar, dust matters: one study found ${unsw.value} ${unsw.label}.`,
     source: { label: unsw.source.split(", doi:")[0], href: unsw.sourceUrl },
-    link: { label: "See what dust costs a solar array", href: "/solar#soiling" },
+    // The cited explainer, not /solar#soiling: the answer also shows on /solar, where that was a jump to itself.
+    link: { label: "Read what dust costs a solar farm", href: "/notes/what-dust-costs-solar" },
   },
   {
     id: "height",

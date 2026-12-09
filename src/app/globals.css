@@ -84,6 +84,11 @@
   --text-h3: clamp(1.875rem, 1.8286rem + 0.19vw, 2rem);
   --text-h3--line-height: 1.1;
   --text-h3--letter-spacing: -0.01em;
+  /* The row step: display lines on hairline rows (the FAQ questions, the fit guide's numbered rows), PT
+     Serif at 18px on phones and 20px from 768 (the override follows this block). */
+  --text-row: 1.125rem;
+  --text-row--line-height: 1.25;
+  --text-row--letter-spacing: -0.01em;
   /* Running text, three steps with open leading (1.2 is for one-line titles only): lead 1.55, body 1.6,
      small 1.5. */
   --text-lead: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
@@ -123,6 +128,13 @@
 }
 
 /* next/font sets the font variables on <html>; inline so the utilities resolve them there. */
+/* The row step from 768 (see --text-row above). */
+@media (min-width: 48rem) {
+  :root {
+    --text-row: 1.25rem;
+  }
+}
+
 @theme inline {
   --font-display: var(--font-ptserif), Georgia, "Times New Roman", serif;
   --font-display-italic: var(--font-ptserif-italic), Georgia, "Times New Roman", serif;
@@ -928,12 +940,11 @@
     --card-bg: var(--color-white);
     --card-bg-lit: var(--card-white-lit);
   }
-  /* A stand in place of a picture: a quiet panel a step off the card's ground. */
+  /* A stand in place of a picture: on the card's own ground, ruled off from the text by a hairline, so
+     the card keeps its edge all round on every band (a panel a step lighter or darker melted into the
+     white page under a tint card and into the mist band under a white one). */
   .link-card [data-link-card-stand] {
-    background-color: color-mix(in srgb, var(--color-white) 60%, transparent);
-  }
-  .link-card[data-link-card="white"] [data-link-card-stand] {
-    background-color: var(--color-mist);
+    border-bottom: 1px solid var(--color-hairline);
   }
   /* MediaCard has no box: the card rises and its picture's frame casts the shadow. */
   [data-card-link] {

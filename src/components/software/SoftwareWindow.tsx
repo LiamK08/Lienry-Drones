@@ -595,11 +595,12 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
                     it (check 42): below 768 (the phone LCP on /platform and /download) 4px short at the top and
                     at the foot, which outlasts Chrome's rounding and a pixel of late layout; the cover crop is
                     width-led at 4:5 and wider, so the frame keeps the image's scale and centre and the strips
-                    show the image's own frame beneath. From 768 (contained) one pixel short at the top. */}
+                    show the image's own frame beneath. From 768 (contained) one pixel short at the top.
+                    Without script nothing could load or play it, so the poster stands alone. */}
                 <video
                   key={variant}
                   ref={videoRef}
-                  className="absolute inset-x-0 top-1 h-[calc(100%-0.5rem)] w-full object-cover md:top-px md:h-[calc(100%-1px)] md:object-contain"
+                  className="absolute inset-x-0 top-1 h-[calc(100%-0.5rem)] w-full object-cover md:top-px md:h-[calc(100%-1px)] md:object-contain [@media(scripting:none)]:hidden"
                   muted
                   loop
                   playsInline

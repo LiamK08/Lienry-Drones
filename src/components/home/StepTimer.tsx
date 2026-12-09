@@ -22,8 +22,9 @@ const DONE_MS = 2000;
  * step's rule stays full until the clean starts again, so the row reads as one progress bar; a white tile
  * glides on the paper to the chosen tab. After nine seconds the next
  * step takes over, looping, while the band is on screen. Picking a tab shows it and restarts the timer
- * from there. The timer holds while the pointer is on the stage or the keyboard is in the steps (WCAG
- * 2.2.2), and under reduced motion nothing advances on its own. Once the visitor washes the map on step
+ * from there. The timer holds while the pointer is on the stage, after a press on it on touch (until a
+ * press lands elsewhere) or while the keyboard is in the steps (WCAG 2.2.2), and under reduced motion
+ * nothing advances on its own. Once the visitor washes the map on step
  * 03, the stage stays there until they finish, pick a step or the band leaves the screen (WCAG 2.2.1).
  *
  * The stage: the step's picture with its title and line on a scrim at its foot, and beside it (from 1024,
@@ -35,6 +36,9 @@ const DONE_MS = 2000;
 export function StepTimer() {
   const [active, setActive] = useState(0);
   const [cycle, setCycle] = useState(0);
+  // Each step's own story epoch: picking a step restarts its story alone, so the panel fading out keeps
+  // its scene to the end of the fade.
+  const [epochs, setEpochs] = useState<number[]>(() => how.steps.map(() => 0));
   // The step fading out, so its panel keeps its map through the crossfade.
   const [previous, setPrevious] = useState<number | null>(null);
   // The step whose panel the visitor finished (the clean), until another step is shown or they wash on.
@@ -56,9 +60,23 @@ export function StepTimer() {
   const running = inView && !reduce;
   const [pointerIn, setPointerIn] = useState(false);
   const [keyboardIn, setKeyboardIn] = useState(false);
+  // On touch, where nothing hovers, a press on the stage holds it as the pointer does (WCAG 2.2.2), until
+  // a press lands outside the stage (a tab, the page) or the band leaves the screen.
+  const [touchIn, setTouchIn] = useState(false);
+  if (touchIn && !inView) setTouchIn(false);
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!touchIn) return;
+    const away = (e: PointerEvent) => {
+      if (!stage.current?.contains(e.target as Node)) setTouchIn(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [touchIn]);
+  const held = pointerIn || keyboardIn || touchIn;
   // A hidden tab holds the step too, as it holds the panel's story.
   const visible = usePageVisible();
-  const ticking = running && visible && !pointerIn && !keyboardIn && !washing;
+  const ticking = running && visible && !held && !washing;
 
   // The step's time left: a hold pauses it and the step carries on from there; leaving the screen,
   // or a new step, starts it whole. (This reset runs before the timer below in the same commit.)
@@ -87,6 +105,7 @@ export function StepTimer() {
   const pick = (i: number) => {
     setActive(i);
     setCycle((c) => c + 1);
+    setEpochs((e) => e.map((n, k) => (k === i ? n + 1 : n)));
     setWashing(false);
   };
   // The keyboard in the steps (focus there, and the last input a key) holds the timer; a click's focus does not.
@@ -111,8 +130,12 @@ export function StepTimer() {
               id="how-panel"
               role="tabpanel"
               aria-labelledby={`how-tab-${how.steps[active].id}`}
-              onPointerEnter={() => setPointerIn(true)}
+              ref={stage}
+              onPointerEnter={(e) => setPointerIn(e.pointerType !== "touch")}
               onPointerLeave={() => setPointerIn(false)}
+              onPointerDown={(e) => {
+                if (e.pointerType === "touch") setTouchIn(true);
+              }}
               className="relative overflow-hidden rounded-card bg-night lg:grid lg:h-[30rem] lg:grid-cols-12 lg:gap-x-6 xl:h-[34rem]"
             >
               {/* From 1024 the picture takes seven columns and fades into the night, where the step's panel stands. */}
@@ -145,7 +168,7 @@ export function StepTimer() {
                   };
                   return (
                     <div key={s.id} aria-hidden={!on} inert={!on} className={`flex w-full max-w-[21.25rem] justify-center transition-opacity ease-instrument [grid-area:1/1] motion-reduce:transition-none motion-reduce:delay-0 md:max-w-[26rem] lg:max-w-[21.25rem] xl:max-w-[26rem] ${on ? "opacity-100 duration-300 delay-[450ms]" : "opacity-0 duration-200"}`}>
-                      <StagePanel id={s.id as StagePanelId} active={on && inView} held={pointerIn || keyboardIn} fading={!on && i === previous} epoch={cycle} map={on || i === previous} onWash={s.id === "clean" ? onWash : undefined} />
+                      <StagePanel id={s.id as StagePanelId} active={on && inView} held={held} fading={!on && i === previous} epoch={epochs[i]} map={on || i === previous} onWash={s.id === "clean" ? onWash : undefined} />
                     </div>
                   );
                 })}

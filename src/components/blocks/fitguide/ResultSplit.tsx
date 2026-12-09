@@ -21,14 +21,17 @@ function SheetHead({ label, tag }: { label: string; tag: string }) {
   );
 }
 
-/** The back sheet: the seven statements, each with its tagged answer, as the result lists them. */
+/**
+ * The back sheet: the statements, each with its tagged answer, as the result lists them (the first four
+ * below 768, all seven from 768), over an empty foot that the front sheet covers, so it never cuts a row.
+ */
 function AnswersSheet({ tag, answers, className }: { tag: string; answers: Answers; className: string }) {
   return (
     <div className={`${sheet} ${className}`}>
       <SheetHead label={fitCheck.panel.record} tag={tag} />
       <ol className="mt-2">
         {all.map((q, i) => (
-          <li key={q.id} className="flex items-center gap-2.5 border-b border-line py-2 last:border-b-0 lg:py-2.5">
+          <li key={q.id} className={`flex items-center gap-2.5 border-b border-line py-2 last:border-b-0 max-md:nth-4:border-b-0 lg:py-2.5 ${i >= 4 ? "max-md:hidden" : ""}`}>
             <span className="w-4 shrink-0 self-start text-[0.75rem] leading-[1.45] text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
             <span className="min-w-0 flex-1 text-[0.75rem] leading-[1.45] text-pretty sm:text-caption lg:text-small">{q.text}</span>
             <span className={`inline-flex h-6 shrink-0 items-center rounded-hard border px-2 text-[0.75rem] ${chosen(answers[q.id])}`}>{labelOf(answers[q.id])}</span>
@@ -85,7 +88,7 @@ export function ResultSplit({ id, gives, back }: { id: string; gives: Gives; bac
               <li key={row.id} className="flex gap-4 border-t border-line py-5 sm:gap-6">
                 <span className="w-6 shrink-0 pt-[0.3rem] text-[0.75rem] font-medium leading-[1.4] tracking-[0.02em] text-accent tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <div>
-                  <h3 className="font-display text-[1.125rem] leading-[1.2] tracking-[-0.01em] text-ink md:text-[1.25rem]">{row.title}</h3>
+                  <h3 className="font-display text-row leading-[1.2] text-ink">{row.title}</h3>
                   <p className="mt-1.5 text-body text-fg-muted">{row.body}</p>
                 </div>
               </li>
@@ -94,11 +97,12 @@ export function ResultSplit({ id, gives, back }: { id: string; gives: Gives; bac
           <UpLink back={back} className="mt-4" />
         </div>
         {/* The two sheets overlap in flow, centred in the panel: the answers to the left, the score over
-            their foot to the right, more of the answers covered on a phone. From 1024 they fill the panel
-            beside the rows, so neither column ends far above the other (check 2). */}
-        <div data-col aria-hidden="true" className="flex flex-col justify-center overflow-hidden rounded-panel bg-tint px-[6%] py-10 sm:py-14 lg:col-span-6 lg:col-start-7 lg:min-h-[36rem]">
-          <AnswersSheet tag={gives.example.tag} answers={answers} className="w-[84%] -rotate-6 sm:w-[68%] lg:w-[70%]" />
-          <ScoreSheet tag={gives.example.tag} answers={answers} className="-mt-52 w-[80%] self-end rotate-3 sm:-mt-40 sm:w-[60%] lg:-mt-16 lg:w-[66%]" />
+            their empty foot to the right (never over a row, so no statement is cut), the answers' foot
+            kept deeper than the overlap plus both tilts. From 1024 they fill the panel beside the rows,
+            so neither column ends far above the other (check 2). */}
+        <div data-col aria-hidden="true" className="flex flex-col justify-center overflow-hidden rounded-panel bg-tint px-[6%] py-10 sm:py-14 lg:col-span-6 lg:col-start-7 lg:min-h-[36rem] lg:py-10">
+          <AnswersSheet tag={gives.example.tag} answers={answers} className="w-[84%] -rotate-6 pb-16 sm:w-[68%] sm:pb-16 lg:w-[70%] lg:pb-16" />
+          <ScoreSheet tag={gives.example.tag} answers={answers} className="-mt-10 w-[80%] self-end rotate-3 sm:w-[60%] lg:w-[66%]" />
         </div>
       </Container>
     </Band>

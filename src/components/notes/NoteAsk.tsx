@@ -19,7 +19,7 @@ export function NoteAsk({ tool }: { tool: Note["ask"] }) {
   const a = asks[tool];
   return (
     <aside aria-labelledby="note-ask-heading" className="mt-16 rounded-panel bg-tint p-6 md:p-8">
-      <h2 id="note-ask-heading" className="text-balance text-[1.5rem] leading-[1.2]">
+      <h2 id="note-ask-heading" className="text-balance text-h3">
         {a.title}
       </h2>
       <p className="mt-2 max-w-prose text-body leading-[1.6] text-fg-muted">{a.body}</p>

@@ -23,7 +23,7 @@ export function FaqRows({ id, items }: { id: string; items: readonly FaqItem[] }
           className={`group border-b border-line transition-[border-color] duration-200 ease-instrument [@media(hover:hover)]:has-[>summary:hover]:border-b-border-strong motion-reduce:transition-none ${i === 0 ? "border-t" : ""}`}
         >
           <summary className="group/q flex cursor-pointer list-none items-center justify-between gap-6 py-[1.375rem] [&::-webkit-details-marker]:hidden">
-            <span className="font-display text-[1.125rem] leading-[1.3] tracking-[-0.01em] text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover/q:decoration-current motion-reduce:transition-none md:text-[1.25rem]">
+            <span className="font-display text-row leading-[1.3] text-ink underline decoration-transparent decoration-1 underline-offset-4 transition-[text-decoration-color] duration-200 group-hover/q:decoration-current motion-reduce:transition-none">
               {item.q}
             </span>
             <svg
