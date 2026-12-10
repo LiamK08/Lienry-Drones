@@ -45,13 +45,22 @@
 //     .label sits right before or right above an h1 or h2.
 // 11  No claims: the banned words and claim phrases (SPEC.banned: work done, a figure saved, a rating,
 //     backing, a regulator's say-so) appear only inside the allowed sentences ("$" also inside [data-calculator]),
-//     read in the page's text (block by block, hidden states included), its alt, aria text, title and
-//     placeholder attributes, option labels and button values, the tab title, the meta description and the
-//     share card's titles and descriptions, and every string of its structured data (ld+json); inside a
-//     coded demo ([data-demo]) the work-done, figure-saved and regulator patterns read the demo's own data
-//     and are not applied (SPEC.demoClaimKinds). Before any page loads the patterns are proved on
+//     read in the page's text (block by block, hidden states included, a <br> as a space, soft hyphens and
+//     zero-width characters taken out) and in the text as the page lays it out (the innerText of each block
+//     and of every box holding one up to its band, so a sentence across an inline-block run, a figure beside
+//     its label in a flex or grid tile and lines a <br> breaks read whole), ::before and ::after content,
+//     a <noscript>'s markup, its alt, aria text, title and placeholder attributes, option labels and button
+//     values, the tab title, the words of every meta tag (the description, the share card's titles,
+//     descriptions and image alt, the site and application names) and every value of its structured data
+//     (ld+json) read with its key, where an @type or a key SPEC.ldClaims names (a rating, a review, an
+//     award, a funder, a membership, a credential) fails whatever it says; inside a coded demo ([data-demo])
+//     the work-done patterns read the demo's own operating data ("0 of 320 panels washed") and are not
+//     applied to its text (SPEC.demoClaimKinds), though they are to its alt, aria text and title. The
+//     patterns are trigger words and phrases of each kind (claimParts): they read words, not meaning, so a
+//     reviewer still reads every claim (CLAUDE.md). Before any page loads the patterns are proved on
 //     SPEC.claimFixtures, at least three claims of each kind, each caught by a pattern of its kind, and on
-//     SPEC.honestFixtures, none caught (exit 2 otherwise). "approval" only inside the approvals phrase and the Honest by default rule;
+//     SPEC.honestFixtures, none caught, and its reading on SPEC.readingFixtures (a claim in each place it
+//     reads, honest lines beside them), on a page of its own (exit 2 otherwise). "approval" only inside the approvals phrase and the Honest by default rule;
 //     every .numeral is a cited stat (with its source link and the cited note), a design fact (while
 //     the content still has them) or demo data inside a coded demo.
 // 12  No Concept render captions: no rendered text anywhere reads "Concept render". The owner removed
@@ -72,17 +81,25 @@
 //     across each of its line boxes (the page and its scrollers brought to it for the test and back, every
 //     box taking the pointer), the text reached at every point (no clip-path of any shape, overflow or
 //     hidden box cutting any of it), with nothing that paints above it; and its ground there, what paints
-//     first beneath it, a colour its ink meets at 4.5:1 or a gradient whose every stop it meets at 4.5:1 (a
-//     picture fails: its contrast cannot be measured). A copy on its way out (aria-hidden and taking no
-//     pointer, in the header's menus or with an opacity animation carrying it to nothing) is not read, nor
-//     a screen whose tag is changing its clip, place or opacity in that frame (mid hand-over); instead the
-//     solution hero's deck ([data-hero-deck]) is held at SPEC.heroHandovers, moments in each card's settled
-//     turn and every 25ms across each of its hand-overs, and its band audited at each (the clip-path insets
-//     read with their calc() sums), each screen as it stands in that frame: where any of its text shows
-//     (reached by the hit test, nothing painting over it), its tag must read; a tag its card's mask cuts
-//     away, or the next card covers, passes only while none of that screen's text shows. A header
+//     first at or beneath it (the tag's own box first: a chip's colour is its text's ground), a colour its
+//     ink meets at 4.5:1 or a gradient whose every stop it meets at 4.5:1 (a picture fails: its contrast
+//     cannot be measured). A copy on its way out (aria-hidden and taking no pointer, in the header's menus
+//     or with an opacity animation carrying it to nothing) is not read. A screen whose tag is changing its
+//     clip, place or opacity in that frame is read in frames where it holds still: the solution hero's deck
+//     ([data-hero-deck]) is held at SPEC.heroHandovers, every 50ms of each card's arrival, a moment in its
+//     settled turn and every 25ms across each of its hand-overs, and its band audited at each (the
+//     clip-path insets read with their calc() sums); any other such screen has the animations on its tag
+//     and the boxes up to its band held, each that ends at its end and each endless one at six moments
+//     across its cycle (a card that floats for ever is read all the same). In a held frame each screen is
+//     read as it stands: where any of its text shows (reached by the hit test, nothing painting over it),
+//     its tag must read; a tag its card's mask cuts away, or the next card covers, passes only while none
+//     of that screen's text shows. Every header menu is shut, and gone from the page, before the hero is
+//     held (a menu still open 3s after Escape fails, as the audit would read the hero under it). A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
-//     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go.
+//     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go. Before any route
+//     loads, the reading is proved on SPEC.readingFixtures (a light chip's faint ink on a dark screen and a
+//     faint tag on a screen floating for ever fail; a dark chip with white ink and a readable floating tag
+//     pass), exit 2 otherwise.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
 //     renditions --r included); every manifest id appears on the site (judged when every route runs on both
 //     sides of 768, where the home hero swaps cuts) but those SPEC.unplaced lists (each with its
@@ -218,31 +235,53 @@ const VIEWPORTS = {
   390: { width: 390, height: 844, mobile: true },
 };
 
-// Check 11's widest claim patterns, built from their parts: a count (digits, or the number words, "five
-// hundred"), a work noun and a past-tense work verb within a few words of each other, either order (and
-// "has cleaned 120", "used by 40"); work in service now ("already cleaning", "cleaning 40 buildings", "live
-// on 12 sites", "in service across Sydney" but not after a "none", "nothing", "not" or "yet" a few words
-// before it, so the site's own "none of it is in service yet" passes; a count signed up, "join 300 owners");
-// a figure (digits with %, a unit or $, half, a third) a few words from what it saves (saved, cheaper, less,
-// lower, off, a reduction in a cost or a time, more output), a saving verb then "by" a figure, "down" a
-// figure, "pays for itself" or a payback, a share of the cost or the time ("half the cost", "a third of
-// the time", "half as much"), halving it ("halve your costs", "cut ... in half"), "N times faster" or "3x
-// cheaper", and saving a sum in words ("save thousands"); and a rating (stars, "rated 4.9", a share who
-// would recommend it, "recommended by 9 in 10", happy or satisfied owners).
+// Check 11's widest claim patterns, built from their parts. They are trigger words and phrases of each kind,
+// so they read words, not meaning (a reviewer still reads every claim: CLAUDE.md), and the site's honest
+// lines beside them are SPEC.honestFixtures.
+// - Work done: a count (digits, or the number words, "five hundred"), a work noun and a work verb in any
+//   tense within a few words of each other, either order ("has cleaned 120", "cleans 40 buildings", "flew
+//   1,200 missions", "looks after 120 rooftops"), a count of work per day, week or year ("60 towers a
+//   month"), "and counting", under contract, booked out, a waitlist of a count, a count of owners who use
+//   or rely on it ("used by 40", "90 owners use Lienry"); work under way or launched ("already cleaning",
+//   "cleaning 40 buildings", "live on 12 sites", "launched", "went live", "now available", "operating in",
+//   "in service across Sydney", but not right after a "not", "nothing", "none", "no" or "never", nor
+//   before "any", so the site's own "none of it is in service yet" and "not in service at any site" pass,
+//   while an unrelated "no" further back does not excuse it; "Lienry is in service"); a first clean that
+//   took place; a count signed up, "join 300 owners".
+// - A figure saved: a figure (digits with %, a unit or $, a percentage in words, half, a third,
+//   two-thirds) a few words from what it saves (saved, cheaper, less, lower, off, a reduction in a cost or
+//   a time, more output, "8% more"), a saving verb then "by" a figure, a cost or time that falls, drops or
+//   shrinks by a figure, "down" a figure, "pays for itself", "pays back" or a payback, cheaper, costs
+//   less, a fraction of, better off, an extra sum, a share of the cost or the time ("half the cost", "a
+//   third of the time", "half as much", "a quarter of what"), halving it ("halve your costs", "cut ... in
+//   half"), "N times faster" or "3x cheaper", "twice as much", minutes against hours, and saving a sum in
+//   words ("save thousands").
+// - A rating: stars and star glyphs, "rated 4.9", "rate us 4.8", a score out of five or ten, an average
+//   rating, reviews counted or praised, a share or a group who recommend it ("97% of landlords recommend
+//   us", "recommended by 9 in 10"), owners who love it, happy or satisfied owners, a satisfaction share,
+//   a promoter score, top marks, a favourite.
 const claimParts = (() => {
   const numWord = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|dozens?|millions?|a hundred|a thousand|a dozen)";
   const count = `(?:\\d[\\d,.]*\\+?|${numWord}(?:[\\s-]+(?:and\\s+)?${numWord})*)`;
   const more = "(?:(?:over|more than|nearly|almost|about|around|some|well over|upwards of)\\s+)?";
   const verb = "(?:cleaned|washed|serviced|completed|done|flown|logged|deployed|installed|carried out|performed|delivered|finished|inspected|scanned|treated)";
   const noun = "(?:cleans|cleanings|washes|jobs|projects|buildings|sites|homes|houses|roofs|facades|façades|panels|arrays|towers|windows|properties|farms|installs|installations|flights|missions|hours|m²|square metres|square meters|sqm|clients|customers)";
-  const fig = "(?:\\$\\s?\\d[\\d,.]*\\s*(?:k|m|bn)?|\\d[\\d,.]*\\s*(?:%|per ?cent|x\\b|times\\b|hours?\\b|days?\\b|weeks?\\b|minutes?\\b|dollars?\\b)?|\\bhalf\\b|\\ba (?:third|quarter|fifth|tenth)\\b|\\btwice\\b|\\bdouble\\b)";
+  // A figure written in words too ("forty per cent", "two-thirds").
+  const pct = `(?:\\d[\\d,.]*\\s*(?:%|per\\s?cent|percent)|\\b${numWord}(?:[\\s-]+(?:and\\s+)?${numWord})*\\s+(?:per\\s?cent|percent))`;
+  const fig = `(?:\\$\\s?\\d[\\d,.]*\\s*(?:k|m|bn)?|\\d[\\d,.]*\\s*(?:%|per ?cent|x\\b|times\\b|hours?\\b|days?\\b|weeks?\\b|minutes?\\b|dollars?\\b)?|\\b${numWord}(?:[\\s-]+(?:and\\s+)?${numWord})*\\s+(?:per\\s?cent|percent)\\b|\\b(?:two|three|four)[\\s-](?:thirds|quarters|fifths)\\b|\\bhalf\\b|\\ba (?:third|quarter|fifth|tenth)\\b|\\btwice\\b|\\bdouble\\b)`;
   const words = "(?:\\s+[\\w'’$%.,-]+){0,5}?";
   const upTo = "(?:up to\\s+|over\\s+|more than\\s+|about\\s+|around\\s+)?";
   const people = "(?:owners|homeowners|landlords|managers|people|others|members|users|tenants|residents|families|businesses|councils)";
-  const share = "(?:half|a\\s+(?:third|quarter|fifth|tenth|fraction)|one[\\s-](?:third|quarter|fifth|tenth))";
+  const share = "(?:half|a\\s+(?:third|quarter|fifth|tenth|fraction)|one[\\s-](?:third|quarter|fifth|tenth)|(?:two|three|four)[\\s-](?:thirds|quarters|fifths))";
   const costs = "(?:costs?|prices?|bills?|spend|spending|fees?|time|labou?r|hours|downtime|outlay)";
   const big = `(?:(?:${numWord})[\\s-]+)*(?:hundreds?|thousands?|millions?)\\b|a\\s+fortune\\b`;
   const times = `(?:\\d[\\d.]*\\s*(?:x|×)|\\d[\\d.]*\\s+times|${numWord}\\s+times|twice)`;
+  // Work done in any tense ("cleans 40 buildings", "flew 1,200 missions", "looks after 120 rooftops"), and
+  // what it is done on.
+  const workVerb = "(?:cleans?|wash(?:es)?|services|look(?:s|ed|ing)?\\s+after|handl(?:es|ed|ing)|runs?|ran|flew|fl(?:y|ies)|covers?|covered|maintain(?:s|ed)?|serves?|served|keeps?|kept|manag(?:es|ed)|work(?:s|ed|ing)?\\s+on|at\\s+work\\s+on|clock(?:s|ed)|protect(?:s|ed)?|treats|inspects|scans|completes|delivers)";
+  const workNoun = `(?:${noun}|rooftops|blocks|apartments|units|strata|households|kilometres|km)`;
+  // A word between a count and what was worked on, never one that ends the phrase ("every two days and cleans").
+  const joiner = "(?!(?:and|or|but|then|when|so|days?|weeks?|months?|years?|times?)\\b)";
   return {
     workDone: new RegExp(
       [
@@ -253,9 +292,22 @@ const claimParts = (() => {
         `\\b(?:already|now|currently)\\s+(?:cleaning|washing|servicing|flying|operating|deployed|installed|live|in\\s+service|in\\s+operation)\\b`,
         `\\b(?:cleaning|washing|servicing|operating\\s+(?:on|at|in|across)|flying\\s+(?:on|at|over))\\s+${more}${count}\\s+(?:[a-z-]+\\s+){0,2}?${noun}\\b`,
         `\\blive\\s+(?:on|at|in|across)\\s+${more}${count}\\s+(?:[a-z-]+\\s+){0,2}?(?:${noun}|cities|suburbs|states)\\b`,
-        `(?<!\\b(?:nothing|none|not|no|never|yet)\\b(?:\\s+[\\w'’]+){0,5}\\s+)\\bin\\s+(?:service|operation)\\s+(?:on|at|in|across|with|since|for|today|now|already|around|throughout)\\b`,
+        `(?<!\\b(?:nothing|none|not|no|never)\\s+(?:(?:is|are|yet|currently|now|even)\\s+){0,2})\\bin\\s+(?:service|operation)\\s+(?:on|at|in|across|with|since|for|today|now|already|around|throughout)\\b(?!\\s+any\\b)`,
         `\\b${more}${count}\\s+(?:[a-z-]+\\s+){0,2}?(?:${noun}|${people})\\s+(?:have\\s+|has\\s+|already\\s+)?(?:signed\\s+(?:up|on)|on\\s+board|onboard|enrolled|subscribed|booked\\s+in|on\\s+the\\s+wait(?:ing\\s+)?list)\\b`,
         `\\bjoin\\s+${more}${count}\\s+(?:[a-z-]+\\s+){0,2}?(?:${noun}|${people})\\b`,
+        `\\b${workVerb}\\s+(?:[a-z'’]+\\s+){0,3}?${more}${count}\\s+(?:${joiner}[a-z'’-]+\\s+){0,3}?${workNoun}\\b`,
+        `\\b${more}${count}\\s+(?:[a-z'’-]+\\s+){0,2}?${workNoun}\\s+(?:a|per|each|every)\\s+(?:day|week|fortnight|month|quarter|season|summer|year)\\b`,
+        `\\b(?:every|each)\\s+(?:day|week|fortnight|month|year)\\b[^.]{0,30}?\\b${count}\\s+(?:[a-z'’-]+\\s+){0,2}?${workNoun}\\b`,
+        `\\band\\s+counting\\b|\\bunder\\s+contract\\b|\\bbooked\\s+(?:out|up|solid)\\b|\\bwait(?:ing)?[\\s-]?list\\s+of\\s+${more}${count}`,
+        `\\b${more}${count}\\s+(?:[a-z'’-]+\\s+){0,2}?(?:${people}|${noun})\\s+(?:already\\s+|now\\s+)?(?:use|rely\\s+on|trust|chose|choose|pick|prefer|book|run\\s+on)\\b`,
+        `\\b(?:${people}|strata)\\s+(?:already\\s+|now\\s+)?(?:rely\\s+on|trust|use|choose|book)\\s+(?:Lienry|us)\\b`,
+        `\\blaunch(?:ed|es)\\b|\\bsince\\s+(?:our\\s+|its\\s+|the\\s+)?launch\\b|\\b(?:is|are|went|goes|gone|now|already|currently|been)\\s+live\\b`,
+        `\\b(?:now|already|currently)\\s+(?:available|serving|taking\\s+bookings|booking\\s+cleans)\\b|\\bavailable\\s+(?:in|across|throughout|to\\s+book|for\\s+booking|today)\\b|\\boperat(?:ing|es|ed)\\s+(?:in|across|throughout|at|from|since|out\\s+of)\\b`,
+        `\\b(?:in|across)\\s+${more}${count}\\s+(?:cities|states|suburbs|countries|regions)\\b|\\bat\\s+work\\s+(?:on|in|across)\\b|\\btrusted\\s+(?:on|at|in|across|for)\\b|\\brun\\s+on\\s+Lienry\\b`,
+        `\\blooks?\\s+after\\s+(?:[a-z'’]+\\s+){0,2}?${workNoun}\\s+(?:across|in|throughout|every)\\b|\\b(?:cleaning|washing|servicing)\\b[^.]{0,40}?\\b(?:right\\s+now|today|this\\s+(?:week|month|year))\\b`,
+        `\\b(?:washed|cleaned|serviced)\\s+every\\s+(?!(?:time|day|week|fortnight|month|year)\\b)[a-z]+`,
+        `\\bfirst\\s+(?:commercial\\s+|paid\\s+|customer\\s+|real\\s+)?(?:cleans?|jobs?|flights?|customers?|clients?|installs?|installations?)\\s+(?:was|were|began|started|took\\s+place|happened|completed)\\b`,
+        `(?<!\\b(?:none|nothing|no|not|never)\\b[^.,;:?!]{0,40})\\b(?:Lienry|we|the\\s+(?:drone|system|platform|service|H1|fleet))\\s+(?:is|are)\\s+(?:now\\s+|already\\s+|fully\\s+)?in\\s+(?:service|operation)\\b(?!\\s+(?:yet|any)\\b)`,
       ].join("|"),
       "gi",
     ),
@@ -263,7 +315,7 @@ const claimParts = (() => {
       [
         `\\b(?:save|saved|saving|cut|cuts)\\s+${upTo}\\$?\\d`,
         `\\b(?:saves?|saved|saving)\\s+(?:[a-z]+\\s+){0,3}${upTo}\\$?\\d`,
-        `\\b(?:saves?|saved|saving|cuts?|cutting|reduces?|reduced|reducing|lowers?|lowered|lowering|slash(?:es|ed)?|trims?|trimmed|halves|halved|brings?\\s+down|brought\\s+down)\\b[^.\\d]{0,40}?\\bby\\s+(?:up to\\s+|over\\s+|more than\\s+|about\\s+|around\\s+|as much as\\s+)?(?:\\$?\\d|half\\b|a (?:third|quarter))`,
+        `\\b(?:saves?|saved|saving|cuts?|cutting|reduces?|reduced|reducing|lowers?|lowered|lowering|slash(?:es|ed)?|trims?|trimmed|halves|halved|brings?\\s+down|brought\\s+down)\\b[^.\\d]{0,40}?\\bby\\s+(?:up to\\s+|over\\s+|more than\\s+|about\\s+|around\\s+|as much as\\s+)?(?:\\$?\\d|half\\b|a (?:third|quarter|fifth)|(?:two|three)[\\s-](?:thirds|quarters))`,
         `${fig}${words}\\s+(?:saved|cheaper|less\\b|lower\\b|off\\s+(?:the|your|its|cleaning|each|every)|savings?)`,
         `${fig}${words}\\s+(?:reduction|cut|drop|fall)\\s+in\\s+(?:[a-z]+\\s+){0,2}?(?:costs?|bills?|spend|spending|fees?|time|labou?r|hours|downtime|charges?)\\b`,
         `${fig}${words}\\s+more\\s+(?:energy|output|power|yield|generation|revenue|income)\\b`,
@@ -275,6 +327,13 @@ const claimParts = (() => {
         `\\b(?:cuts?|cutting|slash(?:es|ed|ing)?|reduces?|reduced|reducing|brings?)\\b[^.]{0,40}?\\bin\\s+half\\b`,
         `\\b${times}\\s+(?:faster|cheaper|quicker|more\\s+efficient|less\\s+(?:costly|expensive))\\b|\\b${times}\\s+as\\s+(?:fast|quick|cheap|efficient)\\b`,
         `\\b(?:save|saves|saved|saving)\\s+(?:[a-z]+\\s+){0,3}?(?:up\\s+to\\s+|over\\s+|more\\s+than\\s+)?(?:${big})`,
+        `\\b${costs}\\s+(?:[a-z]+\\s+){0,2}?(?:falls?|fell|drops?|dropped|shrinks?|shrank|shrunk|decrease[sd]?|declines?|declined|plummet(?:s|ed)?|tumbles?|tumbled|go(?:es)?\\s+down|went\\s+down|comes?\\s+down|came\\s+down)\\s+(?:by\\s+)?(?:up\\s+to\\s+|over\\s+|more\\s+than\\s+|about\\s+|around\\s+|nearly\\s+|almost\\s+|as\\s+much\\s+as\\s+)?(?:${fig}|${share})`,
+        `\\b(?:cut|reduced|lowered|slashed|trimmed)\\s+by\\s+(?:up\\s+to\\s+|over\\s+|more\\s+than\\s+|about\\s+|around\\s+)?(?:${fig}|${share})`,
+        `\\bcheaper\\b|\\bcosts?\\s+(?:far\\s+|much\\s+|a\\s+lot\\s+)?less\\b|\\bfraction\\s+of\\b|\\b(?:pays?|paid|earns?|earned|earning)\\s+(?:back|off|for\\s+itself)\\b|\\bbetter\\s+off\\b|\\b(?:does|do|did)\\s+the\\s+work\\s+of\\b`,
+        `\\bextra\\s+(?:\\$\\s?\\d|\\d[\\d,]*\\s+dollars|${numWord}(?:[\\s-]+(?:and\\s+)?${numWord})*\\s+dollars)`,
+        `${pct}\\s+more\\b`,
+        `\\b(?:minutes|hours|days)\\s*,?\\s+(?:not|instead\\s+of)\\s+(?:a\\s+|an\\s+|\\d[\\d.]*\\s+|${numWord}\\s+)?(?:days?|hours?|weeks?|minutes)\\b`,
+        `\\b(?:twice|double|${times})\\s+as\\s+much\\b|\\b${share}\\s+of\\s+what\\b`,
       ].join("|"),
       "gi",
     ),
@@ -286,6 +345,12 @@ const claimParts = (() => {
         `\\b(?:\\d[\\d.]*\\s*(?:%|per\\s?cent)|${count}\\s+(?:in|out\\s+of)\\s+(?:\\d+|${numWord}))\\s+(?:of\\s+)?(?:[a-z]+\\s+){0,3}?(?:would|will|say|said|do)\\s+(?:recommend|rate|love|choose)\\b`,
         `\\b(?:recommended|rated|loved|praised|reviewed)\\s+by\\s+${more}(?:\\d[\\d.]*\\s*%|${count})`,
         `\\b(?:happy|satisfied|delighted|thrilled|loyal|repeat)\\s+(?:customers|clients|owners|homeowners|landlords|managers|users|residents|tenants|buyers|strata)\\b`,
+        `\\b(?:${people}|\\d[\\d.]*\\s*%|${count}\\s+(?:in|out\\s+of)\\s+(?:\\d+|${numWord})|most|all|every|many)\\b(?:\\s+[\\w'’]+){0,4}?\\s+recommends?\\b|\\brecommends?\\s+(?:us|Lienry|it|them)\\b|\\b(?:highly|widely|strongly|warmly)\\s+recommended\\b`,
+        `\\b(?:rate|rates)\\s+(?:us\\s+|Lienry\\s+|it\\s+|them\\s+)?(?:\\d|${numWord}\\b|top\\b|highly|excellent|best|outstanding)|\\brated\\s+(?:excellent|outstanding|five|best|first|tops?)\\b`,
+        `\\b(?:average|overall|star|customer|owner|user|review|satisfaction)\\s+(?:rating|score)s?\\b|\\b(?:rating|score)s?\\s*(?:of\\s+|:\\s*)\\d|[★⭐☆]`,
+        `\\b\\d(?:\\.\\d+)?\\s*(?:\\/|out\\s+of)\\s*(?:5|10)\\b|\\b${numWord}\\s+out\\s+of\\s+(?:five|ten)\\b`,
+        `\\b(?:${count}|\\d[\\d,]*\\+?)\\s+(?:[a-z-]+\\s+)?reviews\\b|\\b(?:rave|glowing|positive|great|excellent|five[\\s-]star|5[\\s-]star)\\s+reviews\\b|\\breview\\s+score\\b`,
+        `\\b(?:${people}|strata)\\s+(?:[a-z]+\\s+)?(?:love|adore)\\s+(?:us|Lienry|it|the\\s+(?:drone|service|app|results?))\\b|\\bloved\\s+by\\b|\\d[\\d.]*\\s*%\\s+(?:customer\\s+|owner\\s+)?satisf|\\bnet\\s+promoter\\b|\\bNPS\\b|\\btop\\s+marks\\b|\\bthrilled\\s+with\\b|\\bfavou?rite\\b`,
       ].join("|"),
       "gi",
     ),
@@ -374,13 +439,26 @@ const SPEC = {
     // under or with; CASA beside an approval word either way, or straight before "compliant" or
     // "certified"; meeting or complying with a regulator's or a safety body's requirements; the regulator
     // named in full; and its operator's and pilot's licences.
-    ["regulator", /\bCASA[-\s]+(?:compliant|certified|accredited|registered|endorsed|ready)\b|\b(?:meets|satisfies|complies\s+with|conforms\s+to|in\s+(?:full\s+)?compliance\s+with|fully\s+compliant(?:\s+with)?)\s+(?:all\s+|every\s+)?(?:(?:the|of|its|our)\s+)?(?:relevant\s+|applicable\s+|current\s+|local\s+|Australian\s+)?(?:CASA(?:['’]s)?|aviation|regulatory|safety|drone|Part\s+10[17]|legal|council|WHS)\b(?:\s+[\w'’]+){0,3}?\s+(?:requirements?|rules|standards?|regulations?|laws?|codes?)\b|\b(?:approved|licen[cs]ed|authori[sz]ed|permitted|cleared|certified|compliant|accredited|registered|endorsed)\s+(?:by|for|under|with|to\s+fly)\b|\bCASA\b[^.]{0,40}\b(?:cleared|approved|passed|signed off|granted|licen[cs]ed|authori[sz]ed|permitted)\b|\b(?:cleared|approved|passed|signed off|granted|licen[cs]ed|authori[sz]ed|permitted)\b[^.]{0,40}\bCASA\b|\bCivil Aviation Safety Authority\b|\bRe(?:OC|PL)\b|\bremote pilot (?:licen[cs]e|certificate|operator)\b/gi, "regulator"],
+    ["regulator", /\bCASA[-\s]+(?:compliant|certified|accredited|registered|endorsed|ready)\b|\b(?:meets|satisfies|complies\s+with|conforms\s+to|in\s+(?:full\s+)?compliance\s+with|fully\s+compliant(?:\s+with)?)\s+(?:all\s+|every\s+)?(?:(?:the|of|its|our)\s+)?(?:relevant\s+|applicable\s+|current\s+|local\s+|Australian\s+)?(?:CASA(?:['’]s)?|aviation|regulatory|safety|drone|Part\s+10[17]|legal|council|WHS)\b(?:\s+[\w'’]+){0,3}?\s+(?:requirements?|rules?|standards?|regulations?|laws?|codes?)\b|\b(?:approved|licen[cs]ed|authori[sz]ed|permitted|cleared|certified|compliant|accredited|registered|endorsed)\s+(?:by|for|under|with|to\s+fly)\b|\bCASA\b[^.]{0,40}\b(?:cleared|approved|passed|signed off|granted|licen[cs]ed|authori[sz]ed|permitted)\b|\b(?:cleared|approved|passed|signed off|granted|licen[cs]ed|authori[sz]ed|permitted)\b[^.]{0,40}\bCASA\b|\bCivil Aviation Safety Authority\b|\bRe(?:OC|PL)\b|\bremote pilot (?:licen[cs]e|certificate|operator)\b/gi, "regulator"],
+    // Backing and a regulator's say-so by their own words: money raised, a round led or closed, seed funding,
+    // a portfolio, backers, a grant, investors who include, a collaboration, support or membership, being
+    // selected or named; a licence, a certificate, a sign-off, the plural RePLs and ReOCs, a green light,
+    // being legal to fly, a regulator's approval verb either side of it, operating under a permit.
+    ["backing words", /\braised\s+(?:\$|\d|a\s|an\s|our\s|its\s|money|capital|funds?\b|funding|over\b|more\b|nearly|almost|seed|(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|a\s+hundred|hundreds|thousands|millions)\b)|\b(?:seed|pre-seed|series\s+[a-d]|funding|investment|capital)\s+round\s+(?:was\s+|is\s+|has\s+been\s+)?(?:led|closed|raised|completed|backed|oversubscribed|filled|announced)\b|\bclosed\s+(?:our|its|a|the)\s+(?:[a-z-]+\s+){0,2}?round\b|\bround\s+(?:was\s+)?led\s+by\b|\bseed\s+(?:funding|investment|capital|money)\b|\bportfolio\s+compan(?:y|ies)\b|\bportfolio\s+of\b|\bbackers?\b|\b(?:venture|VC|angel|investor|government|state)[\s-]backed\b|\bgrants?\b|\binvestors?\b(?:\s+[\w'’]+){0,3}?\s+include\b|\bcollaborat(?:ion|ing|es|ed)\s+with\b|\bwith\s+the\s+(?:support|backing|help|assistance)\s+of\b|\bmember\s+of\b|\bselected\s+(?:for|by|into|as)\b|\bworking\s+(?:with|alongside)\b|\bworks\s+alongside\b|\bnamed\s+(?:one\s+of|among)\b|\b(?:covered|profiled|reported\s+on)\s+(?:by|in)\s+(?:the\s+)?(?:Australian|AFR|ABC|SMH|Guardian|Age|press|media|news)\b/gi, "backing"],
+    ["regulator words", /\blicen[cs](?:e|es|ed|ing)\b|\bcertificates?\b|\bsign(?:ed)?[\s-]+off\b|\bsign-?off\b|\bRe(?:OC|PL)s\b|\bremote\s+pilot\s+(?:licen[cs]es|certificates|operators)\b|\bgreen[\s-]+(?:light|lit)\b|\bCASA(?:['’]s)?\s+(?:blessing|sign-?off|permission|exemption|approval|tick|nod|go-ahead)\b|\b(?:fully\s+)?legal\s+(?:to\s+fly|under|in\s+(?:every|all))\b|\bfully\s+legal\b|\b(?:regulator|aviation\s+(?:authority|regulator))\b[^.]{0,40}?\b(?:cleared|approved|passed|signed\s+off|granted|licen[cs]ed|authori[sz]ed|permitted|certified|endorsed)\b|\b(?:cleared|approved|granted|licen[cs]ed|authori[sz]ed|permitted|certified|endorsed)\b[^.]{0,40}?\bregulator\b|\boperat(?:e|es|ing)\s+under\s+(?:a\s+|an\s+|the\s+)?(?:CASA|licen|exemption|permit|approval|ReOC|Part)/gi, "regulator"],
     // A price in the offing ("See pricing", "pricing starts at"); "Pricing is still being finalised" is not.
     ["pricing", /\b(?:see|view|our|check)\s+pricing\b|\bpricing\s+(?:starts|from|plans?|tiers?|page)\b/gi],
   ],
-  // Inside a coded demo ([data-demo]) these kinds read the demo's own operating data ("204 of 320 panels
-  // washed", "Approved"), not a claim of Lienry's.
-  demoClaimKinds: ["work done", "a figure saved", "regulator"],
+  // Inside a coded demo ([data-demo]) this kind reads the demo's own operating data ("204 of 320 panels
+  // washed"), not a claim of Lienry's: in the demo's text only, never its alt, aria text or title, which a
+  // screen reader announces in place of the screen. Every other kind applies inside a demo too.
+  demoClaimKinds: ["work done"],
+  // Check 11 in structured data: an object of one of these @types, or a value under one of these keys, is a
+  // claim of a rating, a review, an award, backing, a membership or a credential, whatever its value says.
+  ldClaims: {
+    types: ["AggregateRating", "Rating", "Review", "EndorsementRating", "EmployerAggregateRating", "UserReview", "CriticReview", "Certification", "EducationalOccupationalCredential", "Grant", "MonetaryGrant"],
+    keys: ["aggregateRating", "review", "reviews", "reviewRating", "award", "awards", "funder", "funding", "sponsor", "memberOf", "member", "hasCredential", "hasCertification", "certification", "accreditation", "recognizedBy", "endorsement"],
+  },
   // Check 11's own fixtures, of each kind of claim: SPEC.banned must catch every claim with a pattern of
   // that kind, and pass every honest line (the site's own wording, and plain lines beside each kind). The
   // run stops (exit 2) before any page loads if either fails.
@@ -404,6 +482,18 @@ const SPEC = {
       "Now in service in Melbourne",
       "40 buildings signed up",
       "Join 300 owners on the waitlist",
+      "Lienry cleans 40 buildings every week",
+      "Our fleet flew 1,200 missions last year",
+      "We look after 120 rooftops across Sydney",
+      "More than 90 owners use Lienry",
+      "Over 400 cleans and counting",
+      "Launched in Sydney in 2026",
+      "Lienry is live in Melbourne",
+      "Lienry is operating in Sydney today",
+      "Lienry is now available in Sydney",
+      "The first commercial clean was completed in June",
+      "With no ladders and no crews it is in service across Sydney",
+      "Lienry is in service",
     ],
     "a figure saved": [
       "Lienry saves 30% on cleaning",
@@ -428,6 +518,15 @@ const SPEC = {
       "Ten times faster than rope access",
       "3x cheaper than a crew",
       "Owners save thousands every year",
+      "Cleaning bills fall by 30%",
+      "Running costs fell 40% in the pilot",
+      "Two-thirds cheaper than rope access",
+      "It pays back within two years",
+      "Owners spend forty per cent less on cleaning",
+      "Lienry costs less than a rope crew",
+      "Costs a fraction of rope access",
+      "Panels produce eight per cent more after a clean",
+      "Rope access costs twice as much",
     ],
     "a rating": [
       "Rated 4.9 stars by owners",
@@ -436,6 +535,14 @@ const SPEC = {
       "Recommended by 9 in 10 landlords",
       "Highly rated by strata managers",
       "Hundreds of happy owners",
+      "97% of landlords recommend us",
+      "Nine in ten owners recommend Lienry",
+      "Owners rate Lienry 4.9",
+      "4.9★ average from owners",
+      "★★★★★ from Sydney landlords",
+      "4.9/5 from 200 reviews",
+      "Average rating: 4.9",
+      "Owners love it",
     ],
     backing: [
       "Backed by Blackbird",
@@ -449,6 +556,13 @@ const SPEC = {
       "Grant from the NSW government",
       "Our investors include two funds",
       "Part of the Startmate accelerator",
+      "A Blackbird portfolio company",
+      "Our seed round was led by Square Peg",
+      "Lienry has raised two million dollars in seed funding",
+      "Our backers include two of Australia's top funds",
+      "Venture-backed and growing",
+      "Lienry won a government grant",
+      "In collaboration with the University of Sydney",
     ],
     regulator: [
       "Approved by the Civil Aviation Safety Authority",
@@ -465,6 +579,14 @@ const SPEC = {
       "Fully CASA-certified",
       "Meets CASA requirements",
       "Complies with all aviation safety rules",
+      "Our pilots are fully licensed",
+      "Our pilots hold remote pilot licences",
+      "Our pilots hold RePLs",
+      "Lienry holds a remote operator certificate",
+      "Signed off by the regulator",
+      "Meets every CASA rule",
+      "We operate under a CASA exemption",
+      "Fully legal to fly in Sydney",
     ],
   },
   honestFixtures: [
@@ -503,7 +625,45 @@ const SPEC = {
     "We are now working on the pilot.",
     "A pilot would need to meet CASA's rules before any flight.",
     "We recommend booking a call first.",
+    "Each later year is the year before, raised by the yearly increase you enter.",
+    "What the round funds: building the system and running the Sydney pilot.",
+    "Investors in hardware, property technology or automation.",
+    "On commercial buildings it re-scans every two days and cleans when the scan says so.",
+    "Scan, set zones and pressure, and watch every wash live.",
+    "Neither tells you who looks after the panels on a rented home.",
+    "The amount on a panel rises and falls.",
   ],
+  // Checks 11 and 13 proved on pages of their own before any route loads (exit 2 otherwise): check 11 must
+  // read a claim wherever a visitor meets it (`claim`: across an inline-block or inline-flex run, in a flex
+  // tile, across a <br>, through a soft hyphen, in ::after content, in a <noscript>, in a share tag, in
+  // structured data, in a coded screen's aria-label) and pass the honest lines beside them; check 13 must
+  // fail a light chip's faint ink on a dark screen and a faint tag on a screen that floats for ever, and
+  // pass a dark chip with white ink on a white screen and a readable tag on a floating one.
+  readingFixtures: {
+    11: [
+      { name: "inline-block run", claim: true, body: '<p>Costs 40% <span style="display:inline-block">less than</span> rope access.</p>' },
+      { name: "inline-flex link", claim: true, body: '<p>The team <a href="#x" style="display:inline-flex">has cleaned</a> 120 buildings.</p>' },
+      { name: "flex tile", claim: true, body: '<div style="display:flex;gap:8px"><span>Over 300 panels</span><span>serviced</span></div>' },
+      { name: "line break", claim: true, body: "<h3>Twelve towers<br>washed in a month</h3>" },
+      { name: "soft hyphen", claim: true, body: "<p>Lienry is accre&shy;dited.</p>" },
+      { name: "::after content", claim: true, body: '<style>.fx-after::after { content: " Five-star rated"; }</style><p class="fx-after">Panels</p>' },
+      { name: "noscript", claim: true, body: "<noscript><p>Backed by Blackbird</p></noscript>" },
+      { name: "share image alt", claim: true, head: '<meta property="og:image:alt" content="Licensed by CASA">' },
+      { name: "site name", claim: true, head: '<meta property="og:site_name" content="Lienry Drones, a UNSW spin-out">' },
+      { name: "structured rating", claim: true, head: '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lienry Drones","aggregateRating":{"@type":"AggregateRating","ratingValue":4.9,"reviewCount":212}}</script>' },
+      { name: "structured funder", claim: true, head: '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lienry Drones","funder":"Blackbird Ventures"}</script>' },
+      { name: "coded screen's aria-label", claim: true, body: '<div data-demo role="img" aria-label="Lienry has cleaned 120 buildings"><span>Demo data</span></div>' },
+      { name: "coded screen's own data", claim: false, body: "<div data-demo><span>Demo data</span><p>0 of 320 panels washed</p></div>" },
+      { name: "share image alt", claim: false, head: '<meta property="og:image:alt" content="Lienry Drones. Clean exteriors. Nobody on site.">' },
+      { name: "flex row", claim: false, body: '<div style="display:flex;gap:8px"><span>Design intent</span><span>Concept stage</span></div>' },
+    ],
+    13: [
+      { name: "light chip with faint ink on a dark screen", fails: true, body: '<section data-band><div data-demo style="background:#111a22;padding:24px;width:320px"><span style="background:#fff;color:#c8c8c8;padding:2px 6px">Demo data</span><p style="color:#fff">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "dark chip with white ink on a white screen", fails: false, body: '<section data-band><div data-demo style="background:#fff;padding:24px;width:320px"><span style="background:#111a22;color:#fff;padding:2px 6px">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "faint tag on a screen that floats for ever", fails: true, body: '<style>@keyframes fx-float { from { translate: 0 0; } to { translate: 0 -3px; } }</style><section data-band><div data-demo style="background:#fff;padding:24px;width:320px;animation:fx-float 3s ease-in-out infinite alternate"><span style="color:#aaa">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "readable tag on a screen that floats for ever", fails: false, body: '<style>@keyframes fx-float { from { translate: 0 0; } to { translate: 0 -3px; } }</style><section data-band><div data-demo style="background:#fff;padding:24px;width:320px;animation:fx-float 3s ease-in-out infinite alternate"><span style="color:#52606e">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+    ],
+  },
   // Check 47: the words a stat's figure keeps around it in a note (its sentence or cell) where its label is
   // not set out whole: its date, its scope and its hedge, each matched at a word's start, in any case.
   // Each is a phrase, so a scope keeps its words together ("suitable Australian homes", not "suitable"
@@ -528,12 +688,13 @@ const SPEC = {
   // alone never meets a solution page's count; the home page's reasons open theirs only when a card is
   // opened).
   // Check 13: moments of the solution hero's 10.5s card loop (ms) at which its deck is held and audited:
-  // each card settled in its turn (all its rows up, 2.5s into its 3.5s), and every 25ms across each of
-  // the three hand-overs, from 3.25s into a card's turn to 4.05s (its mask closing from 3.3s to 3.6s,
-  // the next card's rising from 3.5s to 4s and its title just after), so the gate judges every card and
-  // every frame of each hand-over a visitor could see on every run. Times past 10.5s are the loop's
-  // second turn (card one rising again).
-  heroHandovers: [0, 1, 2].flatMap((k) => [2500, ...Array.from({ length: 33 }, (_, j) => 3250 + j * 25)].map((t) => t + k * 3500)),
+  // every 50ms of each card's arrival after its hand-over, from 0.6s into its turn to 2.45s (its rows,
+  // map cells, bars and key rising one by one until about 2.2s), each card settled in its turn (all its
+  // rows up, 2.5s into its 3.5s), and every 25ms across each of the three hand-overs, from 3.25s into a
+  // card's turn to 4.05s (its mask closing from 3.3s to 3.6s, the next card's rising from 3.5s to 4s and
+  // its title just after), so the gate judges every card and every frame of its arrival and hand-over a
+  // visitor could see on every run. Times past 10.5s are the loop's second turn (card one rising again).
+  heroHandovers: [0, 1, 2].flatMap((k) => [...Array.from({ length: 38 }, (_, j) => 600 + j * 50), 2500, ...Array.from({ length: 33 }, (_, j) => 3250 + j * 25)].map((t) => t + k * 3500)),
   demos: {
     "/": { screens: 6 },
     "/platform": { windows: 1, screens: 5 },
@@ -1403,7 +1564,8 @@ function pageLib() {
   //   every point the text must be reached (a clip-path of any shape, an overflow or a hidden box would
   //   stop it: "cut away"), with nothing that paints (a ground, a picture, a canvas, an svg) above it
   //   ("painted over").
-  // - Its ground is what paints first beneath it at those points: a colour, against which its ink must
+  // - Its ground is what paints first at or beneath it at those points (its own box first, so a chip's
+  //   colour is the ground of the chip's text): a colour, against which its ink must
   //   reach 4.5:1; a gradient, against whose every stop it must; a picture, which fails (a tag or note
   //   stands on a colour, so its contrast can be measured).
   let readCache = new WeakMap();
@@ -1474,9 +1636,10 @@ function pageLib() {
                 break;
               }
             }
+            // The ground: what paints first at or beneath the text, the tag's own box (a chip's colour)
+            // and any box inside it holding the text included, before the boxes under it.
             let ground = null;
-            for (const e of stack.slice(at + 1)) {
-              if (el.contains(e)) continue;
+            for (const e of stack.slice(at)) {
               const g = paintsAt(e);
               if (g) {
                 ground = { ...g, el: e };
@@ -1498,8 +1661,9 @@ function pageLib() {
       let worst = null;
       for (const g of grounds) {
         if (g.picture) return `its ground is a picture (${R.describe(g.el)}), where its contrast cannot be measured`;
-        // Only the opacity between the ink and its ground thins the ink (a panel fading in fades both).
-        const a = ink[3] * filtered * (g.el.contains(el) ? opacityTo(el, g.el) : opacityTo(el));
+        // Only the opacity between the ink and its ground thins the ink (a panel fading in fades both; a
+        // chip of the tag's own fades with its ink).
+        const a = ink[3] * filtered * (el.contains(g.el) ? 1 : g.el.contains(el) ? opacityTo(el, g.el) : opacityTo(el));
         for (const c of g.stops ?? [g.colour]) {
           const ground = c[3] < 1 ? [0, 1, 2].map((i) => c[i] * c[3] + 255 * (1 - c[3])) : c;
           const ratio = ratioOf(ink, a, ground);
@@ -1572,12 +1736,45 @@ function pageLib() {
     }
     return found;
   }
+  // A screen's motion held for check 13: every animation on its tags and the boxes up to its band (CSS
+  // animations and transitions, and the page's own), each that ends seeked to its end (where it settles)
+  // and each endless one to one of six moments across a cycle of it, the screen judged in each such
+  // frame and every animation put back where it was. Seeking a running animation and putting it back in
+  // the same task leaves it running as it was (no frame passes between), and never pauses it, so its
+  // play state is the page's own afterwards.
+  function holdChain(tags, band, judge) {
+    const anims = new Set();
+    for (const t of tags) for (let e = t; e && e !== band && e.nodeType === 1; e = e.parentElement) for (const a of e.getAnimations()) if (a.effect && a.playState !== "idle" && a.playState !== "finished") anims.add(a);
+    const list = [...anims];
+    const saved = list.map((a) => [a, a.currentTime]);
+    const endless = list.some((a) => a.effect.getComputedTiming().endTime === Infinity);
+    const steps = endless ? 6 : 1;
+    try {
+      for (let k = 0; k < steps; k++) {
+        for (const a of list) {
+          const tm = a.effect.getComputedTiming();
+          a.currentTime = tm.endTime === Infinity ? (a.effect.getTiming().delay || 0) + ((k + 0.5) / steps) * tm.duration : tm.endTime;
+        }
+        readCache = new WeakMap();
+        // The first moment that fails is reported; the rest of the cycle would repeat it.
+        if (judge(true, endless ? `, its endless motion held at moment ${k + 1} of ${steps} of its cycle` : ", its motion held where it ends")) break;
+      }
+    } finally {
+      for (const [a, at] of saved) a.currentTime = at;
+      readCache = new WeakMap();
+    }
+  }
   // `held`: the solution hero's deck held at one moment of its loop (R.handoverAudit). There a screen
   // mid hand-over is read as it stands in that frame, not passed over: any of its text a visitor sees
   // needs its tag readable beside it, and a tag that its card's mask cuts away, or that the next card
   // covers, is passed only while none of that screen's text shows either.
-  function demos(scope, add, held = false) {
+  function demos(scope, report, held = false) {
     readCache = new WeakMap(); // each state is read afresh
+    let reported = 0;
+    const add = (...a) => {
+      reported++;
+      report(...a);
+    };
     const found = { windows: 0, apps: 0, screens: 0 };
     for (const w of scope.querySelectorAll("[role='group'][aria-label$='demo window']")) {
       if (!present(w)) continue;
@@ -1623,39 +1820,53 @@ function pageLib() {
       const tags = leafWithText(s, R.cfg.demoData).filter((t) => opacityTo(t, s) >= 0.5 && inBox(t.getBoundingClientRect()));
       // A copy on its way out (inside a box hidden from assistive tech that takes no pointer: a menu's
       // body cross-fading out under the next one) is not read; the copy coming in is.
-      // The band, the reach of a hand-over: a screen whose tag is mid hand-over is read in its settled
-      // frames, and in the frames where the solution hero's deck is held (`held`, R.handoverAudit).
+      // The band, the reach of a hand-over. A screen whose tag is changing in this frame (its clip, place or
+      // opacity, on the tag or a box up to its band) is read in frames where it holds still: the solution
+      // hero's deck at the moments R.handoverAudit holds it (`held`); any other screen here, its tag's own
+      // animations held (holdChain), each that ends at its end and each endless one at moments across its
+      // cycle, so a screen that never settles (a card floating for ever) is still read.
       const band = s.closest("[data-band]");
-      const leaving = leavingCopy(s) || (!held && tags.some((t) => changingNow(t, band)));
+      const tray = s.getAttribute("data-demo") === "tray";
+      let leaving = leavingCopy(s);
+      const changing = !leaving && !held && tags.some((t) => changingNow(t, band));
+      if (changing && s.closest("[data-hero-deck]")) leaving = true;
       if (!tags.length) add(13, s, `coded screen without a visible "${R.cfg.demoData}" tag`, name);
-      else if (!leaving) {
-        const why = tags.map(unreadable);
-        if (why.every(Boolean)) {
-          // Held: a tag cut away or covered passes only while none of the screen's text shows.
-          const shown = held ? textShown(s, tags) : null;
-          const hidden = why.every((w) => /cuts (?:part of )?it away|is painted over it/.test(w));
-          if (!held || shown || !hidden) add(13, s, `coded screen whose "${R.cfg.demoData}" tag cannot be read${shown ? ` while its text shows ("${shown}")` : ""}: ${why[0]}`, name);
+      if (tray && !s.closest("body > header")) add(13, s, 'data-demo="tray" outside the header menus', name);
+      if (!tray && !band) add(13, s, "coded screen outside a band, so no illustrative note covers it", name);
+      const notes = !tray && band ? R.cfg.demoNotes.flatMap((n) => leafWithText(band, n)).filter((n) => opacityTo(n) >= 0.5) : [];
+      if (!tray && band && !notes.length) add(13, s, "coded screen whose band shows no illustrative note", name);
+      if (leaving) continue;
+      // `still`: the frame is held (the deck at a moment of its loop, or this screen's own motion), where
+      // a tag cut away or covered passes only while none of the screen's text shows.
+      const judge = (still, at) => {
+        const before = reported;
+        if (tags.length) {
+          const why = tags.map(unreadable);
+          if (why.every(Boolean)) {
+            const shown = still ? textShown(s, tags) : null;
+            const hidden = why.every((w) => /cuts (?:part of )?it away|is painted over it/.test(w));
+            if (!still || shown || !hidden) add(13, s, `coded screen whose "${R.cfg.demoData}" tag cannot be read${shown ? ` while its text shows ("${shown}")` : ""}${at}: ${why[0]}`, name);
+          }
         }
-      }
-      if (s.getAttribute("data-demo") === "tray") {
-        if (!s.closest("body > header")) add(13, s, 'data-demo="tray" outside the header menus', name);
-        continue;
-      }
-      if (!band) {
-        add(13, s, "coded screen outside a band, so no illustrative note covers it", name);
-        continue;
-      }
-      const notes = R.cfg.demoNotes.flatMap((n) => leafWithText(band, n)).filter((n) => opacityTo(n) >= 0.5);
-      if (!notes.length) add(13, s, "coded screen whose band shows no illustrative note", name);
-      else if (!leaving) {
-        const why = notes.map(unreadable);
-        if (why.every(Boolean)) add(13, s, `coded screen whose band's illustrative note cannot be read: ${why[0]}`, name);
-      }
+        if (notes.length) {
+          const why = notes.map(unreadable);
+          if (why.every(Boolean)) add(13, s, `coded screen whose band's illustrative note cannot be read${at}: ${why[0]}`, name);
+        }
+        return reported > before;
+      };
+      if (changing) holdChain(tags, band, judge);
+      else judge(held, "");
     }
     R.lastDemos = found;
     return found;
   }
   R.demosFound = () => R.lastDemos;
+  // Check 13 on a fixture (SPEC.readingFixtures): what demos() reports for the page as it stands.
+  R.demoFixture = () => {
+    const out = [];
+    demos(document, (check, el, kind) => out.push(kind));
+    return out;
+  };
   // Check 13 at the solution hero's hand-overs: its deck ([data-hero-deck]) held at each given moment of
   // its loop (every animation in it seeked there together), and its band audited there, so each card in
   // its settled turn, and the frames where one card's mask closes on its tag while the next rises, are
@@ -1770,6 +1981,121 @@ function pageLib() {
 
   // Page rules (checks 5's header bar and state rules, 9, 11, 21's sticky parts, 22, 23, 24, 44's
   // text): the whole DOM, hidden states included.
+  // Check 11's reading of a page: every string a visitor meets, each with where it is and whether it sits
+  // in the calculator ("$" is the visitor's own figure there) or a coded demo ([data-demo]).
+  // - The text block by block (a block and the inline and contents boxes in it, hidden states included),
+  //   a <br> read as a space, soft hyphens and zero-width characters taken out.
+  // - The text as the page lays it out: the rendered text (innerText) of each block and of every box that
+  //   holds one, up to its band (or <main>, the header or the footer), so a sentence carried across an
+  //   inline-block or inline-flex run, a figure beside its label in a flex or grid tile and the lines a
+  //   <br> breaks read as one (`joined`: only a match that no single block holds is reported from it).
+  // - Generated text (::before and ::after content) and a <noscript>'s markup, read as text.
+  // - Alt and the aria text, title and placeholder attributes, an option's label and a button's value; the
+  //   tab title; the words of every meta tag (the description, the share card's titles, descriptions and
+  //   image alt, the site and application names, keywords; not an address, a number or the viewport and
+  //   colour settings); and every value of the page's structured data (application/ld+json) read with its
+  //   key ("funder: ...", "ratingValue: 4.9"), with each @type and key that SPEC.ldClaims names kept as a
+  //   claim of its own (a rating, a review, an award, a funder, a membership or a credential).
+  const INVISIBLE = /[­​-‍⁠﻿]/g;
+  const claimClean = (s) => quotes(clean((s || "").replace(INVISIBLE, "")));
+  const SKIP_META = /^(?:viewport|theme-color|color-scheme|robots|googlebot|format-detection|referrer|generator|next-size-adjust|msapplication-tilecolor)$/i;
+  function claimTexts() {
+    const blocks = new Map();
+    const blockOf = (p) => {
+      let b = p;
+      while (b.parentElement && b !== document.body && ["inline", "contents"].includes(getComputedStyle(b).display)) b = b.parentElement;
+      return b;
+    };
+    const part = (b, s) => {
+      if (!blocks.has(b)) blocks.set(b, []);
+      blocks.get(b).push(s);
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.nodeType === 1) {
+        if (n.tagName === "BR" && n.parentElement && !n.closest("script, style, noscript, template")) part(blockOf(n.parentElement), " ");
+        continue;
+      }
+      const p = n.parentElement;
+      if (!p || !n.textContent.trim() || p.closest("script, style, noscript, template")) continue;
+      part(blockOf(p), n.textContent);
+    }
+    const flags = (el) => ({ calc: !!el.closest("[data-calculator]"), demo: !!el.closest("[data-demo]") });
+    const texts = [];
+    const own = new Map();
+    for (const [b, parts] of blocks) {
+      const text = claimClean(parts.join(""));
+      if (!text) continue;
+      own.set(b, text);
+      texts.push({ text, ...flags(b), where: where(b), sample: R.describe(b) });
+    }
+    // The text as laid out: each block and every box holding one, up to its band.
+    const stop = (a) => a === document.body || a.matches("main, body > header, body > footer, [data-band], script, style, noscript, template");
+    const boxes = new Set();
+    for (const b of own.keys()) for (let a = b; a && !stop(a) && !boxes.has(a); a = a.parentElement) boxes.add(a);
+    const laid = [];
+    for (const a of boxes) {
+      if (!a.getClientRects().length) continue; // not laid out (a hidden state): its blocks read it above
+      const text = claimClean(a.innerText);
+      if (!text || text === own.get(a)) continue;
+      laid.push({ text, ...flags(a), joined: true, where: where(a), sample: R.describe(a) });
+    }
+    // The smallest box first, so a match is reported from the box that reads it most closely.
+    texts.push(...laid.sort((x, y) => x.text.length - y.text.length));
+    const CLAIM_ATTRS = ["alt", "aria-label", "aria-description", "aria-roledescription", "aria-valuetext", "aria-placeholder", "title", "placeholder", "label"];
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest("script, style, template")) continue;
+      const tag = el.tagName.toLowerCase();
+      if (tag === "noscript") {
+        const t = document.createElement("template");
+        t.innerHTML = el.textContent;
+        const text = claimClean(t.content.textContent);
+        if (text) texts.push({ text, ...flags(el), where: where(el), sample: "<noscript>" });
+        continue;
+      }
+      if (el.closest("noscript")) continue;
+      const attrs = [...CLAIM_ATTRS, ...(el.matches("input[type=button], input[type=submit], input[type=reset], button") ? ["value"] : [])];
+      for (const attr of attrs) {
+        const v = el.getAttribute(attr);
+        if (v && v.trim()) texts.push({ text: claimClean(v), ...flags(el), attr: true, where: where(el), sample: `<${tag} ${attr}>` });
+      }
+      for (const p of ["::before", "::after"]) {
+        const text = claimClean(pseudoContent(el, p));
+        if (/[a-z0-9]/i.test(text)) texts.push({ text, ...flags(el), where: where(el), sample: `<${tag} ${p}>` });
+      }
+    }
+    if (document.title.trim()) texts.push({ text: claimClean(document.title), calc: false, demo: false, where: "page", sample: "<title>" });
+    for (const m of document.querySelectorAll("meta[content]")) {
+      const key = m.getAttribute("name") || m.getAttribute("property") || m.getAttribute("itemprop") || "";
+      const v = (m.getAttribute("content") || "").trim();
+      if (!key || SKIP_META.test(key) || !/[a-z]/i.test(v) || /^(?:https?:|\/)/.test(v)) continue;
+      texts.push({ text: claimClean(v), calc: false, demo: false, where: "page", sample: `<meta ${key}>` });
+    }
+    for (const sc of document.querySelectorAll('script[type="application/ld+json"]')) {
+      let data;
+      try {
+        data = JSON.parse(sc.textContent);
+      } catch {
+        continue;
+      }
+      const walk = (v, key) => {
+        if (v && typeof v === "object") {
+          if (!Array.isArray(v))
+            for (const t of [].concat(v["@type"] ?? [])) if (R.cfg.ldClaims.types.includes(t)) texts.push({ text: "", ld: `@type ${t}`, calc: false, demo: false, where: "page", sample: "<ld+json @type>" });
+          for (const [k, x] of Object.entries(v)) {
+            if (!Array.isArray(v) && R.cfg.ldClaims.keys.includes(k)) texts.push({ text: "", ld: k, calc: false, demo: false, where: "page", sample: `<ld+json ${k}>` });
+            walk(x, Array.isArray(v) ? key : k);
+          }
+        } else if (["string", "number", "boolean"].includes(typeof v)) {
+          const s = String(v).trim();
+          if (s && !/^https?:\/\//.test(s)) texts.push({ text: claimClean(`${key}: ${s}`), calc: false, demo: false, where: "page", sample: `<ld+json ${key}>` });
+        }
+      };
+      walk(data, "root");
+    }
+    return texts;
+  }
+  R.claimTexts = claimTexts;
   R.pageAudit = () => {
     const out = [];
     const add = (check, el, kind, detail = "") => out.push({ check, where: el ? where(el) : "page", kind, sample: el ? `${R.describe(el)}${detail ? ` ${detail}` : ""}` : detail });
@@ -1809,54 +2135,8 @@ function pageLib() {
       };
     });
 
-    // Check 11: text grouped by its block container, hidden states included.
-    // Each entry knows whether it sits inside the calculator, where "$" is the visitor's own figure.
-    const blocks = new Map();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const p = n.parentElement;
-      if (!p || !n.textContent.trim() || p.closest("script, style, noscript, template")) continue;
-      let b = p;
-      while (b.parentElement && ["inline", "contents"].includes(getComputedStyle(b).display) && b !== document.body) b = b.parentElement;
-      if (!blocks.has(b)) blocks.set(b, []);
-      blocks.get(b).push(n.textContent);
-    }
-    const texts = [...blocks.entries()].map(([b, parts]) => ({ text: quotes(clean(parts.join(""))), calc: !!b.closest("[data-calculator]"), demo: !!b.closest("[data-demo]"), where: where(b), sample: R.describe(b) }));
-    // And the words a visitor meets outside the text: alt and the aria text, title and placeholder
-    // attributes, an option's label and a button's value; the tab title; the meta description and the
-    // share card's titles and descriptions (search results and link previews show them); and every string
-    // in the page's structured data (application/ld+json), each with its element or tag as where.
-    const CLAIM_ATTRS = ["alt", "aria-label", "aria-description", "aria-roledescription", "aria-valuetext", "aria-placeholder", "title", "placeholder", "label"];
-    for (const el of document.querySelectorAll("body *")) {
-      if (el.closest("script, style, noscript, template")) continue;
-      const tag = el.tagName.toLowerCase();
-      const attrs = [...CLAIM_ATTRS, ...(el.matches("input[type=button], input[type=submit], input[type=reset], button") ? ["value"] : [])];
-      for (const attr of attrs) {
-        const v = el.getAttribute(attr);
-        if (v && v.trim()) texts.push({ text: quotes(clean(v)), calc: !!el.closest("[data-calculator]"), demo: !!el.closest("[data-demo]"), where: where(el), sample: `<${tag} ${attr}>` });
-      }
-    }
-    if (document.title.trim()) texts.push({ text: quotes(clean(document.title)), calc: false, demo: false, where: "page", sample: "<title>" });
-    for (const key of ["description", "og:title", "og:description", "twitter:title", "twitter:description"]) {
-      for (const m of document.querySelectorAll(`meta[name="${key}"], meta[property="${key}"]`)) {
-        const v = m.getAttribute("content");
-        if (v && v.trim()) texts.push({ text: quotes(clean(v)), calc: false, demo: false, where: "page", sample: `<meta ${key}>` });
-      }
-    }
-    for (const sc of document.querySelectorAll('script[type="application/ld+json"]')) {
-      let data;
-      try {
-        data = JSON.parse(sc.textContent);
-      } catch {
-        continue;
-      }
-      const walk = (v, key) => {
-        if (typeof v === "string") {
-          if (v.trim() && !/^https?:\/\//.test(v)) texts.push({ text: quotes(clean(v)), calc: false, demo: false, where: "page", sample: `<ld+json ${key}>` });
-        } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, Array.isArray(v) ? key : k);
-      };
-      walk(data, "root");
-    }
+    // Check 11: every string a visitor meets (claimTexts).
+    const texts = claimTexts();
 
     // Figures.
     const numerals = [...document.querySelectorAll("main .numeral, footer .numeral")].map((n) => {
@@ -2489,6 +2769,19 @@ function pageLib() {
     return R.subEls.map((s) => labelOf(s) || s.getAttribute("aria-controls"));
   };
   R.openSub = (j) => opens(R.subEls?.[j]);
+  // What of the header's menus is still open or still on the page (a panel or its dim scrim mid exit, a
+  // button still expanded, a panel a button controls still mounted): none once every menu has shut.
+  R.menusOpen = () => {
+    const header = document.querySelector("body > header");
+    const open = [];
+    for (const e of document.querySelectorAll("[data-menu-panel], [data-menu-scrim]")) open.push(e.hasAttribute("data-menu-panel") ? "the menu panel" : "the menu scrim");
+    for (const b of header ? header.querySelectorAll("button[aria-controls][aria-expanded]") : []) {
+      const label = labelOf(b) || b.getAttribute("aria-controls");
+      if (b.getAttribute("aria-expanded") === "true") open.push(`"${label}" expanded`);
+      else if (document.getElementById(b.getAttribute("aria-controls"))) open.push(`"${label}"'s panel mounted`);
+    }
+    return open;
+  };
   R.subOpen = (j) => {
     const b = R.subEls?.[j];
     const list = b && b.getAttribute("aria-expanded") === "true" ? document.getElementById(b.getAttribute("aria-controls")) : null;
@@ -2556,11 +2849,24 @@ const cfg = {
   maxUppercase: SPEC.maxUppercase,
   referenceText: SPEC.referenceText,
   referenceBrand: SPEC.referenceBrand,
+  ldClaims: SPEC.ldClaims,
 };
 
 const call = (page, fn, arg) => page.evaluate(fn, arg);
 const R = (page, name, ...args) => page.evaluate(([n, a]) => window.__p7rules[n](...a), [name, args]);
 const fmt = (n) => Math.round(n).toLocaleString("en-AU");
+// After a menu is shut (Escape), wait until it has left the page: no panel or scrim mid exit, no button
+// expanded (polled up to 3s, as a busy machine can hold an exit's frames). What is still open after that is
+// returned, so the audit that follows never starts under a panel.
+async function menusShut(page) {
+  let open = [];
+  for (let t = 0; t < 30; t++) {
+    open = await R(page, "menusOpen");
+    if (!open.length) return [];
+    await page.waitForTimeout(100);
+  }
+  return open;
+}
 const SINGLE_QUOTES = new RegExp(`[${String.fromCharCode(0x2018, 0x2019)}]`, "g");
 const DOUBLE_QUOTES = new RegExp(`[${String.fromCharCode(0x201c, 0x201d)}]`, "g");
 const norm = (s) => (s || "").replace(SINGLE_QUOTES, "'").replace(DOUBLE_QUOTES, '"').replace(/\s+/g, " ").trim();
@@ -2671,18 +2977,35 @@ function judgeClaims(texts, numerals, add) {
     for (let from = text.indexOf(p); from >= 0; from = text.indexOf(p, from + 1)) if (index >= from && index + length <= from + p.length) return true;
     return false;
   });
+  // The laid-out text (`joined`) adds only what no single block holds: a match a block holds was judged
+  // there, with its own allowed sentences, calculator and demo; and a work-done match that any demo's own
+  // text holds is that demo's data. Each such match is reported once, from the smallest box that reads it.
+  const blockHay = texts.filter((t) => !t.joined && !t.ld).map((t) => t.text).join("\u0000");
+  const demoHay = texts.filter((t) => t.demo && !t.attr && !t.ld).map((t) => t.text).join("\u0000");
+  const joinedSeen = new Set();
   for (const t of texts) {
+    // Structured data whose @type or key is itself a claim (SPEC.ldClaims).
+    if (t.ld) {
+      add(11, t.where, "structured data that claims a rating, a review, an award, backing, a membership or a credential", `${t.sample} (${t.ld}, SPEC.ldClaims)`);
+      continue;
+    }
     for (const [word, re] of SPEC.banned) {
       // "$" is the visitor's own figure inside the calculator (B24); "price" stays banned everywhere.
       if (word === "$" && t.calc) continue;
-      // A coded demo's own operating data (SPEC.demoClaimKinds).
-      if (t.demo && SPEC.demoClaimKinds.includes(word)) continue;
+      // A coded demo's own operating data, in its text (SPEC.demoClaimKinds).
+      const demoKind = SPEC.demoClaimKinds.includes(word);
+      if (t.demo && !t.attr && demoKind) continue;
       for (const m of t.text.matchAll(re)) {
         if (inside(t.text, m.index, m[0].length, allowed.map(([, text]) => text))) continue;
+        if (t.joined) {
+          if (blockHay.includes(m[0]) || (demoKind && demoHay.includes(m[0])) || joinedSeen.has(`${word}|${m[0]}`)) continue;
+          joinedSeen.add(`${word}|${m[0]}`);
+        }
         const ctx = t.text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40);
-        add(11, t.where, `claim word "${word}" outside the allowed sentences`, `${t.sample.split(" ")[0]} "…${ctx}…"`);
+        add(11, t.where, `claim word "${word}" outside the allowed sentences${t.joined ? " (in the text as laid out, across its blocks)" : ""}`, `${t.sample.split(" ")[0]} "…${ctx}…"`);
       }
     }
+    if (t.joined) continue; // "approval" is one word: its blocks read it
     for (const m of t.text.matchAll(/\bapprovals?\b/gi)) {
       if (inside(t.text, m.index, m[0].length, approvals)) continue;
       add(11, t.where, '"approval" outside the two allowed places', `"…${t.text.slice(Math.max(0, m.index - 40), m.index + 50)}…"`);
@@ -2908,6 +3231,47 @@ const titlesSeen = new Map();
 const descriptionsSeen = new Map();
 let totalFailures = 0;
 const byCheck = {};
+// Checks 11 and 13 proved on their fixtures (SPEC.readingFixtures) on a page of their own, without any
+// --inject mutation, before any route loads: exit 2 if a reading misses a claim, flags an honest line, or
+// judges a tag wrongly.
+{
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  try {
+    const page = await context.newPage();
+    await page.setContent("<!doctype html><html><head></head><body></body></html>");
+    if (!(await call(page, () => !!window.__p7rules))) await page.evaluate(pageLib);
+    await R(page, "configure", cfg);
+    const show = (fx) => call(page, ({ head, body }) => {
+      document.head.innerHTML = head || "";
+      document.body.innerHTML = `<main>${body || ""}</main>`;
+      return true;
+    }, fx).then(() => R(page, "discover"));
+    if (!content.error)
+      for (const fx of SPEC.readingFixtures[11]) {
+        await show(fx);
+        const found = [];
+        judgeClaims(await R(page, "claimTexts"), [], (c, w, kind, sample) => found.push(`${kind}: ${sample}`));
+        if (fx.claim && !found.length) problems.push(`check 11 misses the claim in its ${fx.name} fixture`);
+        if (!fx.claim && found.length) problems.push(`check 11 flags its honest ${fx.name} fixture (${found[0]})`);
+      }
+    for (const fx of SPEC.readingFixtures[13]) {
+      await show(fx);
+      await page.waitForTimeout(200);
+      const found = await R(page, "demoFixture");
+      if (fx.fails && !found.length) problems.push(`check 13 passes its "${fx.name}" fixture`);
+      if (!fx.fails && found.length) problems.push(`check 13 fails its "${fx.name}" fixture (${found[0]})`);
+    }
+  } catch (err) {
+    problems.push(`the fixtures could not run (${String(err.message).split("\n")[0]})`);
+  } finally {
+    await context.close();
+  }
+  if (problems.length) {
+    await browser.close();
+    fail(`Checks 11 and 13 fail their reading fixtures: ${problems.join("; ")}.`);
+  }
+}
 
 console.log(`check:rules  ${opts.base}`);
 console.log(`Checks 5-14, 21-24, 26, 29, 33, 41 and 44-47 at ${opts.widths.join(" and ")}${opts.sweep ? ", sweeping tabs, stage parts, story beats and filters" : ""}${opts.motion ? ", with the motion passes" : ""}`);
@@ -3108,7 +3472,8 @@ for (const route of opts.routes) {
       }
       audited.push(`"${menus[i]}"${sections.length ? ` (${sections.length} sections)` : ""}`);
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(400);
+      const left = await menusShut(page);
+      if (left.length) add(13, "header", `the "${menus[i]}" menu is still open 3s after Escape, so the next state would be audited under it`, left.join(", "));
     }
     if (audited.length) notes.push(`menus audited open: ${audited.join(", ")}`);
 
@@ -3137,8 +3502,9 @@ for (const route of opts.routes) {
     if (await call(page, () => !!document.querySelector("[data-hero-deck]"))) {
       await page.mouse.move(0, vp.height - 1);
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(400);
-      for (const v of await R(page, "handoverAudit", SPEC.heroHandovers)) failures.push({ ...v, where: String(v.where) });
+      const left = await menusShut(page);
+      if (left.length) add(13, "header", "a header menu is still open 3s after Escape, so the hero hand-over audit did not run (it would read the hero under the panel)", left.join(", "));
+      else for (const v of await R(page, "handoverAudit", SPEC.heroHandovers)) failures.push({ ...v, where: String(v.where) });
     }
 
     if (opts.motion) {

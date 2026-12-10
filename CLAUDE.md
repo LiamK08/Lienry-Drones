@@ -11,9 +11,13 @@ The user's current project brief wins over older notes in this repository.
 
 Honesty: no customers, logos, testimonials, results, prices, certifications or approvals
 are claimed anywhere (check 11 reads the words and the phrases that claim them, work done, a figure saved, a rating,
-backing and a regulator's say-so, in the page's text, its alt and aria text, titles, meta and share tags and
-structured data, and before it runs proves its patterns on at least three claims of each kind, which they must
-catch, and on honest lines, which they must pass). Statistics come only from `src/content/stats.ts`, each cited to its
+backing and a regulator's say-so, in the page's text, block by block and as it is laid out (across a run, a tile or
+a line break), its generated text, alt and aria text, titles, every meta and share tag (the share image's alt too)
+and structured data (where a rating, review, award, funder, membership or credential fails whatever it says),
+and before it runs proves its patterns on at least three claims of each kind, which they must catch, and on honest
+lines, which they must pass, and its reading on fixtures; inside a coded screen the work-done words alone are let
+stand, in its text, which is the screen's own demo data ("0 of 320 panels washed"), never in its alt or aria text;
+check 11 reads words, not meaning: a reviewer still reads every claim). Statistics come only from `src/content/stats.ts`, each cited to its
 primary source. Every image and film on the site is a Blender render of the owner's H1 model (the docks are the
 owner's own dock design), set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
 2026), its masters in `scripts/media/masters` (docs/MEDIA.md): no signage, landmarks or people in frame.
@@ -21,10 +25,11 @@ The owner removed the Concept render captions on
 26 September 2026, so no image or film carries one, and `npm run check:rules` fails if one returns.
 The coded software preview carries Demo data and an illustrative-model note, and so does every coded product
 screen (the window, the app panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
-tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground, a colour or each
-stop of a gradient, never a picture; uncut and with nothing painted over them across every line; check 13, which
-counts each route's screens, reads a screen in its settled frames and holds the solution hero's cards through
-their hand-overs to judge those too, where none of a card's text may show without its tag readable beside it); a header menu's small
+tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground, a tag's own chip
+where it has one, a colour or each stop of a gradient, never a picture; uncut and with nothing painted over them
+across every line; check 13, which counts each route's screens, reads a screen in frames where it holds still,
+holding the motion of one that never settles, and holds the solution hero's cards through their arrivals and
+hand-overs to judge those too, where none of a card's text may show without its tag readable beside it); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
 No new or replacement media without the user's instructions. The software window's own recordings
 (`public/video/<model>-view-*`, recorded from the coded model by `scripts/record-software-view.mjs`)
