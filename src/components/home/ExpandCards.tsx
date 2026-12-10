@@ -7,7 +7,7 @@ import { CardPanel, type CardPanelId } from "@/components/home/DemoPanels";
 import { CardStory } from "@/components/home/CardStories";
 import { Icon } from "@/components/blocks/Icon";
 import { Band, Container } from "@/components/ui/Band";
-import { Pager, stepTrack, usePager } from "@/components/ui/Pager";
+import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
 import { Picture } from "@/components/ui/Picture";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { useMediaQuery } from "@/lib/hooks";
@@ -32,7 +32,8 @@ const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
  * sides instead of scaling it up. While one card is open the others' titles fade.
  *
  * Below 1400 the row is a carousel inside the rail: one card a view on phones, two from 768, with every
- * description shown, a round play button on each card (the card's one Tab stop) that opens its panel inside the card (Escape or
+ * description shown, the track one Tab stop (the arrow keys move it), a round play button on each card (the
+ * card's one Tab stop) that opens its panel inside the card (Escape or
  * the close button shut it, and moving to another card does too), and under the track the previous and
  * next buttons around a pager of dots that follow the scroll.
  */
@@ -67,7 +68,13 @@ export function ExpandCards() {
         <ul
           ref={trackRef}
           id="why-track"
+          // A Tab stop while it scrolls (the carousel, below 1400), so the arrow keys move it; the row
+          // does not scroll and has none.
+          tabIndex={row ? undefined : 0}
           aria-label={benefits.headline}
+          onKeyDown={(e) => {
+            if (!row) pagerKeys(e, index, positions, step);
+          }}
           className="why-row no-scrollbar @container -mx-2 -my-2 flex snap-x snap-mandatory scroll-px-2 gap-4 overflow-x-auto px-2 py-2 min-[87.5rem]:mx-0 min-[87.5rem]:my-0 min-[87.5rem]:gap-(--gutter) min-[87.5rem]:overflow-visible min-[87.5rem]:p-0"
         >
           {benefits.cards.map((c, i) => (
