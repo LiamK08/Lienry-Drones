@@ -13,9 +13,10 @@ Honesty: no customers, logos, testimonials, results, prices, certifications or a
 are claimed anywhere (check 11 reads the words and the phrases that claim them, work done, a figure saved, a rating,
 backing and a regulator's say-so, in the page's text, block by block and as it is laid out (across a run, a tile,
 a line break or the generated text beside it, and in a hidden state as it lays out when shown: a closed answer, a hidden
-panel), its generated text, alt and aria text, titles, every meta and share tag (the share image's alt too)
-and structured data, JSON-LD, microdata or RDFa, however its names are written (where a rating, review, award,
-funder, membership or credential fails whatever it says),
+panel, and with what it is shown beside: a closed answer with its question, a label shown on hover with its figure),
+its generated text, alt and aria text, titles, every meta and share tag (the share image's alt too)
+and structured data, JSON-LD, microdata or RDFa, however its names are written (a full or prefixed address, or a
+term a JSON-LD context defines; where a rating, review, award, funder, membership or credential fails whatever it says),
 and before it runs proves its patterns on at least three claims of each kind, which they must catch, and on honest
 lines, which they must pass, and its reading on fixtures; inside a coded screen the work-done words alone are let
 stand, in its text, which is the screen's own demo data ("0 of 320 panels washed"), never in its alt or aria text;
@@ -28,7 +29,8 @@ The owner removed the Concept render captions on
 The coded software preview carries Demo data and an illustrative-model note, and so does every coded product
 screen (the window, the app panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
 tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground as a visitor sees
-both, a tag's own chip where it has one, laid over what lies beneath it and faded with its ink, a colour or each
+both, a tag's own chip where it has one, laid over what lies beneath it and faded with its ink, every fade over
+them counted, their screen's and the boxes' around it too (but not one of those while it is mid-fade), a colour or each
 stop of a gradient, never a picture; uncut and with nothing painted over them across every line; check 13, which
 counts each route's screens, reads a screen in frames where it holds still, holding the motion of one that never
 settles at moments across its cycle, whatever its delay, and holds the solution hero's cards through their arrivals and
