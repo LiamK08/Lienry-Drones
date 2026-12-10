@@ -566,9 +566,10 @@
   /* The open card: where the pointer can hover, the card under it, else the card holding keyboard focus
      (a focused card under another's hover stays shut and shows none of its open parts, its ring around
      its narrow window). On a touch screen (hover: none) a tap's lingering hover opens nothing: the card
-     holding keyboard focus opens, else the card last tapped (data-open, set by ExpandCards). Everything an open card shows follows the same rule: its window, the slide of
-     its text, the shade, the description and the panel; and while one is open the other cards' titles
-     fade out, so a narrow card never shows a clipped title. ExpandCards plays the open card's panel. */
+     holding keyboard focus opens, else the card last tapped (data-open, set by ExpandCards). Everything
+     an open card shows follows the same rule: its window, the slide of its text, the shade, the
+     description and the panel; and while one is open the other cards' titles fade out, so a narrow card
+     never shows a clipped title. ExpandCards plays the open card's panel. */
   @media (min-width: 87.5rem) and (hover: hover) {
     .why-row:where(:has(> li:hover, > li:focus-visible)) > li {
       --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)));
