@@ -36,7 +36,8 @@ export type LinkCardProps = {
  * The site's linked card: one link, light on any band (`.on-light` restores the light tokens inside it,
  * while the link keeps the band's focus ring). Top to bottom: the picture at a fixed height (200px, 180
  * below 768; 300 from 1200 when `tall`) or a `stand` in its place, the title in the serif, and a foot with
- * the action as a pill's face on the left and a meta slot on the right (the topic over the meta).
+ * the action as a pill's face on the left and a meta slot on the right (the topic over the meta), which
+ * wraps above the pill where the two do not fit side by side.
  *
  * It answers the pointer and keyboard focus as one object (globals.css, the linked card): the card rises
  * 3px over 300ms, with a soft slate shadow on a light band or its ground one step lighter on a night
@@ -64,10 +65,12 @@ export function LinkCard({ href, title, heading, action, picture, stand, topic, 
         ) : null}
         <span className="flex flex-1 flex-col p-5 md:px-6 md:pb-6 md:pt-5">
           <Title className="block text-balance font-display text-[1.3125rem] leading-[1.2] text-ink md:text-[1.5rem]">{title}</Title>
-          <span className="mt-auto flex items-center justify-between gap-4 pt-8">
+          {/* Where the pill and the topic do not fit side by side (a long action on a narrow card), the topic
+              wraps above the pill, still on the right, so the pills of a row stay level at the foot. */}
+          <span className="mt-auto flex flex-wrap-reverse items-center justify-between gap-x-4 gap-y-2 pt-8">
             <ButtonFace className="group-hover/card:border-ink group-hover/card:bg-ink group-hover/card:text-white group-focus-visible/card:border-ink group-focus-visible/card:bg-ink group-focus-visible/card:text-white">{action}</ButtonFace>
             {topic || meta ? (
-              <span className="flex min-w-0 flex-col items-end text-right text-small text-muted">
+              <span className="ml-auto flex min-w-0 flex-col items-end text-right text-small text-muted">
                 {topic ? <span className="font-medium">{topic}</span> : null}
                 {meta ? <span>{meta}</span> : null}
               </span>

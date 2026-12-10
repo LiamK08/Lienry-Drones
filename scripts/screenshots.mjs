@@ -124,14 +124,19 @@ try {
 
 // The whole page, top to bottom, as one image: clips of at most TILE px in page coordinates (the fixed
 // header lands at the top, as in one full-page capture), stitched by sharp onto one canvas.
+// Transitions are off while the tiles are taken: a capture beyond the viewport resizes the page for a moment,
+// so a width media query can drop and return, and a transition that lives inside it (the home reasons row's
+// translates, from 1400) would start again from nothing and be captured on its first frame.
 async function fullPageShot(page, file) {
   const sharp = createRequire(import.meta.url)("sharp");
   const { width, height } = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.scrollHeight }));
+  const still = await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
   const tiles = [];
   for (let y = 0; y < height; y += TILE) {
     const h = Math.min(TILE, height - y);
     tiles.push({ input: await page.screenshot({ type: "png", fullPage: true, clip: { x: 0, y, width, height: h } }), top: y, left: 0 });
   }
+  await still.evaluate((node) => node.remove());
   await sharp({ create: { width, height, channels: 3, background: "#ffffff" } }).composite(tiles).jpeg({ quality: 82 }).toFile(file);
   return { height, tiles: tiles.length };
 }
@@ -144,6 +149,15 @@ async function settle(page, height) {
     await page.evaluate((v) => window.scrollTo(0, v), y);
     await page.waitForTimeout(90);
   }
+  // Pictures that came on screen only after the walk passed (the footer's moving strip brings its second
+  // set in) are still lazy: load them all and wait for each to decode (10s at most), as a visitor who
+  // stopped there would see them.
+  await page.evaluate(() => {
+    const images = [...document.images];
+    for (const img of images) if (img.loading === "lazy") img.loading = "eager";
+    const decoded = Promise.all(images.map((img) => img.decode().catch(() => null)));
+    return Promise.race([decoded, new Promise((resolve) => setTimeout(resolve, 10000))]).then(() => true);
+  });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(400);
   return total;
