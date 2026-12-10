@@ -62,8 +62,9 @@
 //     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A shown
 //     screen's tag and its band's note must also read: ink that is not transparent and at least 4.5:1
 //     against the ground under it (where that ground is a colour), no clip-path of its own or an
-//     ancestor's cutting it away, and nothing opaque painted over its centre (a hit test, the page
-//     scrolled to it for the test and back). A header
+//     ancestor's cutting it away, and nothing opaque painted over its centre (a hit test, the page and
+//     its scrollers brought to it for the test and back); a copy on its way out (aria-hidden and taking
+//     no pointer, as a menu body cross-fading out) is not read. A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
 //     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
@@ -1109,12 +1110,12 @@ function pageLib() {
         const ratio = (hi + 0.05) / (lo + 0.05);
         if (ratio < 4.5) return `its ink is ${ratio.toFixed(2)}:1 against its ground`;
       }
+      // Brought to the middle of the view (the page and any scroller it sits in), then put back.
+      const scrolled = [];
+      for (let e = el.parentElement; e; e = e.parentElement) scrolled.push([e, e.scrollLeft, e.scrollTop]);
       const sx = scrollX, sy = scrollY;
-      let r = el.getBoundingClientRect();
-      if (r.top < 64 || r.bottom > innerHeight) {
-        scrollTo({ left: sx, top: sy + r.top - innerHeight / 2, behavior: "instant" });
-        r = el.getBoundingClientRect();
-      }
+      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      const r = el.getBoundingClientRect();
       const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
       let cover = null;
       if (cx >= 0 && cx < innerWidth && cy >= 0 && cy < innerHeight) {
@@ -1136,6 +1137,7 @@ function pageLib() {
           all.remove();
         }
       }
+      for (const [e, left, top] of scrolled) if (e.scrollLeft !== left || e.scrollTop !== top) e.scrollTo({ left, top, behavior: "instant" });
       if (scrollX !== sx || scrollY !== sy) scrollTo({ left: sx, top: sy, behavior: "instant" });
       return cover ? `${R.describe(cover)} is painted over it` : null;
     })();
@@ -1187,8 +1189,11 @@ function pageLib() {
       }
       found.screens++;
       const tags = leafWithText(s, R.cfg.demoData).filter((t) => opacityTo(t, s) >= 0.5 && inBox(t.getBoundingClientRect()));
+      // A copy on its way out (inside a box hidden from assistive tech that takes no pointer: a menu's
+      // body cross-fading out under the next one) is not read; the copy coming in is.
+      const leaving = [...(function* () { for (let e = s.parentElement; e; e = e.parentElement) yield e; })()].some((e) => e.getAttribute("aria-hidden") === "true" && getComputedStyle(e).pointerEvents === "none");
       if (!tags.length) add(13, s, `coded screen without a visible "${R.cfg.demoData}" tag`, name);
-      else {
+      else if (!leaving) {
         const why = tags.map(unreadable);
         if (why.every(Boolean)) add(13, s, `coded screen whose "${R.cfg.demoData}" tag cannot be read: ${why[0]}`, name);
       }
@@ -1203,7 +1208,7 @@ function pageLib() {
       }
       const notes = R.cfg.demoNotes.flatMap((n) => leafWithText(band, n)).filter((n) => opacityTo(n) >= 0.5);
       if (!notes.length) add(13, s, "coded screen whose band shows no illustrative note", name);
-      else {
+      else if (!leaving) {
         const why = notes.map(unreadable);
         if (why.every(Boolean)) add(13, s, `coded screen whose band's illustrative note cannot be read: ${why[0]}`, name);
       }
