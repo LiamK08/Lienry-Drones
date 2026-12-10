@@ -76,8 +76,9 @@
 //     picture fails: its contrast cannot be measured). A copy on its way out (aria-hidden and taking no
 //     pointer, in the header's menus or with an opacity animation carrying it to nothing) is not read, nor
 //     a screen whose tag is changing its clip, place or opacity in that frame (mid hand-over); instead the
-//     solution hero's deck ([data-hero-deck]) is held at SPEC.heroHandovers, moments across each of its
-//     hand-overs, and its band audited at each (the clip-path insets read with their calc() sums). A header
+//     solution hero's deck ([data-hero-deck]) is held at SPEC.heroHandovers, moments in each card's settled
+//     turn and across each of its hand-overs, and its band audited at each (the clip-path insets read with
+//     their calc() sums). A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
 //     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
@@ -1521,8 +1522,7 @@ function pageLib() {
   // Check 13 at the solution hero's hand-overs: its deck ([data-hero-deck]) held at each given moment of
   // its loop (every animation in it seeked there together), and its band audited there, so each card in
   // its settled turn, and the frames where one card's mask closes on its tag while the next rises, are
-  // judged on every run, not by chance.
-  // The deck's animations are put back where they were after.
+  // judged on every run, not by chance. The deck's animations are put back where they were after.
   R.handoverAudit = (times) => {
     const out = [];
     const counted = R.lastDemos;
@@ -2050,9 +2050,11 @@ function pageLib() {
   // colours at once, never slide a label out or nudge an arrow (CLAUDE.md: none of it moves under reduced
   // motion). Measured against the control's own box, so a card rising around it is not counted here.
   R.hoverTargets = () => {
-    R.hoverEls = [...new Set([...document.querySelectorAll("body [data-button], body a[href], body button")])].filter(
+    // The header's controls last: hovering a menu's button may open its panel over the page.
+    const all = [...new Set([...document.querySelectorAll("body [data-button], body a[href], body button")])].filter(
       (el) => rendered(el) && !el.closest("[aria-hidden='true'], [inert]") && (el.matches("[data-button]") || el.querySelector("svg")) && el.getBoundingClientRect().width > 4,
     );
+    R.hoverEls = [...all.filter((el) => !el.closest("body > header")), ...all.filter((el) => el.closest("body > header"))];
     return R.hoverEls.length;
   };
   const partsOf = (el) => {
@@ -2079,13 +2081,17 @@ function pageLib() {
       requestAnimationFrame(() =>
         requestAnimationFrame(() =>
           setTimeout(() => {
-            const el = R.hoverEls[i];
-            const now = partsOf(el);
-            const parts = [...el.querySelectorAll("span, svg")];
-            const moved = now
-              .map((p, k) => (p && R.hoverParts[k] && (Math.abs(p[0] - R.hoverParts[k][0]) > 0.5 || Math.abs(p[1] - R.hoverParts[k][1]) > 0.5) ? `${parts[k].tagName.toLowerCase()} ${p[0] - R.hoverParts[k][0]},${p[1] - R.hoverParts[k][1]}px` : null))
-              .filter(Boolean);
-            resolve(moved.length ? { where: where(el), sample: `${R.describe(el)} (${moved.slice(0, 3).join("; ")})` } : null);
+            try {
+              const el = R.hoverEls[i];
+              const now = partsOf(el);
+              const parts = [...el.querySelectorAll("span, svg")];
+              const moved = now
+                .map((p, k) => (p && R.hoverParts[k] && (Math.abs(p[0] - R.hoverParts[k][0]) > 0.5 || Math.abs(p[1] - R.hoverParts[k][1]) > 0.5) ? `${parts[k].tagName.toLowerCase()} ${p[0] - R.hoverParts[k][0]},${p[1] - R.hoverParts[k][1]}px` : null))
+                .filter(Boolean);
+              resolve(moved.length ? { where: where(el), sample: `${R.describe(el)} (${moved.slice(0, 3).join("; ")})` } : null);
+            } catch (err) {
+              resolve({ where: "page", sample: `the hover probe could not measure a control (${String(err.message).slice(0, 80)})` });
+            }
           }, 80),
         ),
       ),
@@ -2989,8 +2995,14 @@ for (const route of opts.routes) {
     }
     mark("readouts and empty boxes");
     // Check 13 at the solution hero's hand-overs (each card's mask closing as the next rises), at 1024 and up
-    // where the cards are drawn: held at moments across each hand-over, every screen there judged.
-    for (const v of await R(page, "handoverAudit", SPEC.heroHandovers)) failures.push({ ...v, where: String(v.where) });
+    // where the cards are drawn: held at moments across each hand-over, every screen there judged. Any
+    // header menu the sweeps left open (its panel drops over the hero) is shut first, the pointer moved off.
+    if (await call(page, () => !!document.querySelector("[data-hero-deck]"))) {
+      await page.mouse.move(0, vp.height - 1);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(400);
+      for (const v of await R(page, "handoverAudit", SPEC.heroHandovers)) failures.push({ ...v, where: String(v.where) });
+    }
 
     if (opts.motion) {
       // Pinning: nothing but fixed and sticky elements may move against the page as it scrolls.
@@ -3119,10 +3131,13 @@ for (const route of opts.routes) {
           const res = await R(p, "snapTrack", i);
           if (Math.abs(res.late - res.early) > 2) add(21, res.where, "a track scrolls smoothly under reduced motion", `${res.sample} (${Math.round(res.early)}px after two frames, ${Math.round(res.late)}px later)`);
         }
-        // Hover each pill and each control with an icon: nothing inside it moves.
+        // Hover each pill and each control with an icon: nothing inside it moves. A header menu a hover
+        // opened (and its dim scrim) is shut before the next control is hovered.
         const hoverable = await R(p, "hoverTargets");
         for (let i = 0; i < hoverable; i++) {
           await p.mouse.move(0, reduced.vp.height - 1);
+          await p.keyboard.press("Escape");
+          await p.waitForTimeout(60);
           const at = await R(p, "hoverBefore", i);
           if (!at) continue;
           await p.mouse.move(at.x, at.y);
