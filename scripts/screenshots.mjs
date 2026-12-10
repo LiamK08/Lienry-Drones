@@ -131,12 +131,40 @@ async function fullPageShot(page, file) {
   const sharp = createRequire(import.meta.url)("sharp");
   const { width, height } = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.scrollHeight }));
   const still = await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
+  // The solution hero's cards take turns on a loop: hold each deck in its first card's settled turn (2.5s in,
+  // the moment check 13's hand-over audit judges first), so the capture shows a whole card, not one caught
+  // rising. The capture's resize recreates the deck's animations (they live inside a width query), so the hold
+  // is written into the styles they are recreated from: each delay moved 2.5s earlier, and paused.
+  await page.evaluate(() => {
+    window.__heldDeck = [];
+    const seconds = (v) => (v.trim().endsWith("ms") ? parseFloat(v) / 1000 : parseFloat(v));
+    for (const deck of document.querySelectorAll("[data-hero-deck]"))
+      for (const el of [deck, ...deck.querySelectorAll("*")]) {
+        const cs = getComputedStyle(el);
+        if (cs.animationName === "none") continue;
+        window.__heldDeck.push([el, el.style.animationDelay, el.style.animationPlayState]);
+        el.style.animationDelay = cs.animationDelay
+          .split(",")
+          .map((v) => `${seconds(v) - 2.5}s`)
+          .join(", ");
+        el.style.animationPlayState = "paused";
+      }
+  });
   const tiles = [];
   for (let y = 0; y < height; y += TILE) {
     const h = Math.min(TILE, height - y);
-    tiles.push({ input: await page.screenshot({ type: "png", fullPage: true, clip: { x: 0, y, width, height: h } }), top: y, left: 0 });
+    // A tall tile can take longer than Playwright's 30s default on a busy machine (the 3D scene and the film
+    // repaint while it is taken).
+    tiles.push({ input: await page.screenshot({ type: "png", fullPage: true, clip: { x: 0, y, width, height: h }, timeout: 120000 }), top: y, left: 0 });
   }
   await still.evaluate((node) => node.remove());
+  await page.evaluate(() => {
+    for (const [el, delay, state] of window.__heldDeck ?? []) {
+      el.style.animationDelay = delay;
+      el.style.animationPlayState = state;
+    }
+    window.__heldDeck = [];
+  });
   await sharp({ create: { width, height, channels: 3, background: "#ffffff" } }).composite(tiles).jpeg({ quality: 82 }).toFile(file);
   return { height, tiles: tiles.length };
 }
