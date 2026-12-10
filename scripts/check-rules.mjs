@@ -48,12 +48,16 @@
 //     read in the page's text (block by block, hidden states included, a <br> as a space, soft hyphens and
 //     zero-width characters taken out) and in the text as the page lays it out (the innerText of each block
 //     and of every box holding one up to its band, so a sentence across an inline-block run, a figure beside
-//     its label in a flex or grid tile and lines a <br> breaks read whole), ::before and ::after content,
+//     its label in a flex or grid tile and lines a <br> breaks read whole; a box with generated text read
+//     with that text in place, and a box in a hidden state, not laid out, hidden or in a closed <details>,
+//     read from the DOM as it lays out when shown), ::before and ::after content,
 //     a <noscript>'s markup, its alt, aria text, title and placeholder attributes, option labels and button
 //     values, the tab title, the words of every meta tag (the description, the share card's titles,
 //     descriptions and image alt, the site and application names) and every value of its structured data
-//     (ld+json) read with its key, where an @type or a key SPEC.ldClaims names (a rating, a review, an
-//     award, a funder, a membership, a credential) fails whatever it says; inside a coded demo ([data-demo])
+//     (ld+json, and microdata's and RDFa's meta values) read with its key, where a type or a key
+//     SPEC.ldClaims names (a rating, a review, an award, a funder, a membership, a credential), in JSON-LD,
+//     microdata or RDFa and by its last part (a full or prefixed address counts as the short name), fails
+//     whatever it says; inside a coded demo ([data-demo])
 //     the work-done patterns read the demo's own operating data ("0 of 320 panels washed") and are not
 //     applied to its text (SPEC.demoClaimKinds), though they are to its alt, aria text and title. The
 //     patterns are trigger words and phrases of each kind (claimParts): they read words, not meaning, so a
@@ -80,26 +84,32 @@
 //     opacity and opacity() filters) that is not transparent and no blur() on it; hit-tested at five points
 //     across each of its line boxes (the page and its scrollers brought to it for the test and back, every
 //     box taking the pointer), the text reached at every point (no clip-path of any shape, overflow or
-//     hidden box cutting any of it), with nothing that paints above it; and its ground there, what paints
-//     first at or beneath it (the tag's own box first: a chip's colour is its text's ground), a colour its
-//     ink meets at 4.5:1 or a gradient whose every stop it meets at 4.5:1 (a picture fails: its contrast
-//     cannot be measured). A copy on its way out (aria-hidden and taking no pointer, in the header's menus
+//     hidden box cutting any of it), with nothing that paints above it; and its ground there as a visitor
+//     sees it: the boxes painting at or beneath it (the tag's own box first: a chip's colour is its text's
+//     ground) down to the first opaque one not faded inside its screen, each translucent colour or stop
+//     laid over the boxes beneath it (not over white), and every opacity inside its screen (or a note's
+//     band), the tag's own included, fading what it holds as one, a chip and its ink alike; a colour its
+//     seen ink meets at 4.5:1 or a gradient whose every stop it meets at 4.5:1 (a picture under it, or
+//     under a translucent layer of it, fails: its contrast cannot be measured). A copy on its way out (aria-hidden and taking no pointer, in the header's menus
 //     or with an opacity animation carrying it to nothing) is not read. A screen whose tag is changing its
 //     clip, place or opacity in that frame is read in frames where it holds still: the solution hero's deck
 //     ([data-hero-deck]) is held at SPEC.heroHandovers, every 50ms of each card's arrival, a moment in its
 //     settled turn and every 25ms across each of its hand-overs, and its band audited at each (the
 //     clip-path insets read with their calc() sums); any other such screen has the animations on its tag
 //     and the boxes up to its band held, each that ends at its end and each endless one at six moments
-//     across its cycle (a card that floats for ever is read all the same). In a held frame each screen is
+//     across its cycle inside its active phase, whatever its delay, each held still while it is judged
+//     (a card that floats for ever is read all the same). In a held frame each screen is
 //     read as it stands: where any of its text shows (reached by the hit test, nothing painting over it),
 //     its tag must read; a tag its card's mask cuts away, or the next card covers, passes only while none
 //     of that screen's text shows. Every header menu is shut, and gone from the page, before the hero is
 //     held (a menu still open 3s after Escape fails, as the audit would read the hero under it). A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
 //     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go. Before any route
-//     loads, the reading is proved on SPEC.readingFixtures (a light chip's faint ink on a dark screen and a
-//     faint tag on a screen floating for ever fail; a dark chip with white ink and a readable floating tag
-//     pass), exit 2 otherwise.
+//     loads, the reading is proved on SPEC.readingFixtures (a light chip's faint ink on a dark screen, a
+//     translucent light chip with muted ink on a night screen, an opaque chip faded to 0.55, a faint tag on
+//     a screen floating for ever and a tag fading for ever with a negative delay fail; a dark chip with
+//     white ink, a translucent light chip with dark ink on night and a readable floating tag pass), exit 2
+//     otherwise.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
 //     renditions --r included); every manifest id appears on the site (judged when every route runs on both
 //     sides of 768, where the home hero swaps cuts) but those SPEC.unplaced lists (each with its
@@ -453,11 +463,13 @@ const SPEC = {
   // washed"), not a claim of Lienry's: in the demo's text only, never its alt, aria text or title, which a
   // screen reader announces in place of the screen. Every other kind applies inside a demo too.
   demoClaimKinds: ["work done"],
-  // Check 11 in structured data: an object of one of these @types, or a value under one of these keys, is a
-  // claim of a rating, a review, an award, backing, a membership or a credential, whatever its value says.
+  // Check 11 in structured data (JSON-LD, microdata and RDFa): an object of one of these types, or a value
+  // under one of these keys, is a claim of a rating, a review, an award, backing, a membership or a
+  // credential, whatever its value says. Names are read by their last part, so a full or prefixed address
+  // ("https://schema.org/AggregateRating", "s:aggregateRating") counts as the short name.
   ldClaims: {
     types: ["AggregateRating", "Rating", "Review", "EndorsementRating", "EmployerAggregateRating", "UserReview", "CriticReview", "Certification", "EducationalOccupationalCredential", "Grant", "MonetaryGrant"],
-    keys: ["aggregateRating", "review", "reviews", "reviewRating", "award", "awards", "funder", "funding", "sponsor", "memberOf", "member", "hasCredential", "hasCertification", "certification", "accreditation", "recognizedBy", "endorsement"],
+    keys: ["aggregateRating", "review", "reviews", "reviewRating", "ratingValue", "ratingCount", "reviewCount", "bestRating", "worstRating", "award", "awards", "funder", "funding", "sponsor", "memberOf", "member", "hasCredential", "hasCertification", "certification", "accreditation", "recognizedBy", "endorsement"],
   },
   // Check 11's own fixtures, of each kind of claim: SPEC.banned must catch every claim with a pattern of
   // that kind, and pass every honest line (the site's own wording, and plain lines beside each kind). The
@@ -635,10 +647,13 @@ const SPEC = {
   ],
   // Checks 11 and 13 proved on pages of their own before any route loads (exit 2 otherwise): check 11 must
   // read a claim wherever a visitor meets it (`claim`: across an inline-block or inline-flex run, in a flex
-  // tile, across a <br>, through a soft hyphen, in ::after content, in a <noscript>, in a share tag, in
-  // structured data, in a coded screen's aria-label) and pass the honest lines beside them; check 13 must
-  // fail a light chip's faint ink on a dark screen and a faint tag on a screen that floats for ever, and
-  // pass a dark chip with white ink on a white screen and a readable tag on a floating one.
+  // tile, across a <br>, through a soft hyphen, in ::after content and split from its box's text by it, in
+  // a <noscript>, in a share tag, in structured data whatever its names' form and in microdata, in a coded
+  // screen's aria-label, and the joins in a hidden state: a closed <details>, a [hidden] box) and pass the
+  // honest lines beside them; check 13 must fail a light chip's faint ink on a dark screen, a translucent
+  // light chip with muted ink on a night screen, an opaque chip faded to 0.55, a faint tag on a screen that
+  // floats for ever and one fading for ever with a negative delay, and pass a dark chip with white ink on a
+  // white screen, a translucent light chip with dark ink on night and a readable tag on a floating screen.
   readingFixtures: {
     11: [
       { name: "inline-block run", claim: true, body: '<p>Costs 40% <span style="display:inline-block">less than</span> rope access.</p>' },
@@ -653,15 +668,28 @@ const SPEC = {
       { name: "structured rating", claim: true, head: '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lienry Drones","aggregateRating":{"@type":"AggregateRating","ratingValue":4.9,"reviewCount":212}}</script>' },
       { name: "structured funder", claim: true, head: '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lienry Drones","funder":"Blackbird Ventures"}</script>' },
       { name: "coded screen's aria-label", claim: true, body: '<div data-demo role="img" aria-label="Lienry has cleaned 120 buildings"><span>Demo data</span></div>' },
+      { name: "flex tile in a closed <details>", claim: true, body: '<details><summary>About the pilot</summary><div style="display:flex;gap:8px"><span>Over 600 homes</span><span>washed</span></div></details>' },
+      { name: "inline-block link in a closed <details>", claim: true, body: '<details><summary>What will owners pay?</summary><p>Owners spend 30% <a class="link" href="#x" style="display:inline-block">less on cleaning</a>.</p></details>' },
+      { name: "inline-flex run in a [hidden] box", claim: true, body: '<div hidden><p>The crew <a href="#x" style="display:inline-flex">has serviced</a> 90 towers.</p></div>' },
+      { name: "::after content split from its box's text", claim: true, body: '<style>.fx-split::after { content: " 70 strata managers"; }</style><p class="fx-split">Used by</p>' },
+      { name: "structured data in full addresses", claim: true, head: '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lienry Drones","https://schema.org/memberOf":{"@type":"https://schema.org/Organization","https://schema.org/name":"Example Group"}}</script>' },
+      { name: "structured data under a prefix", claim: true, head: '<script type="application/ld+json">{"@context":{"s":"https://schema.org/"},"@type":"s:Organization","s:name":"Lienry Drones","s:memberOf":{"@type":"s:Organization","s:name":"Example Group"}}</script>' },
+      { name: "microdata rating", claim: true, body: '<div itemscope itemtype="https://schema.org/AggregateRating"><meta itemprop="ratingValue" content="4.9"><meta itemprop="reviewCount" content="212"></div>' },
       { name: "coded screen's own data", claim: false, body: "<div data-demo><span>Demo data</span><p>0 of 320 panels washed</p></div>" },
       { name: "share image alt", claim: false, head: '<meta property="og:image:alt" content="Lienry Drones. Clean exteriors. Nobody on site.">' },
       { name: "flex row", claim: false, body: '<div style="display:flex;gap:8px"><span>Design intent</span><span>Concept stage</span></div>' },
+      { name: "flex row in a closed <details>", claim: false, body: '<details><summary>Where is it now?</summary><div style="display:flex;gap:8px"><span>Design intent</span><span>Concept stage</span></div></details>' },
+      { name: "structured organisation under a prefix", claim: false, head: '<script type="application/ld+json">{"@context":{"s":"https://schema.org/"},"@type":"s:Organization","s:name":"Lienry Drones","s:url":"https://www.lienrydrones.com"}</script>' },
     ],
     13: [
       { name: "light chip with faint ink on a dark screen", fails: true, body: '<section data-band><div data-demo style="background:#111a22;padding:24px;width:320px"><span style="background:#fff;color:#c8c8c8;padding:2px 6px">Demo data</span><p style="color:#fff">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
       { name: "dark chip with white ink on a white screen", fails: false, body: '<section data-band><div data-demo style="background:#fff;padding:24px;width:320px"><span style="background:#111a22;color:#fff;padding:2px 6px">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
       { name: "faint tag on a screen that floats for ever", fails: true, body: '<style>@keyframes fx-float { from { translate: 0 0; } to { translate: 0 -3px; } }</style><section data-band><div data-demo style="background:#fff;padding:24px;width:320px;animation:fx-float 3s ease-in-out infinite alternate"><span style="color:#aaa">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
       { name: "readable tag on a screen that floats for ever", fails: false, body: '<style>@keyframes fx-float { from { translate: 0 0; } to { translate: 0 -3px; } }</style><section data-band><div data-demo style="background:#fff;padding:24px;width:320px;animation:fx-float 3s ease-in-out infinite alternate"><span style="color:#52606e">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "translucent light chip with muted ink on a night screen", fails: true, body: '<section data-band><div data-demo style="background:#111a22;padding:24px;width:320px"><span style="background:rgba(255,255,255,0.6);color:#52606e;padding:2px 6px">Demo data</span><p style="color:#fff">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "opaque white chip faded to 0.55 on a white screen", fails: true, body: '<section data-band><div data-demo style="background:#fff;padding:24px;width:320px"><span style="background:#fff;color:#52606e;padding:2px 6px;opacity:0.55">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "translucent light chip with dark ink on a night screen", fails: false, body: '<section data-band><div data-demo style="background:#111a22;padding:24px;width:320px"><span style="background:rgba(255,255,255,0.9);color:#111a22;padding:2px 6px">Demo data</span><p style="color:#fff">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "tag fading for ever with a negative delay", fails: true, body: '<style>@keyframes fx-breathe { from { opacity: 0.55; } to { opacity: 0.6; } }</style><section data-band><div data-demo style="background:#fff;padding:24px;width:320px"><span style="color:#52606e;display:inline-block;animation:fx-breathe 3s ease-in-out -3s infinite alternate">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
     ],
   },
   // Check 47: the words a stat's figure keeps around it in a note (its sentence or cell) where its label is
@@ -1564,18 +1592,113 @@ function pageLib() {
   //   every point the text must be reached (a clip-path of any shape, an overflow or a hidden box would
   //   stop it: "cut away"), with nothing that paints (a ground, a picture, a canvas, an svg) above it
   //   ("painted over").
-  // - Its ground is what paints first at or beneath it at those points (its own box first, so a chip's
-  //   colour is the ground of the chip's text): a colour, against which its ink must
-  //   reach 4.5:1; a gradient, against whose every stop it must; a picture, which fails (a tag or note
-  //   stands on a colour, so its contrast can be measured).
+  // - Its ground is what a visitor sees under it at those points: the boxes that paint at or beneath it
+  //   (its own box first, so a chip's colour is the ground of the chip's text), from the top down to the
+  //   first that is opaque and unfaded (the root's white if none is), each translucent colour or
+  //   gradient stop laid over the boxes beneath it, never over white. Every opacity inside its screen
+  //   (or, for a note, its band) between the text and that box, the tag's own included and a filter's
+  //   opacity() too, fades what it holds as a group: a faded chip and its ink alike, over what lies
+  //   under them. The screen's own opacity, and that of the boxes around it, fades ink and ground as one
+  //   (a panel fading in) and is left out. Its seen ink must reach 4.5:1 against that seen ground, at
+  //   every stop of a gradient; a picture under it, or under a translucent layer of it, fails (a tag or
+  //   note stands on a colour, so its contrast can be measured).
   let readCache = new WeakMap();
   const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-  const ratioOf = (ink, a, ground) => {
-    const seen = [0, 1, 2].map((i) => ink[i] * a + ground[i] * (1 - a));
-    const [hi, lo] = [lum(seen), lum(ground)].sort((x, y) => y - x);
+  const contrast = (x, y) => {
+    const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p);
     return (hi + 0.05) / (lo + 0.05);
   };
+  // Source-over of colour s on colour d, each [r, g, b, alpha].
+  const over = (s, d) => {
+    const a = s[3] + d[3] * (1 - s[3]);
+    if (a <= 0) return [0, 0, 0, 0];
+    return [...[0, 1, 2].map((i) => (s[i] * s[3] + d[i] * d[3] * (1 - s[3])) / a), a];
+  };
+  // How much a box fades what it holds: its opacity, times any opacity() in its filter.
+  const fadeOf = (e) => {
+    const cs = getComputedStyle(e);
+    let o = parseFloat(cs.opacity);
+    if (Number.isNaN(o)) o = 1;
+    if (cs.filter && cs.filter !== "none") for (const m of cs.filter.matchAll(/opacity\(([\d.]+)(%?)\)/g)) o *= m[2] ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
+    return o;
+  };
+  // Whether a box inside `bound` (a screen, or a band) is faded on the way up to it.
+  const fadedIn = (e, bound) => {
+    if (e === bound || !bound.contains(e)) return false;
+    for (let x = e; x && x !== bound; x = x.parentElement) if (fadeOf(x) < 0.999) return true;
+    return false;
+  };
+  // The layers a text stands on at one point, from its own box down (elementsFromPoint's order): each
+  // box's gradient and colour (any alpha), down to the first that is opaque (a colour, or a gradient
+  // every stop of which is) and not faded inside `bound`, or the root's white. A picture first ends it:
+  // what it shows cannot be measured, under the text or under a translucent layer of its ground alike.
+  function groundAt(stack, bound) {
+    const layers = [];
+    for (const e of stack) {
+      const c = getComputedStyle(e);
+      if (c.visibility !== "visible" || opacityTo(e) < 0.05) continue;
+      if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(e.tagName) || /url\(/.test(c.backgroundImage) || e.tagName.toLowerCase() === "svg") return { picture: e };
+      const own = [];
+      if (c.backgroundImage !== "none") {
+        const stops = (c.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgba);
+        if (!stops.length) return { picture: e };
+        own.push(stops);
+      }
+      const bg = rgba(c.backgroundColor);
+      if (bg[3] > 0) own.push([bg]);
+      for (const colours of own) {
+        layers.push({ colours, el: e });
+        if (colours.every((x) => x[3] >= 1) && !fadedIn(e, bound)) return { layers };
+      }
+    }
+    layers.push({ colours: [[255, 255, 255, 1]], el: document.documentElement });
+    return { layers };
+  }
+  // The worst contrast of a text's ink against its ground at one point (`layers` from groundAt, top
+  // down), as a visitor sees both: the paints laid bottom up, and each box inside `bound` that fades
+  // (fadeOf) fading what it holds together, over what lies under it. `bound` itself and the boxes around
+  // it, and any box that holds the opaque layer too, fade ink and ground as one (a panel fading in), so
+  // they are left out.
+  function seenContrast(el, ink, layers, bound) {
+    const base = layers[layers.length - 1].el;
+    const groupsOf = (e) => {
+      const out = [];
+      for (let x = e; x && x !== bound && bound.contains(x) && !x.contains(base); x = x.parentElement) if (fadeOf(x) < 0.999) out.unshift(x);
+      return out;
+    };
+    const render = (paints, depth) => {
+      let acc = [0, 0, 0, 0];
+      for (let i = 0; i < paints.length; ) {
+        const g = paints[i].groups[depth];
+        if (!g) {
+          acc = over(paints[i].c, acc);
+          i++;
+          continue;
+        }
+        let j = i;
+        while (j < paints.length && paints[j].groups[depth] === g) j++;
+        const sub = render(paints.slice(i, j), depth + 1);
+        acc = over([sub[0], sub[1], sub[2], sub[3] * fadeOf(g)], acc);
+        i = j;
+      }
+      return acc;
+    };
+    const groups = layers.map((l) => groupsOf(l.el));
+    const inkPaint = { c: ink, groups: groupsOf(el) };
+    // Every choice of one stop per gradient (a colour is a choice of one), at most 256 of them.
+    let combos = [[]];
+    for (const l of layers) combos = combos.flatMap((cs) => l.colours.map((c) => [...cs, c])).slice(0, 256);
+    let worst = Infinity;
+    for (const cs of combos) {
+      const paints = cs.map((c, i) => ({ c, groups: groups[i] })).reverse();
+      const ground = render(paints, 0);
+      const seen = render([...paints, inkPaint], 0);
+      const white = [255, 255, 255, 1];
+      worst = Math.min(worst, contrast(over(seen, white), over(ground, white)));
+    }
+    return worst;
+  }
   const paintsAt = (e) => {
     const c = getComputedStyle(e);
     if (c.visibility !== "visible" || opacityTo(e) < 0.05) return null;
@@ -1602,6 +1725,8 @@ function pageLib() {
         for (const m of f.matchAll(/blur\(([\d.]+)px\)/g)) if (parseFloat(m[1]) > 0.3) return `a blur() filter smears it (${R.describe(e)})`;
       }
       if (ink[3] * opacityTo(el) * filtered < 0.05) return "its ink is transparent";
+      // Its screen (or, for a note, its band): the opacities inside it fade the text and its ground.
+      const bound = el.closest("[data-demo], [data-band]") || document.body;
       // Brought to the middle of the view (the page and any scroller it sits in), then put back.
       const scrolled = [];
       for (let e = el.parentElement; e; e = e.parentElement) scrolled.push([e, e.scrollLeft, e.scrollTop]);
@@ -1636,17 +1761,9 @@ function pageLib() {
                 break;
               }
             }
-            // The ground: what paints first at or beneath the text, the tag's own box (a chip's colour)
-            // and any box inside it holding the text included, before the boxes under it.
-            let ground = null;
-            for (const e of stack.slice(at)) {
-              const g = paintsAt(e);
-              if (g) {
-                ground = { ...g, el: e };
-                break;
-              }
-            }
-            grounds.push(ground ?? { colour: [255, 255, 255, 1], el: document.documentElement });
+            // The ground: the layers at or beneath the text, the tag's own box (a chip's colour) and any
+            // box inside it holding the text first, down to the first opaque one.
+            grounds.push(groundAt(stack.slice(at), bound));
           }
         } finally {
           all.remove();
@@ -1660,15 +1777,9 @@ function pageLib() {
       if (cover) return `${R.describe(cover)} is painted over it`;
       let worst = null;
       for (const g of grounds) {
-        if (g.picture) return `its ground is a picture (${R.describe(g.el)}), where its contrast cannot be measured`;
-        // Only the opacity between the ink and its ground thins the ink (a panel fading in fades both; a
-        // chip of the tag's own fades with its ink).
-        const a = ink[3] * filtered * (el.contains(g.el) ? 1 : g.el.contains(el) ? opacityTo(el, g.el) : opacityTo(el));
-        for (const c of g.stops ?? [g.colour]) {
-          const ground = c[3] < 1 ? [0, 1, 2].map((i) => c[i] * c[3] + 255 * (1 - c[3])) : c;
-          const ratio = ratioOf(ink, a, ground);
-          if (worst === null || ratio < worst) worst = ratio;
-        }
+        if (g.picture) return `its ground is a picture (${R.describe(g.picture)}), where its contrast cannot be measured`;
+        const ratio = seenContrast(el, ink, g.layers, bound);
+        if (worst === null || ratio < worst) worst = ratio;
       }
       if (worst !== null && worst < 4.5) return `its ink is ${worst.toFixed(2)}:1 against its ground`;
       return null;
@@ -1738,29 +1849,63 @@ function pageLib() {
   }
   // A screen's motion held for check 13: every animation on its tags and the boxes up to its band (CSS
   // animations and transitions, and the page's own), each that ends seeked to its end (where it settles)
-  // and each endless one to one of six moments across a cycle of it, the screen judged in each such
-  // frame and every animation put back where it was. Seeking a running animation and putting it back in
-  // the same task leaves it running as it was (no frame passes between), and never pauses it, so its
-  // play state is the page's own afterwards.
+  // and each endless one to one of six moments across a cycle of it, inside its active phase whatever
+  // its delay (a negative delay would put the plain time before the animation starts, where it shows
+  // nothing: whole cycles, two for an alternating one, are added until it is past its start), the screen
+  // judged in each such frame and every animation put back where it was. Each is held still while it is
+  // judged, so the hit tests read the frame it was seeked to (a running animation seeked out of its
+  // active phase keeps its old clip for hit tests): a CSS animation through its own box's
+  // animation-play-state (set inline as important and put back after, which leaves the page's own
+  // play-state rules in charge of it), any other paused and played again if it was running.
   function holdChain(tags, band, judge) {
     const anims = new Set();
     for (const t of tags) for (let e = t; e && e !== band && e.nodeType === 1; e = e.parentElement) for (const a of e.getAnimations()) if (a.effect && a.playState !== "idle" && a.playState !== "finished") anims.add(a);
     const list = [...anims];
-    const saved = list.map((a) => [a, a.currentTime]);
+    const saved = list.map((a) => [a, a.currentTime, a.playState]);
     const endless = list.some((a) => a.effect.getComputedTiming().endTime === Infinity);
     const steps = endless ? 6 : 1;
+    const isCss = (a) => typeof CSSAnimation !== "undefined" && a instanceof CSSAnimation && a.effect?.target?.style;
+    const styled = new Map();
     try {
+      for (const a of list) {
+        if (isCss(a)) {
+          const t = a.effect.target;
+          if (!styled.has(t)) {
+            styled.set(t, [t.hasAttribute("style"), t.style.getPropertyValue("animation-play-state"), t.style.getPropertyPriority("animation-play-state")]);
+            t.style.setProperty("animation-play-state", "paused", "important");
+          }
+        } else if (a.playState === "running") a.pause();
+      }
+      for (const a of list) void a.playState; // the inline play state applied before any seek
       for (let k = 0; k < steps; k++) {
         for (const a of list) {
           const tm = a.effect.getComputedTiming();
-          a.currentTime = tm.endTime === Infinity ? (a.effect.getTiming().delay || 0) + ((k + 0.5) / steps) * tm.duration : tm.endTime;
+          if (tm.endTime !== Infinity) {
+            a.currentTime = tm.endTime;
+            continue;
+          }
+          const delay = a.effect.getTiming().delay || 0;
+          const cycle = 2 * tm.duration;
+          let at = delay + ((k + 0.5) / steps) * tm.duration;
+          const start = Math.max(0, delay);
+          if (at < start && cycle > 0) at += Math.ceil((start - at) / cycle) * cycle;
+          a.currentTime = at;
         }
         readCache = new WeakMap();
         // The first moment that fails is reported; the rest of the cycle would repeat it.
         if (judge(true, endless ? `, its endless motion held at moment ${k + 1} of ${steps} of its cycle` : ", its motion held where it ends")) break;
       }
     } finally {
-      for (const [a, at] of saved) a.currentTime = at;
+      for (const [t, [had, value, priority]] of styled) {
+        if (value) t.style.setProperty("animation-play-state", value, priority);
+        else t.style.removeProperty("animation-play-state");
+        if (!had && !t.getAttribute("style")) t.removeAttribute("style");
+      }
+      for (const [a, at, state] of saved) {
+        void a.playState; // the play state the page's own rules give it again
+        a.currentTime = at;
+        if (!isCss(a) && state === "running" && a.playState === "paused") a.play();
+      }
       readCache = new WeakMap();
     }
   }
@@ -1988,17 +2133,71 @@ function pageLib() {
   // - The text as the page lays it out: the rendered text (innerText) of each block and of every box that
   //   holds one, up to its band (or <main>, the header or the footer), so a sentence carried across an
   //   inline-block or inline-flex run, a figure beside its label in a flex or grid tile and the lines a
-  //   <br> breaks read as one (`joined`: only a match that no single block holds is reported from it).
+  //   <br> breaks read as one (`joined`: only a match that no single block holds is reported from it); a
+  //   box whose own or inner boxes show generated text read with that text in place, and a box in a hidden
+  //   state (not laid out, hidden, or in a closed <details>) read from the DOM as it lays out when shown
+  //   (laidText), so a closed answer's split sentence reads whole too.
   // - Generated text (::before and ::after content) and a <noscript>'s markup, read as text.
   // - Alt and the aria text, title and placeholder attributes, an option's label and a button's value; the
   //   tab title; the words of every meta tag (the description, the share card's titles, descriptions and
   //   image alt, the site and application names, keywords; not an address, a number or the viewport and
-  //   colour settings); and every value of the page's structured data (application/ld+json) read with its
-  //   key ("funder: ...", "ratingValue: 4.9"), with each @type and key that SPEC.ldClaims names kept as a
-  //   claim of its own (a rating, a review, an award, a funder, a membership or a credential).
+  //   colour settings); and every value of the page's structured data (application/ld+json, and the
+  //   values microdata's <meta>, <data> and <time> carry) read with its key ("funder: ...", "ratingValue:
+  //   4.9"), with each type and key that SPEC.ldClaims names, in JSON-LD, microdata (itemtype, itemprop) or
+  //   RDFa (typeof, property) and by its last part, kept as a claim of its own (a rating, a review, an
+  //   award, a funder, a membership or a credential).
   const INVISIBLE = /[­​-‍⁠﻿]/g;
   const claimClean = (s) => quotes(clean((s || "").replace(INVISIBLE, "")));
   const SKIP_META = /^(?:viewport|theme-color|color-scheme|robots|googlebot|format-detection|referrer|generator|next-size-adjust|msapplication-tilecolor)$/i;
+  // A name in structured data as SPEC.ldClaims lists it: its last part, so a full or prefixed address
+  // ("https://schema.org/AggregateRating", "schema:aggregateRating") reads as its short name.
+  const localName = (n) => String(n).trim().split(/[/#:]/).filter(Boolean).pop() || "";
+  // The text a box's ::before or ::after shows: its strings and attr() values, up to any "/" that starts
+  // its alternative text; never a counter, a quote mark or an image.
+  const generated = (el, p) => {
+    const cs = getComputedStyle(el, p);
+    const c = cs.content;
+    if (!c || c === "none" || c === "normal" || cs.display === "none") return "";
+    let out = "";
+    for (const m of c.matchAll(/"((?:[^"\\]|\\.)*)"|attr\(\s*([\w-]+)\s*\)|(\/)/g)) {
+      if (m[3]) break;
+      out += m[1] !== undefined ? m[1].replace(/\\(.)/g, "$1") : el.getAttribute(m[2]) || "";
+    }
+    return out.trim() ? out : "";
+  };
+  // A box's text as it lays out, read from the DOM: its text in order with each box's generated text in
+  // place, a space at each block, flex or grid item, table cell and <br> (where innerText breaks a
+  // line) and none at an inline, inline-block or inline-flex box (where innerText runs on). `all`: the
+  // whole of it, as it reads when shown (a box in a hidden state); else only what is shown in this
+  // state, as innerText reads it (a box not rendered, in a closed <details> or not visible is left out).
+  const RUNS_ON = /^(?:inline|inline-block|inline-flex|inline-grid|inline-table|contents|ruby|ruby-base|ruby-text)$/;
+  function laidText(root, all) {
+    let out = "";
+    const visit = (n, top) => {
+      if (n.nodeType === 3) {
+        if (all || getComputedStyle(n.parentElement).visibility === "visible") out += n.textContent;
+        return;
+      }
+      if (n.nodeType !== 1 || n.matches("script, style, template, noscript, svg title, svg desc")) return;
+      if (n.tagName === "BR") {
+        out += " ";
+        return;
+      }
+      const cs = getComputedStyle(n);
+      if (!all && cs.display !== "contents" && (!n.getClientRects().length || (typeof n.checkVisibility === "function" && !n.checkVisibility()))) return;
+      const parent = !top && n.parentElement ? getComputedStyle(n.parentElement).display : "";
+      const apart = !top && (!RUNS_ON.test(cs.display) || /(?:^|-)(?:flex|grid)$/.test(parent));
+      if (apart) out += " ";
+      for (const p of ["::before", "::after"]) {
+        if (p === "::after") for (const k of n.childNodes) visit(k, false);
+        const g = generated(n, p);
+        if (g) out += getComputedStyle(n, p).display === "inline" ? g : ` ${g} `;
+      }
+      if (apart) out += " ";
+    };
+    visit(root, true);
+    return out;
+  }
   function claimTexts() {
     const blocks = new Map();
     const blockOf = (p) => {
@@ -2029,14 +2228,18 @@ function pageLib() {
       own.set(b, text);
       texts.push({ text, ...flags(b), where: where(b), sample: R.describe(b) });
     }
-    // The text as laid out: each block and every box holding one, up to its band.
+    // The text as laid out: each block and every box holding one, up to its band. A box shown in this
+    // state reads its rendered text (innerText), or, where it or a box in it shows generated text, the
+    // same reading with that text in its place (laidText); a box in a hidden state (not laid out, hidden,
+    // or in a closed <details>) reads as it would lay out when shown (laidText over all of it).
     const stop = (a) => a === document.body || a.matches("main, body > header, body > footer, [data-band], script, style, noscript, template");
     const boxes = new Set();
     for (const b of own.keys()) for (let a = b; a && !stop(a) && !boxes.has(a); a = a.parentElement) boxes.add(a);
+    const generatedIn = [...document.querySelectorAll("body *")].filter((e) => !e.closest("script, style, template, noscript") && (generated(e, "::before") || generated(e, "::after")));
     const laid = [];
     for (const a of boxes) {
-      if (!a.getClientRects().length) continue; // not laid out (a hidden state): its blocks read it above
-      const text = claimClean(a.innerText);
+      const shown = a.getClientRects().length > 0 && (typeof a.checkVisibility !== "function" || a.checkVisibility({ visibilityProperty: true }));
+      const text = claimClean(!shown ? laidText(a, true) : generatedIn.some((e) => a.contains(e)) ? laidText(a, false) : a.innerText);
       if (!text || text === own.get(a)) continue;
       laid.push({ text, ...flags(a), joined: true, where: where(a), sample: R.describe(a) });
     }
@@ -2081,10 +2284,10 @@ function pageLib() {
       const walk = (v, key) => {
         if (v && typeof v === "object") {
           if (!Array.isArray(v))
-            for (const t of [].concat(v["@type"] ?? [])) if (R.cfg.ldClaims.types.includes(t)) texts.push({ text: "", ld: `@type ${t}`, calc: false, demo: false, where: "page", sample: "<ld+json @type>" });
+            for (const t of [].concat(v["@type"] ?? [])) if (R.cfg.ldClaims.types.includes(localName(t))) texts.push({ text: "", ld: `@type ${localName(t)}`, calc: false, demo: false, where: "page", sample: "<ld+json @type>" });
           for (const [k, x] of Object.entries(v)) {
-            if (!Array.isArray(v) && R.cfg.ldClaims.keys.includes(k)) texts.push({ text: "", ld: k, calc: false, demo: false, where: "page", sample: `<ld+json ${k}>` });
-            walk(x, Array.isArray(v) ? key : k);
+            if (!Array.isArray(v) && R.cfg.ldClaims.keys.includes(localName(k))) texts.push({ text: "", ld: localName(k), calc: false, demo: false, where: "page", sample: `<ld+json ${k}>` });
+            walk(x, Array.isArray(v) ? key : localName(k));
           }
         } else if (["string", "number", "boolean"].includes(typeof v)) {
           const s = String(v).trim();
@@ -2092,6 +2295,22 @@ function pageLib() {
         }
       };
       walk(data, "root");
+    }
+    // Microdata and RDFa: an itemtype or typeof, and an itemprop or property, that SPEC.ldClaims names,
+    // whatever it says; a value a <meta>, <data> or <time> carries is read with its key.
+    for (const el of document.querySelectorAll("[itemtype], [typeof], [itemprop], [property]")) {
+      if (el.closest("script, style, template")) continue;
+      const tag = el.tagName.toLowerCase();
+      const names = (attr) => (el.getAttribute(attr) || "").split(/\s+/).filter(Boolean);
+      for (const attr of ["itemtype", "typeof"])
+        for (const t of names(attr)) if (R.cfg.ldClaims.types.includes(localName(t))) texts.push({ text: "", ld: `@type ${localName(t)}`, ...flags(el), where: where(el), sample: `<${tag} ${attr}>` });
+      for (const attr of ["itemprop", "property"]) {
+        for (const k of names(attr)) {
+          if (R.cfg.ldClaims.keys.includes(localName(k))) texts.push({ text: "", ld: localName(k), ...flags(el), where: where(el), sample: `<${tag} ${attr}>` });
+          const v = (el.getAttribute("content") ?? el.getAttribute("value") ?? (tag === "time" ? el.getAttribute("datetime") : null) ?? "").trim();
+          if (attr === "itemprop" && /^(?:meta|data|time)$/.test(tag) && v && !/^(?:https?:|\/)/.test(v)) texts.push({ text: claimClean(`${localName(k)}: ${v}`), ...flags(el), where: where(el), sample: `<${tag} itemprop>` });
+        }
+      }
     }
     return texts;
   }
