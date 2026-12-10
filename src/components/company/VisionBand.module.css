@@ -11,7 +11,7 @@
 }
 
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .statement {
       view-timeline: --vision block;
     }

@@ -386,7 +386,7 @@ export function Nav() {
               className="absolute left-1/2 top-[calc(var(--nav-h)-0.5rem)] hidden w-[min(62.5rem,calc(100vw-3rem))] -translate-x-1/2 overflow-hidden rounded-panel border border-line bg-white text-ink shadow-[0_24px_60px_-28px_rgb(17_26_34/0.3)] lg:block"
               initial={reduce ? false : { opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
             >
               <PanelFrame>
@@ -423,7 +423,7 @@ export function Nav() {
               className="absolute inset-x-0 top-[var(--nav-h)] z-40 max-h-[calc(100svh-var(--nav-h))] overflow-y-auto border-b border-line bg-white px-(--page-margin) pb-3 pt-1 text-ink shadow-[0_24px_40px_-24px_rgb(17_26_34/0.25)] lg:hidden"
               initial={reduce ? false : { opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
+              exit={{ opacity: 0, ...(reduce ? {} : { y: -8 }), transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
               transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
             >
               {/* Each section a 56px row on a hairline that runs edge to edge. The open one sits on the
@@ -466,7 +466,7 @@ export function Nav() {
                           ))}
                           <Link href={end.href} onClick={() => setOpen(false)} className="group/end mt-2 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium text-accent">
                             {end.label}
-                            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 transition-transform duration-200 ease-instrument group-hover/end:translate-x-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 transition-transform duration-200 ease-instrument motion-safe:group-hover/end:translate-x-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                               <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" />
                             </svg>
                           </Link>

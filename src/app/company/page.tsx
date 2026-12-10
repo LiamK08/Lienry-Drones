@@ -28,7 +28,7 @@ export default function CompanyPage() {
   const { hero, story, plan, vision, values, round, close, media } = companyPage;
   return (
     <>
-      <BubbleHero mobileLines={3} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} images={hero.images} />
+      <BubbleHero phoneLines={{ 325: 4, 440: 3, 768: 2 }} leadLines={{ 374: 4, 581: 3, 624: 2, 768: 3 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} images={hero.images} />
       <Band id="story" tone="plaster" labelledBy="story-heading">
         <Container>
           <div className="rounded-panel bg-tint px-6 py-12 md:px-10 lg:px-[4.5rem] lg:pt-16 lg:pb-24">

@@ -5,6 +5,12 @@ import { hero } from "@/content/home";
 import { INTRO_END_EVENT, INTRO_REVEAL_EVENT } from "@/lib/intro";
 import { FilmLayer, useFilm } from "@/components/ui/FilmMedia";
 import { Headline } from "@/components/ui/SectionHead";
+import { holdLines } from "@/components/blocks/holdLines";
+
+// The headline and the support line hold their line counts on phones, measured in the web fonts and in the
+// fallbacks a phone shows first (holdLines), so the font arriving never moves the bottom-anchored copy.
+const headHold = holdLines({ 468: 2, 768: 1 });
+const supportHold = holdLines({ 459: 3, 768: 2 });
 
 // A veil over the whole film and a deeper scrim behind the centred head. The header's scrim is on the
 // bar itself (.bar-scrim, Nav.tsx), so it stays under the logo and the links while the film scrolls.
@@ -43,10 +49,12 @@ export function Hero() {
     <section aria-labelledby="hero-heading" data-band="hero" data-tone="film" className="on-dark on-film relative isolate flex min-h-[100svh] flex-col justify-end text-white md:h-[45rem] md:min-h-0">
       <FilmLayer film={film} videoId={hero.videoId} posterId={hero.posterId} tall={hero.tall} priority fadeIn overlays={scrims} />
       <div className="page-x mx-auto flex w-full max-w-grid flex-col items-center pb-20 pt-[calc(var(--nav-h)+9rem)] text-center md:pb-16">
-        <h1 id="hero-heading" className="max-w-none text-balance text-[2.0625rem] leading-[1.2] tracking-[-0.06em] md:text-[2.5rem]">
+        <h1 id="hero-heading" className={`max-w-none text-balance text-[2.0625rem] leading-[1.2] tracking-[-0.06em] md:text-[2.5rem] ${headHold.className}`} style={headHold.style}>
           <Headline text={hero.headline} emphasis={hero.emphasis} />
         </h1>
-        <p className="mt-5 max-w-[34rem] text-balance text-body text-white/90 md:max-w-[46rem] md:text-lead">{hero.support}</p>
+        <p className={`mt-5 max-w-[34rem] text-balance text-body text-white/90 md:max-w-[46rem] md:text-lead ${supportHold.className}`} style={supportHold.style}>
+          {hero.support}
+        </p>
       </div>
     </section>
   );

@@ -81,7 +81,7 @@ function InShort({ lines }: { lines: readonly string[] }) {
 export default function PrivacyPage() {
   const p = privacyPage;
   const sections = p.sections.map((s) => ({ ...s, id: slug(s.title) }));
-  const hold = holdLines(1);
+  const hold = holdLines({ 768: 1 });
   return (
     <Band id="policy" tone="plaster" pad="hero" labelledBy="privacy-heading">
       <Container className="lg:grid-12">

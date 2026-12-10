@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Band, Container } from "@/components/ui/Band";
 import { Headline } from "@/components/ui/SectionHead";
 import { SoftwareWindow } from "@/components/software/SoftwareWindow";
-import { holdLines, type NarrowHold } from "@/components/blocks/holdLines";
+import { holdLines, type HoldBands } from "@/components/blocks/holdLines";
 
 export type ProductHeroProps = {
   /** The h1's id, which labels the band. Default "hero-heading". */
@@ -12,14 +12,11 @@ export type ProductHeroProps = {
   /** The trailing phrase of `headline`, set in the accent italic. */
   emphasis?: string;
   lead: string;
-  /** Lines the h1 holds on phones (its fallback-font wrap, the larger of the two from 360 to 412). */
-  mobileLines?: number;
-  /** Lines the h1 holds on the narrowest phones only, where the web font wraps it a line more than the
-   *  fallback (holdLines' narrow hold). */
-  narrowLines?: NarrowHold;
-  /** Lines the lead holds below 384 (`narrow`, default `phone`), from 384 to 767 (`phone`) and from 768
-   *  (`wide`): Inter and its fallback wrap it differently, so the larger count of the two in each range. */
-  leadLines?: { narrow?: number; phone: number; wide: number };
+  /** Lines the h1 holds on phones, by width band (holdLines). */
+  phoneLines?: HoldBands;
+  /** Lines the lead holds on phones, by width band (`phone`, holdLines), and from 768 (`wide`): Inter and
+   *  its fallbacks wrap it differently, so the larger count in each range. */
+  leadLines?: { phone: HoldBands; wide: number };
   /** The calls to action under the lead (the pills, or Lienry Desktop's download set). */
   actions: ReactNode;
   /** The window's one Demo data event per view (SoftwareWindow `liveEvent`): /platform. Default off. */
@@ -37,15 +34,16 @@ export type ProductHeroProps = {
  * from the white to the tint and settles back to white before the band ends: an empty layer, so no
  * gradient sits behind any text, and the band meets the next one without a seam.
  *
- * The window's poster is the page's LCP image (`priority`). The h1 and the lead hold their fallback-font
- * line counts, so the web fonts arriving never move the window.
+ * The window's poster is the page's LCP image (`priority`). The h1 and the lead hold the larger of their
+ * fallback-font and web-font line counts (holdLines), so the web fonts arriving never move the window.
  */
-export function ProductHero({ headingId = "hero-heading", headline, emphasis, lead, mobileLines, narrowLines, leadLines, actions, liveEvent = false }: ProductHeroProps) {
-  const hold = holdLines(mobileLines, narrowLines);
+export function ProductHero({ headingId = "hero-heading", headline, emphasis, lead, phoneLines, leadLines, actions, liveEvent = false }: ProductHeroProps) {
+  const hold = holdLines(phoneLines);
+  const phoneLead = holdLines(leadLines?.phone);
   const leadHold = leadLines
     ? {
-        className: "max-[23.99rem]:min-h-[calc(var(--lead-narrow)*1lh)] min-[24rem]:max-md:min-h-[calc(var(--lead-phone)*1lh)] md:min-h-[calc(var(--lead-wide)*1lh)]",
-        style: { "--lead-narrow": leadLines.narrow ?? leadLines.phone, "--lead-phone": leadLines.phone, "--lead-wide": leadLines.wide } as CSSProperties,
+        className: `${phoneLead.className} md:min-h-[calc(var(--lead-wide)*1lh)]`,
+        style: { ...phoneLead.style, "--lead-wide": leadLines.wide } as CSSProperties,
       }
     : { className: "", style: undefined };
   return (

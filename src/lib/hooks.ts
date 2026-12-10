@@ -137,6 +137,9 @@ const saveDataOn = () => (navigator as Navigator & { connection?: { saveData?: b
 /** The visitor asked for less data (Save-Data). */
 export const useSaveData = () => useSyncExternalStore(noop, saveDataOn, () => false);
 
+/** False in the server render and through hydration, true once the client has taken over the page. */
+export const useHydrated = () => useSyncExternalStore(noop, () => true, never);
+
 type IdleWindow = Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
 
 /**

@@ -28,13 +28,13 @@ export default function PlatformPage() {
   const { hero, parts, chapters, systems, pair, close } = platformPage;
   return (
     <>
-      {/* Measured from 360 to 412 in both fonts: the h1 holds two lines; the lead five below 384, four
-          to 767 and three from 768. */}
+      {/* Measured at every phone width (320 to 767) in the web fonts and the fallbacks a phone shows first
+          (iOS's size-adjusted Times and Arial, Android's Noto Serif and Roboto): each hold is the most lines
+          any of them wraps to in its band (holdLines). */}
       <ProductHero
         liveEvent
-        mobileLines={2}
-        narrowLines={{ lines: 3, below: 340 }}
-        leadLines={{ narrow: 5, phone: 4, wide: 3 }}
+        phoneLines={{ 356: 3, 742: 2, 768: 1 }}
+        leadLines={{ phone: { 379: 5, 521: 4, 768: 3 }, wide: 3 }}
         headline={hero.headline}
         emphasis={hero.emphasis}
         lead={hero.lead}

@@ -26,11 +26,12 @@ export default function DownloadPage() {
   const { hero, features, faq, close } = d;
   return (
     <>
-      {/* Measured from 360 to 412 in both fonts: the lead holds three lines below 384 and two from there;
-          the h1 is one line from 370 and holds two below it, where the web font wraps it. */}
+      {/* Measured at every phone width (320 to 767) in the web fonts and the fallbacks a phone shows first
+          (iOS's size-adjusted Times and Arial, Android's Noto Serif and Roboto): each hold is the most lines
+          any of them wraps to in its band (holdLines). */}
       <ProductHero
-        narrowLines={{ lines: 2, below: 375 }}
-        leadLines={{ narrow: 3, phone: 2, wide: 2 }}
+        phoneLines={{ 406: 2, 768: 1 }}
+        leadLines={{ phone: { 387: 3, 768: 2 }, wide: 2 }}
         headline={hero.headline}
         emphasis={hero.emphasis}
         lead={hero.lead}

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { ImageRef } from "@/lib/types";
 import { Picture } from "@/components/ui/Picture";
 import { Headline } from "@/components/ui/SectionHead";
-import { holdLines } from "@/components/blocks/holdLines";
+import { holdLines, type HoldBands } from "@/components/blocks/holdLines";
 
 // Where each round picture sits. The text runs in the flow between two zones the pictures keep to, so
 // no picture ever lies under a line of it, whatever the headline wraps to: a top zone under the bar
@@ -27,8 +27,9 @@ const SPOTS = [
  * the pictures pop in one after another, then each drifts slowly about its spot on its own loop. Under
  * reduced motion they simply appear and stay still.
  */
-export function BubbleHero({ headline, emphasis, lead, images, mobileLines }: { headline: string; emphasis: string; lead: string; images: readonly ImageRef[]; mobileLines?: number }) {
-  const hold = holdLines(mobileLines);
+export function BubbleHero({ headline, emphasis, lead, images, phoneLines, leadLines }: { headline: string; emphasis: string; lead: string; images: readonly ImageRef[]; phoneLines?: HoldBands; leadLines?: HoldBands }) {
+  const hold = holdLines(phoneLines);
+  const leadHold = holdLines(leadLines);
   return (
     <header
       id="hero"
@@ -54,7 +55,9 @@ export function BubbleHero({ headline, emphasis, lead, images, mobileLines }: { 
         <h1 id="hero-heading" className={`em-accent mx-auto max-w-none text-balance text-[2.5rem] leading-none tracking-[-0.03em] md:text-[4.5rem] lg:text-[5.5rem] ${hold.className}`} style={hold.style}>
           <Headline text={headline} emphasis={emphasis} breakBefore />
         </h1>
-        <p className="mx-auto mt-6 max-w-[34rem] text-balance text-lead leading-[1.55] text-fg-muted lg:mt-7">{lead}</p>
+        <p className={`mx-auto mt-6 max-w-[34rem] text-balance text-lead leading-[1.55] text-fg-muted lg:mt-7 ${leadHold.className}`} style={leadHold.style}>
+          {lead}
+        </p>
       </div>
     </header>
   );

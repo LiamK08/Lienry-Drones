@@ -72,14 +72,14 @@ function Badge({ variant, size, invert = false, card = false }: { variant: Butto
   const tone =
     variant === "primary"
       ? `bg-white text-accent ${invert ? `${fade} group-hover/btn:bg-accent group-hover/btn:text-white` : ""}`
-      : `bg-accent text-white ${fade} group-hover/btn:bg-accent-hover group-aria-disabled/btn:bg-muted${card ? " group-hover/card:bg-accent-hover group-focus-visible/card:bg-accent-hover" : ""}`;
+      : `bg-accent text-white ${fade} group-hover/btn:bg-accent-hover group-aria-disabled/btn:bg-muted ${card ? "group-hover/card:bg-accent-hover group-focus-visible/card:bg-accent-hover" : ""}`;
   const dim = size === "sm" ? "size-6" : size === "md" ? "size-[2.125rem]" : "size-9";
-  const slide = card ? " group-hover/card:translate-x-0.5 group-focus-visible/card:translate-x-0.5 motion-reduce:group-hover/card:translate-x-0 motion-reduce:group-focus-visible/card:translate-x-0" : "";
+  const slide = card ? "group-hover/card:translate-x-0.5 group-focus-visible/card:translate-x-0.5 motion-reduce:group-hover/card:translate-x-0 motion-reduce:group-focus-visible/card:translate-x-0" : "";
   return (
     <span aria-hidden="true" className={`flex ${dim} shrink-0 items-center justify-center rounded-pill ${tone}`}>
       <svg
         viewBox="0 0 16 16"
-        className={`size-3.5 transition-transform duration-200 ease-instrument group-hover/btn:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/btn:translate-x-0${slide}`}
+        className={`size-3.5 transition-transform duration-200 ease-instrument group-hover/btn:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover/btn:translate-x-0 ${slide}`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
@@ -117,11 +117,11 @@ function FloodBadge({ size }: { size: ButtonSize }) {
 }
 
 function Arrow({ card = false }: { card?: boolean }) {
-  const slide = card ? " group-hover/card:translate-x-1 group-focus-visible/card:translate-x-1 motion-reduce:group-hover/card:translate-x-0 motion-reduce:group-focus-visible/card:translate-x-0" : "";
+  const slide = card ? "group-hover/card:translate-x-1 group-focus-visible/card:translate-x-1 motion-reduce:group-hover/card:translate-x-0 motion-reduce:group-focus-visible/card:translate-x-0" : "";
   return (
     <svg
       viewBox="0 0 16 16"
-      className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-instrument group-hover/btn:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover/btn:translate-x-0${slide}`}
+      className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-instrument group-hover/btn:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover/btn:translate-x-0 ${slide}`}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
@@ -156,8 +156,8 @@ function Label({ card = false, flood = false, children }: { card?: boolean; floo
   }
   return (
     <span className="[display:inline-grid] overflow-hidden">
-      <span className={`${roll} group-hover/btn:-translate-y-full motion-reduce:group-hover/btn:translate-y-0${card ? ` ${cardRollOut}` : ""}`}>{children}</span>
-      <span aria-hidden="true" className={`${roll} translate-y-full group-hover/btn:translate-y-0 motion-reduce:hidden${card ? ` ${cardRollIn}` : ""}`}>
+      <span className={`${roll} group-hover/btn:-translate-y-full motion-reduce:group-hover/btn:translate-y-0 ${card ? cardRollOut : ""}`}>{children}</span>
+      <span aria-hidden="true" className={`${roll} translate-y-full group-hover/btn:translate-y-0 motion-reduce:hidden ${card ? cardRollIn : ""}`}>
         {children}
       </span>
     </span>

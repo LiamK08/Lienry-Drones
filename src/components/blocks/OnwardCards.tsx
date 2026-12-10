@@ -40,14 +40,15 @@ export type OnwardCardsProps = {
   noun?: string;
 };
 
-// From 1024 the cards stand side by side on the rail, one column each, 24px apart.
-const GRID = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4" } as const;
+// From 1024 the cards stand side by side on the rail, one column each, 24px apart; four cards stand two by two
+// up to 1248, where a quarter of the rail could not hold a pill such as "See commercial buildings".
+const GRID = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-2 min-[78rem]:grid-cols-4" } as const;
 // Each card's picture width: its column of the 75rem rail from 1024, its share of the track below.
 const SIZES = {
   1: "(min-width: 1248px) 1200px, 100vw",
   2: "(min-width: 1248px) 588px, (min-width: 1024px) 50vw, (min-width: 768px) 46vw, 82vw",
   3: "(min-width: 1248px) 384px, (min-width: 1024px) 33vw, (min-width: 768px) 46vw, 82vw",
-  4: "(min-width: 1248px) 282px, (min-width: 1024px) 25vw, (min-width: 768px) 46vw, 82vw",
+  4: "(min-width: 1248px) 282px, (min-width: 1024px) 50vw, (min-width: 768px) 46vw, 82vw",
 } as const;
 const TRACK = "(max-width: 63.99rem)";
 
@@ -56,7 +57,8 @@ const TRACK = "(max-width: 63.99rem)";
  * section step, an optional intro), then up to four linked cards (LinkCard: one link each, rising 3px
  * with the picture growing to 1.04 on hover and focus) on the rail.
  *
- * - From 1024: a grid, one column per card, 24px gutters; the cards share a height.
+ * - From 1024: a grid, one column per card (four cards two by two up to 1248), 24px gutters; the cards
+ *   share a height. A row of four sets each card's topic above its pill, so the topics of a row stand level.
  * - Below 1024: a sideways scroll-snap track (cards 82% wide on phones, 46% from 768), with the site's
  *   pager under it (previous, a dot per position, next). The track runs on to the screen's right edge
  *   (--bleed, as SnapTrack's does) and keeps 8px of focus room on its left. The focused list moves with
@@ -100,7 +102,7 @@ export function OnwardCards({ id, headline, emphasis, intro, items, tone = "plas
             <RevealListPhase.Provider value={phase}>
               {cards.map((c) => (
                 <RevealItem key={c.href} className="flex">
-                  <LinkCard href={c.href} title={c.title} action={c.action} topic={c.topic} meta={c.meta} ground={ground} picture={c.picture ? { ...c.picture, sizes: SIZES[n] } : undefined} />
+                  <LinkCard href={c.href} title={c.title} action={c.action} topic={c.topic} meta={c.meta} stackFoot={n === 4} ground={ground} picture={c.picture ? { ...c.picture, sizes: SIZES[n] } : undefined} />
                 </RevealItem>
               ))}
             </RevealListPhase.Provider>

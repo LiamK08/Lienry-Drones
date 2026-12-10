@@ -10,8 +10,10 @@ The user's current project brief wins over older notes in this repository.
 ## The rules this site is built on
 
 Honesty: no customers, logos, testimonials, results, prices, certifications or approvals
-are claimed anywhere (check 11 reads the words and the phrases that claim them: work done, a figure saved,
-backing, a regulator's say-so, and proves its patterns on fixtures of each before it runs). Statistics come only from `src/content/stats.ts`, each cited to its
+are claimed anywhere (check 11 reads the words and the phrases that claim them, work done, a figure saved,
+backing and a regulator's say-so, in the page's text, its alt and aria text, titles, meta and share tags and
+structured data, and before it runs proves its patterns on at least three claims of each kind, which they must
+catch, and on honest lines, which they must pass). Statistics come only from `src/content/stats.ts`, each cited to its
 primary source. Every image and film on the site is a Blender render of the owner's H1 model (the docks are the
 owner's own dock design), set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
 2026), its masters in `scripts/media/masters` (docs/MEDIA.md): no signage, landmarks or people in frame.
@@ -19,8 +21,10 @@ The owner removed the Concept render captions on
 26 September 2026, so no image or film carries one, and `npm run check:rules` fails if one returns.
 The coded software preview carries Demo data and an illustrative-model note, and so does every coded product
 screen (the window, the app panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
-tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground, uncut and with
-nothing painted over them; check 13, which counts each route's screens); a header menu's small
+tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground, a colour or each
+stop of a gradient, never a picture; uncut and with nothing painted over them across every line; check 13, which
+counts each route's screens, reads a screen in its settled frames and holds the solution hero's cards at their
+hand-overs to judge those too); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
 No new or replacement media without the user's instructions. The software window's own recordings
 (`public/video/<model>-view-*`, recorded from the coded model by `scripts/record-software-view.mjs`)
@@ -74,7 +78,7 @@ badge (`md`, `lg`) floods on hover, keyboard focus or its card's hover (`[data-f
 from the badge to cover the pill (450ms in, 300ms back), the label lands in the inverted colour and a second
 arrow follows the first; the primary ends white with an accent label inside its accent edge, a white pill ends
 in the accent, glass ends in the accent's hover step inside its white edge. Under reduced motion the colours
-switch at once. Cards are `rounded-card`
+switch at once and no label or arrow moves (check 21 hovers each pill and each control with an icon). Cards are `rounded-card`
 (16px), panels `rounded-panel` (20px); feature and story images follow the reference's softer
 corners (`Picture rounded="image"`, 12px, 8px from 1024; `rounded="media"`, 10px); small tags and form
 fields keep `--radius-hard` (4px). The closing ask is a compact accent panel (about 1000px on the rail)
@@ -116,9 +120,11 @@ content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px p
 honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures)
 never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
 visitor in a session that has seen the intro (its key seeded); `perf:vitals` and `check:a11y` load home as
-a first visit, intro and all; check 45 (in `check:rules`) proves the intro's own rules, and check 46 the page entrances. Change a check only together with the rule here that it encodes. Hero headings hold
-the larger of their fallback-font and web-font line counts on phones (`holdLines`, with a narrow hold below
-340, 360 or 375px where the web font wraps a line more), or the web font arriving shifts the page.
+a first visit, intro and all; check 45 (in `check:rules`) proves the intro's own rules, and check 46 the page entrances. Change a check only together with the rule here that it encodes. Hero headings, and
+the leads under them, hold on phones the most lines they wrap to in the web fonts and in the fallbacks a phone
+shows first (iOS's size-adjusted Times and Arial, Android's Noto Serif and Roboto), measured at every width from
+320 to 767 (`holdLines`: a few width bands, each the widest its count holds for, so no box keeps a line no font
+needs), or the fonts arriving shift the page.
 
 Sticky: only the header and a column under it (a nav, or a block holding a heading, nav or form). Check 21
 encodes it. Nothing is fixed but
@@ -145,9 +151,12 @@ never shows the note being read. Check 47 encodes it on every note that `notes.t
 body is a stat's value whole or a figure of its label, token for token with its unit or sign (so "30%" for "30.6%",
 or a bare "3", fails), and a block that sets out a stat's detail or source, or one of the calculator's two output
 labels, matches it whole; beyond them only the dates in `<time>` and the bare source index numbers carry digits; no
-softening word stands before a figure; each figure from a stat (`data-stat`, or a value in an answer) keeps, in its sentence or cell,
-the stat's label whole or every qualifier check 47 lists for it (its date, scope and hedge: a year, "on average",
-"suitable"), so the words around a figure never cut or reverse what it says; every note lists its Sources; and
+softening word stands before a figure; each figure from a stat (`data-stat`, or a value typed into any block) keeps, in
+its own sentence (or its cell: a table cell, a figure tile), the stat's label whole or every qualifier phrase check 47
+lists for it (its date, scope and hedge: "in 2018", "suitable Australian homes", "even with optimised cleaning"),
+with no negating or widening word ("not", "above", "beyond") up to three words before one, so a figure keeps its
+date, scope and hedge beside it, unturned (check 47 reads words, not meaning: a reviewer still reads each figure's
+sentence); every note lists its Sources; and
 neither `notes.ts`'s strings nor the JSX text of `src/components/notes` holds a digit.
 
 Intro (the owner's brief, 28 October 2026): when a browser session starts on the home page, a first-visit

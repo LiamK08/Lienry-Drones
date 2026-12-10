@@ -420,13 +420,14 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
   const segments = spans ? zones.map((z) => ({ id: z.id, from: spans[z.id]?.[0] ?? 0, to: spans[z.id]?.[1] ?? 1 })) : [{ id: "all", from: 0, to: 1 }];
   const activeZone = live && layers.wash && !complete && activity && !activity.moving ? activity.zone : null;
 
+  // Without script the recording cannot load or play (the poster stands alone), so the button is not drawn.
   const pause = (
     <button
       type="button"
       onClick={() => setPlaying((p) => !p)}
       disabled={reduce}
       aria-label={showsPlaying ? "Pause preview" : "Play preview"}
-      className="flex size-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-ink shadow-[0_1px_2px_rgb(17_26_34/0.08)] transition-[background-color,border-color] duration-200 ease-instrument hover:border-border-strong hover:bg-raised disabled:opacity-40"
+      className="flex size-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-ink shadow-[0_1px_2px_rgb(17_26_34/0.08)] transition-[background-color,border-color] duration-200 ease-instrument hover:border-border-strong hover:bg-raised disabled:opacity-40 [@media(scripting:none)]:hidden"
     >
       <PlayIcon playing={showsPlaying} />
     </button>
@@ -832,7 +833,8 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
 
       <div className="mt-4 flex flex-col gap-4 md:flex-row md:justify-between">
         <p className="text-caption text-fg-muted">Model is illustrative. The software will render each property from its scan.</p>
-        <details className="text-caption text-fg-muted md:w-md" onToggle={(e) => setReadoutsOpen(e.currentTarget.open)}>
+        {/* The readings load with script (PanelReadouts is client-only), so without it the disclosure is not drawn. */}
+        <details className="text-caption text-fg-muted md:w-md [@media(scripting:none)]:hidden" onToggle={(e) => setReadoutsOpen(e.currentTarget.open)}>
           <summary className="link cursor-pointer">Inspect panel data</summary>
           {readoutsOpen ? <PanelReadouts model={model} /> : null}
         </details>

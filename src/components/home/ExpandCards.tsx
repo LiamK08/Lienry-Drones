@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import { benefits } from "@/content/home";
 import { CardPanel, type CardPanelId } from "@/components/home/DemoPanels";
@@ -10,7 +10,7 @@ import { Band, Container } from "@/components/ui/Band";
 import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
 import { Picture } from "@/components/ui/Picture";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { useMediaQuery } from "@/lib/hooks";
+import { useHydrated, useMediaQuery } from "@/lib/hooks";
 
 // The width from which the cards stand in one expanding row (1400): below it five resting cards cannot hold
 // titles such as "Started from anywhere", so the carousel runs on to there.
@@ -18,6 +18,9 @@ const ROW = "(min-width: 87.5rem)";
 // From 1200 a card's panel plays its short story (CardStories), as the reference's do; below it the
 // one-scene panel plays.
 const STORY = "(min-width: 75rem)";
+// Where the pointer opens a card in the row (globals.css gates the row's hover rules the same way): on a
+// touch screen a tap's lingering hover opens nothing, and keyboard focus alone opens a card.
+const HOVER = "(hover: hover)";
 /** Moves focus to the close button as a card's demo opens. */
 const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
 
@@ -36,23 +39,54 @@ const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
  * card's one Tab stop) that opens its panel inside the card (Escape or
  * the close button shut it, and moving to another card does too), and under the track the previous and
  * next buttons around a pager of dots that follow the scroll.
+ *
+ * The open card in the row is the one under a pointer that can hover, else the one holding keyboard focus,
+ * in the CSS and here alike, so the panel that plays is the one in view. The server render (and a page
+ * without JavaScript) makes the list and every card Tab stops, so focus can open a card before hydration;
+ * hydration then keeps the stops of the layout in use. The row's slides run only once it has been laid out
+ * at row width (data-settled), so crossing 1400 jumps straight to the row instead of replaying them.
  */
 export function ExpandCards() {
-  // The card open in the row (under the pointer or holding focus), so its panel plays.
-  const [open, setOpen] = useState<number | null>(null);
+  // The card under the pointer and the card holding keyboard focus (focus-visible) in the row. The open
+  // card, whose panel plays, is the hovered one where the pointer can hover, else the focused one, as the
+  // CSS opens them (globals.css, Why Lienry's row).
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [focused, setFocused] = useState<number | null>(null);
   // The card whose panel is open on the carousel.
   const [shown, setShown] = useState<number | null>(null);
   const row = useMediaQuery(ROW);
+  const canHover = useMediaQuery(HOVER);
+  const hydrated = useHydrated();
+  const open = (canHover ? hovered : null) ?? focused;
   const reduce = useReducedMotion() ?? false;
   const trackRef = useRef<HTMLUListElement>(null);
   const { index, positions } = usePager(trackRef, benefits.cards.length, !row);
   const [current, setCurrent] = useState(index);
 
-  // Moving to another card closes the one shown.
+  // Moving to another card closes the one shown, and so does the row taking over from the carousel (it
+  // has no demo to show).
   if (current !== index) {
     setCurrent(index);
     setShown(null);
   }
+  if (row && shown !== null) setShown(null);
+
+  // The row's slides (globals.css) switch on only after a frame at row width, so the jump from the
+  // carousel to the row is instant; leaving the row drops them again.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    if (!row) {
+      delete el.dataset.settled;
+      return;
+    }
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => {
+        el.dataset.settled = "";
+      });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [row]);
 
   const step = (to: number) => stepTrack(trackRef.current, to, reduce);
 
@@ -69,8 +103,8 @@ export function ExpandCards() {
           ref={trackRef}
           id="why-track"
           // A Tab stop while it scrolls (the carousel, below 1400), so the arrow keys move it; the row
-          // does not scroll and has none.
-          tabIndex={row ? undefined : 0}
+          // does not scroll and has none once the page is hydrated.
+          tabIndex={hydrated && row ? undefined : 0}
           aria-label={benefits.headline}
           onKeyDown={(e) => {
             if (!row) pagerKeys(e, index, positions, step);
@@ -80,16 +114,17 @@ export function ExpandCards() {
           {benefits.cards.map((c, i) => (
             <li
               key={c.title}
-              // A Tab stop only in the row (from 1400), where focus opens the card; on the carousel the
-              // card's play button is its one stop.
-              tabIndex={row ? 0 : undefined}
+              // A Tab stop in the row (from 1400), where focus opens the card; on the carousel the card's
+              // play button is its one stop. Before hydration (and without JavaScript) every card is one,
+              // so the row's cards open by keyboard at any width the server could not know.
+              tabIndex={!hydrated || row ? 0 : undefined}
               aria-labelledby={`why-${c.icon}`}
               aria-describedby={`why-${c.icon}-body`}
               style={{ "--i": i } as CSSProperties}
-              onMouseEnter={() => setOpen(i)}
-              onMouseLeave={() => setOpen((o) => (o === i ? null : o))}
-              onFocus={(e) => e.target === e.currentTarget && e.currentTarget.matches(":focus-visible") && setOpen(i)}
-              onBlur={() => setOpen((o) => (o === i ? null : o))}
+              onMouseEnter={() => setHovered(i)}
+              onMouseLeave={() => setHovered((h) => (h === i ? null : h))}
+              onFocus={(e) => e.target === e.currentTarget && e.currentTarget.matches(":focus-visible") && setFocused(i)}
+              onBlur={() => setFocused((f) => (f === i ? null : f))}
               onKeyDown={(e) => {
                 if (e.key === "Escape" && shown === i) {
                   setShown(null);
@@ -116,7 +151,7 @@ export function ExpandCards() {
                 {/* From 1400 the open card's left side darkens to near-black under its text and panel. */}
                 <div
                   aria-hidden="true"
-                  className="why-shade hidden bg-[linear-gradient(90deg,var(--color-night)_0%,color-mix(in_srgb,var(--color-night)_85%,transparent)_14%,transparent_58%)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 min-[87.5rem]:block"
+                  className="why-shade hidden bg-[linear-gradient(90deg,var(--color-night)_0%,color-mix(in_srgb,var(--color-night)_85%,transparent)_14%,transparent_58%)] min-[87.5rem]:block"
                 />
                 <span className="why-icon text-white">
                   <Icon name={c.icon} className="size-7" />
@@ -138,7 +173,7 @@ export function ExpandCards() {
                     title stands on the foot; opening translates it back up as the description fades in, and
                     the panel stacks above the title, 16px clear. */}
                 <div className="why-move">
-                  <div className={`why-text text-white transition-opacity duration-200 motion-reduce:transition-none ${shown === i ? "opacity-0" : ""}`}>
+                  <div className={`why-text text-white transition-opacity duration-200 motion-reduce:transition-none ${!row && shown === i ? "opacity-0" : ""}`}>
                     <div className="why-head">
                       <RowPanel id={c.icon as CardPanelId} active={row && open === i} />
                       <h3 id={`why-${c.icon}`} className="max-w-[14rem] text-h3 min-[87.5rem]:w-[min(16rem,calc(var(--why-rest)-2.5rem))] min-[87.5rem]:max-w-none">
@@ -147,7 +182,7 @@ export function ExpandCards() {
                     </div>
                     <p
                       id={`why-${c.icon}-body`}
-                      className="mt-2 max-w-md text-small text-white/85 min-[87.5rem]:opacity-0 min-[87.5rem]:transition-opacity min-[87.5rem]:duration-300 min-[87.5rem]:group-hover:delay-75 min-[87.5rem]:group-hover:opacity-100 min-[87.5rem]:group-focus-visible:opacity-100 motion-reduce:transition-none"
+                      className="why-desc mt-2 max-w-md text-small text-white/85"
                     >
                       {c.body}
                     </p>
@@ -174,7 +209,7 @@ function RowPanel({ id, active }: { id: CardPanelId; active: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="mb-4 hidden w-[17.5rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100 group-focus-visible:delay-300 motion-reduce:transition-none motion-reduce:delay-0 min-[87.5rem]:block"
+      className="why-panel mb-4 hidden w-[17.5rem] min-[87.5rem]:block"
     >
       <Panel id={id} active={active} />
     </div>

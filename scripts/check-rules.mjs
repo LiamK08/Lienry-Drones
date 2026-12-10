@@ -44,7 +44,14 @@
 //     footer); headings stand alone (the owner retired the labels above them on 21 Oct 2026). No
 //     .label sits right before or right above an h1 or h2.
 // 11  No claims: the banned words and claim phrases (SPEC.banned: work done, a figure saved, backing,
-//     a regulator's say-so) appear only inside the allowed sentences ("$" also inside [data-calculator]); "approval" only inside the approvals phrase and the Honest by default rule;
+//     a regulator's say-so) appear only inside the allowed sentences ("$" also inside [data-calculator]),
+//     read in the page's text (block by block, hidden states included), its alt, aria text, title and
+//     placeholder attributes, option labels and button values, the tab title, the meta description and the
+//     share card's titles and descriptions, and every string of its structured data (ld+json); inside a
+//     coded demo ([data-demo]) the work-done, figure-saved and regulator patterns read the demo's own data
+//     and are not applied (SPEC.demoClaimKinds). Before any page loads the patterns are proved on
+//     SPEC.claimFixtures, at least three claims of each kind, each caught by a pattern of its kind, and on
+//     SPEC.honestFixtures, none caught (exit 2 otherwise). "approval" only inside the approvals phrase and the Honest by default rule;
 //     every .numeral is a cited stat (with its source link and the cited note), a design fact (while
 //     the content still has them) or demo data inside a coded demo.
 // 12  No Concept render captions: no rendered text anywhere reads "Concept render". The owner removed
@@ -60,11 +67,17 @@
 //     a state (a hero card waiting its turn, a closed reason card's panel) still carries its tag, not
 //     hidden on its own, at least half as opaque as the screen and inside its box; and its band (the
 //     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A shown
-//     screen's tag and its band's note must also read: ink that is not transparent and at least 4.5:1
-//     against the ground under it (where that ground is a colour), no clip-path of its own or an
-//     ancestor's cutting it away, and nothing opaque painted over its centre (a hit test, the page and
-//     its scrollers brought to it for the test and back); a copy on its way out (aria-hidden and taking
-//     no pointer, as a menu body cross-fading out) is not read. A header
+//     screen's tag and its band's note must also read: ink (-webkit-text-fill-color where set, thinned by
+//     opacity and opacity() filters) that is not transparent and no blur() on it; hit-tested at five points
+//     across each of its line boxes (the page and its scrollers brought to it for the test and back, every
+//     box taking the pointer), the text reached at every point (no clip-path of any shape, overflow or
+//     hidden box cutting any of it), with nothing that paints above it; and its ground there, what paints
+//     first beneath it, a colour its ink meets at 4.5:1 or a gradient whose every stop it meets at 4.5:1 (a
+//     picture fails: its contrast cannot be measured). A copy on its way out (aria-hidden and taking no
+//     pointer, in the header's menus or with an opacity animation carrying it to nothing) is not read, nor
+//     a screen whose tag is changing its clip, place or opacity in that frame (mid hand-over); instead the
+//     solution hero's deck ([data-hero-deck]) is held at SPEC.heroHandovers, moments across each of its
+//     hand-overs, and its band audited at each (the clip-path insets read with their calc() sums). A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
 //     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
@@ -77,7 +90,9 @@
 //     recordings (SPEC.windowRecordings: <stem>-wide and -tall, .mp4, .webm and -poster.jpg/.webp, recorded
 //     from the coded model by scripts/record-software-view.mjs; CLAUDE.md says so); scripts/media/masters
 //     holds only the renders of the owner's model that manifest repo: sources name, each committed as it stands (CLAUDE.md).
-// 21  Motion: under reduced motion no video plays, nothing reveals, crossfades or snaps smoothly, and
+// 21  Motion: under reduced motion no video plays, nothing reveals, crossfades or snaps smoothly, no
+//     hover moves the label copies or arrows inside a pill or a link or button with an icon (each hovered
+//     where the pointer can reach it, its spans and svgs measured against its own box), and
 //     the window shows its recording with native controls; without it never two videos play at once,
 //     the live window stops drawing once off screen (judged no sooner than 2.5s after it leaves, then
 //     1.5s without a draw call within 8s), nothing is fixed but the header and the skip link, nothing
@@ -140,10 +155,13 @@
 //     "approximately" stands right before a figure; src/content/notes.ts holds no digit in a string (any
 //     quotes) but ISO dates, picture positions, picture ids and stat ids; and no JSX text (or string
 //     literal standing as a JSX child) in src/components/notes/*.tsx holds a digit. Each figure rendered
-//     from a stat (marked [data-stat="<id>"]: a cited run, a figure tile), or written into an answer by
-//     its value, stands in a sentence or cell (a table cell, a tile) that carries the stat's label whole
-//     or every qualifier SPEC.statQualifiers lists for it (its date, scope and hedge), so a figure cannot
-//     lose its year or "on average" around it; a stat with no qualifiers listed needs its label whole.
+//     from a stat (marked [data-stat="<id>"]: a cited run, a figure tile), or typed into any block by its
+//     value (an answer, or a sentence beside a marked figure, read with the marked figures taken out), stands
+//     in its own sentence (an In short item split at its sentence stops) or its cell (a table cell, a figure
+//     tile) with the stat's label whole or every qualifier phrase SPEC.statQualifiers lists for it (its
+//     date, scope and hedge), none with a word of SPEC.statNegators up to three words before it ("not just
+//     the global average"), so a figure cannot lose or turn its year, scope or hedge; a stat with no
+//     qualifiers listed needs its label whole. It reads words, not meaning.
 //     The note routes are read from notes.ts.
 // 44  References never load: no request from any page this script opens goes to refresh.tech,
 //     legora.com or a subdomain of either, and no address in the page (href, src, srcset, poster,
@@ -196,6 +214,46 @@ const VIEWPORTS = {
   768: { width: 768, height: 1024, mobile: true },
   390: { width: 390, height: 844, mobile: true },
 };
+
+// Check 11's two widest claim patterns, built from their parts: a count (digits, or the number words, "five
+// hundred"), a work noun and a past-tense work verb within a few words of each other, either order (and
+// "has cleaned 120", "used by 40"); a figure (digits with %, a unit or $, half, a third) a few words from
+// what it saves (saved, cheaper, less, lower, off, a reduction in a cost or a time, more output), a saving
+// verb then "by" a figure, "down" a figure, and "pays for itself" or a payback.
+const claimParts = (() => {
+  const numWord = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|dozens?|millions?|a hundred|a thousand|a dozen)";
+  const count = `(?:\\d[\\d,.]*\\+?|${numWord}(?:[\\s-]+(?:and\\s+)?${numWord})*)`;
+  const more = "(?:(?:over|more than|nearly|almost|about|around|some|well over|upwards of)\\s+)?";
+  const verb = "(?:cleaned|washed|serviced|completed|done|flown|logged|deployed|installed|carried out|performed|delivered|finished|inspected|scanned|treated)";
+  const noun = "(?:cleans|cleanings|washes|jobs|projects|buildings|sites|homes|houses|roofs|facades|façades|panels|arrays|towers|windows|properties|farms|installs|installations|flights|missions|hours|m²|square metres|square meters|sqm|clients|customers)";
+  const fig = "(?:\\$\\s?\\d[\\d,.]*\\s*(?:k|m|bn)?|\\d[\\d,.]*\\s*(?:%|per ?cent|x\\b|times\\b|hours?\\b|days?\\b|weeks?\\b|minutes?\\b|dollars?\\b)?|\\bhalf\\b|\\ba (?:third|quarter|fifth|tenth)\\b|\\btwice\\b|\\bdouble\\b)";
+  const words = "(?:\\s+[\\w'’$%.,-]+){0,5}?";
+  const upTo = "(?:up to\\s+|over\\s+|more than\\s+|about\\s+|around\\s+)?";
+  return {
+    workDone: new RegExp(
+      [
+        `\\b${more}${count}\\s+(?:[a-z-]+\\s+){0,2}?${noun}(?:\\s+[a-z]+){0,3}?\\s+${verb}\\b`,
+        `\\b${verb}\\s+(?:[a-z]+\\s+){0,3}?${more}${count}\\s+(?:[a-z-]+\\s+){0,2}?${noun}\\b`,
+        `\\b(?:has|have|had)\\s+(?:already\\s+|now\\s+)?${verb}\\s+${more}${count}\\b`,
+        `\\b(?:used|chosen|relied (?:up)?on|loved|preferred|picked)\\s+by\\s+${more}${count}\\b`,
+      ].join("|"),
+      "gi",
+    ),
+    figureSaved: new RegExp(
+      [
+        `\\b(?:save|saved|saving|cut|cuts)\\s+${upTo}\\$?\\d`,
+        `\\b(?:saves?|saved|saving)\\s+(?:[a-z]+\\s+){0,3}${upTo}\\$?\\d`,
+        `\\b(?:saves?|saved|saving|cuts?|cutting|reduces?|reduced|reducing|lowers?|lowered|lowering|slash(?:es|ed)?|trims?|trimmed|halves|halved|brings?\\s+down|brought\\s+down)\\b[^.\\d]{0,40}?\\bby\\s+(?:up to\\s+|over\\s+|more than\\s+|about\\s+|around\\s+|as much as\\s+)?(?:\\$?\\d|half\\b|a (?:third|quarter))`,
+        `${fig}${words}\\s+(?:saved|cheaper|less\\b|lower\\b|off\\s+(?:the|your|its|cleaning|each|every)|savings?)`,
+        `${fig}${words}\\s+(?:reduction|cut|drop|fall)\\s+in\\s+(?:[a-z]+\\s+){0,2}?(?:costs?|bills?|spend|spending|fees?|time|labou?r|hours|downtime|charges?)\\b`,
+        `${fig}${words}\\s+more\\s+(?:energy|output|power|yield|generation|revenue|income)\\b`,
+        `\\bdown\\s+(?:by\\s+)?${fig}`,
+        `\\bpays?\\s+(?:for\\s+)?itself\\b|\\bpayback\\s+(?:in|of|within|period)\\b`,
+      ].join("|"),
+      "gi",
+    ),
+  };
+})();
 
 // Acceptance strings and values that the spec itself defines (E2, B4, B6, B7, CLAUDE.md), not copy from content.
 const SPEC = {
@@ -266,40 +324,119 @@ const SPEC = {
     ["$", /\$/g],
     ["price", /\bprices?\b/gi],
     // Claims made without those words (CLAUDE.md: no results or approvals): work done, a figure saved,
-    // backing, and a regulator's say-so.
-    // Work done: a verb then a count ("completed 500 cleans"), a count then the verb ("500 cleans
-    // completed"), "has cleaned 120", and "cleaned 120 buildings".
-    ["work done", /\b(?:completed|carried out|performed|delivered|finished)\s+(?:over\s+|more than\s+)?[\d,]+\+?\s+(?:cleans|jobs|projects|buildings|sites|homes|roofs|installs|installations|flights)\b|\b[\d,]+\+?\s+(?:cleans|jobs|projects|buildings|sites|homes|roofs|installs|installations|flights)\s+(?:completed|carried out|performed|delivered|finished|cleaned|washed|done)\b|\b(?:has|have|had)\s+(?:already\s+)?(?:cleaned|washed|serviced|completed)\s+(?:over\s+|more than\s+)?[\d,]+|\b(?:cleaned|washed|serviced)\s+(?:over\s+|more than\s+)?[\d,]+\+?\s+(?:buildings|sites|homes|roofs|facades|properties|farms|panels)\b/gi],
-    // A figure saved: "save 30%", "saves owners 40%", "cuts costs by 30%", "reduces cleaning costs by 30%",
-    // "lowers ... by $2,000", and a figure before its saving ("30% cheaper", "$2,000 saved").
-    ["a figure saved", /\b(?:save|saved|saving|cut|cuts)\s+(?:up to\s+|over\s+|more than\s+|about\s+|around\s+)?\$?\d|\b(?:saves?|saved|saving)\s+(?:[a-z]+\s+){0,3}(?:up to\s+|over\s+|more than\s+|about\s+|around\s+)?\$?\d|\b(?:saves?|saved|saving|cuts?|cutting|reduces?|reduced|reducing|lowers?|lowered|lowering|slash(?:es|ed)?|trims?|trimmed|halves|halved)\b[^.\d]{0,40}?\bby\s+(?:up to\s+|over\s+|more than\s+|about\s+|around\s+|as much as\s+)?\$?\d|\$?\d[\d,.]*\s*(?:%|per cent)?\s+(?:saved|cheaper|off (?:the|your|cleaning)|lower (?:costs?|bills?))\b/gi],
-    ["backed by", /\bbacked by\b/gi],
-    ["funded", /\bfunded\b/gi],
-    ["regulator", /\bCASA\b[^.]{0,40}\b(?:cleared|approved|passed|signed off|granted)\b|\b(?:cleared|approved|passed|signed off|granted)\b[^.]{0,40}\bCASA\b/gi],
+    // backing, and a regulator's say-so. The third element names the kind, for the fixtures below; the
+    // pieces they are built from are claimParts, after SPEC.
+    ["work done", claimParts.workDone, "work done"],
+    ["a figure saved", claimParts.figureSaved, "a figure saved"],
+    ["backed by", /\bbacked by\b/gi, "backing"],
+    ["funded", /\bfunded\b/gi, "backing"],
+    // Backing: a partner, a backer named by its verb, investors as backers, press, a spin-out or a program.
+    ["backing", /\bpartner(?:ed|ing|ships?|s)?\b|\b(?:supported|sponsored|endorsed|incubated|accelerated|championed)\s+by\b|\b(?:support|funding|grants?|investment|backing)\s+from\b|\b(?:our|its|with)\s+investors\b|\binvestors\s+include\b|\bas\s+seen\s+(?:in|on)\b|\bfeatured\s+(?:in|on|by)\b|\bspin-?\s?(?:out|off)\b|\bincubat(?:or|ed|ion)\b|\baccelerator\b/gi, "backing"],
+    // A regulator's say-so: approved (licensed, authorised, permitted, cleared, compliant...) by, for,
+    // under or with; CASA beside an approval word either way; the regulator named in full; and its
+    // operator's and pilot's licences.
+    ["regulator", /\b(?:approved|licen[cs]ed|authori[sz]ed|permitted|cleared|certified|compliant|accredited|registered|endorsed)\s+(?:by|for|under|with|to\s+fly)\b|\bCASA\b[^.]{0,40}\b(?:cleared|approved|passed|signed off|granted|licen[cs]ed|authori[sz]ed|permitted)\b|\b(?:cleared|approved|passed|signed off|granted|licen[cs]ed|authori[sz]ed|permitted)\b[^.]{0,40}\bCASA\b|\bCivil Aviation Safety Authority\b|\bRe(?:OC|PL)\b|\bremote pilot (?:licen[cs]e|certificate|operator)\b/gi, "regulator"],
+    // A price in the offing ("See pricing", "pricing starts at"); "Pricing is still being finalised" is not.
+    ["pricing", /\b(?:see|view|our|check)\s+pricing\b|\bpricing\s+(?:starts|from|plans?|tiers?|page)\b/gi],
   ],
-  // Check 11's own fixtures: claims SPEC.banned must catch, each a plain form of a result or a saving
-  // (CLAUDE.md: no results). The run stops (exit 2) before any page loads if a pattern lets one through.
-  claimFixtures: [
-    "Lienry saves 30% on cleaning",
-    "It saves owners 40% a year",
-    "It cuts costs by 30%",
-    "The drone reduces cleaning costs by 30%",
-    "Owners save up to $2,000 a year",
-    "Cleaning is 30% cheaper with Lienry",
-    "500 cleans completed",
-    "The team has cleaned 120 buildings",
-    "We have completed over 300 jobs",
-    "It washed 40 facades last year",
+  // Inside a coded demo ([data-demo]) these kinds read the demo's own operating data ("204 of 320 panels
+  // washed", "Approved"), not a claim of Lienry's.
+  demoClaimKinds: ["work done", "a figure saved", "regulator"],
+  // Check 11's own fixtures, of each kind of claim: SPEC.banned must catch every claim with a pattern of
+  // that kind, and pass every honest line (the site's own wording, and plain lines beside each kind). The
+  // run stops (exit 2) before any page loads if either fails.
+  claimFixtures: {
+    "work done": [
+      "500 cleans completed",
+      "The team has cleaned 120 buildings",
+      "We have completed over 300 jobs",
+      "It washed 40 facades last year",
+      "500 facades cleaned",
+      "120 buildings have been cleaned",
+      "More than five hundred cleans completed",
+      "Our H1 fleet has logged 800 cleans",
+      "Over 300 panels serviced",
+      "Used by 40 strata managers",
+      "Twelve towers washed in a month",
+    ],
+    "a figure saved": [
+      "Lienry saves 30% on cleaning",
+      "It saves owners 40% a year",
+      "It cuts costs by 30%",
+      "The drone reduces cleaning costs by 30%",
+      "Owners save up to $2,000 a year",
+      "Cleaning is 30% cheaper with Lienry",
+      "12 hours saved every clean",
+      "Costs 40% less than rope access",
+      "A 30% reduction in cleaning costs",
+      "Pays for itself in two years",
+      "Up to 20% more energy from clean panels",
+      "Cleaning bills down 25%",
+      "Cuts cleaning time by half",
+    ],
+    backing: [
+      "Backed by Blackbird",
+      "Partnered with UNSW",
+      "Supported by ARENA",
+      "As seen in the Australian Financial Review",
+      "Funded by the state government",
+      "A UNSW spin-out",
+      "Featured in TechCrunch",
+      "In partnership with a major builder",
+      "Grant from the NSW government",
+      "Our investors include two funds",
+      "Part of the Startmate accelerator",
+    ],
+    regulator: [
+      "Approved by the Civil Aviation Safety Authority",
+      "Licensed by CASA",
+      "CASA approved our operations",
+      "Our pilots hold a RePL",
+      "Holds a ReOC",
+      "Certified for commercial flight",
+      "Authorised under Part 101",
+      "Cleared by CASA for night flight",
+      "Compliant with CASA rules",
+      "Permitted to fly over people",
+    ],
+  },
+  honestFixtures: [
+    "We do not claim any approvals.",
+    "Investor enquiries",
+    "Investors: we are raising a pre-seed round",
+    "Liam, our founder, replies to investor enquiries himself.",
+    "Homeowners, landlords, commercial pilot buildings and investors.",
+    "Pricing is still being finalised, so the calculator makes no comparison.",
+    "8–9% energy reduction at most operational Australian solar farms studied, from dust",
+    "Soiling reduced global solar power production by at least 3–4% in 2018",
+    "UNSW modelling found reductions of 8–9% at most operational Australian solar farms.",
+    "Exterior cleaned less than once a year",
+    "Two passes per floor, down the facade",
+    "The building is scanned before the first clean, and re-scanned every two days",
+    "Yes and Partly: a Yes counts in full and a Partly counts half",
+    "The drone washes each panel in one pass.",
+    "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark",
+    "A record of what was cleaned and when",
+    "Year one to year ten",
+    "Your property, cleaned from anywhere. Even from overseas.",
+    "Panels washed at the pressure set for solar glass.",
+    "A pilot in preparation, with nothing in service yet.",
+    "Return to the dock, with what was cleaned and when the next clean is due on record.",
   ],
   // Check 47: the words a stat's figure keeps around it in a note (its sentence or cell) where its label is
   // not set out whole: its date, its scope and its hedge, each matched at a word's start, in any case.
+  // Each is a phrase, so a scope keeps its words together ("suitable Australian homes", not "suitable"
+  // somewhere and "Australia" elsewhere), and the hedge is listed with the date ("even with optimised
+  // cleaning").
   statQualifiers: {
     "iea-soiling": ["global", "average"],
-    "unsw-soiling": ["most", "Australia"],
-    "joule-soiling": ["global", "2018"],
-    "cer-rooftop": ["suitable", "Australia"],
+    "unsw-soiling": ["at most", "Australian solar farms"],
+    "joule-soiling": ["global revenue", "in 2018", "even with optimised cleaning"],
+    "cer-rooftop": ["suitable Australian homes"],
     "abs-renting": ["occupied private dwellings"],
   },
+  // Check 47: words that turn a qualifier round when they stand up to three words before it.
+  statNegators: ["not", "no", "never", "unlike", "rather than", "instead of", "beyond", "above", "below", "except", "excluding", "more than", "less than", "over", "under"],
   // Checks 14 and 21: the software window's recordings, one file stem per model (the building on
   // /platform, /commercial and /download, the solar array on /solar). They are recordings of the coded
   // model, not imagery, so a model's window may bring its own; nothing else may be added to public/video.
@@ -309,6 +446,11 @@ const SPEC = {
   // drawn only from 1024, where one shows at a time and the resting two are clipped away, so the hero
   // alone never meets a solution page's count; the home page's reasons open theirs only when a card is
   // opened).
+  // Check 13: moments of the solution hero's 10.5s card loop (ms) at which its deck is held and audited:
+  // each card settled in its turn (all its rows up, 1.65s into its 3.5s), and across each of the three
+  // hand-overs (a card's mask closing from 3.3s into its turn, the next rising from 3.5s), so the gate
+  // judges every card and those frames on every run.
+  heroHandovers: [2500, 3300, 3450, 3500, 3550, 3600, 3700, 3800, 6000, 6800, 6950, 7000, 7050, 7100, 7200, 7300, 9500, 10300, 10450, 10500, 10550, 10600, 10700, 10800],
   demos: {
     "/": { screens: 6 },
     "/platform": { windows: 1, screens: 5 },
@@ -379,18 +521,27 @@ function fail(message, showUsage = false) {
   process.exit(2);
 }
 
-// Check 11's fixtures, before any page loads: every claim in SPEC.claimFixtures must meet a banned pattern.
+// Check 11's fixtures, before any page loads: at least three claims of each kind (work done, a figure
+// saved, backing, a regulator's say-so), each caught by a pattern of its kind, and every honest line passed.
 {
-  const missed = SPEC.claimFixtures.filter(
-    (t) =>
-      !SPEC.banned.some(([, re]) => {
-        re.lastIndex = 0;
-        const hit = re.test(t);
-        re.lastIndex = 0;
-        return hit;
-      }),
-  );
-  if (missed.length) fail(`Check 11's banned patterns miss ${missed.length} of their fixtures: ${missed.map((t) => `"${t}"`).join(", ")}.`);
+  const meets = (t, pred) =>
+    SPEC.banned.some(([name, re, kind]) => {
+      if (!pred(name, kind)) return false;
+      re.lastIndex = 0;
+      const hit = re.test(t);
+      re.lastIndex = 0;
+      return hit;
+    });
+  const problems = [];
+  for (const kind of ["work done", "a figure saved", "backing", "regulator"]) {
+    const list = SPEC.claimFixtures[kind] ?? [];
+    if (list.length < 3) problems.push(`${list.length} fixture${list.length === 1 ? "" : "s"} of ${kind} (three at least)`);
+    const missed = list.filter((t) => !meets(t, (_, k) => k === kind));
+    if (missed.length) problems.push(`its ${kind} patterns miss ${missed.map((t) => `"${t}"`).join(", ")}`);
+  }
+  const flagged = SPEC.honestFixtures.filter((t) => meets(t, () => true));
+  if (flagged.length) problems.push(`its patterns flag honest lines ${flagged.map((t) => `"${t}"`).join(", ")}`);
+  if (problems.length) fail(`Check 11's fixtures fail: ${problems.join("; ")}.`);
 }
 
 function parseArgs(argv) {
@@ -1054,84 +1205,201 @@ function pageLib() {
     for (let e = el; e && e !== stop && e.nodeType === 1; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity) || 0;
     return o;
   }
+  // A length of an inset() clip-path against the box's size: px, %, and the calc() sums Chrome writes
+  // mid-animation ("calc(98.3451% - 1.32389px)"), read by a small parser (no eval).
+  function insetLength(v, size) {
+    const src = v.replace(/calc\(/g, "(");
+    let i = 0;
+    const ws = () => {
+      while (/\s/.test(src[i] ?? "")) i++;
+    };
+    const atom = () => {
+      ws();
+      if (src[i] === "(") {
+        i++;
+        const x = sum();
+        ws();
+        i++;
+        return x;
+      }
+      const m = src.slice(i).match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|px)?/i);
+      if (!m) return NaN;
+      i += m[0].length;
+      return m[2] === "%" ? (parseFloat(m[1]) / 100) * size : parseFloat(m[1]);
+    };
+    const product = () => {
+      let x = atom();
+      for (ws(); src[i] === "*" || src[i] === "/"; ws()) {
+        const op = src[i++];
+        const y = atom();
+        x = op === "*" ? x * y : x / y;
+      }
+      return x;
+    };
+    const sum = () => {
+      let x = product();
+      for (ws(); src[i] === "+" || src[i] === "-"; ws()) {
+        const op = src[i++];
+        const y = product();
+        x = op === "+" ? x + y : x - y;
+      }
+      return x;
+    };
+    const out = sum();
+    return Number.isFinite(out) ? out : 0;
+  }
+  // An inset() clip-path's four sides on a box (null for any other clip).
+  function insetOf(clip, er) {
+    const m = (clip || "").match(/^inset\((.*)\)$/);
+    if (!m) return null;
+    const parts = [];
+    let depth = 0;
+    let cur = "";
+    for (const ch of m[1].split(/\s+round\s+/)[0].trim()) {
+      if (ch === "(") depth++;
+      if (ch === ")") depth--;
+      if (/\s/.test(ch) && depth === 0) {
+        if (cur) parts.push(cur);
+        cur = "";
+      } else cur += ch;
+    }
+    if (cur) parts.push(cur);
+    const [top, right = top, bottom = top, left = right] = parts;
+    return { top: insetLength(top, er.height), right: insetLength(right, er.width), bottom: insetLength(bottom, er.height), left: insetLength(left, er.width) };
+  }
   // A screen a clip-path hides wholly (the solution hero's resting cards, inset to nothing) is not shown.
   function clippedAway(el) {
     const r = el.getBoundingClientRect();
     let box = { l: r.left, t: r.top, r: r.right, b: r.bottom };
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
-      const m = (getComputedStyle(e).clipPath || "").match(/^inset\(([^)]*)\)/);
-      if (!m) continue;
+      const c = getComputedStyle(e).clipPath;
+      if (!c || c === "none") continue;
       const er = e.getBoundingClientRect();
-      const [top, right = top, bottom = top, left = right] = m[1].split(/\s+round\s+/)[0].trim().split(/\s+/);
-      const len = (v, size) => (v.endsWith("%") ? (parseFloat(v) / 100) * size : parseFloat(v) || 0);
+      const ins = insetOf(c, er);
+      // Any other shape (a circle, a polygon) is read by the hit test where it matters (unreadable).
+      if (!ins) continue;
       box = {
-        l: Math.max(box.l, er.left + len(left, er.width)),
-        r: Math.min(box.r, er.right - len(right, er.width)),
-        t: Math.max(box.t, er.top + len(top, er.height)),
-        b: Math.min(box.b, er.bottom - len(bottom, er.height)),
+        l: Math.max(box.l, er.left + ins.left),
+        r: Math.min(box.r, er.right - ins.right),
+        t: Math.max(box.t, er.top + ins.top),
+        b: Math.min(box.b, er.bottom - ins.bottom),
       };
       if (box.r - box.l < 1 || box.b - box.t < 1) return true;
     }
     return false;
   }
-  // Whether a visitor can read a shown tag or note (check 13): null when it reads, else why not. Its
-  // ink, its own opacity on the way to the root included, must not be transparent, and must meet 4.5:1
-  // against the nearest colour ground under it (not measured where a picture or gradient comes first);
-  // no clip-path may cut it away; and at its centre nothing opaque (a ground, a picture, a canvas) may
-  // be painted over it. The hit test scrolls the page to the text and back within this call, and lets
-  // every box take the pointer while it runs, so a pointer-events: none layer is still seen.
+  // Whether an element, or an ancestor up to `stop`, is changing its clip, place or opacity in this very
+  // frame: a CSS animation or transition (running or held) between two keyframes that differ in them. The
+  // solution hero's cards mid hand-over, a mask closing on one tag while the next card rises, are read
+  // in their settled frames, not this one.
+  function changingNow(el, stop = null) {
+    const props = ["clipPath", "translate", "transform", "scale", "opacity"];
+    for (let e = el; e && e !== stop && e.nodeType === 1; e = e.parentElement) {
+      for (const a of e.getAnimations()) {
+        if (a.playState === "finished" || a.playState === "idle" || !a.effect?.getKeyframes) continue;
+        const p = a.effect.getComputedTiming().progress;
+        if (p == null) continue;
+        const kfs = a.effect.getKeyframes();
+        let prev = null;
+        let next = null;
+        for (const k of kfs) {
+          if (k.computedOffset <= p) prev = k;
+          else if (!next) next = k;
+        }
+        if (prev && next && props.some((q) => (q in prev || q in next) && String(prev[q]) !== String(next[q]))) return true;
+      }
+    }
+    return false;
+  }
+  // Whether a visitor can read a shown tag or note (check 13): null when it reads, else why not.
+  // - Its ink (-webkit-text-fill-color where set, else color), thinned by its own opacity and an
+  //   opacity() filter on the way to its ground, must not be transparent, and no blur() may smear it.
+  // - Brought to the middle of the view (the page and any scroller it sits in, put back after), with
+  //   every box taking the pointer, it is hit-tested at five points across each of its line boxes: at
+  //   every point the text must be reached (a clip-path of any shape, an overflow or a hidden box would
+  //   stop it: "cut away"), with nothing that paints (a ground, a picture, a canvas, an svg) above it
+  //   ("painted over").
+  // - Its ground is what paints first beneath it at those points: a colour, against which its ink must
+  //   reach 4.5:1; a gradient, against whose every stop it must; a picture, which fails (a tag or note
+  //   stands on a colour, so its contrast can be measured).
   let readCache = new WeakMap();
   const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const ratioOf = (ink, a, ground) => {
+    const seen = [0, 1, 2].map((i) => ink[i] * a + ground[i] * (1 - a));
+    const [hi, lo] = [lum(seen), lum(ground)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const paintsAt = (e) => {
+    const c = getComputedStyle(e);
+    if (c.visibility !== "visible" || opacityTo(e) < 0.05) return null;
+    if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(e.tagName) || /url\(/.test(c.backgroundImage)) return { picture: true };
+    if (c.backgroundImage !== "none") {
+      const stops = (c.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgba);
+      return stops.length ? { stops } : { picture: true };
+    }
+    if (e.tagName.toLowerCase() === "svg") return { picture: true };
+    const bg = rgba(c.backgroundColor);
+    return bg[3] >= 0.5 ? { colour: bg } : null;
+  };
   function unreadable(el) {
     if (readCache.has(el)) return readCache.get(el);
     const why = (() => {
-      let ground = null;
-      let groundEl = null;
+      const cs = getComputedStyle(el);
+      const fill = cs.webkitTextFillColor;
+      const ink = rgba(fill && fill !== "currentcolor" ? fill : cs.color);
+      let filtered = 1;
       for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
-        const c = getComputedStyle(e);
-        if (c.backgroundImage !== "none") break;
-        const bg = rgba(c.backgroundColor);
-        if (bg[3] >= 0.5 || e === document.documentElement) {
-          ground = bg[3] >= 0.5 ? bg : [255, 255, 255, 1];
-          groundEl = e;
-          break;
-        }
+        const f = getComputedStyle(e).filter;
+        if (!f || f === "none") continue;
+        for (const m of f.matchAll(/opacity\(([\d.]+)(%?)\)/g)) filtered *= m[2] ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
+        for (const m of f.matchAll(/blur\(([\d.]+)px\)/g)) if (parseFloat(m[1]) > 0.3) return `a blur() filter smears it (${R.describe(e)})`;
       }
-      // The ink against its ground: only the opacity between the two thins it (a panel fading in fades
-      // the ground with it).
-      const ink = rgba(getComputedStyle(el).color);
-      const a = ink[3] * (groundEl ? opacityTo(el, groundEl) : opacityTo(el));
-      if (a < 0.05) return "its ink is transparent";
-      if (clippedAway(el)) return "a clip-path cuts it away";
-      if (ground) {
-        const seen = [0, 1, 2].map((i) => ink[i] * a + ground[i] * (1 - a));
-        const [hi, lo] = [lum(seen), lum(ground)].sort((x, y) => y - x);
-        const ratio = (hi + 0.05) / (lo + 0.05);
-        if (ratio < 4.5) return `its ink is ${ratio.toFixed(2)}:1 against its ground`;
-      }
+      if (ink[3] * opacityTo(el) * filtered < 0.05) return "its ink is transparent";
       // Brought to the middle of the view (the page and any scroller it sits in), then put back.
       const scrolled = [];
       for (let e = el.parentElement; e; e = e.parentElement) scrolled.push([e, e.scrollLeft, e.scrollTop]);
       const sx = scrollX, sy = scrollY;
       el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
-      const r = el.getBoundingClientRect();
-      const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      const rects = [];
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        if (!n.textContent.trim()) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (r.width > 0.5 && r.height > 0.5) rects.push(r);
+      }
+      const points = rects.flatMap((r) => [0, 1, 2, 3, 4].map((k) => [r.left + (r.width * (k + 0.5)) / 5, r.top + r.height / 2])).filter(([x, y]) => x >= 0 && x < innerWidth && y >= 0 && y < innerHeight);
+      let reached = 0;
       let cover = null;
-      if (cx >= 0 && cx < innerWidth && cy >= 0 && cy < innerHeight) {
+      const grounds = [];
+      if (points.length) {
         const all = document.createElement("style");
         all.textContent = "* { pointer-events: auto !important; }";
         document.head.append(all);
         try {
-          for (const e of document.elementsFromPoint(cx, cy)) {
-            if (e === el || el.contains(e)) break;
-            if (e.contains(el)) continue;
-            const c = getComputedStyle(e);
-            const paints = rgba(c.backgroundColor)[3] >= 0.5 || c.backgroundImage !== "none" || /^(IMG|VIDEO|CANVAS|PICTURE|svg)$/.test(e.tagName);
-            if (paints && c.visibility === "visible" && opacityTo(e) >= 0.05) {
-              cover = e;
-              break;
+          for (const [x, y] of points) {
+            const stack = document.elementsFromPoint(x, y);
+            const at = stack.findIndex((e) => e === el || el.contains(e));
+            if (at < 0) continue;
+            reached++;
+            for (const e of stack.slice(0, at)) {
+              if (e.contains(el)) continue;
+              if (paintsAt(e)) {
+                cover = cover ?? e;
+                break;
+              }
             }
+            let ground = null;
+            for (const e of stack.slice(at + 1)) {
+              if (el.contains(e)) continue;
+              const g = paintsAt(e);
+              if (g) {
+                ground = { ...g, el: e };
+                break;
+              }
+            }
+            grounds.push(ground ?? { colour: [255, 255, 255, 1], el: document.documentElement });
           }
         } finally {
           all.remove();
@@ -1139,10 +1407,42 @@ function pageLib() {
       }
       for (const [e, left, top] of scrolled) if (e.scrollLeft !== left || e.scrollTop !== top) e.scrollTo({ left, top, behavior: "instant" });
       if (scrollX !== sx || scrollY !== sy) scrollTo({ left: sx, top: sy, behavior: "instant" });
-      return cover ? `${R.describe(cover)} is painted over it` : null;
+      if (!points.length) return null; // out of reach of the view even when brought to it: not judged here
+      if (!reached) return "a clip, an overflow or a hidden box cuts it away";
+      if (reached < points.length) return `a clip, an overflow or a hidden box cuts part of it away (the text is reached at ${reached} of ${points.length} points)`;
+      if (cover) return `${R.describe(cover)} is painted over it`;
+      let worst = null;
+      for (const g of grounds) {
+        if (g.picture) return `its ground is a picture (${R.describe(g.el)}), where its contrast cannot be measured`;
+        // Only the opacity between the ink and its ground thins the ink (a panel fading in fades both).
+        const a = ink[3] * filtered * (g.el.contains(el) ? opacityTo(el, g.el) : opacityTo(el));
+        for (const c of g.stops ?? [g.colour]) {
+          const ground = c[3] < 1 ? [0, 1, 2].map((i) => c[i] * c[3] + 255 * (1 - c[3])) : c;
+          const ratio = ratioOf(ink, a, ground);
+          if (worst === null || ratio < worst) worst = ratio;
+        }
+      }
+      if (worst !== null && worst < 4.5) return `its ink is ${worst.toFixed(2)}:1 against its ground`;
+      return null;
     })();
     readCache.set(el, why);
     return why;
+  }
+  // A copy on its way out is not read: a menu's body cross-fading out under the next one in the header
+  // (aria-hidden, taking no pointer), or a copy elsewhere hidden that way while an opacity animation
+  // carries it to nothing.
+  const fadingOut = (e) =>
+    e.getAnimations().some((a) => {
+      if (a.playState !== "running" || !a.effect?.getKeyframes) return false;
+      const ks = a.effect.getKeyframes();
+      const last = ks[ks.length - 1];
+      return !!last && "opacity" in last && parseFloat(last.opacity) < 0.05;
+    });
+  function leavingCopy(s) {
+    const chain = [];
+    for (let e = s; e; e = e.parentElement) chain.push(e);
+    const hidden = chain.slice(1).some((e) => e.getAttribute("aria-hidden") === "true" && getComputedStyle(e).pointerEvents === "none");
+    return hidden && (!!s.closest("body > header") || chain.some(fadingOut));
   }
   function demos(scope, add) {
     readCache = new WeakMap(); // each state is read afresh
@@ -1191,7 +1491,9 @@ function pageLib() {
       const tags = leafWithText(s, R.cfg.demoData).filter((t) => opacityTo(t, s) >= 0.5 && inBox(t.getBoundingClientRect()));
       // A copy on its way out (inside a box hidden from assistive tech that takes no pointer: a menu's
       // body cross-fading out under the next one) is not read; the copy coming in is.
-      const leaving = [...(function* () { for (let e = s.parentElement; e; e = e.parentElement) yield e; })()].some((e) => e.getAttribute("aria-hidden") === "true" && getComputedStyle(e).pointerEvents === "none");
+      // The band, the reach of a hand-over: a screen whose tag is mid hand-over is read in its settled frames.
+      const band = s.closest("[data-band]");
+      const leaving = leavingCopy(s) || tags.some((t) => changingNow(t, band));
       if (!tags.length) add(13, s, `coded screen without a visible "${R.cfg.demoData}" tag`, name);
       else if (!leaving) {
         const why = tags.map(unreadable);
@@ -1201,7 +1503,6 @@ function pageLib() {
         if (!s.closest("body > header")) add(13, s, 'data-demo="tray" outside the header menus', name);
         continue;
       }
-      const band = s.closest("[data-band]");
       if (!band) {
         add(13, s, "coded screen outside a band, so no illustrative note covers it", name);
         continue;
@@ -1217,6 +1518,38 @@ function pageLib() {
     return found;
   }
   R.demosFound = () => R.lastDemos;
+  // Check 13 at the solution hero's hand-overs: its deck ([data-hero-deck]) held at each given moment of
+  // its loop (every animation in it seeked there together), and its band audited there, so each card in
+  // its settled turn, and the frames where one card's mask closes on its tag while the next rises, are
+  // judged on every run, not by chance.
+  // The deck's animations are put back where they were after.
+  R.handoverAudit = (times) => {
+    const out = [];
+    const counted = R.lastDemos;
+    for (const deck of document.querySelectorAll("[data-hero-deck]")) {
+      if (!present(deck)) continue;
+      const anims = deck.getAnimations({ subtree: true });
+      if (!anims.length) continue;
+      const saved = anims.map((a) => [a, a.currentTime, a.playState]);
+      const scope = deck.closest("[data-band]") || deck;
+      try {
+        for (const t of times) {
+          for (const a of anims) {
+            a.pause();
+            a.currentTime = t;
+          }
+          demos(scope, (check, el, kind, detail = "") => out.push({ check, where: where(el), kind: `${kind}, ${t}ms into the hero cards' loop`, sample: `${R.describe(el)}${detail ? ` ${detail}` : ""}` }));
+        }
+      } finally {
+        for (const [a, at, state] of saved) {
+          a.currentTime = at;
+          if (state === "running") a.play();
+        }
+        R.lastDemos = counted;
+      }
+    }
+    return out;
+  };
 
   // Check 14 per state: which ids show in which frames.
   R.mediaFrames = () => {
@@ -1351,7 +1684,42 @@ function pageLib() {
       if (!blocks.has(b)) blocks.set(b, []);
       blocks.get(b).push(n.textContent);
     }
-    const texts = [...blocks.entries()].map(([b, parts]) => ({ text: quotes(clean(parts.join(""))), calc: !!b.closest("[data-calculator]"), where: where(b), sample: R.describe(b) }));
+    const texts = [...blocks.entries()].map(([b, parts]) => ({ text: quotes(clean(parts.join(""))), calc: !!b.closest("[data-calculator]"), demo: !!b.closest("[data-demo]"), where: where(b), sample: R.describe(b) }));
+    // And the words a visitor meets outside the text: alt and the aria text, title and placeholder
+    // attributes, an option's label and a button's value; the tab title; the meta description and the
+    // share card's titles and descriptions (search results and link previews show them); and every string
+    // in the page's structured data (application/ld+json), each with its element or tag as where.
+    const CLAIM_ATTRS = ["alt", "aria-label", "aria-description", "aria-roledescription", "aria-valuetext", "aria-placeholder", "title", "placeholder", "label"];
+    for (const el of document.querySelectorAll("body *")) {
+      if (el.closest("script, style, noscript, template")) continue;
+      const tag = el.tagName.toLowerCase();
+      const attrs = [...CLAIM_ATTRS, ...(el.matches("input[type=button], input[type=submit], input[type=reset], button") ? ["value"] : [])];
+      for (const attr of attrs) {
+        const v = el.getAttribute(attr);
+        if (v && v.trim()) texts.push({ text: quotes(clean(v)), calc: !!el.closest("[data-calculator]"), demo: !!el.closest("[data-demo]"), where: where(el), sample: `<${tag} ${attr}>` });
+      }
+    }
+    if (document.title.trim()) texts.push({ text: quotes(clean(document.title)), calc: false, demo: false, where: "page", sample: "<title>" });
+    for (const key of ["description", "og:title", "og:description", "twitter:title", "twitter:description"]) {
+      for (const m of document.querySelectorAll(`meta[name="${key}"], meta[property="${key}"]`)) {
+        const v = m.getAttribute("content");
+        if (v && v.trim()) texts.push({ text: quotes(clean(v)), calc: false, demo: false, where: "page", sample: `<meta ${key}>` });
+      }
+    }
+    for (const sc of document.querySelectorAll('script[type="application/ld+json"]')) {
+      let data;
+      try {
+        data = JSON.parse(sc.textContent);
+      } catch {
+        continue;
+      }
+      const walk = (v, key) => {
+        if (typeof v === "string") {
+          if (v.trim() && !/^https?:\/\//.test(v)) texts.push({ text: quotes(clean(v)), calc: false, demo: false, where: "page", sample: `<ld+json ${key}>` });
+        } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) walk(x, Array.isArray(v) ? key : k);
+      };
+      walk(data, "root");
+    }
 
     // Figures.
     const numerals = [...document.querySelectorAll("main .numeral, footer .numeral")].map((n) => {
@@ -1676,6 +2044,52 @@ function pageLib() {
       ),
     );
   };
+
+  // Hover under reduced motion (check 21): every pill and every link or button with an icon. Hovered, its
+  // label copies and arrows (each span and svg inside it) keep their places inside it: a hover may change
+  // colours at once, never slide a label out or nudge an arrow (CLAUDE.md: none of it moves under reduced
+  // motion). Measured against the control's own box, so a card rising around it is not counted here.
+  R.hoverTargets = () => {
+    R.hoverEls = [...new Set([...document.querySelectorAll("body [data-button], body a[href], body button")])].filter(
+      (el) => rendered(el) && !el.closest("[aria-hidden='true'], [inert]") && (el.matches("[data-button]") || el.querySelector("svg")) && el.getBoundingClientRect().width > 4,
+    );
+    return R.hoverEls.length;
+  };
+  const partsOf = (el) => {
+    const box = el.getBoundingClientRect();
+    return [...el.querySelectorAll("span, svg")].map((c) => {
+      const r = c.getBoundingClientRect();
+      return rendered(c) && r.width > 0 && r.height > 0 ? [Math.round((r.left - box.left) * 2) / 2, Math.round((r.top - box.top) * 2) / 2] : null;
+    });
+  };
+  R.hoverBefore = (i) => {
+    const el = R.hoverEls[i];
+    if (!el?.isConnected || !rendered(el)) return null;
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    R.hoverParts = partsOf(el);
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    // Only a control the pointer can reach at its centre is hovered (not one under the header or a panel).
+    const top = document.elementFromPoint(x, y);
+    return top && (el === top || el.contains(top)) ? { x, y } : null;
+  };
+  R.hoverAfter = (i) =>
+    new Promise((resolve) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          setTimeout(() => {
+            const el = R.hoverEls[i];
+            const now = partsOf(el);
+            const parts = [...el.querySelectorAll("span, svg")];
+            const moved = now
+              .map((p, k) => (p && R.hoverParts[k] && (Math.abs(p[0] - R.hoverParts[k][0]) > 0.5 || Math.abs(p[1] - R.hoverParts[k][1]) > 0.5) ? `${parts[k].tagName.toLowerCase()} ${p[0] - R.hoverParts[k][0]},${p[1] - R.hoverParts[k][1]}px` : null))
+              .filter(Boolean);
+            resolve(moved.length ? { where: where(el), sample: `${R.describe(el)} (${moved.slice(0, 3).join("; ")})` } : null);
+          }, 80),
+        ),
+      ),
+    );
 
   // Pinning: page positions of sizeable elements, compared at two scroll positions.
   // A reveal still waiting below the fold (hidden, offset 12px) moves once when it enters: not pinning.
@@ -2118,6 +2532,8 @@ function judgeClaims(texts, numerals, add) {
     for (const [word, re] of SPEC.banned) {
       // "$" is the visitor's own figure inside the calculator (B24); "price" stays banned everywhere.
       if (word === "$" && t.calc) continue;
+      // A coded demo's own operating data (SPEC.demoClaimKinds).
+      if (t.demo && SPEC.demoClaimKinds.includes(word)) continue;
       for (const m of t.text.matchAll(re)) {
         if (inside(t.text, m.index, m[0].length, allowed.map(([, text]) => text))) continue;
         const ctx = t.text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40);
@@ -2204,10 +2620,13 @@ function noteScan() {
     for (let n = w.nextNode(); n; n = w.nextNode()) if (!(n.parentElement && n.parentElement.closest(SKIP))) t += n.data;
     return t;
   };
+  // A cell is a table cell, or a figure tile (an li whose figure is a block of its own: the numeral over
+  // its label and source); a figure running in a block of copy (an In short item included) takes its own
+  // sentence, so another figure's words in the same item never stand in for its own.
   const figures = [...band.querySelectorAll("[data-stat]")].map((el) => {
     const id = el.getAttribute("data-stat");
-    const row = el.closest("td, th, li");
-    const block = row ?? el.closest("p, dd, blockquote, figcaption, h2, h3") ?? el.parentElement;
+    const row = el.closest("td, th") ?? (getComputedStyle(el).display === "inline" ? null : el.closest("li"));
+    const block = row ?? el.closest("li, p, dd, blockquote, figcaption, h2, h3") ?? el.parentElement;
     const text = read(block);
     if (row) return { id, context: text.replace(/\s+/g, " ").trim() };
     const range = document.createRange();
@@ -2222,9 +2641,21 @@ function noteScan() {
     const end = text.slice(at).search(/[.?!](\s|$)/);
     return { id, context: text.slice(from, end < 0 ? text.length : at + end + 1).replace(/\s+/g, " ").trim() };
   });
-  // The blocks with no marked figure, where a figure written into the words (a question's answer) is found
-  // by its value instead.
-  const plain = [...parts.entries()].filter(([b]) => !b.querySelector("[data-stat]") && !b.closest("[data-stat]")).map(([, t]) => t);
+  // Every block's words but its marked figures, where a figure written into the words (a question's
+  // answer, or a sentence typed beside a marked one) is found by its value instead.
+  const plain = [...parts.entries()]
+    .filter(([b]) => !b.closest("[data-stat]"))
+    .map(([b, t]) => {
+      if (!b.querySelector("[data-stat]")) return t;
+      let rest = "";
+      const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const e = n.parentElement;
+        if (!e || e.closest("script, style, template, noscript") || e.closest(SKIP) || e.closest("[data-stat]") || (e.closest(BLOCK) ?? e) !== b) continue;
+        rest += n.data;
+      }
+      return rest;
+    });
   return {
     figures,
     plain,
@@ -2277,11 +2708,20 @@ function judgeNoteFigures(scan, add) {
       continue;
     }
     const ctx = norm(f.context).toLowerCase();
-    if (ctx.includes(norm(noteFigures.labels[i]).toLowerCase())) continue;
+    // A negating or widening word up to three words before a qualifier (or the label) turns it round:
+    // "not just the global average", "well above the global average", "though not every roof is suitable".
+    const negated = (phrase) => new RegExp(`\\b(?:${SPEC.statNegators.map(escapeRe).join("|")})\\b(?:\\s+[^\\s]+){0,3}?\\s+${escapeRe(phrase)}`, "u").test(ctx);
+    const label = norm(noteFigures.labels[i]).toLowerCase();
+    if (ctx.includes(label)) {
+      if (negated(label.split(/\s+/).slice(0, 2).join(" "))) add(47, "#note", `figure of ${f.id} whose label is negated in its sentence or cell`, `"${f.context.slice(0, 120)}"`);
+      continue;
+    }
     const want = quals[f.id] ?? [];
     const lost = want.filter((q) => !new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(norm(q).toLowerCase())}`, "u").test(ctx));
+    const turned = want.filter((q) => !lost.includes(q) && negated(norm(q).toLowerCase()));
     if (!want.length) add(47, "#note", `figure of ${f.id} without its label in its sentence or cell (no qualifiers are listed for it)`, `"${f.context.slice(0, 120)}"`);
     else if (lost.length) add(47, "#note", `figure of ${f.id} without its label or its qualifier${lost.length > 1 ? "s" : ""} ${lost.map((q) => `"${q}"`).join(", ")} in its sentence or cell`, `"${f.context.slice(0, 120)}"`);
+    else if (turned.length) add(47, "#note", `figure of ${f.id} whose qualifier${turned.length > 1 ? "s" : ""} ${turned.map((q) => `"${q}"`).join(", ")} ${turned.length > 1 ? "are" : "is"} negated or widened in its sentence or cell`, `"${f.context.slice(0, 120)}"`);
   }
 }
 
@@ -2548,6 +2988,9 @@ for (const route of opts.routes) {
       if (res) add(23, res.where, "empty box with nothing rendered in it (a photo or media placeholder?)", res.sample);
     }
     mark("readouts and empty boxes");
+    // Check 13 at the solution hero's hand-overs (each card's mask closing as the next rises), at 1024 and up
+    // where the cards are drawn: held at moments across each hand-over, every screen there judged.
+    for (const v of await R(page, "handoverAudit", SPEC.heroHandovers)) failures.push({ ...v, where: String(v.where) });
 
     if (opts.motion) {
       // Pinning: nothing but fixed and sticky elements may move against the page as it scrolls.
@@ -2676,6 +3119,17 @@ for (const route of opts.routes) {
           const res = await R(p, "snapTrack", i);
           if (Math.abs(res.late - res.early) > 2) add(21, res.where, "a track scrolls smoothly under reduced motion", `${res.sample} (${Math.round(res.early)}px after two frames, ${Math.round(res.late)}px later)`);
         }
+        // Hover each pill and each control with an icon: nothing inside it moves.
+        const hoverable = await R(p, "hoverTargets");
+        for (let i = 0; i < hoverable; i++) {
+          await p.mouse.move(0, reduced.vp.height - 1);
+          const at = await R(p, "hoverBefore", i);
+          if (!at) continue;
+          await p.mouse.move(at.x, at.y);
+          const res = await R(p, "hoverAfter", i);
+          if (res) add(21, res.where, "a hover moves a label or an arrow under reduced motion", res.sample);
+        }
+        await p.mouse.move(0, reduced.vp.height - 1);
       }
       await reduced.context.close();
       judgeRefs(reduced.refs, add);

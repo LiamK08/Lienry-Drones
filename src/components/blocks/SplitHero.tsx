@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Picture } from "@/components/ui/Picture";
 import { Headline } from "@/components/ui/SectionHead";
 import { HeroDemoCard, type HeroCard } from "@/components/blocks/HeroDemoCard";
-import { holdLines, type NarrowHold } from "@/components/blocks/holdLines";
+import { holdLines, type HoldBands } from "@/components/blocks/holdLines";
 
 /** Where the card sits on the still: the side (start is toward the text) and the height. */
 export type HeroCardPlace = { side: "start" | "end"; y: "top" | "middle" | "bottom" };
@@ -45,8 +45,7 @@ export function SplitHero({
   image,
   cards,
   place,
-  mobileLines,
-  narrowLines,
+  phoneLines,
   lines,
   leadLines,
 }: {
@@ -62,21 +61,20 @@ export function SplitHero({
   image: ImageRef;
   cards: readonly [HeroCard, HeroCard, HeroCard];
   place: HeroCardPlace;
-  /** The h1's held lines on phones (holdLines). */
-  mobileLines?: number;
-  /** The h1's held lines on the narrowest phones (holdLines' narrow hold). */
-  narrowLines?: NarrowHold;
+  /** The h1's held lines on phones, by width band (holdLines). */
+  phoneLines?: HoldBands;
   /** The h1's held lines from 1024. */
   lines?: number;
-  /** The lead's held lines: below 768, from 768, from 1024 and from 1280. */
-  leadLines?: { phone: number; wide: number; lg: number; xl: number };
+  /** The lead's held lines: below 768 by width band (holdLines), from 768, from 1024 and from 1280. */
+  leadLines?: { phone: HoldBands; wide: number; lg: number; xl: number };
 }) {
-  const hold = holdLines(mobileLines, narrowLines);
+  const hold = holdLines(phoneLines);
+  const phoneLead = holdLines(leadLines?.phone);
   const h1Style = { ...hold.style, ...(lines ? { "--lines-lg": lines } : null) } as CSSProperties;
   const leadHold = leadLines
     ? {
-        className: "max-md:min-h-[calc(var(--lead-phone)*1lh)] md:min-h-[calc(var(--lead-wide)*1lh)] lg:min-h-[calc(var(--lead-lg)*1lh)] xl:min-h-[calc(var(--lead-xl)*1lh)]",
-        style: { "--lead-phone": leadLines.phone, "--lead-wide": leadLines.wide, "--lead-lg": leadLines.lg, "--lead-xl": leadLines.xl } as CSSProperties,
+        className: `${phoneLead.className} md:min-h-[calc(var(--lead-wide)*1lh)] lg:min-h-[calc(var(--lead-lg)*1lh)] xl:min-h-[calc(var(--lead-xl)*1lh)]`,
+        style: { ...phoneLead.style, "--lead-wide": leadLines.wide, "--lead-lg": leadLines.lg, "--lead-xl": leadLines.xl } as CSSProperties,
       }
     : { className: "", style: undefined };
   return (

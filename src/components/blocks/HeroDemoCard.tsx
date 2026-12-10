@@ -140,7 +140,7 @@ export function HeroDemoCard({ cards, className = "", buttonClassName = "" }: { 
 
   return (
     <div ref={root} className={`pointer-events-none absolute inset-0 ${s.root}`} data-paused={paused ? "" : undefined}>
-      <div className={`pointer-events-auto absolute w-[17.5rem] ${s.deck} ${className}`}>
+      <div data-hero-deck="" className={`pointer-events-auto absolute w-[17.5rem] ${s.deck} ${className}`}>
         {cards.map((c) => (
           <div key={c.title} className={s.card}>
             <Card card={c} />

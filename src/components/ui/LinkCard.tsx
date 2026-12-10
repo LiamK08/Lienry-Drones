@@ -29,6 +29,9 @@ export type LinkCardProps = {
   /** The card's ground: "tint" (default; for night and white bands) or "white" (for tint, mist and
    *  paper bands). */
   ground?: "tint" | "white";
+  /** Sets the topic and meta on their own line above the pill at every width, for a row whose cards would
+   *  otherwise decide one by one (a row of four onward cards), so the row's topics stand level. */
+  stackFoot?: boolean;
   className?: string;
 };
 
@@ -48,7 +51,7 @@ export type LinkCardProps = {
  * `className="flex"` on the `li`, so a row's cards share a height). For the cards' entrance, make the
  * grid a `RevealList animate` and each `li` a `RevealItem` (Reveal.tsx).
  */
-export function LinkCard({ href, title, heading, action, picture, stand, topic, meta, tall = false, ground = "tint", className = "" }: LinkCardProps) {
+export function LinkCard({ href, title, heading, action, picture, stand, topic, meta, tall = false, ground = "tint", stackFoot = false, className = "" }: LinkCardProps) {
   const Title = heading ?? "span";
   const frame = `relative block h-[11.25rem] shrink-0 overflow-hidden md:h-[12.5rem] ${tall ? "min-[75rem]:h-[18.75rem]" : ""}`;
   return (
@@ -70,7 +73,7 @@ export function LinkCard({ href, title, heading, action, picture, stand, topic, 
           <span className="mt-auto flex flex-wrap-reverse items-center justify-between gap-x-4 gap-y-2 pt-8">
             <ButtonFace className="group-hover/card:border-ink group-hover/card:bg-ink group-hover/card:text-white group-focus-visible/card:border-ink group-focus-visible/card:bg-ink group-focus-visible/card:text-white">{action}</ButtonFace>
             {topic || meta ? (
-              <span className="ml-auto flex min-w-0 flex-col items-end text-right text-small text-muted">
+              <span className={`ml-auto flex min-w-0 flex-col items-end text-right text-small text-muted ${stackFoot ? "basis-full" : ""}`}>
                 {topic ? <span className="font-medium">{topic}</span> : null}
                 {meta ? <span>{meta}</span> : null}
               </span>

@@ -409,6 +409,61 @@
     animation: bubble-drift 10s ease-in-out infinite;
   }
 
+  /* The hero holds (holdLines.ts): below each width an element holds its band's lines (--hold-<width>),
+     the narrowest rule last, so it wins where two of the element's bands apply. */
+  @media (width < 768px) { .hold[style*="--hold-768"] { min-height: calc(var(--hold-768) * 1lh); } }
+  @media (width < 742px) { .hold[style*="--hold-742"] { min-height: calc(var(--hold-742) * 1lh); } }
+  @media (width < 630px) { .hold[style*="--hold-630"] { min-height: calc(var(--hold-630) * 1lh); } }
+  @media (width < 624px) { .hold[style*="--hold-624"] { min-height: calc(var(--hold-624) * 1lh); } }
+  @media (width < 581px) { .hold[style*="--hold-581"] { min-height: calc(var(--hold-581) * 1lh); } }
+  @media (width < 555px) { .hold[style*="--hold-555"] { min-height: calc(var(--hold-555) * 1lh); } }
+  @media (width < 543px) { .hold[style*="--hold-543"] { min-height: calc(var(--hold-543) * 1lh); } }
+  @media (width < 531px) { .hold[style*="--hold-531"] { min-height: calc(var(--hold-531) * 1lh); } }
+  @media (width < 521px) { .hold[style*="--hold-521"] { min-height: calc(var(--hold-521) * 1lh); } }
+  @media (width < 520px) { .hold[style*="--hold-520"] { min-height: calc(var(--hold-520) * 1lh); } }
+  @media (width < 514px) { .hold[style*="--hold-514"] { min-height: calc(var(--hold-514) * 1lh); } }
+  @media (width < 509px) { .hold[style*="--hold-509"] { min-height: calc(var(--hold-509) * 1lh); } }
+  @media (width < 486px) { .hold[style*="--hold-486"] { min-height: calc(var(--hold-486) * 1lh); } }
+  @media (width < 485px) { .hold[style*="--hold-485"] { min-height: calc(var(--hold-485) * 1lh); } }
+  @media (width < 470px) { .hold[style*="--hold-470"] { min-height: calc(var(--hold-470) * 1lh); } }
+  @media (width < 468px) { .hold[style*="--hold-468"] { min-height: calc(var(--hold-468) * 1lh); } }
+  @media (width < 465px) { .hold[style*="--hold-465"] { min-height: calc(var(--hold-465) * 1lh); } }
+  @media (width < 463px) { .hold[style*="--hold-463"] { min-height: calc(var(--hold-463) * 1lh); } }
+  @media (width < 459px) { .hold[style*="--hold-459"] { min-height: calc(var(--hold-459) * 1lh); } }
+  @media (width < 450px) { .hold[style*="--hold-450"] { min-height: calc(var(--hold-450) * 1lh); } }
+  @media (width < 447px) { .hold[style*="--hold-447"] { min-height: calc(var(--hold-447) * 1lh); } }
+  @media (width < 440px) { .hold[style*="--hold-440"] { min-height: calc(var(--hold-440) * 1lh); } }
+  @media (width < 437px) { .hold[style*="--hold-437"] { min-height: calc(var(--hold-437) * 1lh); } }
+  @media (width < 436px) { .hold[style*="--hold-436"] { min-height: calc(var(--hold-436) * 1lh); } }
+  @media (width < 428px) { .hold[style*="--hold-428"] { min-height: calc(var(--hold-428) * 1lh); } }
+  @media (width < 422px) { .hold[style*="--hold-422"] { min-height: calc(var(--hold-422) * 1lh); } }
+  @media (width < 417px) { .hold[style*="--hold-417"] { min-height: calc(var(--hold-417) * 1lh); } }
+  @media (width < 406px) { .hold[style*="--hold-406"] { min-height: calc(var(--hold-406) * 1lh); } }
+  @media (width < 400px) { .hold[style*="--hold-400"] { min-height: calc(var(--hold-400) * 1lh); } }
+  @media (width < 398px) { .hold[style*="--hold-398"] { min-height: calc(var(--hold-398) * 1lh); } }
+  @media (width < 396px) { .hold[style*="--hold-396"] { min-height: calc(var(--hold-396) * 1lh); } }
+  @media (width < 389px) { .hold[style*="--hold-389"] { min-height: calc(var(--hold-389) * 1lh); } }
+  @media (width < 387px) { .hold[style*="--hold-387"] { min-height: calc(var(--hold-387) * 1lh); } }
+  @media (width < 384px) { .hold[style*="--hold-384"] { min-height: calc(var(--hold-384) * 1lh); } }
+  @media (width < 379px) { .hold[style*="--hold-379"] { min-height: calc(var(--hold-379) * 1lh); } }
+  @media (width < 374px) { .hold[style*="--hold-374"] { min-height: calc(var(--hold-374) * 1lh); } }
+  @media (width < 373px) { .hold[style*="--hold-373"] { min-height: calc(var(--hold-373) * 1lh); } }
+  @media (width < 371px) { .hold[style*="--hold-371"] { min-height: calc(var(--hold-371) * 1lh); } }
+  @media (width < 367px) { .hold[style*="--hold-367"] { min-height: calc(var(--hold-367) * 1lh); } }
+  @media (width < 362px) { .hold[style*="--hold-362"] { min-height: calc(var(--hold-362) * 1lh); } }
+  @media (width < 356px) { .hold[style*="--hold-356"] { min-height: calc(var(--hold-356) * 1lh); } }
+  @media (width < 355px) { .hold[style*="--hold-355"] { min-height: calc(var(--hold-355) * 1lh); } }
+  @media (width < 347px) { .hold[style*="--hold-347"] { min-height: calc(var(--hold-347) * 1lh); } }
+  @media (width < 345px) { .hold[style*="--hold-345"] { min-height: calc(var(--hold-345) * 1lh); } }
+  @media (width < 339px) { .hold[style*="--hold-339"] { min-height: calc(var(--hold-339) * 1lh); } }
+  @media (width < 338px) { .hold[style*="--hold-338"] { min-height: calc(var(--hold-338) * 1lh); } }
+  @media (width < 337px) { .hold[style*="--hold-337"] { min-height: calc(var(--hold-337) * 1lh); } }
+  @media (width < 336px) { .hold[style*="--hold-336"] { min-height: calc(var(--hold-336) * 1lh); } }
+  @media (width < 333px) { .hold[style*="--hold-333"] { min-height: calc(var(--hold-333) * 1lh); } }
+  @media (width < 330px) { .hold[style*="--hold-330"] { min-height: calc(var(--hold-330) * 1lh); } }
+  @media (width < 325px) { .hold[style*="--hold-325"] { min-height: calc(var(--hold-325) * 1lh); } }
+  @media (width < 324px) { .hold[style*="--hold-324"] { min-height: calc(var(--hold-324) * 1lh); } }
+
   /* Why Lienry's cards (ExpandCards). Below 1400 each card fills its li on the carousel. */
   .why-card { position: absolute; inset: 0; }
   .why-pic { position: absolute; inset: 0; }
@@ -421,8 +476,15 @@
      across the whole row and clipped to the card's window (--why-l, --why-w), and the picture, the shade,
      the icon, the text and the focus ring follow the window by translate. The five cards share S, the row
      less its four gutters: at rest each is S/5; while one is open it takes 4.7 parts of 8.7 and the others
-     one part each, over 700ms (the owner's half-speed call). The pointer's card wins over a focused one. */
+     one part each, over 700ms (the owner's half-speed call). The slides run once the row has been laid out
+     at row width (data-settled, set by ExpandCards a frame after the row takes over; without JavaScript at
+     once), so crossing 1400 jumps to the row instead of replaying them. Which card is open is below. */
   @media (min-width: 87.5rem) {
+    .why-row { --why-on: 0; }
+    .why-row[data-settled] { --why-on: 1; }
+    @media (scripting: none) {
+      .why-row { --why-on: 1; }
+    }
     .why-row > li {
       --why-s: calc(100cqw - 4 * var(--gutter));
       --why-rest: calc(var(--why-s) / 5);
@@ -430,19 +492,7 @@
       --why-open: calc(var(--why-s) * 4.7 / 8.7);
       --why-l: calc(var(--i) * (var(--why-rest) + var(--gutter)));
       --why-w: var(--why-rest);
-      --why-ease: 700ms cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .why-row:where(:has(> li:hover, > li:focus-visible)) > li {
-      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)));
-      --why-w: var(--why-shut);
-    }
-    .why-row > li:hover,
-    .why-row:not(:has(> li:hover)) > li:focus-visible {
-      --why-w: var(--why-open);
-    }
-    .why-row > li:hover ~ li,
-    .why-row:not(:has(> li:hover)) > li:focus-visible ~ li {
-      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)) + var(--why-open) - var(--why-shut));
+      --why-ease: calc(700ms * var(--why-on)) cubic-bezier(0.4, 0, 0.2, 1);
     }
     .why-card {
       left: calc(-1 * var(--i) * (var(--why-rest) + var(--gutter)));
@@ -464,6 +514,7 @@
       right: auto;
       width: var(--why-open);
       translate: var(--why-l) 0;
+      opacity: 0;
       transition: translate var(--why-ease), opacity var(--why-ease);
     }
     .why-icon {
@@ -472,15 +523,22 @@
     }
     /* The text keeps the open card's width in every state, and its head (panel and title) stands on the
        description: at rest the block is translated down by the description, so the title stands on the
-       foot; open, it rises as the description fades in. */
+       foot; open, it rises as the description fades in, and just after, the panel. */
     .why-move {
       right: auto;
       width: calc(var(--why-open) - 2.5rem);
       translate: var(--why-l) calc(100% - 0.5rem);
       transition: translate var(--why-ease);
     }
-    .why-row > li:is(:hover, :focus-visible) .why-move { translate: var(--why-l) 0; }
     .why-head { position: absolute; bottom: 100%; left: 0; width: 100%; }
+    .why-desc {
+      opacity: 0;
+      transition: opacity calc(300ms * var(--why-on)) cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .why-panel {
+      opacity: 0;
+      transition: opacity calc(500ms * var(--why-on)) cubic-bezier(0.4, 0, 0.2, 1);
+    }
     /* The focus ring follows the window: the li's own outline would stay on its resting place. */
     .why-row > li::after {
       content: "";
@@ -500,16 +558,51 @@
   @media (min-width: 87.5rem) and (forced-colors: active) {
     .why-row > li:focus-visible::after { outline-color: Highlight; }
   }
-  /* With a pointer, while one card is open the other cards' titles fade out, so a narrow card never shows
-     a clipped title. */
+  /* The open card: where the pointer can hover, the card under it, else the card holding keyboard focus
+     (a focused card under another's hover stays shut and shows none of its open parts, its ring around
+     its narrow window). On a touch screen (hover: none) a tap's lingering hover opens nothing, and focus
+     alone opens a card. Everything an open card shows follows the same rule: its window, the slide of
+     its text, the shade, the description and the panel; and while one is open the other cards' titles
+     fade out, so a narrow card never shows a clipped title. ExpandCards plays the open card's panel. */
   @media (min-width: 87.5rem) and (hover: hover) {
-    .why-row .why-text { transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .why-row:where(:has(> li:hover, > li:focus-visible)) > li {
+      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)));
+      --why-w: var(--why-shut);
+    }
+    .why-row > li:hover,
+    .why-row:not(:has(> li:hover)) > li:focus-visible {
+      --why-w: var(--why-open);
+    }
+    .why-row > li:hover ~ li,
+    .why-row:not(:has(> li:hover)) > li:focus-visible ~ li {
+      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)) + var(--why-open) - var(--why-shut));
+    }
+    :is(.why-row > li:hover, .why-row:not(:has(> li:hover)) > li:focus-visible) .why-move { translate: var(--why-l) 0; }
+    :is(.why-row > li:hover, .why-row:not(:has(> li:hover)) > li:focus-visible) .why-shade { opacity: 1; }
+    :is(.why-row > li:hover, .why-row:not(:has(> li:hover)) > li:focus-visible) .why-desc { opacity: 1; transition-delay: calc(75ms * var(--why-on)); }
+    :is(.why-row > li:hover, .why-row:not(:has(> li:hover)) > li:focus-visible) .why-panel { opacity: 1; transition-delay: calc(300ms * var(--why-on)); }
     .why-row:has(> li:hover, > li:focus-visible) .why-text { opacity: 0; }
-    .why-row > li:is(:hover, :focus-visible) .why-text { opacity: 1; }
+    :is(.why-row > li:hover, .why-row:not(:has(> li:hover)) > li:focus-visible) .why-text { opacity: 1; }
+  }
+  @media (min-width: 87.5rem) and (hover: none) {
+    .why-row:where(:has(> li:focus-visible)) > li {
+      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)));
+      --why-w: var(--why-shut);
+    }
+    .why-row > li:focus-visible { --why-w: var(--why-open); }
+    .why-row > li:focus-visible ~ li {
+      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)) + var(--why-open) - var(--why-shut));
+    }
+    .why-row > li:focus-visible .why-move { translate: var(--why-l) 0; }
+    .why-row > li:focus-visible .why-shade { opacity: 1; }
+    .why-row > li:focus-visible .why-desc { opacity: 1; transition-delay: calc(75ms * var(--why-on)); }
+    .why-row > li:focus-visible .why-panel { opacity: 1; transition-delay: calc(300ms * var(--why-on)); }
+    .why-row:has(> li:focus-visible) .why-text { opacity: 0; }
+    .why-row > li:focus-visible .why-text { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
     .why-row .why-text,
-    .why-card, .why-pic, .why-shade, .why-icon, .why-move,
+    .why-card, .why-pic, .why-shade, .why-icon, .why-move, .why-desc, .why-panel,
     .why-row > li::after { transition: none; }
   }
 

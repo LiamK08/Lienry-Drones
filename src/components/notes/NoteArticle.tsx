@@ -79,7 +79,8 @@ export function NoteArticle({ note }: { note: Note }) {
     { id: "unknowns", title: "What we do not know yet" },
     { id: "sources", title: "Sources" },
   ];
-  const hold = holdLines(note.phoneLines);
+  const hold = holdLines(note.phoneLines.title);
+  const standHold = holdLines(note.phoneLines.standfirst);
   return (
     <>
       <Band id="note" tone="plaster" pad="hero" labelledBy="note-heading">
@@ -89,7 +90,9 @@ export function NoteArticle({ note }: { note: Note }) {
             <h1 id="note-heading" className={`text-balance text-h1 ${hold.className}`} style={hold.style}>
               {note.title}
             </h1>
-            <p className="mt-4 max-w-prose text-lead text-fg-muted">{note.standfirst}</p>
+            <p className={`mt-4 max-w-prose text-lead text-fg-muted ${standHold.className}`} style={standHold.style}>
+              {note.standfirst}
+            </p>
             {/* A div, not a p: the site's measure caps a paragraph, and the meta line keeps to one line from 768. */}
             <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-small leading-[1.5] text-fg-muted">
               <span className="font-medium text-fg">{note.topic}</span>

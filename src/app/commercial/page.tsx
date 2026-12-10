@@ -29,7 +29,7 @@ export default function CommercialPage() {
   const items = rows.map((r) => (r.id === "software" ? { ...r, media: <SoftwareWindow />, wideMedia: true } : r));
   return (
     <>
-      <SplitHero mobileLines={3} lines={3} leadLines={{ phone: 5, wide: 3, lg: 4, xl: 4 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
+      <SplitHero phoneLines={{ 324: 4, 447: 3, 768: 2 }} lines={3} leadLines={{ phone: { 337: 6, 384: 5, 531: 4, 768: 3 }, wide: 3, lg: 4, xl: 4 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
       <WordStrip label={strip.label} items={strip.items} />
       <FeatureRows id="features" variant="solutions" items={items} />
       <SafetyBlock {...safety} />

@@ -3,7 +3,7 @@ import type { Action } from "@/lib/types";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
-import { holdLines } from "@/components/blocks/holdLines";
+import { holdLines, type HoldBands } from "@/components/blocks/holdLines";
 
 /**
  * A solution page's first screen: two soft accent glows that fade out before the band ends, then the
@@ -22,7 +22,7 @@ export function CenterHero({
   lead,
   primary,
   secondary,
-  mobileLines,
+  phoneLines,
   leadLines,
 }: {
   /** @deprecated Ignored: the site has no eyebrows (owner, 21 October 2026). */
@@ -33,12 +33,15 @@ export function CenterHero({
   primary: Action;
   /** The lighter second path beside the ask (the fit check): the white pill with the accent badge. */
   secondary?: Action;
-  mobileLines?: number;
-  leadLines?: { phone: number; wide: number };
+  /** The h1's held lines on phones, by width band (holdLines). */
+  phoneLines?: HoldBands;
+  /** The lead's held lines on phones, by width band (holdLines), and from 768. */
+  leadLines?: { phone: HoldBands; wide: number };
 }) {
-  const hold = holdLines(mobileLines);
+  const hold = holdLines(phoneLines);
+  const phoneLead = holdLines(leadLines?.phone);
   const leadHold = leadLines
-    ? { className: "max-md:min-h-[calc(var(--lead-phone)*1lh)] md:min-h-[calc(var(--lead-wide)*1lh)]", style: { "--lead-phone": leadLines.phone, "--lead-wide": leadLines.wide } as CSSProperties }
+    ? { className: `${phoneLead.className} md:min-h-[calc(var(--lead-wide)*1lh)]`, style: { ...phoneLead.style, "--lead-wide": leadLines.wide } as CSSProperties }
     : { className: "", style: undefined };
   return (
     <Band id="hero" as="header" tone="plaster" pad="none" labelledBy="hero-heading" className="isolate overflow-hidden pt-[calc(var(--nav-h)+4rem)] pb-24">

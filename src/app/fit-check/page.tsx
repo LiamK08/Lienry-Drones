@@ -26,7 +26,7 @@ export default function FitCheckPage() {
   const { hero, back, gives, checks, means, faq, close } = fitCheckPage;
   return (
     <>
-      <ToolHero headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} mobileLines={2} narrowLines={{ lines: 3, below: 375 }} leadLines={3}>
+      <ToolHero headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} phoneLines={{ 398: 3, 768: 2 }} leadLines={{ 347: 4, 486: 3, 768: 2 }}>
         {/* The anchor the "Start the check" links return to: the card lands 16px under the bar (the root's
             scroll padding is the bar's height). */}
         <div id={back.to} className="scroll-mt-4">

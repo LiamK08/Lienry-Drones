@@ -17,7 +17,9 @@ export const metadata: Metadata = pageMetadata("/notes", "Short, sourced explain
  * Then the closing panel.
  */
 export default function NotesPage() {
-  const hold = holdLines(2);
+  // Measured at every phone width in the web fonts and the fallbacks a phone shows first (holdLines).
+  const hold = holdLines({ 514: 2, 768: 1 });
+  const leadHold = holdLines({ 333: 9, 355: 8, 406: 7, 485: 6, 768: 5 });
   return (
     <>
       <Band id="notes" tone="plaster" pad="hero" labelledBy="notes-heading">
@@ -26,7 +28,9 @@ export default function NotesPage() {
             <h1 id="notes-heading" className={`text-balance text-h1 ${hold.className}`} style={hold.style}>
               {notesIndex.headline}
             </h1>
-            <p className="mt-4 max-w-prose text-lead text-fg-muted">{notesIndex.lead}</p>
+            <p className={`mt-4 max-w-prose text-lead text-fg-muted ${leadHold.className}`} style={leadHold.style}>
+              {notesIndex.lead}
+            </p>
           </header>
           <RevealList animate className="mt-12 grid gap-6 md:grid-cols-2 lg:mt-14">
             {notes.map((n, i) => (

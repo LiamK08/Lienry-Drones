@@ -41,7 +41,11 @@ function Tick() {
  */
 export default function RegisterInterestPage() {
   const r = registerPage;
-  const hold = holdLines(1, { lines: 2, below: 375 });
+  // Measured at every phone width in the web fonts and the fallbacks a phone shows first (holdLines):
+  // the h1, the lead and the ticks each hold the most lines any of them wraps to, so the card below never moves.
+  const hold = holdLines({ 400: 2, 768: 1 });
+  const leadHold = holdLines({ 355: 4, 520: 3, 768: 2 });
+  const ticksHold = holdLines({ 367: 8, 389: 7, 440: 6, 630: 5, 768: 4 });
   return (
     <>
       <Band id="register" tone="plaster" pad="hero" labelledBy="register-heading" className="overflow-hidden">
@@ -56,8 +60,10 @@ export default function RegisterInterestPage() {
                   <Headline text={r.headline} emphasis={r.emphasis} />
                 </h1>
                 {/* keepWhole keeps "pre-launch" whole by markup (a nowrap span), so copied text stays as written. */}
-                <p className="mt-4 max-w-[36rem] text-pretty text-lead leading-[1.55] text-fg-muted">{keepWhole(r.lead)}</p>
-                <ul className="mt-8 space-y-3">
+                <p className={`mt-4 max-w-[36rem] text-pretty text-lead leading-[1.55] text-fg-muted ${leadHold.className}`} style={leadHold.style}>
+                  {keepWhole(r.lead)}
+                </p>
+                <ul className={`mt-8 space-y-3 ${ticksHold.className}`} style={ticksHold.style}>
                   {r.checks.map((c) => (
                     <li key={c} className="flex items-start gap-2 text-body leading-[1.5] text-fg">
                       <Tick />
