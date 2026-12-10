@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
  * written there narrowest last, so where two of an element's bands apply the narrower wins; a width added
  * here needs its rule there too.
  */
-const BELOW = [768, 742, 630, 624, 581, 555, 543, 531, 521, 520, 514, 509, 486, 485, 470, 468, 465, 463, 459, 450, 447, 440, 437, 436, 428, 422, 417, 406, 400, 398, 396, 389, 387, 384, 379, 374, 373, 371, 367, 362, 356, 355, 347, 345, 339, 338, 337, 336, 333, 330, 325, 324] as const;
+const BELOW = [768, 742, 706, 699, 690, 686, 630, 624, 581, 555, 543, 531, 521, 520, 514, 509, 486, 485, 470, 468, 465, 463, 459, 450, 447, 440, 437, 436, 428, 422, 419, 417, 406, 400, 398, 396, 389, 387, 384, 379, 374, 373, 371, 367, 362, 356, 355, 347, 345, 339, 338, 337, 336, 333, 330, 325, 324] as const;
 
 export type HoldBelow = (typeof BELOW)[number];
 /** Lines held below each width: `{ 470: 3, 768: 2 }` holds three lines below 470px and two from 470 to 767. */

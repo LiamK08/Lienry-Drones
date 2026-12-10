@@ -81,6 +81,7 @@ export function NoteArticle({ note }: { note: Note }) {
   ];
   const hold = holdLines(note.phoneLines.title);
   const standHold = holdLines(note.phoneLines.standfirst);
+  const metaHold = holdLines(note.phoneLines.meta);
   return (
     <>
       <Band id="note" tone="plaster" pad="hero" labelledBy="note-heading">
@@ -93,8 +94,11 @@ export function NoteArticle({ note }: { note: Note }) {
             <p className={`mt-4 max-w-prose text-lead text-fg-muted ${standHold.className}`} style={standHold.style}>
               {note.standfirst}
             </p>
-            {/* A div, not a p: the site's measure caps a paragraph, and the meta line keeps to one line from 768. */}
-            <div className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-small leading-[1.5] text-fg-muted">
+            {/* A div, not a p: the site's measure caps a paragraph, and the meta line keeps to one line from 768.
+                Below it the line holds the most rows it wraps to in the web font or a phone's fallback, so the
+                font arriving moves nothing under it: its rows are 25px apart by their line height, with no
+                gap, so the hold counts them in lines. */}
+            <div className={`mt-5 flex flex-wrap items-center gap-x-2.5 text-small leading-[1.5625rem] text-fg-muted ${metaHold.className}`} style={metaHold.style}>
               <span className="font-medium text-fg">{note.topic}</span>
               <span aria-hidden="true">·</span>
               <span>

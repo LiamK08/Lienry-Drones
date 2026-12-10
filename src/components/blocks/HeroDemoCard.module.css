@@ -1,9 +1,12 @@
 /* The split hero's Demo data cards (HeroDemoCard.tsx): three cards in one grid cell, one showing at a
    time on a 10.5s loop, 3.5s each. A card rises 16px into view over 500ms as a mask uncovers it, holds,
-   and leaves 8px up over 300ms as the mask closes; the next starts 200ms after that begins. Inside, its
-   rows rise 8px one by one behind their own masks (300ms, 300ms apart), map cells pop from 0.8 (200ms,
-   30ms apart) and bars widen from the left, then all of them drop back out of sight while the card is
-   hidden, ready for its next turn. Cards and rows never fade: their text is painted at full strength
+   and leaves 8px up over 300ms as the mask closes; the next starts 200ms after that begins. The mask
+   uncovers a card from its foot up and closes from its foot up, so its Demo data tag, at the top, is the
+   last of it to go; and nothing written on a card shows before its tag: the title and sub beside the tag
+   rise behind their own mask once the card's has passed the tag (300ms in), its rows rise 8px one by one
+   behind theirs (from 450ms, 300ms apart), map cells pop from 0.8 (200ms, 30ms apart), the map's key
+   rises after them and bars widen from the left, then all of them drop back out of sight while the card
+   is hidden, ready for its next turn (check 13 holds the deck through each hand-over to judge it). Cards and rows never fade: their text is painted at full strength
    or not at all, so its contrast holds in every frame. Every element runs
    on the same 10.5s clock, so a hold pauses them all in step. */
 
@@ -26,6 +29,10 @@
 
 .rise {
   animation: rise 10.5s calc(var(--card-delay, 0s) + 450ms + var(--i, 0) * 300ms) infinite both;
+}
+
+.head {
+  animation: rise 10.5s calc(var(--card-delay, 0s) + 300ms) infinite both;
 }
 
 .pop {

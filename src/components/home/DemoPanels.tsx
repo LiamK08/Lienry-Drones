@@ -70,8 +70,9 @@ export type ShellSize = keyof typeof shellSizes;
  * The panel's shell: a white card with a title, a muted line and the Demo data tag, then its body. A
  * panel the visitor works (`interactive`) is a labelled group; the others are one image each.
  */
-export function Shell({ label, title, sub, size, interactive = false, dim = false, children }: { label: string; title: string; sub?: string; size: ShellSize; interactive?: boolean; dim?: boolean; children: ReactNode }) {
+export function Shell({ label, title, sub, size, interactive = false, dim = false, headClassName = "", children }: { label: string; title: string; sub?: string; size: ShellSize; interactive?: boolean; dim?: boolean; headClassName?: string; children: ReactNode }) {
   // `dim`: the blank between two scenes of a story, everything but the Demo data tag faded out.
+  // `headClassName`: on the title and sub beside the tag (the split hero's cards bring them in after it).
   const fade = `transition-opacity duration-200 ease-instrument motion-reduce:transition-none ${dim ? "opacity-0" : ""}`;
   return (
     <div
@@ -82,7 +83,7 @@ export function Shell({ label, title, sub, size, interactive = false, dim = fals
       className={`group/wash flex flex-col overflow-hidden rounded-card bg-white text-ink forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] ${shellSizes[size]}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className={`min-w-0 ${fade}`}>
+        <span className={`min-w-0 ${fade} ${headClassName}`}>
           <span className={`block font-semibold leading-tight tracking-[-0.02em] ${size === "stage" ? "text-body" : "text-small"}`}>{title}</span>
           {sub ? <span className="mt-0.5 block text-caption leading-tight text-muted">{sub}</span> : null}
         </span>

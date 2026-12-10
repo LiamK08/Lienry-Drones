@@ -56,7 +56,7 @@ function FootLine({ foot, at }: { foot: Foot; at: number }) {
 
 function Card({ card }: { card: HeroCard }) {
   return (
-    <Shell size="card" label={card.label} title={card.title} sub={card.sub}>
+    <Shell size="card" label={card.label} title={card.title} sub={card.sub} headClassName={s.head}>
       {card.kind === "rows" ? (
         <ul className="flex flex-col">
           {card.rows.map((r, n) => (
@@ -86,7 +86,7 @@ function Card({ card }: { card: HeroCard }) {
               <span key={n} className={`h-4 rounded-hard ${c === "w" ? "bg-accent" : c === "d" ? "bg-debris" : "bg-sunken"} ${s.pop}`} style={i(n)} />
             ))}
           </span>
-          <span className="mt-3 flex gap-4 text-caption leading-tight text-muted">
+          <span className={`mt-3 flex gap-4 text-caption leading-tight text-muted ${s.rise}`} style={i(4)}>
             <span className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-hard bg-accent" />
               {card.legend.washed}

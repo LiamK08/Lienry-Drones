@@ -19,7 +19,8 @@ const ROW = "(min-width: 87.5rem)";
 // one-scene panel plays.
 const STORY = "(min-width: 75rem)";
 // Where the pointer opens a card in the row (globals.css gates the row's hover rules the same way): on a
-// touch screen a tap's lingering hover opens nothing, and keyboard focus alone opens a card.
+// touch screen a tap's lingering hover opens nothing; a tap opens the card it lands on (data-open, set
+// here) and keyboard focus opens a card too.
 const HOVER = "(hover: hover)";
 /** Moves focus to the close button as a card's demo opens. */
 const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
@@ -41,23 +42,26 @@ const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
  * next buttons around a pager of dots that follow the scroll.
  *
  * The open card in the row is the one under a pointer that can hover, else the one holding keyboard focus,
- * in the CSS and here alike, so the panel that plays is the one in view. The server render (and a page
- * without JavaScript) makes the list and every card Tab stops, so focus can open a card before hydration;
- * hydration then keeps the stops of the layout in use. The row's slides run only once it has been laid out
+ * in the CSS and here alike, so the panel that plays is the one in view; on a touch screen it is the one
+ * holding keyboard focus, else the one last tapped (data-open, which the CSS opens there). The server
+ * render (and a page without JavaScript) makes the list and every card Tab stops, so focus can open a
+ * card before hydration; hydration then keeps the stops of the layout in use. The row's slides run only once it has been laid out
  * at row width (data-settled), so crossing 1400 jumps straight to the row instead of replaying them.
  */
 export function ExpandCards() {
-  // The card under the pointer and the card holding keyboard focus (focus-visible) in the row. The open
-  // card, whose panel plays, is the hovered one where the pointer can hover, else the focused one, as the
-  // CSS opens them (globals.css, Why Lienry's row).
+  // The card under the pointer, the card holding keyboard focus (focus-visible) and, on a touch screen,
+  // the card last tapped, in the row. The open card, whose panel plays, is the hovered one where the
+  // pointer can hover, else the focused one, else (on a touch screen) the tapped one, as the CSS opens
+  // them (globals.css, Why Lienry's row).
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
+  const [tapped, setTapped] = useState<number | null>(null);
   // The card whose panel is open on the carousel.
   const [shown, setShown] = useState<number | null>(null);
   const row = useMediaQuery(ROW);
   const canHover = useMediaQuery(HOVER);
   const hydrated = useHydrated();
-  const open = (canHover ? hovered : null) ?? focused;
+  const open = (canHover ? hovered : null) ?? focused ?? (canHover ? null : tapped);
   const reduce = useReducedMotion() ?? false;
   const trackRef = useRef<HTMLUListElement>(null);
   const { index, positions } = usePager(trackRef, benefits.cards.length, !row);
@@ -121,15 +125,25 @@ export function ExpandCards() {
               aria-labelledby={`why-${c.icon}`}
               aria-describedby={`why-${c.icon}-body`}
               style={{ "--i": i } as CSSProperties}
+              // The CSS opens it on a touch screen once tapped (where no hover opens a card).
+              data-open={row && !canHover && open === i ? "" : undefined}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered((h) => (h === i ? null : h))}
+              onClick={() => row && !canHover && setTapped(i)}
               onFocus={(e) => e.target === e.currentTarget && e.currentTarget.matches(":focus-visible") && setFocused(i)}
-              onBlur={() => setFocused((f) => (f === i ? null : f))}
+              onBlur={() => {
+                setFocused((f) => (f === i ? null : f));
+                setTapped((t) => (t === i ? null : t));
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Escape" && shown === i) {
                   setShown(null);
                   document.getElementById(`why-${c.icon}-play`)?.focus();
                 }
+                // A card focused by a click has no :focus-visible until a key is pressed, when the CSS
+                // opens it: read it again then, so its panel plays too.
+                const li = e.currentTarget;
+                if (e.target === li && focused !== i) requestAnimationFrame(() => li === document.activeElement && li.matches(":focus-visible") && setFocused(i));
               }}
               // From 1400 the li only holds its resting place in the row (globals.css, Why Lienry's row):
               // its card (.why-card) is drawn across the row and clipped to the card's window, so opening a
