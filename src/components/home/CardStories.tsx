@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { project, solarZones, zones } from "@/content/software";
 import { useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
-import { Bar, shellSizes, Tick, type CardPanelId } from "@/components/home/DemoPanels";
+import { Bar, Tick, type CardPanelId } from "@/components/home/DemoPanels";
 import { NextStep } from "@/components/home/NextStep";
 import { sceneAt, story, usePageVisible, useSceneClock, type PressPhase, type SceneSpec } from "@/components/home/useScenes";
 
@@ -22,14 +22,17 @@ function Tag({ tone = "accent", children }: { tone?: Item["tone"]; children: Rea
   return <span className={`shrink-0 rounded-hard px-1.5 py-[0.1875rem] text-[0.6875rem] font-medium leading-none ${fill}`}>{children}</span>;
 }
 
-/** Rows that arrive one by one (`n` so far), each fading in from 4px below. */
-function Lines({ items, n, tick = true }: { items: Item[]; n: number; tick?: boolean }) {
+/**
+ * Rows that arrive one by one (`n` so far), each fading in from 4px below. `fill`: the rows are the scene's
+ * last block, so they share the panel's height down to its foot (a panel is as tall as its tallest scene).
+ */
+function Lines({ items, n, tick = true, fill = false }: { items: Item[]; n: number; tick?: boolean; fill?: boolean }) {
   return (
-    <ul className="flex flex-col">
+    <ul className={`flex flex-col ${fill ? "flex-1" : ""}`}>
       {items.map((r, i) => (
         <li
           key={r.text}
-          className={`flex min-h-[2.125rem] items-center gap-2 border-b border-line text-caption leading-tight transition-[opacity,translate] duration-300 ease-settle last:border-b-0 motion-reduce:transition-none ${n > i ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}
+          className={`flex min-h-[2.125rem] items-center gap-2 ${fill ? "flex-1" : ""} border-b border-line text-caption leading-tight transition-[opacity,translate] duration-300 ease-settle last:border-b-0 motion-reduce:transition-none ${n > i ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}
         >
           {tick ? <Tick tone={r.tone === "debris" ? "debris" : "accent"} waiting={r.waiting} /> : null}
           <span className="min-w-0 flex-1 truncate">{r.text}</span>
@@ -119,7 +122,7 @@ const STORIES: Record<CardPanelId, { label: string; scenes: Scene[] }> = {
         items: 3,
         title: "Nobody at height",
         sub: "This clean",
-        body: (n) => <Lines n={n} tick={false} items={[{ text: "People at height", tag: "None" }, { text: "Ropes or lifts", tag: "Not needed" }, { text: "Water and power", tag: "From the dock" }]} />,
+        body: (n) => <Lines n={n} tick={false} fill items={[{ text: "People at height", tag: "None" }, { text: "Ropes or lifts", tag: "Not needed" }, { text: "Water and power", tag: "From the dock" }]} />,
       },
     ],
   },
@@ -148,7 +151,7 @@ const STORIES: Record<CardPanelId, { label: string; scenes: Scene[] }> = {
         items: 3,
         title: "Re-scan result",
         sub: "Compared with the last clean",
-        body: (n) => <Lines n={n} items={[{ text: `Debris on ${project.debrisZones} areas`, tone: "debris" }, { text: "Added to the next clean" }, { text: "Other areas", note: "Clear" }]} />,
+        body: (n) => <Lines n={n} fill items={[{ text: `Debris on ${project.debrisZones} areas`, tone: "debris" }, { text: "Added to the next clean" }, { text: "Other areas", note: "Clear" }]} />,
       },
       {
         ...S3,
@@ -158,7 +161,7 @@ const STORIES: Record<CardPanelId, { label: string; scenes: Scene[] }> = {
         body: (n) => (
           <>
             <Week lit={4} planned={n >= 1} />
-            <span className="mt-2 block">
+            <span className="mt-auto block pt-2">
               <Lines n={n - 1} tick={false} items={[{ text: `Next clean · ${project.nextClean}`, tag: "Planned" }]} />
             </span>
           </>
@@ -205,7 +208,7 @@ const STORIES: Record<CardPanelId, { label: string; scenes: Scene[] }> = {
         items: 3,
         title: roof.name,
         sub: `Zone ${roof.order} of ${zones.length}`,
-        body: (n) => <Lines n={n} tick={false} items={[{ text: "Surface", note: roof.surface }, { text: "Preset", note: roof.preset }, { text: "Pressure", tag: roof.pressure }]} />,
+        body: (n) => <Lines n={n} tick={false} fill items={[{ text: "Surface", note: roof.surface }, { text: "Preset", note: roof.preset }, { text: "Pressure", tag: roof.pressure }]} />,
       },
     ],
   },
@@ -258,7 +261,7 @@ const STORIES: Record<CardPanelId, { label: string; scenes: Scene[] }> = {
         items: 3,
         title: "Clean complete",
         sub: "Home system app",
-        body: (n) => <Lines n={n} items={[{ text: "Driveway", note: "Washed" }, { text: "Solar panels", note: "Washed" }, { text: "Drone", note: "Back on its dock" }]} />,
+        body: (n) => <Lines n={n} fill items={[{ text: "Driveway", note: "Washed" }, { text: "Solar panels", note: "Washed" }, { text: "Drone", note: "Back on its dock" }]} />,
       },
     ],
   },
@@ -282,18 +285,25 @@ const STORIES: Record<CardPanelId, { label: string; scenes: Scene[] }> = {
         items: 3,
         title: "Clean report",
         sub: project.name,
-        body: (n) => <Lines n={n} items={[{ text: `Washed: ${zones.length} zones` }, { text: `Debris on ${project.debrisZones} areas, queued`, tone: "debris" }, { text: "Next clean", note: project.nextClean }]} />,
+        body: (n) => <Lines n={n} fill items={[{ text: `Washed: ${zones.length} zones` }, { text: `Debris on ${project.debrisZones} areas, queued`, tone: "debris" }, { text: "Next clean", note: project.nextClean }]} />,
       },
       {
         ...S3,
         items: 3,
         title: "On record",
         sub: "Desktop software",
-        body: (n) => <Lines n={n} tick={false} items={[{ text: "Today's clean", tag: "Saved" }, { text: "Re-scan", note: "Every two days" }, { text: `Next clean · ${project.nextClean}`, tag: "Planned" }]} />,
+        body: (n) => <Lines n={n} tick={false} fill items={[{ text: "Today's clean", tag: "Saved" }, { text: "Re-scan", note: "Every two days" }, { text: `Next clean · ${project.nextClean}`, tag: "Planned" }]} />,
       },
     ],
   },
 };
+
+/**
+ * The panel: the card shell's width and padding (DemoPanels' shellSizes.card) with no fixed height. Every
+ * scene is stacked in one grid cell, so the panel is as tall as its card's tallest scene, and a shorter
+ * scene's last block reaches its foot (`fill`, or a foot pinned with mt-auto), never leaving an empty strip.
+ */
+const STORY_SHELL = "w-full max-w-[17.5rem] p-4 shadow-[0_24px_48px_-24px_rgb(0_0_0/0.45)]";
 
 /** The wait before the first pass, while the row's panel is still fading in. */
 const LEAD_MS = 500;
@@ -314,7 +324,7 @@ export function CardStory({ id, active }: { id: CardPanelId; active: boolean }) 
   if (opened.active !== active) setOpened({ active, epoch: active ? opened.epoch + 1 : opened.epoch });
   const now = useSceneClock(st.cues, { run: active && onScreen && visible && !reduce, reset: false, loop: st.loop, lead: LEAD_MS, epoch: opened.epoch });
   return (
-    <div ref={ref} data-ui="" data-demo="" role="img" aria-label={`${label} Demo data.`} className={`relative grid grid-rows-[minmax(0,1fr)] overflow-hidden rounded-card bg-white text-ink forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] ${shellSizes.card}`}>
+    <div ref={ref} data-ui="" data-demo="" role="img" aria-label={`${label} Demo data.`} className={`relative grid overflow-hidden rounded-card bg-white text-ink forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] ${STORY_SHELL}`}>
       <span className="absolute right-4 top-4 rounded-hard border border-line px-1.5 py-0.5 text-[0.6875rem] leading-none text-muted">Demo data</span>
       {scenes.map((s, i) => {
         const v = sceneAt(st, now, i, reduce);

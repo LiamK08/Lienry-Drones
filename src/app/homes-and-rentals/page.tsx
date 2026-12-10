@@ -53,7 +53,7 @@ export default function HomesPage() {
   ];
   return (
     <>
-      <SplitHero mobileLines={3} lines={3} leadLines={{ phone: 5, wide: 3, lg: 5, xl: 4 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
+      <SplitHero mobileLines={3} narrowLines={{ lines: 4, below: 340 }} lines={3} leadLines={{ phone: 5, wide: 3, lg: 5, xl: 4 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
       <WordStrip label={strip.label} items={strip.items} />
       <FeatureRows id="features" variant="solutions" items={items} />
       <SafetyBlock {...safety} pad="attached" />

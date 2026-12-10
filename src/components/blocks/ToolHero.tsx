@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Band, Container } from "@/components/ui/Band";
 import { Headline } from "@/components/ui/SectionHead";
-import { holdLines } from "@/components/blocks/holdLines";
+import { holdLines, type NarrowHold } from "@/components/blocks/holdLines";
 
 export type ToolHeroProps = {
   headline: string;
@@ -12,6 +12,8 @@ export type ToolHeroProps = {
   leadLines: number;
   /** Lines the h1 holds below 768 (its fallback-font wrap). */
   mobileLines: number;
+  /** Lines the h1 holds on the narrowest phones, where the web font wraps it a line more (holdLines). */
+  narrowLines?: NarrowHold;
   /** The tool itself, a white card on the tint. */
   children: ReactNode;
 };
@@ -23,8 +25,8 @@ export type ToolHeroProps = {
  * middle 10 of the 12 columns from 1280. The h1 and the lead hold their fallback-font line counts on
  * phones, so the web fonts arriving never move the tool.
  */
-export function ToolHero({ headline, emphasis, lead, leadLines, mobileLines, children }: ToolHeroProps) {
-  const hold = holdLines(mobileLines);
+export function ToolHero({ headline, emphasis, lead, leadLines, mobileLines, narrowLines, children }: ToolHeroProps) {
+  const hold = holdLines(mobileLines, narrowLines);
   return (
     <Band id="hero" as="header" tone="tint" pad="hero" labelledBy="hero-heading">
       <Container>

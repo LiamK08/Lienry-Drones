@@ -20,8 +20,8 @@ export function SourceMark({ n }: { n: number }) {
 
 /**
  * A note's run of text: plain words, a cited figure (the stat's value exactly as stats.ts has it, held
- * on one line, then its index), a stat's own label, or a link into the site (.link-copy, the link
- * inside body copy).
+ * on one line, then its index; marked data-stat, so check 47 can hold its sentence to the stat's label
+ * or qualifiers), a stat's own label, or a link into the site (.link-copy, the link inside body copy).
  */
 export function NoteText({ text, index }: { text: Text; index: SourceIndex }) {
   if (typeof text === "string") return <>{text}</>;
@@ -31,7 +31,7 @@ export function NoteText({ text, index }: { text: Text; index: SourceIndex }) {
         if (typeof run === "string") return <Fragment key={i}>{run}</Fragment>;
         if ("stat" in run)
           return (
-            <span key={i} className="whitespace-nowrap">
+            <span key={i} data-stat={run.stat} className="whitespace-nowrap">
               {statById(run.stat).value}
               <SourceMark n={index(run.stat)} />
             </span>

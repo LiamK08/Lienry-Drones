@@ -59,7 +59,11 @@
 //     half as opaque as the screen, in every state the audit puts the page in; a screen not shown in
 //     a state (a hero card waiting its turn, a closed reason card's panel) still carries its tag, not
 //     hidden on its own, at least half as opaque as the screen and inside its box; and its band (the
-//     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A header
+//     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A shown
+//     screen's tag and its band's note must also read: ink that is not transparent and at least 4.5:1
+//     against the ground under it (where that ground is a colour), no clip-path of its own or an
+//     ancestor's cutting it away, and nothing opaque painted over its centre (a hit test, the page
+//     scrolled to it for the test and back). A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
 //     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
@@ -134,8 +138,12 @@
 //     (#source-n) or a page of the site under its Sources; no "around", "about", "nearly", "roughly" or
 //     "approximately" stands right before a figure; src/content/notes.ts holds no digit in a string (any
 //     quotes) but ISO dates, picture positions, picture ids and stat ids; and no JSX text (or string
-//     literal standing as a JSX child) in src/components/notes/*.tsx holds a digit. The note routes are
-//     read from notes.ts.
+//     literal standing as a JSX child) in src/components/notes/*.tsx holds a digit. Each figure rendered
+//     from a stat (marked [data-stat="<id>"]: a cited run, a figure tile), or written into an answer by
+//     its value, stands in a sentence or cell (a table cell, a tile) that carries the stat's label whole
+//     or every qualifier SPEC.statQualifiers lists for it (its date, scope and hedge), so a figure cannot
+//     lose its year or "on average" around it; a stat with no qualifiers listed needs its label whole.
+//     The note routes are read from notes.ts.
 // 44  References never load: no request from any page this script opens goes to refresh.tech,
 //     legora.com or a subdomain of either, and no address in the page (href, src, srcset, poster,
 //     action, data: a preconnect or a link makes no request) is on one; no text in the page (hidden
@@ -174,19 +182,13 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { NOT_FOUND, SITE_ROUTES } from "./routes.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-// The site's own 404 page, served with status 404 (as in check:a11y and check:layout).
-const NOT_FOUND = "/this-page-does-not-exist";
-// The note pages, read from src/content/notes.ts, so a note added there is judged too (check 47).
-const NOTE_ROUTES = (() => {
-  try {
-    return [...readFileSync(path.join(ROOT, "src/content/notes.ts"), "utf8").matchAll(/^\s*slug:\s*"([^"]+)"/gm)].map((m) => `/notes/${m[1]}`);
-  } catch {
-    return [];
-  }
-})();
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", ...NOTE_ROUTES, NOT_FOUND];
+// The pages and notes, the notes read from src/content/notes.ts (scripts/routes.mjs, shared with
+// check:a11y, check:layout and perf:vitals), so a note added there is judged too (check 47), and the
+// site's own 404 page, served with status 404.
+const ROUTES = [...SITE_ROUTES, NOT_FOUND];
 const VIEWPORTS = {
   1440: { width: 1440, height: 900, mobile: false },
   1024: { width: 1024, height: 768, mobile: false },
@@ -264,12 +266,39 @@ const SPEC = {
     ["price", /\bprices?\b/gi],
     // Claims made without those words (CLAUDE.md: no results or approvals): work done, a figure saved,
     // backing, and a regulator's say-so.
-    ["work done", /\b(?:completed|carried out|performed|delivered|finished)\s+(?:over\s+|more than\s+)?[\d,]+\+?\s+(?:cleans|jobs|projects|buildings|sites|installs|installations|flights)\b/gi],
-    ["a figure saved", /\b(?:save|saved|saving|cut|cuts)\s+(?:up to\s+|over\s+|more than\s+|about\s+|around\s+)?\$?\d/gi],
+    // Work done: a verb then a count ("completed 500 cleans"), a count then the verb ("500 cleans
+    // completed"), "has cleaned 120", and "cleaned 120 buildings".
+    ["work done", /\b(?:completed|carried out|performed|delivered|finished)\s+(?:over\s+|more than\s+)?[\d,]+\+?\s+(?:cleans|jobs|projects|buildings|sites|homes|roofs|installs|installations|flights)\b|\b[\d,]+\+?\s+(?:cleans|jobs|projects|buildings|sites|homes|roofs|installs|installations|flights)\s+(?:completed|carried out|performed|delivered|finished|cleaned|washed|done)\b|\b(?:has|have|had)\s+(?:already\s+)?(?:cleaned|washed|serviced|completed)\s+(?:over\s+|more than\s+)?[\d,]+|\b(?:cleaned|washed|serviced)\s+(?:over\s+|more than\s+)?[\d,]+\+?\s+(?:buildings|sites|homes|roofs|facades|properties|farms|panels)\b/gi],
+    // A figure saved: "save 30%", "saves owners 40%", "cuts costs by 30%", "reduces cleaning costs by 30%",
+    // "lowers ... by $2,000", and a figure before its saving ("30% cheaper", "$2,000 saved").
+    ["a figure saved", /\b(?:save|saved|saving|cut|cuts)\s+(?:up to\s+|over\s+|more than\s+|about\s+|around\s+)?\$?\d|\b(?:saves?|saved|saving)\s+(?:[a-z]+\s+){0,3}(?:up to\s+|over\s+|more than\s+|about\s+|around\s+)?\$?\d|\b(?:saves?|saved|saving|cuts?|cutting|reduces?|reduced|reducing|lowers?|lowered|lowering|slash(?:es|ed)?|trims?|trimmed|halves|halved)\b[^.\d]{0,40}?\bby\s+(?:up to\s+|over\s+|more than\s+|about\s+|around\s+|as much as\s+)?\$?\d|\$?\d[\d,.]*\s*(?:%|per cent)?\s+(?:saved|cheaper|off (?:the|your|cleaning)|lower (?:costs?|bills?))\b/gi],
     ["backed by", /\bbacked by\b/gi],
     ["funded", /\bfunded\b/gi],
     ["regulator", /\bCASA\b[^.]{0,40}\b(?:cleared|approved|passed|signed off|granted)\b|\b(?:cleared|approved|passed|signed off|granted)\b[^.]{0,40}\bCASA\b/gi],
   ],
+  // Check 11's own fixtures: claims SPEC.banned must catch, each a plain form of a result or a saving
+  // (CLAUDE.md: no results). The run stops (exit 2) before any page loads if a pattern lets one through.
+  claimFixtures: [
+    "Lienry saves 30% on cleaning",
+    "It saves owners 40% a year",
+    "It cuts costs by 30%",
+    "The drone reduces cleaning costs by 30%",
+    "Owners save up to $2,000 a year",
+    "Cleaning is 30% cheaper with Lienry",
+    "500 cleans completed",
+    "The team has cleaned 120 buildings",
+    "We have completed over 300 jobs",
+    "It washed 40 facades last year",
+  ],
+  // Check 47: the words a stat's figure keeps around it in a note (its sentence or cell) where its label is
+  // not set out whole: its date, its scope and its hedge, each matched at a word's start, in any case.
+  statQualifiers: {
+    "iea-soiling": ["global", "average"],
+    "unsw-soiling": ["most", "Australia"],
+    "joule-soiling": ["global", "2018"],
+    "cer-rooftop": ["suitable", "Australia"],
+    "abs-renting": ["occupied private dwellings"],
+  },
   // Checks 14 and 21: the software window's recordings, one file stem per model (the building on
   // /platform, /commercial and /download, the solar array on /solar). They are recordings of the coded
   // model, not imagery, so a model's window may bring its own; nothing else may be added to public/video.
@@ -334,7 +363,7 @@ function usage() {
 Runs the rule checks (5-14, 21-24, 26, 29, 33, 41 and 44 to 47) against a served build.
 
   <baseUrl>          the served build, e.g. http://localhost:3000 (default)
-  route              one or more routes (default: all sixteen and ${NOT_FOUND}, the 404 page)
+  route              one or more routes (default: every page and note, scripts/routes.mjs, and ${NOT_FOUND}, the 404 page)
   --widths 1440,390  viewport widths (1440x900 and 390x844 by default; 1024 and 768 are known too)
   --json <file>      also write the full report as JSON
   --no-sweep         skip the tab, disclosure and filter state sweeps
@@ -347,6 +376,20 @@ function fail(message, showUsage = false) {
   console.error(message);
   if (showUsage) usage();
   process.exit(2);
+}
+
+// Check 11's fixtures, before any page loads: every claim in SPEC.claimFixtures must meet a banned pattern.
+{
+  const missed = SPEC.claimFixtures.filter(
+    (t) =>
+      !SPEC.banned.some(([, re]) => {
+        re.lastIndex = 0;
+        const hit = re.test(t);
+        re.lastIndex = 0;
+        return hit;
+      }),
+  );
+  if (missed.length) fail(`Check 11's banned patterns miss ${missed.length} of their fixtures: ${missed.map((t) => `"${t}"`).join(", ")}.`);
 }
 
 function parseArgs(argv) {
@@ -519,6 +562,7 @@ function loadContent() {
       };
     }, "notes figures: stats and calculatorCopy.outputs"),
     statIds: get(() => [...stats.solarStats, ...stats.australiaStats].map((s) => s.id), "notes figures: stat ids") ?? [],
+    statQualifiers: SPEC.statQualifiers,
     missing,
     loadErrors,
   };
@@ -1029,7 +1073,77 @@ function pageLib() {
     }
     return false;
   }
+  // Whether a visitor can read a shown tag or note (check 13): null when it reads, else why not. Its
+  // ink, its own opacity on the way to the root included, must not be transparent, and must meet 4.5:1
+  // against the nearest colour ground under it (not measured where a picture or gradient comes first);
+  // no clip-path may cut it away; and at its centre nothing opaque (a ground, a picture, a canvas) may
+  // be painted over it. The hit test scrolls the page to the text and back within this call, and lets
+  // every box take the pointer while it runs, so a pointer-events: none layer is still seen.
+  let readCache = new WeakMap();
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  function unreadable(el) {
+    if (readCache.has(el)) return readCache.get(el);
+    const why = (() => {
+      let ground = null;
+      let groundEl = null;
+      for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+        const c = getComputedStyle(e);
+        if (c.backgroundImage !== "none") break;
+        const bg = rgba(c.backgroundColor);
+        if (bg[3] >= 0.5 || e === document.documentElement) {
+          ground = bg[3] >= 0.5 ? bg : [255, 255, 255, 1];
+          groundEl = e;
+          break;
+        }
+      }
+      // The ink against its ground: only the opacity between the two thins it (a panel fading in fades
+      // the ground with it).
+      const ink = rgba(getComputedStyle(el).color);
+      const a = ink[3] * (groundEl ? opacityTo(el, groundEl) : opacityTo(el));
+      if (a < 0.05) return "its ink is transparent";
+      if (clippedAway(el)) return "a clip-path cuts it away";
+      if (ground) {
+        const seen = [0, 1, 2].map((i) => ink[i] * a + ground[i] * (1 - a));
+        const [hi, lo] = [lum(seen), lum(ground)].sort((x, y) => y - x);
+        const ratio = (hi + 0.05) / (lo + 0.05);
+        if (ratio < 4.5) return `its ink is ${ratio.toFixed(2)}:1 against its ground`;
+      }
+      const sx = scrollX, sy = scrollY;
+      let r = el.getBoundingClientRect();
+      if (r.top < 64 || r.bottom > innerHeight) {
+        scrollTo({ left: sx, top: sy + r.top - innerHeight / 2, behavior: "instant" });
+        r = el.getBoundingClientRect();
+      }
+      const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+      let cover = null;
+      if (cx >= 0 && cx < innerWidth && cy >= 0 && cy < innerHeight) {
+        const all = document.createElement("style");
+        all.textContent = "* { pointer-events: auto !important; }";
+        document.head.append(all);
+        try {
+          for (const e of document.elementsFromPoint(cx, cy)) {
+            if (e === el || el.contains(e)) break;
+            if (e.contains(el)) continue;
+            const c = getComputedStyle(e);
+            const paints = rgba(c.backgroundColor)[3] >= 0.5 || c.backgroundImage !== "none" || /^(IMG|VIDEO|CANVAS|PICTURE|svg)$/.test(e.tagName);
+            if (paints && c.visibility === "visible" && opacityTo(e) >= 0.05) {
+              cover = e;
+              break;
+            }
+          }
+        } finally {
+          all.remove();
+        }
+      }
+      if (scrollX !== sx || scrollY !== sy) scrollTo({ left: sx, top: sy, behavior: "instant" });
+      return cover ? `${R.describe(cover)} is painted over it` : null;
+    })();
+    readCache.set(el, why);
+    return why;
+  }
   function demos(scope, add) {
+    readCache = new WeakMap(); // each state is read afresh
     const found = { windows: 0, apps: 0, screens: 0 };
     for (const w of scope.querySelectorAll("[role='group'][aria-label$='demo window']")) {
       if (!present(w)) continue;
@@ -1074,6 +1188,10 @@ function pageLib() {
       found.screens++;
       const tags = leafWithText(s, R.cfg.demoData).filter((t) => opacityTo(t, s) >= 0.5 && inBox(t.getBoundingClientRect()));
       if (!tags.length) add(13, s, `coded screen without a visible "${R.cfg.demoData}" tag`, name);
+      else {
+        const why = tags.map(unreadable);
+        if (why.every(Boolean)) add(13, s, `coded screen whose "${R.cfg.demoData}" tag cannot be read: ${why[0]}`, name);
+      }
       if (s.getAttribute("data-demo") === "tray") {
         if (!s.closest("body > header")) add(13, s, 'data-demo="tray" outside the header menus', name);
         continue;
@@ -1085,6 +1203,10 @@ function pageLib() {
       }
       const notes = R.cfg.demoNotes.flatMap((n) => leafWithText(band, n)).filter((n) => opacityTo(n) >= 0.5);
       if (!notes.length) add(13, s, "coded screen whose band shows no illustrative note", name);
+      else {
+        const why = notes.map(unreadable);
+        if (why.every(Boolean)) add(13, s, `coded screen whose band's illustrative note cannot be read: ${why[0]}`, name);
+      }
     }
     R.lastDemos = found;
     return found;
@@ -2068,7 +2190,39 @@ function noteScan() {
     datetime: e.getAttribute("datetime") || "",
   }));
   const sources = document.querySelector('section[aria-labelledby="sources"]');
+  // Each figure rendered from a stat, with its sentence (in a block of copy) or its cell (a table cell, a
+  // figure tile), read without the source index: the cell, not the whole row, so another column's words
+  // never stand in for the figure's own.
+  const read = (node) => {
+    let t = "";
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (!(n.parentElement && n.parentElement.closest(SKIP))) t += n.data;
+    return t;
+  };
+  const figures = [...band.querySelectorAll("[data-stat]")].map((el) => {
+    const id = el.getAttribute("data-stat");
+    const row = el.closest("td, th, li");
+    const block = row ?? el.closest("p, dd, blockquote, figcaption, h2, h3") ?? el.parentElement;
+    const text = read(block);
+    if (row) return { id, context: text.replace(/\s+/g, " ").trim() };
+    const range = document.createRange();
+    range.setStart(block, 0);
+    range.setEndBefore(el);
+    const holder = document.createElement("div");
+    holder.append(range.cloneContents());
+    const before = read(holder);
+    const at = before.length + read(el).length;
+    const stops = [...before.matchAll(/[.?!]\s/g)];
+    const from = stops.length ? stops[stops.length - 1].index + 2 : 0;
+    const end = text.slice(at).search(/[.?!](\s|$)/);
+    return { id, context: text.slice(from, end < 0 ? text.length : at + end + 1).replace(/\s+/g, " ").trim() };
+  });
+  // The blocks with no marked figure, where a figure written into the words (a question's answer) is found
+  // by its value instead.
+  const plain = [...parts.entries()].filter(([b]) => !b.querySelector("[data-stat]") && !b.closest("[data-stat]")).map(([, t]) => t);
   return {
+    figures,
+    plain,
     texts: [...parts.values()],
     skipped,
     sources: sources ? sources.querySelectorAll('li[id^="source-"]').length : 0,
@@ -2097,6 +2251,33 @@ function judgeNoteFigures(scan, add) {
   // A figure is never softened: no "around", "about", "nearly", "roughly" or "approximately" right before one.
   for (const text of scan.texts) for (const m of norm(text).matchAll(/\b(around|about|nearly|roughly|approximately)\s+[^\s,;:()]*\d/gi)) add(47, "#note", `"${m[1]}" before a figure`, `"${m[0]}"`);
   if (!scan.sources && !scan.onSite) add(47, "#note", "a note whose Sources list no source and no page of the site", "");
+  // A figure keeps its label, or its qualifiers, in its sentence or cell: the marked figures, and each
+  // stat's value where it stands as a token in a sentence of a block with no marked figure (a block that
+  // sets out a detail or source whole is the source's own wording and is left as it is).
+  const quals = content.statQualifiers ?? {};
+  const found = [...(scan.figures ?? [])];
+  for (const text of scan.plain ?? []) {
+    const t = norm(text);
+    if (noteVerbatim.has(t) || noteVerbatim.has(t.replace(/^["']|["']$/g, ""))) continue;
+    for (const sentence of t.split(/(?<=[.?!])\s+/)) {
+      noteFigures.values.forEach((value, i) => {
+        if (new RegExp(`(^|[\\s,;:()])${escapeRe(norm(value))}(?=$|[\\s,;:()]|[.,](?:\\s|$))`).test(sentence)) found.push({ id: content.statIds[i], context: sentence });
+      });
+    }
+  }
+  for (const f of found) {
+    const i = (content.statIds ?? []).indexOf(f.id);
+    if (i < 0) {
+      add(47, "#note", `a figure marked data-stat="${f.id}", which is not a stat of stats.ts`, `"${f.context.slice(0, 90)}"`);
+      continue;
+    }
+    const ctx = norm(f.context).toLowerCase();
+    if (ctx.includes(norm(noteFigures.labels[i]).toLowerCase())) continue;
+    const want = quals[f.id] ?? [];
+    const lost = want.filter((q) => !new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(norm(q).toLowerCase())}`, "u").test(ctx));
+    if (!want.length) add(47, "#note", `figure of ${f.id} without its label in its sentence or cell (no qualifiers are listed for it)`, `"${f.context.slice(0, 120)}"`);
+    else if (lost.length) add(47, "#note", `figure of ${f.id} without its label or its qualifier${lost.length > 1 ? "s" : ""} ${lost.map((q) => `"${q}"`).join(", ")} in its sentence or cell`, `"${f.context.slice(0, 120)}"`);
+  }
 }
 
 // The canonical link and the share card (check 22): one of each tag, with the page's own address and words.

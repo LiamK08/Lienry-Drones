@@ -31,8 +31,10 @@ import { execFileSync, execSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { SITE_ROUTES } from "./routes.mjs";
 
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs"];
+// The pages and notes (scripts/routes.mjs reads the notes from notes.ts).
+const ROUTES = SITE_ROUTES;
 const LIGHTHOUSE = "lighthouse@13.5.0";
 const LCP_BUDGET_MS = 2500;
 const CLS_BUDGET = 0.1;
@@ -66,7 +68,7 @@ function usage() {
 Runs the design pass's load checks: 38 (Lighthouse LCP and CLS, the gate) and 42 (posters, LCP bytes).
 
   <baseUrl>                  the served build, e.g. http://localhost:3000 (default)
-  route                      one or more routes (default: all sixteen)
+  route                      one or more routes (default: every page and note, scripts/routes.mjs)
   --runs 3                   Lighthouse runs per route (the median gates)
   --profile mobile|desktop   mobile (default) or desktop
   --json <file>              also write the full report as JSON`);

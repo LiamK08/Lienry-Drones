@@ -19,8 +19,8 @@ export type LinkCardProps = {
   /** In place of a picture: anything set in the picture's frame, at the picture's height, so a row of
    *  cards with and without pictures stays even (a key figure in the serif, a coded drawing). */
   stand?: ReactNode;
-  /** A small line above the title, inside the card's body: the card's own topic ("Solar", "Costs"). It
-   *  is a card label, never a label above a section heading. */
+  /** The card's own topic ("Solar", "Costs"), in the foot's meta slot above `meta`: never a label over the
+   * title (CLAUDE.md: no eyebrows). */
   topic?: string;
   /** The foot's right-hand slot, muted: a subject tag, a date, a reading time. */
   meta?: ReactNode;
@@ -35,8 +35,8 @@ export type LinkCardProps = {
 /**
  * The site's linked card: one link, light on any band (`.on-light` restores the light tokens inside it,
  * while the link keeps the band's focus ring). Top to bottom: the picture at a fixed height (200px, 180
- * below 768; 300 from 1200 when `tall`) or a `stand` in its place, an optional topic line, the title in
- * the serif, and a foot with the action as a pill's face on the left and a meta slot on the right.
+ * below 768; 300 from 1200 when `tall`) or a `stand` in its place, the title in the serif, and a foot with
+ * the action as a pill's face on the left and a meta slot on the right (the topic over the meta).
  *
  * It answers the pointer and keyboard focus as one object (globals.css, the linked card): the card rises
  * 3px over 300ms, with a soft slate shadow on a light band or its ground one step lighter on a night
@@ -63,11 +63,15 @@ export function LinkCard({ href, title, heading, action, picture, stand, topic, 
           </span>
         ) : null}
         <span className="flex flex-1 flex-col p-5 md:px-6 md:pb-6 md:pt-5">
-          {topic ? <span className="mb-2 block text-caption font-medium text-muted">{topic}</span> : null}
           <Title className="block text-balance font-display text-[1.3125rem] leading-[1.2] text-ink md:text-[1.5rem]">{title}</Title>
           <span className="mt-auto flex items-center justify-between gap-4 pt-8">
             <ButtonFace className="group-hover/card:border-ink group-hover/card:bg-ink group-hover/card:text-white group-focus-visible/card:border-ink group-focus-visible/card:bg-ink group-focus-visible/card:text-white">{action}</ButtonFace>
-            {meta ? <span className="min-w-0 text-right text-small text-muted">{meta}</span> : null}
+            {topic || meta ? (
+              <span className="flex min-w-0 flex-col items-end text-right text-small text-muted">
+                {topic ? <span className="font-medium">{topic}</span> : null}
+                {meta ? <span>{meta}</span> : null}
+              </span>
+            ) : null}
           </span>
         </span>
       </span>

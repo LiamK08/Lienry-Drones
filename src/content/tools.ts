@@ -59,7 +59,7 @@ export const fitCheckPage = {
    *  home.ts, the middle one without the sheet's "below". The strong fit links on with check 24's label. */
   means: {
     headline: "What each result means",
-    lead: "The score sets the result. A No on height, the dock or water and power keeps it under 40, because the design needs all three.",
+    lead: "The score sets the result. A No on height, the dock or water and power keeps it under 40, and a Partly there keeps it under 75, because the design needs all three.",
     next: "What to do next",
     cards: [
       {

@@ -74,7 +74,9 @@ export function NoteFigures({ stats, index }: { stats: readonly string[]; index:
           const s = statById(id);
           return (
             <li key={id} className={i ? "border-t border-line pt-8 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8" : "sm:pr-8"}>
-              <p className="numeral text-[clamp(2.75rem,1.5rem+3vw,3.5rem)] text-fg">{s.value}</p>
+              <p data-stat={id} className="numeral text-[clamp(2.75rem,1.5rem+3vw,3.5rem)] text-fg">
+                {s.value}
+              </p>
               <p className="mt-4 text-body leading-[1.5] text-fg">{s.label}</p>
               <p className="mt-3 text-caption text-fg-muted">
                 <sup data-source-index className="mr-2 text-label">{index(id)}</sup>
@@ -126,7 +128,8 @@ export function NoteSources({ note, stats }: { note: Note; stats: ReturnType<typ
             </Link>
           </span>
         ))}
-        .
+        {/* A full stop, unless the last label ends its own sentence ("Is your building a fit?"). */}
+        {/[.?!]$/.test(note.onSite.at(-1)?.label ?? "") ? null : "."}
       </p>
       <p className="mt-6 max-w-prose text-small leading-[1.6] text-fg-muted">
         {stats.length ? `${CITED_NOTE} ` : null}

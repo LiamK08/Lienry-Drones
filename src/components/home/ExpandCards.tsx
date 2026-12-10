@@ -1,13 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import { benefits } from "@/content/home";
 import { CardPanel, type CardPanelId } from "@/components/home/DemoPanels";
 import { CardStory } from "@/components/home/CardStories";
 import { Icon } from "@/components/blocks/Icon";
 import { Band, Container } from "@/components/ui/Band";
-import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
+import { Pager, stepTrack, usePager } from "@/components/ui/Pager";
 import { Picture } from "@/components/ui/Picture";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { useMediaQuery } from "@/lib/hooks";
@@ -23,7 +23,8 @@ const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
 
 /**
  * Why Lienry: five tall cards. From 1400 they stand in one row on the header's wide rail (87rem, wider than the
- * content's 75rem), a gutter apart: the card under the pointer
+ * content's 75rem), a gutter apart, and open by clip-path and translate alone, so no box moves and opening a
+ * card shifts no layout (globals.css, Why Lienry's row): the card under the pointer
  * (or holding focus) widens to about 4.7 times the others over 700ms (the owner's half-speed call), its near-black left side darkens
  * in under the text, its two-line description fades in with the grow, and just after, its coded panel
  * (demo data, DemoPanels) fades in above the title and plays its short story (CardStories). Each picture is drawn once at the
@@ -31,7 +32,7 @@ const focusOnMount = (el: HTMLButtonElement | null) => el?.focus();
  * sides instead of scaling it up. While one card is open the others' titles fade.
  *
  * Below 1400 the row is a carousel inside the rail: one card a view on phones, two from 768, with every
- * description shown, a round play button on each card that opens its panel inside the card (Escape or
+ * description shown, a round play button on each card (the card's one Tab stop) that opens its panel inside the card (Escape or
  * the close button shut it, and moving to another card does too), and under the track the previous and
  * next buttons around a pager of dots that follow the scroll.
  */
@@ -66,19 +67,18 @@ export function ExpandCards() {
         <ul
           ref={trackRef}
           id="why-track"
-          tabIndex={0}
           aria-label={benefits.headline}
-          onKeyDown={(e) => {
-            if (!row) pagerKeys(e, index, positions, step);
-          }}
           className="why-row no-scrollbar @container -mx-2 -my-2 flex snap-x snap-mandatory scroll-px-2 gap-4 overflow-x-auto px-2 py-2 min-[87.5rem]:mx-0 min-[87.5rem]:my-0 min-[87.5rem]:gap-(--gutter) min-[87.5rem]:overflow-visible min-[87.5rem]:p-0"
         >
           {benefits.cards.map((c, i) => (
             <li
               key={c.title}
-              tabIndex={0}
+              // A Tab stop only in the row (from 1400), where focus opens the card; on the carousel the
+              // card's play button is its one stop.
+              tabIndex={row ? 0 : undefined}
               aria-labelledby={`why-${c.icon}`}
               aria-describedby={`why-${c.icon}-body`}
+              style={{ "--i": i } as CSSProperties}
               onMouseEnter={() => setOpen(i)}
               onMouseLeave={() => setOpen((o) => (o === i ? null : o))}
               onFocus={(e) => e.target === e.currentTarget && e.currentTarget.matches(":focus-visible") && setOpen(i)}
@@ -89,53 +89,63 @@ export function ExpandCards() {
                   document.getElementById(`why-${c.icon}-play`)?.focus();
                 }
               }}
-              // flex-grow is 1 at every width (the carousel's cards are held by their basis and never
-              // shrink), so crossing 1400 changes only the basis and never runs the grow transition.
-              className="group relative h-[28rem] shrink-0 grow basis-full snap-start overflow-hidden rounded-card bg-night outline-offset-2 md:basis-[calc((100%-1rem)/2)] min-[87.5rem]:h-[31.25rem] min-[87.5rem]:min-w-0 min-[87.5rem]:shrink min-[87.5rem]:basis-0 min-[87.5rem]:transition-[flex-grow] min-[87.5rem]:duration-[700ms] min-[87.5rem]:ease-[cubic-bezier(0.4,0,0.2,1)] min-[87.5rem]:hover:grow-[4.7] min-[87.5rem]:focus-visible:grow-[4.7] motion-reduce:transition-none"
+              // From 1400 the li only holds its resting place in the row (globals.css, Why Lienry's row):
+              // its card (.why-card) is drawn across the row and clipped to the card's window, so opening a
+              // card moves no box.
+              className="group relative h-[28rem] shrink-0 grow basis-full snap-start overflow-hidden rounded-card bg-night outline-offset-2 md:basis-[calc((100%-1rem)/2)] min-[87.5rem]:pointer-events-none min-[87.5rem]:h-[31.25rem] min-[87.5rem]:min-w-0 min-[87.5rem]:shrink min-[87.5rem]:basis-0 min-[87.5rem]:overflow-visible min-[87.5rem]:rounded-none min-[87.5rem]:bg-transparent"
             >
-              {/* From 1400: the open card's width (about 54% of the row less its four gutters), centred on the card. */}
-              <Picture
-                id={c.image.id}
-                alt={c.image.alt}
-                position={c.image.position}
-                fit="fill"
-                rounded="none"
-                sizes="(min-width: 1440px) 700px, (min-width: 1400px) calc(54vw - 78px), (min-width: 768px) 50vw, 100vw"
-                className="absolute inset-0 min-[87.5rem]:left-1/2 min-[87.5rem]:right-auto min-[87.5rem]:w-[calc((100cqw-4*var(--gutter))*0.54)] min-[87.5rem]:-translate-x-1/2"
-              />
-              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-night)_80%,transparent)_0%,color-mix(in_srgb,var(--color-night)_15%,transparent)_45%,color-mix(in_srgb,var(--color-night)_25%,transparent)_100%)]" />
-              {/* From 1400 the open card's left side darkens to near-black under its text and panel. */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-night)_0%,color-mix(in_srgb,var(--color-night)_85%,transparent)_14%,transparent_58%)] opacity-0 transition-opacity duration-[700ms] ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none min-[87.5rem]:block"
-              />
-              <span className="absolute left-5 top-5 text-white">
-                <Icon name={c.icon} className="size-7" />
-              </span>
-              <ReasonPanel
-                id={c.icon as CardPanelId}
-                title={c.title}
-                row={row}
-                shown={shown === i}
-                onShow={() => setShown(i)}
-                onHide={() => {
-                  setShown(null);
-                  document.getElementById(`why-${c.icon}-play`)?.focus();
-                }}
-              />
-              {/* The text block stands on the card's foot; from 1400 the open card's panel stacks above
-                  its title, 16px clear, so a two-line title or a longer body never runs under it. */}
-              <div className={`why-text absolute inset-x-5 bottom-5 text-white transition-opacity duration-200 motion-reduce:transition-none ${shown === i ? "opacity-0" : ""}`}>
-                <RowPanel id={c.icon as CardPanelId} active={row && open === i} />
-                <h3 id={`why-${c.icon}`} className="max-w-[14rem] text-h3 min-[87.5rem]:max-w-[16rem]">
-                  {c.title}
-                </h3>
-                <p
-                  id={`why-${c.icon}-body`}
-                  className="mt-2 max-w-md text-small text-white/85 min-[87.5rem]:max-h-0 min-[87.5rem]:overflow-hidden min-[87.5rem]:opacity-0 min-[87.5rem]:transition-[opacity,max-height] min-[87.5rem]:duration-[300ms,600ms] min-[87.5rem]:group-hover:delay-75 min-[87.5rem]:group-hover:max-h-20 min-[87.5rem]:group-hover:opacity-100 min-[87.5rem]:group-focus-visible:max-h-20 min-[87.5rem]:group-focus-visible:opacity-100"
-                >
-                  {c.body}
-                </p>
+              <div className="why-card">
+                {/* From 1400: the open card's width (about 54% of the row less its four gutters), centred on the card's window. */}
+                <Picture
+                  id={c.image.id}
+                  alt={c.image.alt}
+                  position={c.image.position}
+                  fit="fill"
+                  rounded="none"
+                  sizes="(min-width: 1440px) 700px, (min-width: 1400px) calc(54vw - 78px), (min-width: 768px) 50vw, 100vw"
+                  className="why-pic"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_srgb,var(--color-night)_80%,transparent)_0%,color-mix(in_srgb,var(--color-night)_15%,transparent)_45%,color-mix(in_srgb,var(--color-night)_25%,transparent)_100%)]" />
+                {/* From 1400 the open card's left side darkens to near-black under its text and panel. */}
+                <div
+                  aria-hidden="true"
+                  className="why-shade hidden bg-[linear-gradient(90deg,var(--color-night)_0%,color-mix(in_srgb,var(--color-night)_85%,transparent)_14%,transparent_58%)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 min-[87.5rem]:block"
+                />
+                <span className="why-icon text-white">
+                  <Icon name={c.icon} className="size-7" />
+                </span>
+                <ReasonPanel
+                  id={c.icon as CardPanelId}
+                  title={c.title}
+                  row={row}
+                  shown={shown === i}
+                  onShow={() => setShown(i)}
+                  onHide={() => {
+                    setShown(null);
+                    document.getElementById(`why-${c.icon}-play`)?.focus();
+                  }}
+                />
+                {/* The text block stands on the card's foot. From 1400 it keeps the open card's width at
+                    every state, so nothing in it rewraps: the description is laid out under the title all
+                    along, and a resting card's text is translated down by the description's height, so its
+                    title stands on the foot; opening translates it back up as the description fades in, and
+                    the panel stacks above the title, 16px clear. */}
+                <div className="why-move">
+                  <div className={`why-text text-white transition-opacity duration-200 motion-reduce:transition-none ${shown === i ? "opacity-0" : ""}`}>
+                    <div className="why-head">
+                      <RowPanel id={c.icon as CardPanelId} active={row && open === i} />
+                      <h3 id={`why-${c.icon}`} className="max-w-[14rem] text-h3 min-[87.5rem]:w-[min(16rem,calc(var(--why-rest)-2.5rem))] min-[87.5rem]:max-w-none">
+                        {c.title}
+                      </h3>
+                    </div>
+                    <p
+                      id={`why-${c.icon}-body`}
+                      className="mt-2 max-w-md text-small text-white/85 min-[87.5rem]:opacity-0 min-[87.5rem]:transition-opacity min-[87.5rem]:duration-300 min-[87.5rem]:group-hover:delay-75 min-[87.5rem]:group-hover:opacity-100 min-[87.5rem]:group-focus-visible:opacity-100 motion-reduce:transition-none"
+                    >
+                      {c.body}
+                    </p>
+                  </div>
+                </div>
               </div>
             </li>
           ))}
@@ -150,7 +160,7 @@ export function ExpandCards() {
   );
 }
 
-/** The open card's panel in the row (from 1400), in the text block's flow above the title. */
+/** The open card's panel in the row (from 1400), stacked above the title. */
 function RowPanel({ id, active }: { id: CardPanelId; active: boolean }) {
   const stories = useMediaQuery(STORY);
   const Panel = stories ? CardStory : CardPanel;

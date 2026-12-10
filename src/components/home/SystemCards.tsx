@@ -93,12 +93,17 @@ export function SystemCards() {
                       </span>
                       <p className="text-[1.25rem] font-semibold leading-[1.2] tracking-[-0.02em] text-ink">{c.name}</p>
                     </div>
-                    <p className="mt-4 flex flex-wrap gap-x-1.5 text-small leading-[1.5] text-muted">
-                      <span className="whitespace-nowrap">{c.meta[0]}</span>
-                      <span aria-hidden="true" className="text-border-strong">
-                        ·
+                    {/* Each item brings its own middle dot on its left, and the line is shifted left by one
+                        dot's width inside a clipping box: the dot of whichever item starts a line is cut
+                        away, so a wrapped line never ends or starts on a lone dot. */}
+                    <p className="mt-4 overflow-hidden text-small leading-[1.5] text-muted">
+                      <span className="-ml-4 flex flex-wrap">
+                        {c.meta.map((m) => (
+                          <span key={m} className="whitespace-nowrap before:inline-block before:w-4 before:text-center before:text-border-strong before:content-['·'_/_'']">
+                            {m}
+                          </span>
+                        ))}
                       </span>
-                      <span className="whitespace-nowrap">{c.meta[1]}</span>
                     </p>
                   </div>
                   <p className="mt-8 font-display text-[1.1875rem] leading-[1.4] tracking-[-0.01em] text-ink md:text-[1.375rem]">{c.statement}</p>

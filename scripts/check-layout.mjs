@@ -104,9 +104,10 @@ import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { NOT_FOUND, SITE_ROUTES } from "./routes.mjs";
 
-const NOT_FOUND = "/this-page-does-not-exist";
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs", NOT_FOUND];
+// The pages and notes (scripts/routes.mjs reads the notes from notes.ts), and the 404 page.
+const ROUTES = [...SITE_ROUTES, NOT_FOUND];
 const VIEWPORTS = {
   1440: { width: 1440, height: 900, mobile: false },
   1024: { width: 1024, height: 768, mobile: false },
@@ -159,7 +160,7 @@ function usage() {
 Runs the layout checks (markers, 2, 3, 4, 19, 30, 32, 43) of the 20 October 2026 system against a served build.
 
   <baseUrl>          the served build, e.g. http://localhost:3000 (default)
-  route              one or more routes (default: all sixteen and ${NOT_FOUND})
+  route              one or more routes (default: every page and note, scripts/routes.mjs, and ${NOT_FOUND})
   --widths 1440,390  viewport widths (1440x900 and 390x844 by default; 1024x768 and 768x1024 also known)
   --json <file>      also write the full report as JSON
   --no-sweep         skip the tab and disclosure state sweeps

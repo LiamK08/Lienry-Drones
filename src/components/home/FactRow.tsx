@@ -46,8 +46,9 @@ function CardLink({ link, dark, copy }: { link: Card["link"]; dark: boolean; cop
 }
 
 const cardBox = `${s.card} relative flex h-[23rem] w-[18.5rem] shrink-0 flex-col overflow-hidden rounded-panel p-6 md:h-[24.5rem] md:w-[21rem] md:p-7`;
-// The design fact's line: PT Serif at the card-title step, kept out of the heading tree.
-const factCls = "font-display text-[1.625rem] leading-[1.22] tracking-[-0.015em] md:text-[1.75rem]";
+// The design fact's line: PT Serif at the card-title step (text-h3, 32px, 30 on phones), kept out of the
+// heading tree.
+const factCls = "font-display text-h3";
 
 function FactCard({ card, copy }: { card: Card; copy: boolean }) {
   if (card.look === "figure") {
@@ -125,17 +126,19 @@ export function FactRow() {
     return () => ro.disconnect();
   }, []);
 
-  // Eases the drift's rate to `to` over about 400ms (the pointer arriving or leaving).
+  // The drift as it runs now: keyboard focus inside the row takes it out of play (FactRow.module.css), and
+  // it comes back as a new animation at rate 1, so it is looked up afresh each time.
+  const drift = () => trackRef.current?.getAnimations()[0];
+  // Eases the drift's rate to `to` over about 400ms (the pointer arriving or leaving). The rate is kept
+  // (rate.now) even while focus holds the drift out of play, so it is right when the drift returns.
   const ease = (to: number) => {
-    const anim = trackRef.current?.getAnimations()[0];
-    if (!anim) return;
     cancelAnimationFrame(rate.current.raf);
     const from = rate.current.now;
     const t0 = performance.now();
     const step = (t: number) => {
       const k = Math.min(1, (t - t0) / 400);
       rate.current.now = from + (to - from) * (1 - (1 - k) ** 3);
-      anim.updatePlaybackRate(rate.current.now);
+      drift()?.updatePlaybackRate(rate.current.now);
       if (k < 1) rate.current.raf = requestAnimationFrame(step);
     };
     rate.current.raf = requestAnimationFrame(step);
@@ -165,8 +168,12 @@ export function FactRow() {
           if (e.target.matches(":focus-visible")) e.target.closest("li")?.scrollIntoView({ block: "nearest", inline: "nearest" });
         }}
         onBlur={(e) => {
-          // Focus that left the row: a focus scroll inside it is undone, so the loop stays whole.
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.scrollLeft = 0;
+          // Focus that left the row: a focus scroll inside it is undone, so the loop stays whole, and the
+          // drift that returns (at rate 1) takes the pointer's rate on the next frame.
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            e.currentTarget.scrollLeft = 0;
+            requestAnimationFrame(() => drift()?.updatePlaybackRate(rate.current.now));
+          }
         }}
       >
         <div ref={trackRef} data-running={running || undefined} className={`${s.track} flex w-max`} style={{ "--dur": `${dur ?? 60}s` } as CSSProperties}>

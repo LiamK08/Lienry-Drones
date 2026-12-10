@@ -229,13 +229,35 @@ function settling(control: SceneControl, fade: Fade, flying: boolean): boolean {
 
 /**
  * Keeps frames coming only while the window is on screen and playing, or while a change is still
- * settling. In capture mode the recorder steps time by hand.
+ * settling, and polls nothing otherwise. In capture mode the recorder steps time by hand.
  */
 function Driver({ controlRef, clockRef, fadeRef, flyingRef }: { controlRef: RefObject<SceneControl>; clockRef: RefObject<Clock>; fadeRef: RefObject<Fade>; flyingRef: RefObject<boolean> }) {
   const invalidate = useThree((s) => s.invalidate);
   const get = useThree((s) => s.get);
   useEffect(() => {
-    controlRef.current.requestFrame = () => invalidate();
+    let raf = 0;
+    // The loop runs only while something needs frames, and stops itself once nothing does (the window
+    // off screen, paused and settled, or the tab hidden). A change the window makes (playing, coming on
+    // screen, a layer or a flight) asks for a frame, and that starts it again, as does the tab returning.
+    const needs = () => {
+      const control = controlRef.current;
+      return document.visibilityState === "visible" && (control.active || (control.visible && settling(control, fadeRef.current, flyingRef.current)));
+    };
+    const loop = () => {
+      // A change still settling (a fade, the scan sweep, a flight) finishes drawing only on screen; off
+      // screen it resumes, time-based, when the window comes back.
+      if (needs()) {
+        invalidate();
+        raf = requestAnimationFrame(loop);
+      } else raf = 0;
+    };
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    controlRef.current.requestFrame = () => {
+      invalidate();
+      if (!isCapture()) wake();
+    };
     if (isCapture()) {
       const w = window as Window & { __lienryCapture?: { step: (ms: number) => void; flush: () => void; info: () => Record<string, number> } };
       w.__lienryCapture = {
@@ -253,16 +275,12 @@ function Driver({ controlRef, clockRef, fadeRef, flyingRef }: { controlRef: RefO
       invalidate();
       return;
     }
-    let raf = 0;
-    const loop = () => {
-      const control = controlRef.current;
-      // A change still settling (a fade, the scan sweep, a flight) finishes drawing only on screen; off
-      // screen it resumes, time-based, when the window comes back.
-      if (document.visibilityState === "visible" && (control.active || (control.visible && settling(control, fadeRef.current, flyingRef.current)))) invalidate();
-      raf = requestAnimationFrame(loop);
+    wake();
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", wake);
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
   }, [controlRef, fadeRef, flyingRef, invalidate, get]);
   useFrame(() => {
     const t = now();

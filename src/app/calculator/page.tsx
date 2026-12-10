@@ -19,7 +19,7 @@ export default function CalculatorPage() {
   const { hero, head, faq, close } = calculatorPage;
   return (
     <>
-      <ToolHero headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} mobileLines={2} leadLines={3}>
+      <ToolHero headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} mobileLines={2} narrowLines={{ lines: 3, below: 360 }} leadLines={3}>
         <CostCalculator layout="listing" heading={head.headline} headingId="cost-heading" noteId="cost-note" />
       </ToolHero>
       <FaqCentered tone="paper" headline={faq.headline} items={faqFor("calculator", "/calculator")} intro={faqIntro} link={homeFaqLink} />

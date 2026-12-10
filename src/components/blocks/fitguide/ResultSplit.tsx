@@ -8,8 +8,11 @@ import { UpLink, type Back } from "./UpLink";
 
 type Gives = (typeof fitCheckPage)["gives"];
 
-/** A sheet's paper: white, the card radius and a soft slate shadow, so it lifts off the tinted panel. */
-const sheet = "on-light relative rounded-card bg-white p-4 text-ink shadow-[0_18px_44px_-20px_color-mix(in_srgb,var(--color-night)_30%,transparent)] sm:p-5 lg:p-6";
+/**
+ * A sheet's paper: white, the card radius and a soft slate shadow, so it lifts off the tinted panel. Forced
+ * colours drop the ground and the shadow, so there the sheet keeps a 1px edge.
+ */
+const sheet = "on-light relative rounded-card bg-white p-4 text-ink shadow-[0_18px_44px_-20px_color-mix(in_srgb,var(--color-night)_30%,transparent)] forced-colors:outline forced-colors:outline-1 forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText] sm:p-5 lg:p-6";
 
 /** The sheet's name and its "Example" tag, so nobody reads it as their own result or a customer's. */
 function SheetHead({ label, tag }: { label: string; tag: string }) {

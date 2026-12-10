@@ -409,17 +409,108 @@
     animation: bubble-drift 10s ease-in-out infinite;
   }
 
-  /* Why Lienry's cards (from 1400, with a pointer): while one card is open, the other cards' titles
-     fade out, so a narrow card never shows a clipped title. */
+  /* Why Lienry's cards (ExpandCards). Below 1400 each card fills its li on the carousel. */
+  .why-card { position: absolute; inset: 0; }
+  .why-pic { position: absolute; inset: 0; }
+  .why-shade { position: absolute; inset: 0; }
+  .why-icon { position: absolute; left: 1.25rem; top: 1.25rem; }
+  .why-move { position: absolute; inset-inline: 1.25rem; bottom: 1.25rem; }
+
+  /* From 1400 the row opens a card without moving any box, so a pointer crossing the row shifts no layout
+     (CLS): each li only holds its resting place in the flex row (pointer-events none). Its card is drawn
+     across the whole row and clipped to the card's window (--why-l, --why-w), and the picture, the shade,
+     the icon, the text and the focus ring follow the window by translate. The five cards share S, the row
+     less its four gutters: at rest each is S/5; while one is open it takes 4.7 parts of 8.7 and the others
+     one part each, over 700ms (the owner's half-speed call). The pointer's card wins over a focused one. */
+  @media (min-width: 87.5rem) {
+    .why-row > li {
+      --why-s: calc(100cqw - 4 * var(--gutter));
+      --why-rest: calc(var(--why-s) / 5);
+      --why-shut: calc(var(--why-s) / 8.7);
+      --why-open: calc(var(--why-s) * 4.7 / 8.7);
+      --why-l: calc(var(--i) * (var(--why-rest) + var(--gutter)));
+      --why-w: var(--why-rest);
+      --why-ease: 700ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .why-row:where(:has(> li:hover, > li:focus-visible)) > li {
+      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)));
+      --why-w: var(--why-shut);
+    }
+    .why-row > li:hover,
+    .why-row:not(:has(> li:hover)) > li:focus-visible {
+      --why-w: var(--why-open);
+    }
+    .why-row > li:hover ~ li,
+    .why-row:not(:has(> li:hover)) > li:focus-visible ~ li {
+      --why-l: calc(var(--i) * (var(--why-shut) + var(--gutter)) + var(--why-open) - var(--why-shut));
+    }
+    .why-card {
+      left: calc(-1 * var(--i) * (var(--why-rest) + var(--gutter)));
+      right: auto;
+      width: 100cqw;
+      overflow: hidden;
+      background-color: var(--color-night);
+      pointer-events: auto;
+      clip-path: inset(0 calc(100cqw - var(--why-l) - var(--why-w)) 0 var(--why-l) round var(--radius-card));
+      transition: clip-path var(--why-ease);
+    }
+    .why-pic {
+      right: auto;
+      width: calc(var(--why-s) * 0.54);
+      translate: calc(var(--why-l) + var(--why-w) / 2 - var(--why-s) * 0.27) 0;
+      transition: translate var(--why-ease);
+    }
+    .why-shade {
+      right: auto;
+      width: var(--why-open);
+      translate: var(--why-l) 0;
+      transition: translate var(--why-ease), opacity var(--why-ease);
+    }
+    .why-icon {
+      translate: var(--why-l) 0;
+      transition: translate var(--why-ease);
+    }
+    /* The text keeps the open card's width in every state, and its head (panel and title) stands on the
+       description: at rest the block is translated down by the description, so the title stands on the
+       foot; open, it rises as the description fades in. */
+    .why-move {
+      right: auto;
+      width: calc(var(--why-open) - 2.5rem);
+      translate: var(--why-l) calc(100% - 0.5rem);
+      transition: translate var(--why-ease);
+    }
+    .why-row > li:is(:hover, :focus-visible) .why-move { translate: var(--why-l) 0; }
+    .why-head { position: absolute; bottom: 100%; left: 0; width: 100%; }
+    /* The focus ring follows the window: the li's own outline would stay on its resting place. */
+    .why-row > li::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(-1 * var(--i) * (var(--why-rest) + var(--gutter)));
+      width: var(--why-w);
+      translate: var(--why-l) 0;
+      border-radius: var(--radius-card);
+      pointer-events: none;
+      transition: translate var(--why-ease), width var(--why-ease);
+    }
+    .why-row > li:focus-visible { outline: none; }
+    .why-row > li:focus-visible::after { outline: 2px solid var(--s-focus); outline-offset: 2px; }
+  }
+  @media (min-width: 87.5rem) and (forced-colors: active) {
+    .why-row > li:focus-visible::after { outline-color: Highlight; }
+  }
+  /* With a pointer, while one card is open the other cards' titles fade out, so a narrow card never shows
+     a clipped title. */
   @media (min-width: 87.5rem) and (hover: hover) {
     .why-row .why-text { transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1); }
-    .why-row:hover .why-text,
-    .why-row:has(li:focus-visible) .why-text { opacity: 0; }
-    .why-row li:hover .why-text,
-    .why-row li:focus-visible .why-text { opacity: 1; }
+    .why-row:has(> li:hover, > li:focus-visible) .why-text { opacity: 0; }
+    .why-row > li:is(:hover, :focus-visible) .why-text { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .why-row .why-text { transition: none; }
+    .why-row .why-text,
+    .why-card, .why-pic, .why-shade, .why-icon, .why-move,
+    .why-row > li::after { transition: none; }
   }
 
   /* The fit check: a point it raises rises 8px into place as it joins the list. (Its other motion is in

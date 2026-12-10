@@ -41,7 +41,7 @@ function Tick() {
  */
 export default function RegisterInterestPage() {
   const r = registerPage;
-  const hold = holdLines(1);
+  const hold = holdLines(1, { lines: 2, below: 375 });
   return (
     <>
       <Band id="register" tone="plaster" pad="hero" labelledBy="register-heading" className="overflow-hidden">

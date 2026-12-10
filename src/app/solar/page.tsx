@@ -31,7 +31,7 @@ export default function SolarPage() {
   const items = rows.map((r) => (r.id === "software" ? { ...r, media: <SoftwareWindow model="solar" />, wideMedia: true } : r));
   return (
     <>
-      <SplitHero mobileLines={3} lines={3} leadLines={{ phone: 4, wide: 3, lg: 4, xl: 3 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
+      <SplitHero mobileLines={3} narrowLines={{ lines: 4, below: 340 }} lines={3} leadLines={{ phone: 4, wide: 3, lg: 4, xl: 3 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
       <WordStrip label={strip.label} items={strip.items} />
       <FeatureRows id="features" variant="solutions" items={items} />
       <FiguresBlock id="soiling" headline={stats.headline} aside={stats.intro} items={pickStats(solarStats, ["unsw-soiling", "iea-soiling", "joule-soiling"])} note={CITED_NOTE} />

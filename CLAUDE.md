@@ -11,7 +11,7 @@ The user's current project brief wins over older notes in this repository.
 
 Honesty: no customers, logos, testimonials, results, prices, certifications or approvals
 are claimed anywhere (check 11 reads the words and the phrases that claim them: work done, a figure saved,
-backing, a regulator's say-so). Statistics come only from `src/content/stats.ts`, each cited to its
+backing, a regulator's say-so, and proves its patterns on fixtures of each before it runs). Statistics come only from `src/content/stats.ts`, each cited to its
 primary source. Every image and film on the site is a Blender render of the owner's H1 model (the docks are the
 owner's own dock design), set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
 2026), its masters in `scripts/media/masters` (docs/MEDIA.md): no signage, landmarks or people in frame.
@@ -19,7 +19,8 @@ The owner removed the Concept render captions on
 26 September 2026, so no image or film carries one, and `npm run check:rules` fails if one returns.
 The coded software preview carries Demo data and an illustrative-model note, and so does every coded product
 screen (the window, the app panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
-tag and its band shows an illustrative note (check 13, which counts each route's screens); a header menu's small
+tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground, uncut and with
+nothing painted over them; check 13, which counts each route's screens); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
 No new or replacement media without the user's instructions. The software window's own recordings
 (`public/video/<model>-view-*`, recorded from the coded model by `scripts/record-software-view.mjs`)
@@ -116,7 +117,8 @@ honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFr
 never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
 visitor in a session that has seen the intro (its key seeded); `perf:vitals` and `check:a11y` load home as
 a first visit, intro and all; check 45 (in `check:rules`) proves the intro's own rules, and check 46 the page entrances. Change a check only together with the rule here that it encodes. Hero headings hold
-their fallback-font line count on phones (`holdLines`), or the web font arriving shifts the page.
+the larger of their fallback-font and web-font line counts on phones (`holdLines`, with a narrow hold below
+340, 360 or 375px where the web font wraps a line more), or the web font arriving shifts the page.
 
 Sticky: only the header and a column under it (a nav, or a block holding a heading, nav or form). Check 21
 encodes it. Nothing is fixed but
@@ -143,8 +145,10 @@ never shows the note being read. Check 47 encodes it on every note that `notes.t
 body is a stat's value whole or a figure of its label, token for token with its unit or sign (so "30%" for "30.6%",
 or a bare "3", fails), and a block that sets out a stat's detail or source, or one of the calculator's two output
 labels, matches it whole; beyond them only the dates in `<time>` and the bare source index numbers carry digits; no
-softening word stands before a figure; every note lists its Sources; and neither `notes.ts`'s strings nor the JSX
-text of `src/components/notes` holds a digit.
+softening word stands before a figure; each figure from a stat (`data-stat`, or a value in an answer) keeps, in its sentence or cell,
+the stat's label whole or every qualifier check 47 lists for it (its date, scope and hedge: a year, "on average",
+"suitable"), so the words around a figure never cut or reverse what it says; every note lists its Sources; and
+neither `notes.ts`'s strings nor the JSX text of `src/components/notes` holds a digit.
 
 Intro (the owner's brief, 28 October 2026): when a browser session starts on the home page, a first-visit
 intro plays over it, after breakerindustries.com's loader in Lienry's own logo, colours and code: on the

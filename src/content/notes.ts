@@ -20,6 +20,8 @@ export function statById(id: string): Stat {
 
 /** A stat's value as it stands in stats.ts, for plain-text answers. */
 const v = (id: string) => statById(id).value;
+/** A stat's label, exactly as stats.ts has it, for a figure written into an answer with its own words. */
+const l = (id: string) => statById(id).label;
 
 /** A run of text: plain words, a cited figure (its stat's value, then the index of its Sources entry),
  *  a stat's own label, or a link into the site. */
@@ -89,8 +91,10 @@ export const notes: readonly Note[] = [
           { stat: "iea-soiling" },
           ". UNSW modelling found reductions of ",
           { stat: "unsw-soiling" },
-          " at most operational Australian solar farms. A study in Joule put global revenue lost in a single year at no less than ",
+          " at most operational Australian solar farms. A study in Joule found ",
           { stat: "joule-soiling" },
+          " ",
+          { label: "joule-soiling" },
           ".",
         ],
       },
@@ -183,7 +187,7 @@ export const notes: readonly Note[] = [
       {
         id: "euros",
         q: "Why is one figure in euros?",
-        a: `The Joule study estimated the revenue lost to soiling worldwide, at no less than ${v("joule-soiling")} for a single year. It is money for the whole industry, not a share of one array's output.`,
+        a: `The Joule study estimated ${v("joule-soiling")} ${l("joule-soiling")}. It is money for the whole industry, not a share of one array's output.`,
       },
       {
         id: "lienry-results",

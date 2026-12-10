@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Picture } from "@/components/ui/Picture";
 import { Headline } from "@/components/ui/SectionHead";
 import { HeroDemoCard, type HeroCard } from "@/components/blocks/HeroDemoCard";
-import { holdLines } from "@/components/blocks/holdLines";
+import { holdLines, type NarrowHold } from "@/components/blocks/holdLines";
 
 /** Where the card sits on the still: the side (start is toward the text) and the height. */
 export type HeroCardPlace = { side: "start" | "end"; y: "top" | "middle" | "bottom" };
@@ -46,6 +46,7 @@ export function SplitHero({
   cards,
   place,
   mobileLines,
+  narrowLines,
   lines,
   leadLines,
 }: {
@@ -63,12 +64,14 @@ export function SplitHero({
   place: HeroCardPlace;
   /** The h1's held lines on phones (holdLines). */
   mobileLines?: number;
+  /** The h1's held lines on the narrowest phones (holdLines' narrow hold). */
+  narrowLines?: NarrowHold;
   /** The h1's held lines from 1024. */
   lines?: number;
   /** The lead's held lines: below 768, from 768, from 1024 and from 1280. */
   leadLines?: { phone: number; wide: number; lg: number; xl: number };
 }) {
-  const hold = holdLines(mobileLines);
+  const hold = holdLines(mobileLines, narrowLines);
   const h1Style = { ...hold.style, ...(lines ? { "--lines-lg": lines } : null) } as CSSProperties;
   const leadHold = leadLines
     ? {
