@@ -35,7 +35,7 @@ a paused fade, or one that repeats, counts), a colour or each
 stop of a gradient, never a picture; uncut and with nothing painted over them across every line; check 13, which
 counts each route's screens, reads a screen in frames where it holds still, holding a motion that runs once where it
 ends and one that repeats, for ever or for a number of turns, at moments across its cycle, whatever its delay (and
-where it ends, if it ends), a paused motion judged where it stands as well as held, and holds the solution hero's
+where it ends, if it ends), a paused motion, or one at rest in that frame, judged where it stands as well as held, and holds the solution hero's
 cards through their arrivals and hand-overs to judge those too, where none of a card's text may show without its tag
 readable beside it); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.

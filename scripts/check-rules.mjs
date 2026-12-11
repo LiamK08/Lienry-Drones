@@ -107,11 +107,15 @@
 //     settled turn and every 25ms across each of its hand-overs, and its band audited at each (the
 //     clip-path insets read with their calc() sums); any other such screen has the animations on its tag
 //     and the boxes up to its band held, and those fading the band or a box around it, each that runs once
-//     at its end and each that repeats (for ever, or more than one iteration: then at its end as well) at
-//     six moments across its cycle inside its active phase, whatever its delay (a negative one, or one
-//     not yet passed), with each already paused judged first where it stands (the rest held) and then held
-//     with the rest, each held still while it is judged (a card that floats for ever, or a fade paused or
-//     looping for days, is read all the same). In a held frame each screen is
+//     at its end and each that repeats (for ever, or more than one iteration: then at its end as well,
+//     every finite one at its end beside each endless one at each moment) at six moments across its cycle
+//     inside its active phase, whatever its delay (a negative one, or one not yet passed), with each at
+//     rest in that frame (paused, waiting out its delay with nothing of it shown, or between two keyframes
+//     alike in what it moves) judged first where it stands (the rest held; with none of them moving, that
+//     is the frame a visitor sees while the screen holds still, judged as a still screen is), then each
+//     paused one where it stands (the rest held), then every one held, each held still while it is judged
+//     (a card that floats for ever, or a fade paused or looping for days, is read all the same). In a held
+//     frame each screen is
 //     read as it stands: where any of its text shows (reached by the hit test, nothing painting over it),
 //     its tag must read; a tag its card's mask cuts away, or the next card covers, passes only while none
 //     of that screen's text shows. Every header menu is shut, and gone from the page, before the hero is
@@ -124,11 +128,14 @@
 //     or a box around it faded to 0.45 by opacity or an opacity() filter, a box around a band breathing
 //     between 0.5 and 0.55 for ever, or for 100000 turns with no fill, or its opacity() filter so after a
 //     30s delay, a tag fading so for 100000 turns, a tag or a box around a band held paused at 0.55 or 0.45
-//     (by opacity or an opacity() filter) and a 20-stop chip whose last stops are white on a 20-stop night
-//     gradient fail; a dark chip with white ink, a translucent light chip with dark ink on night, a
-//     readable floating tag, a readable tag on a screen, or in a band, fading in (over a minute, or an
-//     hour from 0.55) and a readable screen paused near the end of its fade in pass), exit 2
-//     otherwise.
+//     (by opacity or an opacity() filter), a tag breathing between 1 and 0.86 for ever beside a fade, on a
+//     box around its band or on a box inside its screen, of two 600s turns that settles at 0.87, a tag
+//     standing at 0.5 for the first half of a 600s fade in beside a motion that repeats (3 turns, or for
+//     ever) after a 30s delay, and a 20-stop chip whose last stops are white on a 20-stop night gradient
+//     fail; a dark chip with white ink, a translucent light chip with dark ink on night, a readable
+//     floating tag, a readable tag on a screen, or in a band, fading in (over a minute, or an hour from
+//     0.55), a readable screen paused near the end of its fade in and a tag breathing between 1 and 0.97
+//     for ever beside two 600s turns of a box that settle at 0.97 pass), exit 2 otherwise.
 // 14  Media: every /media/ path in the served HTML and JS is a manifest id (variants --name-w and
 //     renditions --r included); every manifest id appears on the site (judged when every route runs on both
 //     sides of 768, where the home hero swaps cuts) but those SPEC.unplaced lists (each with its
@@ -744,6 +751,11 @@ const SPEC = {
       { name: "a tag held paused at 0.55 (a 10s fade from 0.55 to 1)", fails: true, body: '<style>@keyframes fx-held3 { from { opacity: 0.55; } to { opacity: 1; } }</style><section data-band><div data-demo style="padding:24px;width:320px"><span style="color:#52606e;display:inline-block;animation:fx-held3 10s linear paused both">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
       { name: "readable tag in a band a box around it fades in from 0.55 over an hour", fails: false, body: '<style>@keyframes fx-hour { from { opacity: 0.55; } to { opacity: 1; } }</style><div style="animation:fx-hour 3600s linear both"><section data-band><div data-demo style="padding:24px;width:320px"><span style="color:#52606e">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section></div>' },
       { name: "readable tag on a screen held paused part way through its fade in", fails: false, body: '<style>@keyframes fx-held4 { from { opacity: 0.2; } to { opacity: 1; } }</style><section data-band style="background:#fff"><div data-demo style="background:#fff;padding:24px;width:320px;animation:fx-held4 10s linear -9.5s paused both"><span style="color:#52606e">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "a tag breathing between 1 and 0.86 for ever, a box around its band fading for two 600s turns to settle at 0.87", fails: true, body: '<style>@keyframes fx-breathe1 { from { opacity: 1; } to { opacity: 0.86; } } @keyframes fx-settle1 { 0%, 99% { opacity: 1; } 100% { opacity: 0.87; } }</style><div style="animation:fx-settle1 600s linear 2 forwards"><section data-band style="background:#fff"><div data-demo style="padding:24px;width:320px"><span style="color:#52606e;display:inline-block;animation:fx-breathe1 3s linear infinite alternate">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section></div>' },
+      { name: "a tag breathing between 1 and 0.86 for ever, a box inside its screen fading for two 600s turns to settle at 0.87", fails: true, body: '<style>@keyframes fx-breathe2 { from { opacity: 1; } to { opacity: 0.86; } } @keyframes fx-settle2 { 0%, 99% { opacity: 1; } 100% { opacity: 0.87; } }</style><section data-band style="background:#fff"><div data-demo style="padding:24px;width:320px"><span style="display:inline-block;animation:fx-settle2 600s linear 2 forwards"><span style="color:#52606e;display:inline-block;animation:fx-breathe2 3s linear infinite alternate">Demo data</span></span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "readable tag breathing between 1 and 0.97 for ever, a box around its band fading for two 600s turns to settle at 0.97", fails: false, body: '<style>@keyframes fx-breathe3 { from { opacity: 1; } to { opacity: 0.97; } } @keyframes fx-settle3 { 0%, 99% { opacity: 1; } 100% { opacity: 0.97; } }</style><div style="animation:fx-settle3 600s linear 2 forwards"><section data-band style="background:#fff"><div data-demo style="padding:24px;width:320px"><span style="color:#52606e;display:inline-block;animation:fx-breathe3 3s linear infinite alternate">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section></div>' },
+      { name: "a tag standing at 0.5 for the first half of a 600s fade in, beside a 3-turn move after a 30s delay", fails: true, body: '<style>@keyframes fx-flat { 0%, 50% { opacity: 0.5; } 100% { opacity: 1; } } @keyframes fx-nudge { from { translate: 0 0; } to { translate: 1px 0; } }</style><section data-band style="background:#fff"><div data-demo style="padding:24px;width:320px"><span style="color:#52606e;display:inline-block;animation:fx-flat 600s linear forwards, fx-nudge 3s linear 30s 3">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
+      { name: "a tag standing at 0.5 for the first half of a 600s fade in, beside an endless move after a 30s delay", fails: true, body: '<style>@keyframes fx-flat { 0%, 50% { opacity: 0.5; } 100% { opacity: 1; } } @keyframes fx-nudge { from { translate: 0 0; } to { translate: 1px 0; } }</style><section data-band style="background:#fff"><div data-demo style="padding:24px;width:320px"><span style="color:#52606e;display:inline-block;animation:fx-flat 600s linear forwards, fx-nudge 3s linear 30s infinite">Demo data</span><p style="color:#111a22">Clean in progress</p></div><p>The cards are illustrative interfaces with demo data.</p></section>' },
     ],
   },
   // Check 47: the words a stat's figure keeps around it in a note (its sentence or cell) where its label is
@@ -1618,32 +1630,37 @@ function pageLib() {
   // Whether an element, or an ancestor up to `stop`, is changing its clip, place or opacity in this very
   // frame (`stop` and the boxes around it, up to the root, its opacity alone): a CSS animation or
   // transition (running or held) between two keyframes that differ in them (an opacity() filter is an
-  // opacity), or one that repeats (for ever, or more than one iteration) still waiting out its delay
-  // whose keyframes differ in them (it will move for turn after turn once it starts, so it is held in
-  // its active phase). The solution hero's cards mid
+  // opacity: movesNow), or one that repeats (for ever, or more than one iteration) still waiting out its
+  // delay whose keyframes differ in them (it will move for turn after turn once it starts, so it is held
+  // in its active phase). The solution hero's cards mid
   // hand-over, a mask closing on one tag while the next card rises, are read in their settled frames, not
   // this one.
   const FADE_PROPS = ["opacity", "filter"];
-  const animatesIn = (a, props) => {
+  const MOVE_PROPS = ["clipPath", "translate", "transform", "scale", ...FADE_PROPS];
+  const movesNow = (a, props) => {
     if (a.playState === "finished" || a.playState === "idle" || !a.effect?.getKeyframes) return false;
-    const tm = a.effect.getComputedTiming();
-    const p = tm.progress;
-    const kfs = a.effect.getKeyframes();
-    if (p == null) return (tm.endTime === Infinity || tm.iterations > 1) && tm.localTime != null && tm.localTime < (a.effect.getTiming().delay || 0) && props.some((q) => kfs.some((k) => q in k) && new Set(kfs.map((k) => String(k[q]))).size > 1);
+    const p = a.effect.getComputedTiming().progress;
+    if (p == null) return false;
     let prev = null;
     let next = null;
-    for (const k of kfs) {
+    for (const k of a.effect.getKeyframes()) {
       if (k.computedOffset <= p) prev = k;
       else if (!next) next = k;
     }
     return !!prev && !!next && props.some((q) => (q in prev || q in next) && String(prev[q]) !== String(next[q]));
   };
+  const animatesIn = (a, props) => {
+    if (movesNow(a, props)) return true;
+    if (a.playState === "finished" || a.playState === "idle" || !a.effect?.getKeyframes) return false;
+    const tm = a.effect.getComputedTiming();
+    const kfs = a.effect.getKeyframes();
+    return tm.progress == null && (tm.endTime === Infinity || tm.iterations > 1) && tm.localTime != null && tm.localTime < (a.effect.getTiming().delay || 0) && props.some((q) => kfs.some((k) => q in k) && new Set(kfs.map((k) => String(k[q]))).size > 1);
+  };
   function changingNow(el, stop = null) {
-    const props = ["clipPath", "translate", "transform", "scale", ...FADE_PROPS];
     let outside = false;
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
       if (e === stop) outside = true;
-      for (const a of e.getAnimations()) if (animatesIn(a, outside ? FADE_PROPS : props)) return true;
+      for (const a of e.getAnimations()) if (animatesIn(a, outside ? FADE_PROPS : MOVE_PROPS)) return true;
     }
     return false;
   }
@@ -1949,9 +1966,15 @@ function pageLib() {
   // its end; a negative delay would put the plain time before the animation starts, where it shows
   // nothing: whole cycles, two for an alternating one, are added until it is past its start; a moment
   // past its last turn is taken across what it shows instead), and one that repeats a number of turns
-  // to its end as well. One already paused (by the page or for good) moves no more than a still box
-  // does, so the screen is first judged with each paused one where it stands (and the rest held), then
-  // with every one held, as it moves once played again. The screen is judged in each such frame and
+  // to its end as well, with every finite one at its end and each endless one at each of the six
+  // moments again (so the frames cover every finite motion at its end beside each endless one at each
+  // moment). One at rest in this frame moves no more than a still box does: paused (by the page or for
+  // good), or changing nothing it moves in this frame (movesNow: between two keyframes alike in it, or
+  // still waiting out its delay with nothing of it shown). So the screen is first judged with each at
+  // rest where it stands and the rest held (with nothing moving, that is the frame a visitor sees while
+  // the screen holds still, judged as a screen that is not changing is), then with each paused one where
+  // it stands and the rest held, then with every one held, as it moves once played again or once it
+  // starts. The screen is judged in each such frame and
   // every animation put back where it was. Each is held still while it is judged, so the hit tests read
   // the frame it was seeked to (a running animation seeked out of its active phase keeps its old clip
   // for hit tests): a CSS animation through its own box's animation-play-state (set inline as important
@@ -1959,6 +1982,7 @@ function pageLib() {
   // and played again if it was running.
   function holdChain(tags, band, judge) {
     const anims = new Set();
+    const inner = new Set(); // on a tag or a box up to its band: its clip and place count, not its fade alone
     const fades = (a) => {
       const kfs = a.effect.getKeyframes?.() ?? [];
       return FADE_PROPS.some((q) => kfs.some((k) => q in k) && new Set(kfs.map((k) => String(k[q]))).size > 1);
@@ -1967,47 +1991,60 @@ function pageLib() {
       let outside = false;
       for (let e = t; e && e.nodeType === 1; e = e.parentElement) {
         if (e === band) outside = true;
-        for (const a of e.getAnimations()) if (a.effect && a.playState !== "idle" && a.playState !== "finished" && (!outside || fades(a))) anims.add(a);
+        for (const a of e.getAnimations()) {
+          if (!a.effect || a.playState === "idle" || a.playState === "finished" || (outside && !fades(a))) continue;
+          anims.add(a);
+          if (!outside) inner.add(a);
+        }
       }
     }
     const list = [...anims];
     const saved = list.map((a) => [a, a.currentTime, a.playState]);
     const paused = new Set(list.filter((a) => a.playState === "paused"));
+    const resting = new Set(list.filter((a) => paused.has(a) || !movesNow(a, inner.has(a) ? MOVE_PROPS : FADE_PROPS)));
     const kind = (a) => {
       const tm = a.effect.getComputedTiming();
       return tm.endTime === Infinity ? "endless" : tm.iterations > 1 ? "repeating" : "ends";
     };
     // The frames for the animations held: six moments across the cycles of those that repeat (the rest
-    // at their ends), then one with every finite one at its end (where none repeats, that one alone).
+    // at their ends), then, where one repeats a number of turns, every finite one at its end with each
+    // endless one at each of the six moments (or alone, where none is endless); where none repeats, every
+    // one at its end alone.
     const framesOf = (held) => {
       const kinds = new Set(held.map(kind));
-      const out = kinds.has("endless") || kinds.has("repeating") ? [0, 1, 2, 3, 4, 5] : [];
-      if (kinds.has("repeating") || !out.length) out.push("end");
-      return { frames: out, motion: kinds.has("endless") ? "endless" : "repeating" };
+      const endless = kinds.has("endless");
+      const moments = (end) => [0, 1, 2, 3, 4, 5].map((m) => ({ m, end }));
+      const frames = endless || kinds.has("repeating") ? moments(false) : [];
+      if (kinds.has("repeating")) frames.push(...(endless ? moments(true) : [{ m: 0, end: true }]));
+      if (!frames.length) frames.push({ m: 0, end: true });
+      return { frames, held: held.length, endless };
     };
-    const seek = (a, k) => {
+    const seek = (a, f) => {
       const tm = a.effect.getComputedTiming();
-      if (tm.endTime !== Infinity && (k === "end" || kind(a) === "ends")) {
+      if (tm.endTime !== Infinity && (f.end || kind(a) === "ends")) {
         a.currentTime = tm.endTime;
         return;
       }
-      const m = k === "end" ? 0 : k;
       const delay = a.effect.getTiming().delay || 0;
       const cycle = 2 * tm.duration;
       const start = Math.max(0, delay);
-      let at = delay + ((m + 0.5) / 6) * tm.duration;
+      let at = delay + ((f.m + 0.5) / 6) * tm.duration;
       if (at < start && cycle > 0) at += Math.ceil((start - at) / cycle) * cycle;
       const last = delay + tm.activeDuration;
-      if (at >= last) at = start + ((m + 0.5) / 6) * Math.max(0, last - start);
+      if (at >= last) at = start + ((f.m + 0.5) / 6) * Math.max(0, last - start);
       a.currentTime = at;
     };
+    const pass = (stand) => ({ stand, ...framesOf(list.filter((a) => !stand.has(a))) });
     const passes = [];
-    if (paused.size) passes.push({ stand: true, ...framesOf(list.filter((a) => !paused.has(a))) });
-    passes.push({ stand: false, ...framesOf(list) });
-    const label = (pass, k) => {
-      const held = k === "end" ? "held where it ends" : `held at moment ${k + 1} of 6 of its cycle`;
-      if (!pass.stand) return k === "end" ? `, its motion ${held}` : `, its ${pass.motion} motion ${held}`;
-      return `, its paused motion where it stands${list.length > paused.size ? ` and the rest ${held}` : ""}`;
+    if (resting.size) passes.push(pass(resting));
+    if (paused.size && paused.size < resting.size) passes.push(pass(paused));
+    passes.push(pass(new Set()));
+    const label = (p, f) => {
+      const moment = `moment ${f.m + 1} of 6 of its cycle`;
+      const held = !f.end ? `held at ${moment}` : p.endless ? `held where it ends, its endless motion at ${moment}` : "held where it ends";
+      if (!p.stand.size) return f.end ? `, its motion ${held}` : `, its ${p.endless ? "endless" : "repeating"} motion ${held}`;
+      if (p.stand === resting) return p.held ? `, its motion at rest in this frame where it stands and the rest ${held}` : ", its motion where it stands, none of it changing in this frame";
+      return `, its paused motion where it stands and the rest ${held}`;
     };
     const isCss = (a) => typeof CSSAnimation !== "undefined" && a instanceof CSSAnimation && a.effect?.target?.style;
     const styled = new Map();
@@ -2022,15 +2059,17 @@ function pageLib() {
         } else if (a.playState === "running") a.pause();
       }
       for (const a of list) void a.playState; // the inline play state applied before any seek
-      // The first frame that fails is reported; the rest of the cycle would repeat it.
-      judging: for (const pass of passes) {
-        for (const k of pass.frames) {
+      // The first frame that fails is reported; the rest of the cycle would repeat it. A frame with every
+      // animation at rest where it stands is the one a visitor sees while the screen holds still: it is
+      // judged as a screen that is not changing is (a tag cut away fails though none of its text shows).
+      judging: for (const p of passes) {
+        for (const f of p.frames) {
           for (const [a, at] of saved) {
-            if (pass.stand && paused.has(a)) a.currentTime = at;
-            else seek(a, k);
+            if (p.stand.has(a)) a.currentTime = at;
+            else seek(a, f);
           }
           readCache = new WeakMap();
-          if (judge(true, label(pass, k))) break judging;
+          if (judge(p.held > 0, label(p, f))) break judging;
         }
       }
     } finally {
@@ -2107,8 +2146,9 @@ function pageLib() {
       // opacity, on the tag or a box up to its band) is read in frames where it holds still: the solution
       // hero's deck at the moments R.handoverAudit holds it (`held`); any other screen here, its tag's own
       // animations held (holdChain), each that runs once at its end, each that repeats at moments across
-      // its cycle and each paused one where it stands too, so a screen that never settles (a card floating
-      // for ever, a fade paused or looping for days) is still read.
+      // its cycle and each at rest in this frame (paused, or not changing yet) where it stands too, so a
+      // screen that never settles (a card floating for ever, a fade paused or looping for days) is still
+      // read, and so is the frame it shows while it holds still.
       const band = s.closest("[data-band]");
       const tray = s.getAttribute("data-demo") === "tray";
       let leaving = leavingCopy(s);
