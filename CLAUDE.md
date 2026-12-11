@@ -30,11 +30,14 @@ The coded software preview carries Demo data and an illustrative-model note, and
 screen (the window, the app panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
 tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground as a visitor sees
 both, a tag's own chip where it has one, laid over what lies beneath it and faded with its ink, every fade over
-them counted, their screen's and the boxes' around it too (but not one of those while it is mid-fade), a colour or each
+them counted, their screen's and the boxes' around it too (but not one of those while a fade is carrying it to its end;
+a paused fade, or one that repeats, counts), a colour or each
 stop of a gradient, never a picture; uncut and with nothing painted over them across every line; check 13, which
-counts each route's screens, reads a screen in frames where it holds still, holding the motion of one that never
-settles at moments across its cycle, whatever its delay, and holds the solution hero's cards through their arrivals and
-hand-overs to judge those too, where none of a card's text may show without its tag readable beside it); a header menu's small
+counts each route's screens, reads a screen in frames where it holds still, holding a motion that runs once where it
+ends and one that repeats, for ever or for a number of turns, at moments across its cycle, whatever its delay (and
+where it ends, if it ends), a paused motion judged where it stands as well as held, and holds the solution hero's
+cards through their arrivals and hand-overs to judge those too, where none of a card's text may show without its tag
+readable beside it); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
 No new or replacement media without the user's instructions. The software window's own recordings
 (`public/video/<model>-view-*`, recorded from the coded model by `scripts/record-software-view.mjs`)
