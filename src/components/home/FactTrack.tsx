@@ -86,7 +86,7 @@ export function FactTrack({ label, pause, play, note, cards }: { label: string; 
       (entries) => {
         const next: Record<string, RevealPhase> = {};
         for (const e of entries) {
-          const id = (e.target as HTMLElement).dataset.card!;
+          const id = (e.target as HTMLElement).dataset.fact!;
           if (lit.has(id)) continue;
           const first = !seen.has(id);
           seen.add(id);
@@ -99,12 +99,12 @@ export function FactTrack({ label, pause, play, note, cards }: { label: string; 
       },
       { threshold: [0, 0.35] },
     );
-    view.querySelectorAll("[data-card]").forEach((el) => io.observe(el));
+    view.querySelectorAll("[data-fact]").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [viewRef, reduce, live]);
 
   const items = cards.map(({ id, poster }) => (
-    <li key={id} data-card={id} data-arrive={phases[id] ?? "shown"} className={s.item}>
+    <li key={id} data-fact={id} data-arrive={phases[id] ?? "shown"} className={s.item}>
       {poster}
     </li>
   ));
@@ -119,7 +119,7 @@ export function FactTrack({ label, pause, play, note, cards }: { label: string; 
         onPointerLeave={() => setHovered(false)}
         onFocus={(e) => {
           setFocused(true);
-          const card = e.target.closest<HTMLElement>("[data-card]");
+          const card = e.target.closest<HTMLElement>("[data-fact]");
           const anim = drift.current;
           if (!live || !card || !anim || !e.target.matches(":focus-visible")) return;
           // The drift time at which this card stands at the rail, reached the short way round the loop.

@@ -91,7 +91,10 @@
 // 48  A band's words stay in it. As the page is scrolled from top to foot, no line of a band's text that a visitor
 //     can see (faded or clipped away does not count) stands more than 8px above its band's top or below its
 //     foot, where it would lie over the next band's words. (Home's scan story once printed its heading over the
-//     hero: its words hang above a pinned line, and stood outside the band until that line was reached.)
+//     hero: its words hang above a pinned line, and stood outside the band until that line was reached.) A card
+//     that reaches over the band's edge on purpose, as the notes index's lead note does, may carry its words
+//     there: it is a ground of its own (an opaque background behind the whole line), and it covers no line of
+//     the band it reaches into.
 // 43  The unknown route answers 404 with the header and the footer, and checks 2, 4, 19 and 30 pass on it.
 //
 // Markers: every block in <main> must be a Band (data-band, data-tone) or a film band
@@ -875,10 +878,14 @@ function pageLib(cfg) {
     return { navH, h1: { top: Math.round((r.top + scrollY) * 10) / 10, what: P.describe(h1), band: (P.state?.items || []).findIndex((it) => it.el.contains(h1)) + 1 } };
   };
 
-  /** Check 48: the lines on screen now that stand outside the band they belong to. */
+  /** Check 48: the lines on screen now that stand outside the band they belong to, and the lines a card reaching
+      over its band's edge covers. */
   P.strays = () => {
     const out = [];
+    const cards = new Map();
     const range = document.createRange();
+    const y = Math.round(scrollY);
+    const lines = [];
     for (const band of document.querySelector("main")?.querySelectorAll("[data-band]") ?? []) {
       const box = band.getBoundingClientRect();
       if (box.bottom < -innerHeight || box.top > innerHeight * 2) continue;
@@ -887,12 +894,31 @@ function pageLib(cfg) {
         const el = n.parentElement;
         if (!n.textContent.trim() || !el || el.closest("svg, script, style, template, noscript, dialog") || !el.checkVisibility()) continue;
         range.selectNodeContents(n);
-        for (const r of range.getClientRects()) {
+        const rects = [...range.getClientRects()].filter((r) => r.width >= 1 && r.bottom >= 0 && r.top <= innerHeight);
+        if (!rects.length || !shown(el, band)) continue;
+        for (const r of rects) {
+          if (!clip(r, el, band)) continue;
+          const line = { band, name: band.id || band.dataset.band, text: clean(n.textContent, 50), r };
+          lines.push(line);
           const past = Math.max(box.top - r.top, r.bottom - box.bottom);
-          if (past <= 8 || r.bottom < 0 || r.top > innerHeight || !shown(el, band) || !clip(r, el, band)) continue;
-          out.push({ band: band.id || band.dataset.band, text: clean(n.textContent, 50), past: Math.round(past), y: Math.round(scrollY) });
-          break;
+          if (past <= 8) continue;
+          let card = el;
+          for (; card && card !== band; card = card.parentElement) {
+            const c = card.getBoundingClientRect();
+            if (alphaOf(getComputedStyle(card).backgroundColor) >= 0.995 && c.top <= r.top + 1 && c.bottom >= r.bottom - 1 && c.left <= r.left + 1 && c.right >= r.right - 1) break;
+          }
+          if (card && card !== band) cards.set(card, line.name);
+          else out.push({ text: line.text, y, past: Math.round(past), why: `stands ${Math.round(past)}px outside its band #${line.name}` });
         }
+      }
+    }
+    for (const [card, name] of cards) {
+      const c = card.getBoundingClientRect();
+      for (const l of lines) {
+        if (l.band.contains(card)) continue;
+        const w = Math.min(c.right, l.r.right) - Math.max(c.left, l.r.left);
+        const h = Math.min(c.bottom, l.r.bottom) - Math.max(c.top, l.r.top);
+        if (w > 2 && h > 2) out.push({ text: l.text, y, past: Math.round(h), why: `in #${l.name} is covered by a card of #${name}` });
       }
     }
     return out;
@@ -1237,7 +1263,7 @@ async function settlePage(page, vh) {
     await call(page, (v) => window.scrollTo(0, v), y);
     await page.waitForTimeout(120);
     for (const s of await call(page, () => window.__p7layout.strays())) {
-      const key = `${s.band} ${s.text}`;
+      const key = `${s.text} ${s.why.replace(/\d+px /, "")}`;
       if (!strays.has(key) || strays.get(key).past < s.past) strays.set(key, s);
     }
   }
@@ -1571,7 +1597,7 @@ for (const route of opts.routes) {
 
     const { failures, warnings, pads } = judge(route, width, vp, audit, sweeps, overflow, { rail, chrome, status });
     for (const e of errors) failures.push({ check: "page", where: "page", message: e });
-    for (const s of strays) failures.push({ check: 48, where: "page", message: `"${s.text}" stands ${s.past}px outside its band #${s.band} with the page at y ${s.y}` });
+    for (const s of strays) failures.push({ check: 48, where: "page", message: `"${s.text}" ${s.why} with the page at y ${s.y}` });
     if (audit.hiddenReveals) warnings.push({ check: 2, where: "page", message: `${audit.hiddenReveals} reveal${audit.hiddenReveals === 1 ? " is" : "s are"} still hidden after settling: check 2 counts the space a hidden reveal holds as empty, so rerun this route alone before trusting its dead-space figures` });
     totalFailures += failures.length;
     totalWarnings += warnings.length;

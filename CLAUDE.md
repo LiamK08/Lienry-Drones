@@ -132,7 +132,8 @@ below is drawn in code; it moves only on screen in a visible tab, a loop that la
 control or stops by itself, and under reduced motion (and without JavaScript) it stands finished and still.
 - Home: `ScanStory` (`#how`) is the site's one pinned scene: the software's demo building is mapped, planned, washed,
   scanned again and recorded by the page's own scroll, its stage held under the header while each step's words pass
-  (three/scan, loaded only as the band comes near; the facade map tells it without WebGL or with Save-Data on).
+  (three/scan, loaded only as the band comes near; the facade map tells it without WebGL or with Save-Data on, and stands finished
+  without JavaScript).
   The five reasons (`#why`) are one strip whose drones hang on one eye line: from 1200 the five stand together about 0.7s, then
   each card opens in turn (700ms) and its coded Demo data screen plays one nine-second story, once through, and the
   first is left open and still; the pointer or keyboard focus opens and holds a card, the row carries on 400ms after they
@@ -162,7 +163,8 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
 - /homes-and-rentals: the app story (`#app`) plays only when Start is pressed: the start crosses between two live
   clocks (yours and Sydney's), the dock opens and each chosen area is washed for 2.6s; under reduced motion Start goes straight to the end.
 - /solar: the hundred panels (`#soiling`): each cited share settles as dust on that many panels (its low end whole, the
-  rest of its range in halves, read from the stat), stepping through once unless the visitor chooses, and Wash the
+  rest of its range in halves, read from the stat), stepping through once unless the visitor chooses (a choice
+  always settles to its own count and sets a paused drawing going again), and Wash the
   array sends the drone over them. "A drawing of what the studies found, not a result of ours." always shows with it.
 - The safety panels of /commercial and /homes-and-rentals are line drawings whose water and drone move. The closing panel's
   wall is washed once, over 3.4s, as it arrives, and its rotors, water and glint then hold under the pointer or focus.
@@ -191,7 +193,8 @@ Checks: `check:a11y`, `perf:vitals`, `check:layout` and `check:rules` gate every
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
 the token sizes, no eyebrows, centred heads centred where they sit,
 content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px phone margins, the band palette and Band's pads,
-and a band's words inside their own band at every scroll depth, so they never lie over the next band's (check 48). Their
+and a band's words inside their own band at every scroll depth, so they never lie over the next band's (check 48: a card
+that reaches over the band's edge may carry its own, on an opaque ground, where it covers none of the other's). Their
 honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures)
 never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
 visitor in a session that has seen the intro (its key seeded); `perf:vitals` and `check:a11y` load home as
@@ -216,7 +219,9 @@ send form; below 1024 the drawing is a strip on top whose view goes to the part 
 height and the result opens downward. On the result seven numbered discs reopen their statements, and the drone washes the drawn building,
 with a pause control. The score, and the calculator's totals when an input changes, count to
 the new value over about 450ms (a first figure arrives at once, and the live region reads only the final
-values; check 33); under reduced motion steps swap at once and nothing counts or washes.
+values; check 33); under reduced motion steps swap at once and nothing counts or washes. A result says it was sent only
+while its answers are the ones that were sent. Under the console, what each result means is three drawn cards: the building
+dotted, part washed and washed.
 
 Calculator (23 December 2026): one console on the content rail. The ten years stand as small glass towers on night,
 outlines until there is a spend, then glass rising from the ground from the left, washed once by a passing light when

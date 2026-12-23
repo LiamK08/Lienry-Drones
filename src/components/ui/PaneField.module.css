@@ -36,8 +36,8 @@
 }
 .field[data-pane-field="light"] {
   --pane-colour: var(--color-accent);
-  --pane-base: 10%;
-  --pane-lit: 14%;
+  --pane-base: 7%;
+  --pane-lit: 10%;
 }
 
 .base,

@@ -196,7 +196,7 @@ export function TowerWash({ children, drones }: { children: ReactNode; drones: R
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? "Play the towers" : "Pause the towers"}
-        className={`${s.pause} absolute bottom-5 right-5 z-10 flex size-11 items-center justify-center rounded-pill bg-night text-white ring-1 ring-white/30 transition-colors duration-200 ease-instrument hover:bg-ink-hover focus-visible:bg-ink-hover md:bottom-6 md:right-8`}
+        className={`${s.pause} absolute bottom-5 right-5 z-10 flex size-11 items-center justify-center rounded-pill bg-night text-white ring-1 ring-white/30 transition-[background-color] duration-200 ease-instrument hover:bg-ink-hover focus-visible:bg-ink-hover md:bottom-6 md:right-8`}
       >
         <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
           {paused ? <path d="M5 3.5v9l7.5-4.5z" /> : <path d="M4.5 3.5h2.25v9H4.5zM9.25 3.5h2.25v9H9.25z" />}

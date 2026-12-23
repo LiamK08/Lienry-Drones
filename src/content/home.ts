@@ -239,9 +239,9 @@ export const benefits = {
 };
 
 /**
- * How a clean runs: five timed steps over one large picture, each with a coded panel that follows the
- * software's one demo building (src/content/software.ts) through the step. Each tab shows its number
- * and name; `short` is the name on phones, where the five tabs share one row.
+ * How a clean runs: five steps, told by the page's own scroll over a coded model of the software's one demo
+ * building (src/content/software.ts; components/home/ScanStory.tsx). `n` and `short` name the step on the rail
+ * under the scene.
  */
 export const how = {
   headline: "From scan to report, on its own",
@@ -251,11 +251,11 @@ export const how = {
   note: "Model is illustrative. The software will render each property from its scan.",
   label: "Steps of a clean",
   steps: [
-    { id: "scan", n: "01", short: "Scan", tab: "Scans it", title: "Maps the building first.", body: "Structure and dimensions, before the first clean.", image: { id: "s4-scan", alt: "The Lienry drone on its tether beside the glass face of an office tower, scanning it", position: "50% 40%" } },
-    { id: "plan", n: "02", short: "Plan", tab: "Plans it", title: "Every zone gets a plan.", body: "Surface, pressure and route for each part of the building.", image: { id: "s5-software", alt: "A laptop on an office desk showing the desktop software's shaded 3D building, the drone washing the window outside", position: "50% 50%" } },
-    { id: "clean", n: "03", short: "Clean", tab: "Cleans it", title: "Washes with nobody on site.", body: "Water through the tether, two passes per floor.", image: { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall, its spray lance aimed at the pane", position: "50% 50%" } },
-    { id: "check", n: "04", short: "Check", tab: "Checks it", title: "Looks again.", body: "A re-scan shades where debris has built up.", image: { id: "f2-camera", alt: "The Lienry drone hovering close to a dark glass facade, its spray lance held out toward the pane", position: "50% 15%" } },
-    { id: "report", n: "05", short: "Report", tab: "Reports it", title: "Back to the dock, on record.", body: "What was cleaned, and when the next clean is due.", image: { id: "s6-automation", alt: "The Lienry dock open beside a building, the drone rising above it on its tether", position: "50% 40%" } },
+    { id: "scan", n: "01", short: "Scan", title: "Maps the building first.", body: "Structure and dimensions, before the first clean." },
+    { id: "plan", n: "02", short: "Plan", title: "Every zone gets a plan.", body: "Surface, pressure and route for each part of the building." },
+    { id: "clean", n: "03", short: "Clean", title: "Washes with nobody on site.", body: "Water through the tether, two passes per floor." },
+    { id: "check", n: "04", short: "Check", title: "Looks again.", body: "A re-scan shades where debris has built up." },
+    { id: "report", n: "05", short: "Report", title: "Back to the dock, on record.", body: "What was cleaned, and when the next clean is due." },
   ],
 };
 

@@ -20,14 +20,14 @@ function PlayFace({ time }: { time: string }) {
   const label = (
     <>
       {film.play}
-      <span className="font-normal tabular-nums opacity-75 md:hidden">{time}</span>
+      <span className="font-normal tabular-nums md:hidden">{time}</span>
     </>
   );
   return (
     <span
       data-button="secondary"
       data-flood="md"
-      className="inline-flex h-[2.625rem] w-full items-center justify-center gap-2 rounded-pill border pl-1 pr-5 font-sans text-small font-medium whitespace-nowrap select-none group-active/card:translate-y-px motion-reduce:group-active/card:translate-y-0"
+      className="inline-flex h-[2.625rem] w-full items-center justify-center gap-2 rounded-pill border pl-1 pr-5 font-sans text-small font-medium whitespace-nowrap select-none active:translate-y-px group-active/card:translate-y-px motion-reduce:active:translate-y-0 motion-reduce:group-active/card:translate-y-0"
     >
       <span aria-hidden="true" className="pill-flood" />
       <span aria-hidden="true" className="grid size-[2.125rem] shrink-0 place-items-center rounded-pill text-(color:--pill-arrow)">

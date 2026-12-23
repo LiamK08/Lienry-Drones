@@ -5,7 +5,7 @@ import { usePageVisible, useMediaQuery, useOnScreen, usePrefersReducedMotion } f
 import { Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
-import { Pager, stepTrack, usePager } from "@/components/ui/Pager";
+import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
 import type { Stat } from "@/content/stats";
 import { createEngine, type Engine } from "./panelEngine";
 import { hose, PHONE, WIDE } from "./panelField";
@@ -117,8 +117,14 @@ export function PanelArrayStage({ words, stats, covers, range, note, scenes, dro
     if (to !== chosen || state !== "dusty") show(to);
   }
 
-  // On phones the figure swiped into view is the choice (the first pass moves the row itself).
+  // On phones the figure swiped into view is the choice (the first pass moves the row itself), whether by hand,
+  // by the pager or by the row's own keys.
   const swiped = useRef(false);
+  function turn(to: number) {
+    swiped.current = true;
+    setTour(null);
+    stepTrack(list.current, to, reduce);
+  }
   const [seen, setSeen] = useState(index);
   useEffect(() => {
     if (seen === index) return;
@@ -187,6 +193,8 @@ export function PanelArrayStage({ words, stats, covers, range, note, scenes, dro
           ref={list}
           id="soiling-figures"
           aria-label={words.figures}
+          tabIndex={phone ? 0 : undefined}
+          onKeyDown={(e) => pagerKeys(e, index, positions, turn)}
           className={`${s.figures} no-scrollbar`}
           onPointerEnter={(e) => e.pointerType === "mouse" && setOver(true)}
           onPointerLeave={() => setOver(false)}
@@ -219,11 +227,7 @@ export function PanelArrayStage({ words, stats, covers, range, note, scenes, dro
           index={index}
           positions={positions}
           count={stats.length}
-          go={(to) => {
-            swiped.current = true;
-            setTour(null);
-            stepTrack(list.current, to, reduce);
-          }}
+          go={turn}
           noun={words.noun}
           className="md:hidden"
         />

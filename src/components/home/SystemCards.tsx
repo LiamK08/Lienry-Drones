@@ -74,7 +74,7 @@ export function SystemCards() {
                         </div>
                       ))}
                     </dl>
-                    <Link href={c.link.href} className="group/card mt-6 inline-flex focus-visible:outline-none after:absolute after:inset-0">
+                    <Link href={c.link.href} className="group/card mt-6 inline-flex rounded-pill after:absolute after:inset-0">
                       <ButtonFace arrow variant={look.pill}>
                         {c.link.label}
                       </ButtonFace>

@@ -46,7 +46,9 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  opacity: 0;
+  /* Nothing of its own: the tile is what shows its state. */
+  appearance: none;
+  outline: none;
   cursor: pointer;
 }
 .tile:has(:focus-visible) {
@@ -100,6 +102,9 @@
   background-color: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-white);
+}
+@media (hover: hover) {
+  .tile:has(:checked):hover { background-color: var(--color-accent-hover); border-color: var(--color-accent-hover); }
 }
 .tile:has(:checked) .glyph { color: var(--color-white); }
 .tile:has(:checked) [data-pane] { fill: var(--color-accent-on-dark); }

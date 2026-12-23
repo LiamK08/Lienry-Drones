@@ -284,19 +284,21 @@ function pageLib() {
   };
 
   // The ring of the focused element: its own outline, a radio card's label outline, or a whole-card
-  // link's ::after outline. Contrast is taken against what is behind the ring.
+  // link's ::after outline. Contrast is taken against what is behind the ring: for an ::after, outside the box
+  // it is laid in (the card, or else the nearest positioned box).
+  const laidIn = (el) => el.closest("[data-card]") || (getComputedStyle(el).position !== "static" ? el : el.offsetParent) || el.parentElement;
   const ringOf = (el) => {
     const candidates = [];
     const own = getComputedStyle(el);
     candidates.push({ where: "outline", cs: own, bgEl: el.parentElement || el });
     const after = getComputedStyle(el, "::after");
-    if (after.content && after.content !== "none") candidates.push({ where: "::after outline", cs: after, bgEl: el.closest("[data-card]") || el.parentElement || el });
+    if (after.content && after.content !== "none") candidates.push({ where: "::after outline", cs: after, bgEl: laidIn(el) || el });
     const label = el.closest("label") || (el.labels && el.labels[0]);
     if (label) candidates.push({ where: "label outline", cs: getComputedStyle(label), bgEl: label.parentElement || label });
     for (const c of candidates) {
       const w = parseFloat(c.cs.outlineWidth) || 0;
       if (c.cs.outlineStyle === "solid" && Math.abs(w - 2) < 0.01) {
-        const ringBox = c.where === "outline" ? el : c.where === "label outline" ? el.closest("label") || el.labels[0] : el.closest("[data-card]") || el.parentElement;
+        const ringBox = c.where === "outline" ? el : c.where === "label outline" ? el.closest("label") || el.labels[0] : laidIn(el);
         // An inset ring (negative offset) is drawn inside the box, over the element's own background.
         const inset = (parseFloat(c.cs.outlineOffset) || 0) + w <= 0;
         const behind = inset ? { colour: A.backgroundOf(ringBox) } : A.behind(ringBox);

@@ -68,7 +68,7 @@
 }
 .go:focus-visible::after {
   outline: 2px solid var(--s-focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .arrow {
   display: flex;
@@ -78,6 +78,23 @@
   justify-content: center;
   border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
   border-radius: var(--radius-pill);
+  transition: background-color 200ms, border-color 200ms, color 200ms;
+}
+/* Pointed at or focused, the whole poster answers with its arrow. */
+.go:is(:hover, :focus-visible) .arrow {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: var(--color-white);
+}
+.poster:is([data-ground="night"], [data-ground="accent"]) .go:is(:hover, :focus-visible) .arrow {
+  border-color: var(--color-white);
+  background-color: var(--color-white);
+  color: var(--color-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+  }
 }
 
 @media (min-width: 48rem) {

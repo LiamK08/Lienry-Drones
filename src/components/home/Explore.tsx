@@ -53,10 +53,12 @@ function Spread({ cards, view, fade }: { cards: ExploreCard[]; view: TileView; f
     </div>
   );
   return (
-    <div role="list" data-view={view} className={`mt-8 lg:mt-10 ${s.spread} ${fade}`}>
-      {cell(cards[0], 0)}
-      <div ref={trackRef} id="explore-track" className={`no-scrollbar ${s.track}`}>
-        {cards.slice(1).map((c, i) => cell(c, i + 1))}
+    <div data-view={view} className={`mt-8 lg:mt-10 ${s.spread} ${fade}`}>
+      <div role="list" className="contents">
+        {cell(cards[0], 0)}
+        <div ref={trackRef} id="explore-track" className={`no-scrollbar ${s.track}`}>
+          {cards.slice(1).map((c, i) => cell(c, i + 1))}
+        </div>
       </div>
       {view === "pair" ? null : <Pager trackId="explore-track" index={index} positions={positions} count={cards.length - 1} go={(to) => stepTrack(trackRef.current, to, reduce)} noun="card" className={`lg:hidden ${s.pager}`} />}
     </div>

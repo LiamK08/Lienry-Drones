@@ -262,11 +262,15 @@ path.limit:not([stroke]) { stroke: var(--color-white); }
   height: 100%;
   margin: 0;
   appearance: none;
+  border-radius: var(--radius-pill);
   background: none;
+  /* The handle's halo. */
+  color: transparent;
   cursor: ew-resize;
   touch-action: pan-y;
-  outline: none;
+  transition: color 200ms;
 }
+.range input:hover { color: color-mix(in srgb, var(--color-accent-on-dark) 40%, transparent); }
 .range input::-webkit-slider-thumb {
   width: 2.75rem;
   height: 2.75rem;
@@ -274,7 +278,7 @@ path.limit:not([stroke]) { stroke: var(--color-white); }
   border-radius: 9999px;
   appearance: none;
   background: var(--thumb) center / 1.125rem no-repeat var(--color-white);
-  box-shadow: var(--shadow-float);
+  box-shadow: 0 0 0 6px currentColor, var(--shadow-float);
 }
 .range input::-moz-range-thumb {
   width: 2.75rem;
@@ -282,10 +286,8 @@ path.limit:not([stroke]) { stroke: var(--color-white); }
   border: 0;
   border-radius: 9999px;
   background: var(--thumb) center / 1.125rem no-repeat var(--color-white);
-  box-shadow: var(--shadow-float);
+  box-shadow: 0 0 0 6px currentColor, var(--shadow-float);
 }
-.range input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-accent-on-dark); outline-offset: 3px; }
-.range input:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-accent-on-dark); outline-offset: 3px; }
 .range {
   --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231f5d8c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5'/%3E%3C/svg%3E");
 }

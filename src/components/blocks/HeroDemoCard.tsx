@@ -45,7 +45,7 @@ export function HeroDemoCard({ className = "", buttonClassName = "", children }:
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? "Play the demo card" : "Pause the demo card"}
-          className={`${s.pause} absolute flex size-11 items-center justify-center rounded-pill bg-white text-ink shadow-float transition-colors duration-200 ease-instrument hover:bg-tint focus-visible:bg-tint ${buttonClassName}`}
+          className={`${s.pause} absolute flex size-11 items-center justify-center rounded-pill bg-white text-ink shadow-float transition-[background-color] duration-200 ease-instrument hover:bg-tint focus-visible:bg-tint ${buttonClassName}`}
         >
           <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
             {paused ? <path d="M5 3.5v9l7.5-4.5z" /> : <path d="M4.5 3.5h2.25v9H4.5zM9.25 3.5h2.25v9H9.25z" />}
