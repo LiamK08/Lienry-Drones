@@ -190,7 +190,8 @@ expect fills once behind a small H1.
 Checks: `check:a11y`, `perf:vitals`, `check:layout` and `check:rules` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
 the token sizes, no eyebrows, centred heads centred where they sit,
-content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px phone margins, the band palette and Band's pads. Their
+content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px phone margins, the band palette and Band's pads,
+and a band's words inside their own band at every scroll depth, so they never lie over the next band's (check 48). Their
 honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures)
 never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
 visitor in a session that has seen the intro (its key seeded); `perf:vitals` and `check:a11y` load home as

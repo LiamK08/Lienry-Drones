@@ -88,6 +88,10 @@
 //     track: a box that scrolls on x, or clips x with in-flow content wider than itself (a marquee row, a
 //     carousel). A band, a rail, or a box holding a rail, an h1 or an h2 is never a track, so a band that
 //     clips cannot hide its own content sliding off the page. Not measured from 768 to 1023.
+// 48  A band's words stay in it. As the page is scrolled from top to foot, no line of a band's text that a visitor
+//     can see (faded or clipped away does not count) stands more than 8px above its band's top or below its
+//     foot, where it would lie over the next band's words. (Home's scan story once printed its heading over the
+//     hero: its words hang above a pinned line, and stood outside the band until that line was reached.)
 // 43  The unknown route answers 404 with the header and the footer, and checks 2, 4, 19 and 30 pass on it.
 //
 // Markers: every block in <main> must be a Band (data-band, data-tone) or a film band
@@ -160,6 +164,7 @@ const CHECK_NAMES = {
   30: "30 section padding",
   32: "32 rail containment",
   43: "43 the unknown route",
+  48: "48 a band's words stay in it",
   page: "page errors",
 };
 
@@ -870,6 +875,29 @@ function pageLib(cfg) {
     return { navH, h1: { top: Math.round((r.top + scrollY) * 10) / 10, what: P.describe(h1), band: (P.state?.items || []).findIndex((it) => it.el.contains(h1)) + 1 } };
   };
 
+  /** Check 48: the lines on screen now that stand outside the band they belong to. */
+  P.strays = () => {
+    const out = [];
+    const range = document.createRange();
+    for (const band of document.querySelector("main")?.querySelectorAll("[data-band]") ?? []) {
+      const box = band.getBoundingClientRect();
+      if (box.bottom < -innerHeight || box.top > innerHeight * 2) continue;
+      const walker = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!n.textContent.trim() || !el || el.closest("svg, script, style, template, noscript, dialog") || !el.checkVisibility()) continue;
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+          const past = Math.max(box.top - r.top, r.bottom - box.bottom);
+          if (past <= 8 || r.bottom < 0 || r.top > innerHeight || !shown(el, band) || !clip(r, el, band)) continue;
+          out.push({ band: band.id || band.dataset.band, text: clean(n.textContent, 50), past: Math.round(past), y: Math.round(scrollY) });
+          break;
+        }
+      }
+    }
+    return out;
+  };
+
   P.audit = (limit) => {
     const st = P.discover();
     const blocks = st.items.map((_, i) => ({ ...P.measure(i, limit), controls: st.controls[i].map((g) => ({ kind: g.kind, labels: g.els.map(labelOf), initial: g.initial })) }));
@@ -1199,13 +1227,19 @@ async function showReveals(page, rounds = 4) {
   }
 }
 
+/** Brings the whole page on, from top to foot; returns the lines check 48 finds outside their band on the way. */
 async function settlePage(page, vh) {
   await call(page, () => document.fonts.ready.then(() => true));
   await waitHydrated(page);
   const height = await call(page, () => document.documentElement.scrollHeight);
+  const strays = new Map();
   for (let y = 0; y < height; y += Math.round(vh * 0.6)) {
     await call(page, (v) => window.scrollTo(0, v), y);
     await page.waitForTimeout(120);
+    for (const s of await call(page, () => window.__p7layout.strays())) {
+      const key = `${s.band} ${s.text}`;
+      if (!strays.has(key) || strays.get(key).past < s.past) strays.set(key, s);
+    }
   }
   await call(page, () => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(200);
@@ -1213,6 +1247,7 @@ async function settlePage(page, vh) {
   await page.waitForTimeout(300);
   await showReveals(page);
   await call(page, () => window.__p7layout.idle(null, 3000));
+  return [...strays.values()];
 }
 
 const fmt = (n) => Math.round(n).toLocaleString("en-AU");
@@ -1482,7 +1517,7 @@ for (const route of opts.routes) {
       await context.close();
       continue;
     }
-    await settlePage(page, vp.height);
+    const strays = await settlePage(page, vp.height);
     let audit = await call(page, (lim) => window.__p7layout.audit(lim), limit);
     // A reveal still hidden at the audit (a late hydration under load): show it and measure again.
     if (audit.hiddenReveals) {
@@ -1536,6 +1571,7 @@ for (const route of opts.routes) {
 
     const { failures, warnings, pads } = judge(route, width, vp, audit, sweeps, overflow, { rail, chrome, status });
     for (const e of errors) failures.push({ check: "page", where: "page", message: e });
+    for (const s of strays) failures.push({ check: 48, where: "page", message: `"${s.text}" stands ${s.past}px outside its band #${s.band} with the page at y ${s.y}` });
     if (audit.hiddenReveals) warnings.push({ check: 2, where: "page", message: `${audit.hiddenReveals} reveal${audit.hiddenReveals === 1 ? " is" : "s are"} still hidden after settling: check 2 counts the space a hidden reveal holds as empty, so rerun this route alone before trusting its dead-space figures` });
     totalFailures += failures.length;
     totalWarnings += warnings.length;
