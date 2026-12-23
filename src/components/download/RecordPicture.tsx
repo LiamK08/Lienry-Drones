@@ -51,9 +51,9 @@ export function RecordPicture() {
       <div aria-hidden="true" className={s.panes} />
       {/* Between cleans: the dock on its roof, shut, the drone in the lit bay. */}
       <Drawing ground="accent" rest viewBox="0 0 320 180" className={s.roof}>
-        <path d="M-40 150H480v60H-40z" fill="var(--d-face)" stroke="none" />
-        <path d="M-40 150H480M-40 160H480" stroke="var(--d-line)" />
-        <path d="M-40 150v-26M4 150v-26M296 150v-26M-40 124H20M280 124h200" stroke="var(--d-soft)" />
+        <path d="M-40 150H680v60H-40z" fill="var(--d-face)" stroke="none" />
+        <path d="M-40 150H680M-40 160H680" stroke="var(--d-line)" />
+        <path d="M-40 150v-26M4 150v-26M296 150v-26M442 150v-26M588 150v-26M-40 124H20M280 124h400" stroke="var(--d-soft)" />
         <Dock x={150} y={150} scale={1.65} parked />
       </Drawing>
       <Screen

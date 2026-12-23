@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { usePageVisible } from "@/components/home/useScenes";
+import { usePageVisible, useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Pager, stepTrack, usePager } from "@/components/ui/Pager";
 import type { Stat } from "@/content/stats";
-import { useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { createEngine, type Engine } from "./panelEngine";
 import { hose, PHONE, WIDE } from "./panelField";
 import s from "./PanelArray.module.css";
@@ -29,7 +28,7 @@ function shortSource(source: string) {
  * of the hundred panels, the revenue range lights the horizon and leaves the dust as it was. The button sends the
  * drone over the dulled panels, or lets the dust back. On arrival it steps through the two shares once (TOUR),
  * held while the pointer or focus is on the figures and by the pause control, which stills everything; a choice
- * ends it. On phones the figures are a swipe row, and the one in view is the one chosen. Under reduced motion
+ * ends it, and plays again if it was paused. On phones the figures are a swipe row, and the one in view is the one chosen. Under reduced motion
  * every change is made at once and the drone keeps still.
  */
 export function PanelArrayStage({ words, stats, covers, range, note, scenes, drone }: { words: Words; stats: Figure[]; covers: (number[] | null)[]; range: { low: number; high: number }; note: string; scenes: ReactNode; drone: ReactNode }) {
@@ -113,6 +112,7 @@ export function PanelArrayStage({ words, stats, covers, range, note, scenes, dro
 
   function choose(to: number) {
     setTour(null);
+    setPaused(false);
     if (phone) stepTrack(list.current, to, reduce);
     if (to !== chosen || state !== "dusty") show(to);
   }
@@ -131,7 +131,10 @@ export function PanelArrayStage({ words, stats, covers, range, note, scenes, dro
 
   function press() {
     setTour(null);
+    setPaused(false);
     if (state === "washing") return;
+    // Where the button stands a screen below the drawing (a phone on its side), the drawing comes back first.
+    if (!onScreen) root.current?.scrollIntoView({ block: "center", behavior: reduce ? "instant" : "smooth" });
     if (state === "clean") {
       engine.current?.settle(covers[share.current]!, reduce);
       setState("dusty");

@@ -155,7 +155,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         tone: "green",
         muted: true,
         links: [
-          { href: "/commercial", label: "Facility managers", note: "One system for the whole building", icon: "person" },
+          { href: "/commercial", label: "Facilities managers", note: "One system for the whole building", icon: "person" },
           { href: "/commercial", label: "Strata and owners", note: "Nobody at height on your facade", icon: "shield" },
           { href: "/homes-and-rentals", label: "Homeowners", note: "Started from the app", icon: "phone" },
           { href: "/company", label: "Investors", note: "We are raising a pre-seed round", icon: "chart" },

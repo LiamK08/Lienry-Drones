@@ -15,17 +15,17 @@ export const solarPage = {
     primary: { label: "Register interest", href: "/register-interest" },
     secondary: { label: "Check your site", href: "/fit-check" },
     // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: a check
-    // along the array finds soiling on two rows, one press, and the drone washes each until it is clear.
+    // along the array finds the soiling left on its last two rows, one press, and the drone washes each until it is clear.
     ticks: ["Material identified during the clean", "Pressure set for solar glass", "Rooftops and ground-mounted rows", "Nobody on site during a clean"],
-    image: { id: "so2-solar-closeup", alt: "The drone's nozzle spraying a solar panel, a clean dark band behind the water", position: "30% 50%", positionSm: "66% 50%" },
+    image: { id: "so2-solar-closeup", alt: "The drone's nozzle spraying a solar panel, a clean dark band behind the water", position: "22% 50%", positionSm: "48% 50%" },
     place: { inset: "auto auto 1.5rem -1.5rem", wide: "auto auto 2.5rem -3rem", button: "end" as const },
     cards: {
       story: "array" as const,
-      label: "The demo array: a check along the rows shades soiling on rows C and D, the wash is started, and the drone washes each row until it is clear. It ends with the rows washed and the next clean due.",
+      label: "The demo array with rows A and B already washed: a check shades the soiling left on rows C and D, the wash is started, and the drone washes each row until it is clear. It ends with the rows washed and the next clean due.",
       title: solarProject.name,
       sub: `${solarZones[0].surface} · ${solarZones[0].pressure}`,
       look: { text: "Checking the rows", note: `Last scan ${solarProject.scanAge} ago` },
-      found: { text: "Soiling on C and D", note: "Shaded on the map", button: "Wash rows" },
+      found: { text: "Soiling left on C and D", note: "Shaded on the map", button: "Wash rows" },
       wash: { text: "Washing rows C and D", value: solarZones[2].pressure },
       done: { text: "Rows C and D washed", note: `Next clean ${solarProject.nextClean}` },
     },

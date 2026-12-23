@@ -430,14 +430,11 @@
      lines (--hold-<width>), the narrowest rule last, so it wins where two of the element's bands apply. */
   @media (width < 768px) { .hold[style*="--hold-768"] { min-height: calc(var(--hold-768) * 1lh); } }
   @media (width < 742px) { .hold[style*="--hold-742"] { min-height: calc(var(--hold-742) * 1lh); } }
-  @media (width < 706px) { .hold[style*="--hold-706"] { min-height: calc(var(--hold-706) * 1lh); } }
-  @media (width < 699px) { .hold[style*="--hold-699"] { min-height: calc(var(--hold-699) * 1lh); } }
-  @media (width < 690px) { .hold[style*="--hold-690"] { min-height: calc(var(--hold-690) * 1lh); } }
-  @media (width < 686px) { .hold[style*="--hold-686"] { min-height: calc(var(--hold-686) * 1lh); } }
-  @media (width < 630px) { .hold[style*="--hold-630"] { min-height: calc(var(--hold-630) * 1lh); } }
-  @media (width < 624px) { .hold[style*="--hold-624"] { min-height: calc(var(--hold-624) * 1lh); } }
-  @media (width < 581px) { .hold[style*="--hold-581"] { min-height: calc(var(--hold-581) * 1lh); } }
-  @media (width < 568px) { .hold[style*="--hold-568"] { min-height: calc(var(--hold-568) * 1lh); } }
+  @media (width < 664px) { .hold[style*="--hold-664"] { min-height: calc(var(--hold-664) * 1lh); } }
+  @media (width < 656px) { .hold[style*="--hold-656"] { min-height: calc(var(--hold-656) * 1lh); } }
+  @media (width < 647px) { .hold[style*="--hold-647"] { min-height: calc(var(--hold-647) * 1lh); } }
+  @media (width < 643px) { .hold[style*="--hold-643"] { min-height: calc(var(--hold-643) * 1lh); } }
+  @media (width < 583px) { .hold[style*="--hold-583"] { min-height: calc(var(--hold-583) * 1lh); } }
   @media (width < 555px) { .hold[style*="--hold-555"] { min-height: calc(var(--hold-555) * 1lh); } }
   @media (width < 543px) { .hold[style*="--hold-543"] { min-height: calc(var(--hold-543) * 1lh); } }
   @media (width < 531px) { .hold[style*="--hold-531"] { min-height: calc(var(--hold-531) * 1lh); } }
@@ -454,25 +451,18 @@
   @media (width < 459px) { .hold[style*="--hold-459"] { min-height: calc(var(--hold-459) * 1lh); } }
   @media (width < 450px) { .hold[style*="--hold-450"] { min-height: calc(var(--hold-450) * 1lh); } }
   @media (width < 447px) { .hold[style*="--hold-447"] { min-height: calc(var(--hold-447) * 1lh); } }
-  @media (width < 440px) { .hold[style*="--hold-440"] { min-height: calc(var(--hold-440) * 1lh); } }
-  @media (width < 437px) { .hold[style*="--hold-437"] { min-height: calc(var(--hold-437) * 1lh); } }
   @media (width < 436px) { .hold[style*="--hold-436"] { min-height: calc(var(--hold-436) * 1lh); } }
-  @media (width < 428px) { .hold[style*="--hold-428"] { min-height: calc(var(--hold-428) * 1lh); } }
+  @media (width < 434px) { .hold[style*="--hold-434"] { min-height: calc(var(--hold-434) * 1lh); } }
   @media (width < 422px) { .hold[style*="--hold-422"] { min-height: calc(var(--hold-422) * 1lh); } }
-  @media (width < 419px) { .hold[style*="--hold-419"] { min-height: calc(var(--hold-419) * 1lh); } }
-  @media (width < 417px) { .hold[style*="--hold-417"] { min-height: calc(var(--hold-417) * 1lh); } }
   @media (width < 406px) { .hold[style*="--hold-406"] { min-height: calc(var(--hold-406) * 1lh); } }
-  @media (width < 400px) { .hold[style*="--hold-400"] { min-height: calc(var(--hold-400) * 1lh); } }
   @media (width < 398px) { .hold[style*="--hold-398"] { min-height: calc(var(--hold-398) * 1lh); } }
+  @media (width < 397px) { .hold[style*="--hold-397"] { min-height: calc(var(--hold-397) * 1lh); } }
   @media (width < 396px) { .hold[style*="--hold-396"] { min-height: calc(var(--hold-396) * 1lh); } }
-  @media (width < 389px) { .hold[style*="--hold-389"] { min-height: calc(var(--hold-389) * 1lh); } }
   @media (width < 387px) { .hold[style*="--hold-387"] { min-height: calc(var(--hold-387) * 1lh); } }
-  @media (width < 384px) { .hold[style*="--hold-384"] { min-height: calc(var(--hold-384) * 1lh); } }
   @media (width < 379px) { .hold[style*="--hold-379"] { min-height: calc(var(--hold-379) * 1lh); } }
-  @media (width < 374px) { .hold[style*="--hold-374"] { min-height: calc(var(--hold-374) * 1lh); } }
+  @media (width < 375px) { .hold[style*="--hold-375"] { min-height: calc(var(--hold-375) * 1lh); } }
   @media (width < 373px) { .hold[style*="--hold-373"] { min-height: calc(var(--hold-373) * 1lh); } }
   @media (width < 371px) { .hold[style*="--hold-371"] { min-height: calc(var(--hold-371) * 1lh); } }
-  @media (width < 367px) { .hold[style*="--hold-367"] { min-height: calc(var(--hold-367) * 1lh); } }
   @media (width < 362px) { .hold[style*="--hold-362"] { min-height: calc(var(--hold-362) * 1lh); } }
   @media (width < 356px) { .hold[style*="--hold-356"] { min-height: calc(var(--hold-356) * 1lh); } }
   @media (width < 355px) { .hold[style*="--hold-355"] { min-height: calc(var(--hold-355) * 1lh); } }
@@ -480,11 +470,9 @@
   @media (width < 345px) { .hold[style*="--hold-345"] { min-height: calc(var(--hold-345) * 1lh); } }
   @media (width < 339px) { .hold[style*="--hold-339"] { min-height: calc(var(--hold-339) * 1lh); } }
   @media (width < 338px) { .hold[style*="--hold-338"] { min-height: calc(var(--hold-338) * 1lh); } }
-  @media (width < 337px) { .hold[style*="--hold-337"] { min-height: calc(var(--hold-337) * 1lh); } }
   @media (width < 336px) { .hold[style*="--hold-336"] { min-height: calc(var(--hold-336) * 1lh); } }
   @media (width < 333px) { .hold[style*="--hold-333"] { min-height: calc(var(--hold-333) * 1lh); } }
   @media (width < 330px) { .hold[style*="--hold-330"] { min-height: calc(var(--hold-330) * 1lh); } }
-  @media (width < 325px) { .hold[style*="--hold-325"] { min-height: calc(var(--hold-325) * 1lh); } }
   @media (width < 324px) { .hold[style*="--hold-324"] { min-height: calc(var(--hold-324) * 1lh); } }
 
   /* The fit check: a point it raises rises 8px into place as it joins the list. (Its other motion is in

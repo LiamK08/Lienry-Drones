@@ -23,11 +23,12 @@ export const commercialPage = {
     place: { inset: "auto 1.25rem 1.25rem auto", wide: "auto 2.5rem -1.75rem auto", button: "start" as const },
     cards: {
       story: "facade" as const,
-      label: "The demo building's north facade in the software: a re-scan shades three debris zones, the clean is planned, and the drone washes the panes from the top floor down. It ends with the facade washed and the next clean due.",
+      label: "The demo building's north facade in the software: a re-scan shades two debris zones, the clean is planned, and the drone washes the panes from the top floor down. It ends with the facade washed and the next clean due.",
       title: zone("north").name,
       sub: project.name,
       look: { text: "Re-scan", note: "Every two days" },
-      found: { text: `${project.debrisZones} debris zones`, note: "Shaded on the map", button: "Plan the clean" },
+      // Two of the demo building's three debris zones are on this face, as the software's facade map draws them.
+      found: { text: "2 debris zones", note: "Shaded on the map", button: "Plan the clean" },
       wash: { text: "Washing, top floor first", value: zone("north").pressure },
       done: { text: "Washed, and on record", note: `Next clean ${project.nextClean}` },
     },
@@ -35,7 +36,7 @@ export const commercialPage = {
   // The widest render, edge to edge under the hero (WideStill), closing on what the system is designed for.
   strip: {
     label: "Designed for buildings under 70\u00a0metres",
-    items: ["office towers", "apartment blocks", "mixed use", "strata", "glass facades", "rendered walls"],
+    items: ["office towers", "apartment blocks", "strata complexes", "mixed-use sites"],
     image: { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "50% 40%" },
   },
   // The page's own section (HeightTower): a tower the visitor sets to the height of their building.
@@ -69,7 +70,7 @@ export const commercialPage = {
       title: "The drone waits on your roof",
       paragraphs: [["It lives in a ", { text: "weatherproof dock", href: "/platform#dock" }, " between cleans, powered and sheltered. Water reaches it down its tether for the whole clean, so it never carries any and never runs out\u00a0mid-clean."]],
       checks: ["No tank to carry or refill", "Back in the dock after every clean"],
-      image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "53% 49%", zoom: 1.48, positionSm: "36% 50%", zoomSm: 1.3 },
+      image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "75% 52%", zoom: 1.2, positionSm: "36% 50%", zoomSm: 1.3, lift: 1.15 },
       panel: { id: "between-cleans" as const, side: "end" as const },
     },
     {

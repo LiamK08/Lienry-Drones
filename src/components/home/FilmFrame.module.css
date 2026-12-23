@@ -13,13 +13,13 @@
   inset: 0;
   transform-origin: 52% 42%;
 }
-/* The still is drawn larger than its window, so the drone and its reflection fill the part that shows. */
+/* The still is drawn a little larger than its window, so the drone fills the part that shows. */
 .still {
   position: absolute;
-  top: -9%;
-  left: -106%;
-  width: 256%;
-  aspect-ratio: 2560 / 1430;
+  top: -4%;
+  left: -12%;
+  width: 124%;
+  aspect-ratio: 2048 / 1536;
 }
 /* Dusk: the glass goes blue, then into the night. From 768 it is night well before the words begin. */
 .dusk {
@@ -54,9 +54,9 @@
     clip-path: inset(0 calc(100% - var(--split)) 0 0);
   }
   .still {
-    top: -10%;
-    left: -92%;
-    width: 196%;
+    top: -3%;
+    left: -17%;
+    width: 85%;
   }
   .dusk {
     background-image:
@@ -77,9 +77,9 @@
     min-height: 30rem;
   }
   .still {
-    top: -15%;
-    left: -84%;
-    width: 178%;
+    top: -4%;
+    left: -8%;
+    width: 66%;
   }
   .dusk {
     background-image:

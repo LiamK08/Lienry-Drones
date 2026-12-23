@@ -91,7 +91,7 @@ function RunCard({ n, tone, drawing, title, children }: { n: number; tone: "sky"
     <li className={s.item} style={{ "--n": n } as CSSProperties}>
       <RowLife className={s.life}>
         <span aria-hidden="true" className={s.run} />
-        <div data-tone={tone} className={`${s.card} ${tone === "sky" ? "" : "on-dark"}`}>
+        <div data-tone={tone} className={`${s.card} ${{ sky: "", accent: "on-dark on-accent", night: "on-dark" }[tone]}`}>
           <div className={s.scene}>{drawing}</div>
           <div className={s.copy}>
             <h3 className={`text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em] text-balance lg:text-h3 ${tone === "sky" ? "text-ink" : "text-white"}`}>{title}</h3>

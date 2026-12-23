@@ -120,10 +120,10 @@ export function FitCheck({ id = "fit" }: FitCheckProps) {
     setRun((n) => n + 1);
     ask(0, "back");
   };
-  // 1, 2 and 3 answer the statement on screen while focus is in the console.
+  // 1, 2 and 3 answer the statement on screen while focus is in the console; a key held down answers once.
   const onKeyDown = (e: KeyboardEvent) => {
     const a = fitCheck.answers[Number(e.key) - 1];
-    if (view !== "ask" || !a || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.repeat || view !== "ask" || !a || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     pick(all[step].id, a.id, true);
   };

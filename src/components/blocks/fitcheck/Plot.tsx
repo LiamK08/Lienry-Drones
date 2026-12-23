@@ -3,8 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { fitCheck } from "@/content/home";
 import { IconButton } from "@/components/ui/IconButton";
-import { useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
-import { usePageVisible } from "@/components/home/useScenes";
+import { useOnScreen, usePrefersReducedMotion, usePageVisible } from "@/lib/hooks";
 import { Building } from "./Building";
 import styles from "./FitCheck.module.css";
 import { all, type Answers, type Verdict } from "./model";

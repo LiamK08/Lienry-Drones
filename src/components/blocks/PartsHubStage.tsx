@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { usePageVisible } from "@/components/home/useScenes";
+import { usePageVisible, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { IconButton } from "@/components/ui/IconButton";
-import { useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import styles from "./PartsHub.module.css";
 
 export type HubPart = { id: string; tab: string; glyph: ReactNode; panel: ReactNode };

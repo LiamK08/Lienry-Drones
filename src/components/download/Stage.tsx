@@ -79,7 +79,7 @@ export function Stage({ children, ground, className = "", settle = 4000, pause =
         aria-label={stopped ? "Play the moving pictures" : "Pause the moving pictures"}
         className={`group/pause absolute z-20 flex size-11 items-center justify-center rounded-pill focus-visible:-outline-offset-4 motion-reduce:hidden [@media(scripting:none)]:hidden ${pause}`}
       >
-        <span className={`flex size-7 items-center justify-center rounded-pill transition-colors duration-200 ease-instrument ${tone === "dark" ? "bg-white/15 text-white group-hover/pause:bg-white/30" : "bg-white/70 text-accent group-hover/pause:bg-white"}`}>
+        <span className={`flex size-7 items-center justify-center rounded-pill transition-colors duration-200 ease-instrument ${tone === "dark" ? "bg-night/70 text-white group-hover/pause:bg-night" : "bg-white/70 text-accent group-hover/pause:bg-white"}`}>
           <svg viewBox="0 0 16 16" className="size-3" fill="currentColor" aria-hidden="true">
             {stopped ? <path d="M5 3.5v9l7.5-4.5z" /> : <path d="M4.5 3.5h2.25v9H4.5zM9.25 3.5h2.25v9H9.25z" />}
           </svg>

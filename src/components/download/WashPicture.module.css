@@ -12,9 +12,9 @@
 }
 .art {
   position: absolute;
-  left: -34cqw;
+  left: -3cqw;
   top: 0;
-  width: 150cqw;
+  width: 112cqw;
   aspect-ratio: 200 / 156.5;
 }
 .layer { position: absolute; inset: 0; }

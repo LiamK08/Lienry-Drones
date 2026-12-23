@@ -63,7 +63,7 @@ function PlainMap({ s }: { s: number }) {
  * The scene loads only once the page has, as the band comes near, and draws only on screen in a visible
  * tab while something is changing: a few seconds after the last scroll it stands still. Under reduced
  * motion nothing is pinned and it is one finished picture; without WebGL, or with Save-Data on, the
- * software's facade map tells the same story in its place.
+ * software's facade map tells the same story in its place, and it is that picture without JavaScript.
  */
 export function ScanStory() {
   const story = useRef<HTMLDivElement>(null);
@@ -168,6 +168,8 @@ export function ScanStory() {
       stage?.dispose();
       stage = null;
       el.removeAttribute("data-ready");
+      // The labels pointed at the scene's building, not at the map's.
+      labels.forEach((n) => (n.style.opacity = "0"));
       settle();
     };
 
@@ -251,6 +253,9 @@ export function ScanStory() {
         <div ref={pinned} data-scan-stage="" className={styles.stage}>
           <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
           {plain !== null ? <PlainMap s={plain} /> : null}
+          <noscript>
+            <PlainMap s={FINISHED} />
+          </noscript>
           <div aria-hidden="true" className={styles.scrim} />
         </div>
 

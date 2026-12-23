@@ -292,13 +292,16 @@ const SYDNEY = booking.facts.find((f) => f.icon === "globe")?.text;
 const shownIn = (zone: string) => `${SYDNEY}, shown in ${placeOf(zone)} time too`;
 const zoneLine = (elsewhere: boolean, zone: string) => (elsewhere ? shownIn(zone) : SYDNEY);
 
-/** The call's facts under the card's title: how long, how, and the zone the times are in (and that they show in yours too). */
+/**
+ * The call's facts under the card's title: how long, how, and the zone the times are in (and that they show in
+ * yours too). The zone keeps a row of its own, so naming the visitor's zone, known on the client only, moves nothing.
+ */
 function Facts({ elsewhere, zone }: { elsewhere: boolean; zone: string }) {
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-1.5">
       {booking.facts.map((f) => (
-        <li key={f.text} className="flex items-center gap-2 text-small text-muted">
-          <Icon name={f.icon} className="size-4 text-ink" />
+        <li key={f.text} className={`flex items-center gap-2 text-small text-muted ${f.icon === "globe" ? "basis-full" : ""}`}>
+          <Icon name={f.icon} className="size-4 shrink-0 text-ink" />
           {f.icon === "globe" ? zoneLine(elsewhere, zone) : f.text}
         </li>
       ))}
@@ -309,9 +312,9 @@ function Facts({ elsewhere, zone }: { elsewhere: boolean; zone: string }) {
 /**
  * The first open time as a status line: the first open day's first time, read in the visitor's clock
  * ("Thursday 10 December, 9:30 am Sydney time", or their own time and day where those differ). The
- * small step on the pale tint with the hard corners and an accent dot. Its line is held from the first
- * paint (today is known on the client only), so it never moves the calendar, and it is left out if no
- * day is open.
+ * small step on the pale tint with the hard corners and an accent dot. Its room is held from the first paint by
+ * its longest reading, unseen in the same cell (today is known on the client only, and on a phone the line
+ * takes two), so it never moves the calendar; it is left out if no day is open.
  */
 function NextOpen({ today, zone }: { today: DayKey; zone: string }) {
   let text: ReactNode = "";
@@ -329,14 +332,25 @@ function NextOpen({ today, zone }: { today: DayKey; zone: string }) {
     );
   }
   if (today && !text) return null;
-  return (
-    // The dot sits in its own column, so a line that wraps keeps its words aligned.
-    <p className={`mt-4 flex items-baseline gap-2 self-start rounded-hard bg-tint px-2.5 py-1 text-small leading-[1.5] text-ink ${text ? "" : "invisible"}`}>
+  // The dot sits in its own column, so a line that wraps keeps its words aligned.
+  const line = (reading: ReactNode, held = false) => (
+    <p aria-hidden={held || undefined} className={`flex max-w-none items-baseline gap-2 rounded-hard bg-tint px-2.5 py-1 text-small leading-[1.5] text-ink [grid-area:1/1] ${held ? "invisible" : ""}`}>
       <span aria-hidden="true" className="size-1.5 shrink-0 -translate-y-px rounded-pill bg-accent forced-colors:bg-[CanvasText]" />
       <span>
-        {registerPage.nextOpen}: {text || booking.pick}
+        {registerPage.nextOpen}: {reading}
       </span>
     </p>
+  );
+  return (
+    <div className="mt-4 grid items-start justify-items-start">
+      {line(
+        <>
+          Wednesday 30 September, <span className="whitespace-nowrap">9:30 am Sydney time</span>
+        </>,
+        true,
+      )}
+      {text ? line(text) : null}
+    </div>
   );
 }
 

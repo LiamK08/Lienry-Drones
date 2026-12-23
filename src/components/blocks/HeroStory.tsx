@@ -133,7 +133,8 @@ const range = (n: number) => Array.from({ length: n }, (_, k) => k);
 
 /* The facade: twelve panes across, six floors down from the parapet, the rest of the tower below the card's foot. */
 const pane = (r: number, c: number) => `M${43.5 + c * 19} ${52.5 + r * 23}h16v19.5h-16z`;
-const dirty: [number, number][] = [[0, 2], [0, 3], [1, 3], [2, 8], [2, 9], [3, 9], [4, 4], [5, 4], [5, 5]];
+/* The debris: this face's two zones. */
+const dirty: [number, number][] = [[0, 2], [0, 3], [1, 3], [2, 8], [2, 9], [3, 9], [3, 8]];
 
 function FacadeScene() {
   return (

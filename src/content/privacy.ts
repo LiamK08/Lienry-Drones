@@ -23,9 +23,9 @@ export const privacyPage: {
   sections: readonly PrivacySection[];
 } = {
   headline: "Privacy policy",
-  updated: "September 2026",
+  updated: "December 2026",
   summary: [
-    "We collect the details you give us when you register interest.",
+    "We collect the details you give us when you register interest, ask for a call or send us your fit check.",
     "We use them to reply to you and to keep you informed about the pilot program and the product.",
     "We do not sell your details or share them with advertisers, and the site sets no advertising cookies.",
     "You can ask us what we hold about you, and ask us to correct or delete it.",
@@ -37,14 +37,16 @@ export const privacyPage: {
     },
     {
       title: "What we collect",
-      body: "When you register interest we collect the details you give us:",
+      body: "When you register interest, ask for a call or send us your fit check result, we collect the details you give us:",
       list: [
         "your name;",
         "your email address;",
         "your phone number, if you provide it;",
-        "the type of property you are asking about;",
-        "its location;",
-        "your message; and",
+        "your organisation, if you provide it;",
+        "the type of property you are asking about, its location and how many there are;",
+        "your message;",
+        "for a call, the time you pick, your time zone and whether it is by video or phone;",
+        "for the fit check, your answers and your score; and",
         "which kind of enquiry you selected.",
       ],
     },

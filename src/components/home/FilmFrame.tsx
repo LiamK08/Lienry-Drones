@@ -8,7 +8,7 @@ import styles from "./FilmFrame.module.css";
 
 /**
  * The framed film, on the page's first white ground after the night scan story: a night frame with a still
- * of the drone on a glass tower going into the dark, the page's plain statement beside it, and a pill that
+ * of the drone washing a glass wall going into the dark, the page's plain statement beside it, and a pill that
  * plays the hero's film clear of its veil (FilmPlayer). The whole frame is the pill's target.
  */
 export function FilmFrame() {
@@ -20,7 +20,7 @@ export function FilmFrame() {
             <div className={styles.near}>
               <div className={styles.breath}>
                 <div className={styles.still}>
-                  <Picture id={film.still.id} alt={film.still.alt} fit="fill" rounded="none" sizes="(min-width: 1200px) 1500px, (min-width: 768px) 150vw, 215vw" className="h-full" />
+                  <Picture id={film.still.id} alt={film.still.alt} fit="fill" rounded="none" sizes="(min-width: 1200px) 660px, (min-width: 1024px) 62vw, (min-width: 768px) 78vw, 112vw" className="h-full" />
                 </div>
               </div>
             </div>

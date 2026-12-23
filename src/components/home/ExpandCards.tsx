@@ -3,14 +3,13 @@
 import { useEffect, useReducer, useRef, type CSSProperties } from "react";
 import { benefits } from "@/content/home";
 import { CardStory, type StoryId } from "@/components/home/CardStories";
-import { usePageVisible } from "@/components/home/useScenes";
+import { usePageVisible, useHydrated, useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { Icon } from "@/components/blocks/Icon";
 import { Band, Container } from "@/components/ui/Band";
 import { IconButton } from "@/components/ui/IconButton";
 import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
 import { Picture } from "@/components/ui/Picture";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { useHydrated, useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import s from "./ExpandCards.module.css";
 
 /** From here the five stand in one row and open in place; below it they are a swipe row (the module's width). */

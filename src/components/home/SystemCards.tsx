@@ -55,13 +55,13 @@ export function SystemCards() {
                   <div className={s.words}>
                     <h3 className="text-h3">{c.name}</h3>
                     <p className={`mt-2.5 text-lead leading-[1.5] ${look.soft}`}>{c.statement}</p>
-                    <dl className={`mt-6 flex justify-between gap-3 border-t pt-5 ${look.rule}`}>
+                    <dl className={`mt-6 grid border-t pt-5 ${"cited" in c ? "grid-cols-2 gap-5" : "grid-cols-3 gap-3"} ${look.rule}`}>
                       {figures.map((f) => (
                         <div key={f.label} className="flex flex-col">
                           <dt className={`order-2 mt-1 text-small leading-[1.35] ${look.soft}`}>
                             {f.label}
                             {f.source ? (
-                              <a href={f.source.href} target="_blank" rel="noopener noreferrer" title={f.source.title} className="link relative z-10 mt-0.5 flex min-h-6 items-center">
+                              <a href={f.source.href} target="_blank" rel="noopener noreferrer" title={f.source.title} className="link relative z-10 mt-0.5 flex min-h-6 items-center whitespace-nowrap">
                                 {f.source.label}
                                 <span className="sr-only">, opens in a new tab</span>
                               </a>

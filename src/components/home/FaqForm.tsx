@@ -46,6 +46,8 @@ export function FaqForm() {
           <Drawing {...DOCK} style={{ clipPath: "inset(79% 0 0)" }}>
             <Dock open />
           </Drawing>
+          {/* The hose runs on under it: the ground covers its end. */}
+          <span aria-hidden="true" className="absolute bottom-0 left-0 hidden h-[2px] w-[304px] bg-paper lg:block" />
         </div>
         <div className="mt-8 lg:col-span-7 lg:col-start-6 lg:mt-0">
           <FaqRows id="faq" items={faqFor("platform")} />

@@ -2,10 +2,9 @@
 
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { SafetyDrawing } from "@/components/home/SafetyDrawing";
-import { usePageVisible } from "@/components/home/useScenes";
+import { usePageVisible, useMediaQuery, usePrefersReducedMotion } from "@/lib/hooks";
 import { Button } from "@/components/ui/Button";
 import { safety } from "@/content/home";
-import { useMediaQuery, usePrefersReducedMotion } from "@/lib/hooks";
 import styles from "./SafetyPanel.module.css";
 
 /** How long each point stays lit while the sheet walks through itself, and how long a pointer rests before it chooses. */

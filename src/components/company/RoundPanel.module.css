@@ -17,6 +17,10 @@
     max-width: 23rem;
     margin-inline: auto;
   }
+  /* The drone stands at the foot of a box as tall as the building's: on a phone the empty sky goes. */
+  .low > svg {
+    margin-top: -36%;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

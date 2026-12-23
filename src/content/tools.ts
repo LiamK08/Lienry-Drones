@@ -23,7 +23,7 @@ export const fitCheckPage = {
       // In the order they stand on the result, whose example beside them carries the same numbers.
       { id: "zone", title: "Where your building lands", body: "One of three results: Worth a conversation, A likely fit or A strong fit." },
       { id: "score", title: "A score out of 100", body: "Your answers, weighted as the design brief is: a Yes counts in full and a Partly counts half." },
-      { id: "points", title: "The points to talk through", body: "Up to three of your Nos and Partlys, the building's first, come back as points worth a conversation." },
+      { id: "points", title: "The points to talk through", body: "Up to three of your answers come back as points worth a conversation: your Nos first, then your Partlys." },
       { id: "answers", title: "Your seven answers", body: "Each statement with its Yes, Partly or No, and each one can be changed in place." },
       { id: "next", title: "A next step", body: "Book a pilot conversation, or send us your result. We read every one and reply personally." },
     ],
@@ -67,7 +67,7 @@ export const fitCheckPage = {
         zone: "low",
         range: "0 to 39",
         body: "Some of it may not match the design yet. Tell us about the building and we will say what we can.",
-        next: "Talk through the points your answers raise, the building's first.",
+        next: "Talk through the points your answers raise, starting with any No.",
         link: { label: "How the score is worked out", href: "#faq-score" },
       },
       {

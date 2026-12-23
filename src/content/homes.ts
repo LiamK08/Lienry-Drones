@@ -16,7 +16,7 @@ export const homesPage = {
     secondary: { label: "Check your property", href: "/fit-check" },
     // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: three
     // areas chosen, one press, and the drone washes them one by one and goes back to its dock.
-    ticks: ["Waterproof dock", "Power and water through one tether", "Pressure you can adjust", "Started from the app"],
+    ticks: ["Weatherproof dock", "Power and water through one tether", "Pressure you can adjust", "Started from the app"],
     image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "44% 10%", zoom: 1.3, positionSm: "50% 14%", zoomSm: 1.6 },
     place: { inset: "auto auto 1.5rem -1.5rem", wide: "auto auto 2.5rem -3rem", button: "end" as const },
     cards: {

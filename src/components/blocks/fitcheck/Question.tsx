@@ -102,7 +102,7 @@ export function Question({ id, step, dir, answers, count, editing, onPick, onBac
                   onKeyDown={(e) => {
                     if (e.key !== "Enter" && e.key !== " ") return;
                     e.preventDefault();
-                    onPick(q.id, a.id, true);
+                    if (!e.repeat) onPick(q.id, a.id, true);
                   }}
                   className="sr-only"
                 />

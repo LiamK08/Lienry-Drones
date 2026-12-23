@@ -58,7 +58,7 @@ function InShort({ lines }: { lines: readonly string[] }) {
       </h2>
       <ul className="mt-3 border-t border-line">
         {lines.map((line) => (
-          <li key={line} className="border-b border-line py-3 text-small leading-[1.5] text-fg-muted">
+          <li key={line} className="border-b border-line py-3 text-small leading-[1.5] text-pretty text-fg-muted">
             {line}
           </li>
         ))}

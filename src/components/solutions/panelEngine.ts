@@ -293,7 +293,8 @@ export function createEngine({ root, canvas, field: f, onWashed }: { root: HTMLE
           Object.assign(p, { cover: want || p.cover, alpha: want ? 1 : 0, ms: 0 });
           return paintDust(k);
         }
-        if (want === now && p.alpha === 1) return;
+        // Dusted as asked already, or about to blow off from an earlier choice: it stays.
+        if (want === now && p.alpha === 1) return void Object.assign(p, { ms: 0, to: 1 });
         if (want) {
           p.cover = want;
           if (now) p.alpha = Math.min(p.alpha, 0.55);

@@ -42,7 +42,7 @@ export const why = {
 /** The framed film after the scan story: the still beside `why`'s words, and the hero's film played clear of its veil. */
 export const film = {
   videoId: "h1-hero-film" as const,
-  still: { id: "h0-hero-still", alt: "The drone washing the glass face of a tower on its tether, with its reflection in the panes beside it." },
+  still: { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall, its spray lance aimed at the pane." },
   play: "Play the film",
   /** The film's own name, for the dialog it plays in. */
   title: "The film: the drone washing a window from outside",
@@ -185,7 +185,7 @@ export const fitCheck = {
 /** Five tall cards that widen on hover. Icons are drawn in ExpandCards. */
 export const benefits = {
   headline: "What changes when the drone lives on site",
-  intro: "Five things a resident system does that a booked crew cannot.",
+  intro: "Five things a resident system is designed to do, with no crew to book.",
   // Under the cards: their screens are coded previews (CLAUDE.md: Demo data and an illustrative note).
   note: "The panels are illustrative interfaces with demo data.",
   pause: "Pause the screens",
@@ -214,7 +214,7 @@ export const benefits = {
     {
       icon: "sliders",
       title: "The right\u00a0pressure",
-      first: "The",
+      first: "The right",
       body: "Glass, panels, render, roofing and paving each get the pressure they\u00a0need.",
       image: { id: "p3-house", alt: "The Lienry drone washing the bay window of a house" },
       shot: { x: 0.485, y: 0.68, z: 1.38, light: 1.4 },
@@ -339,11 +339,10 @@ export const systems = {
       id: "solar",
       name: "Solar",
       statement: "Panels washed at the pressure set for solar glass, on the interval you choose.",
-      // Cited figures from src/content/stats.ts, by id, each with a short label and source name for the card.
+      // Two cited figures from src/content/stats.ts, by id, each with its whole scope in a short label, and its source's name.
       cited: [
-        { id: "unsw-soiling", label: "Lost to dust, most Australian farms studied", source: "Prasad et al." },
-        { id: "iea-soiling", label: "Global output lost to soiling", source: "IEA PVPS" },
-        { id: "cer-rooftop", label: "Suitable homes with solar", source: "CER" },
+        { id: "unsw-soiling", label: "Energy lost to dust between rain at most Australian solar farms studied", source: "Prasad et al." },
+        { id: "iea-soiling", label: "Global solar energy output lost to soiling, on average", source: "IEA PVPS" },
       ],
       link: { label: "See solar", href: "/solar" },
     },
@@ -396,7 +395,7 @@ export const explore = {
     { id: "note-costs", kind: "Notes", tag: "Costs", title: "What exterior cleaning adds up to over ten years", href: "/notes/cleaning-costs-over-ten-years", image: { id: "p5-solar-farm", focus: [0.68, 0.47], zoom: 1.7 } },
     { id: "note-clean", kind: "Notes", tag: "Platform", title: "How a Lienry clean is meant to run", href: "/notes/how-a-lienry-clean-runs", image: { id: "s6-automation", focus: [0.5, 0.42], zoom: 1.2 } },
     { id: "company", kind: "Company", tag: "Our story", title: "Why we are building Lienry", href: "/company", image: { id: "co1-company", focus: [0.527, 0.29], zoom: 1.12 } },
-    { id: "round", kind: "Company", tag: "Pre-seed", action: "See the round", title: "Concept stage, raising pre-seed, with a pilot next", href: "/company#round", image: { id: "m1-drone-master", focus: [0.5, 0.3], zoom: 1 } },
+    { id: "round", kind: "Company", tag: "Pre-seed", action: "See the round", title: "Concept stage, raising pre-seed, with a pilot next", href: "/company#round", image: { id: "s5-software", focus: [0.5, 0.42], zoom: 1 } },
   ] as ExploreCard[],
 };
 
@@ -407,7 +406,7 @@ export const safety = {
   link: { label: "Read about the tether", href: "/platform#tether" },
   points: [
     { id: "tether", title: "Tether", answer: "Water and power run through one line from the dock, so nothing is carried and nothing runs out." },
-    { id: "camera", title: "Obstacle camera", answer: "A camera on the drone watches the surface and what is around it. Avoidance is built in." },
+    { id: "camera", title: "Obstacle camera", answer: "A camera on the drone is designed to steer it clear of what is around it. Its fail-safes are still being finalised." },
     { id: "surface", title: "Surface checks", answer: "The drone checks the surface onboard, on every pass, and sets its pressure to suit the material." },
     { id: "dock", title: "Weatherproof dock", answer: "Between cleans the drone shelters in its dock. Its weather limits are still being finalised." },
     { id: "height", title: "Nobody at height", answer: "No rope access and no lift. The drone does the work at the glass, on buildings under 70 metres." },

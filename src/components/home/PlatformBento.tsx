@@ -13,8 +13,7 @@ import { Dock, Drawing, H1, H1_AT } from "@/components/drawings/kit";
 import { MENU_GLYPHS } from "@/components/site/menuGlyphs";
 import { DroneGlyph } from "@/components/home/DroneGlyph";
 import { PanelTexture, type Motif } from "@/components/home/PanelTexture";
-import { usePageVisible } from "@/components/home/useScenes";
-import { useHydrated, useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
+import { usePageVisible, useHydrated, useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import s from "./PlatformBento.module.css";
 
 type Card = (typeof bento.cards)[number];
@@ -292,7 +291,7 @@ function Tap({ live }: { live: boolean }) {
 function Rows() {
   const p = rowPanels.rowSchedule;
   return (
-    <Screen night label={p.label} title={p.title} sub={solarProject.name} className="-mx-2 h-[11.75rem] lg:mx-0">
+    <Screen night label={p.label} title={p.title} sub={solarProject.name} className="-mx-2 h-[13.5rem] lg:mx-0">
       <span className="mt-4 flex flex-col gap-2">
         {solarZones.map((z, i) => {
           const washed = i < p.washed;

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePageVisible } from "@/components/home/useScenes";
-import { usePrefersReducedMotion } from "@/lib/hooks";
+import { usePageVisible, usePrefersReducedMotion } from "@/lib/hooks";
 import { createStreet, edges, type Street, type Words } from "./canyon";
 import { createFlight, type Flight } from "./flight";
 import { createPainter, DONE, type Light, type Painter } from "./streetPainter";

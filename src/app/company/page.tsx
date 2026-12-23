@@ -29,7 +29,7 @@ export default function CompanyPage() {
   const { hero, mission, story, plan, vision, values, round, close, media } = companyPage;
   return (
     <>
-      <BubbleHero phoneLines={{ 325: 4, 440: 3, 768: 2 }} leadLines={{ 374: 4, 581: 3, 624: 2, 768: 3 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} images={hero.images} />
+      <BubbleHero phoneLines={{ 339: 4, 434: 3, 768: 2 }} leadLines={{ 375: 4, 583: 3, 768: 2 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} images={hero.images} />
       <MissionPanel {...mission} />
       <Band id="story" tone="plaster" labelledBy="story-heading">
         <div data-rail="wide" className="mx-auto w-full max-w-wide">

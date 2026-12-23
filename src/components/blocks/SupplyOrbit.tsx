@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { usePageVisible } from "@/components/home/useScenes";
+import { usePageVisible, useOnScreen } from "@/lib/hooks";
 import { IconButton } from "@/components/ui/IconButton";
-import { useOnScreen } from "@/lib/hooks";
 import styles from "./PanelPair.module.css";
 
 export type Supply = "water" | "power" | "desktop" | "phone";

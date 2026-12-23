@@ -166,3 +166,13 @@ export function afterLoadIdle(cb: () => void, timeout = 2000): () => void {
     window.clearTimeout(timer);
   };
 }
+
+const onVisibility = (cb: () => void) => {
+  document.addEventListener("visibilitychange", cb);
+  return () => document.removeEventListener("visibilitychange", cb);
+};
+
+/** Whether the tab is visible: false on the server, so hydration never starts a scene early. */
+export function usePageVisible(): boolean {
+  return useSyncExternalStore(onVisibility, () => document.visibilityState === "visible", () => false);
+}

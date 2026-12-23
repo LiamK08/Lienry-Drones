@@ -50,7 +50,8 @@
 //     through a mask: a pattern). (c) Light tones (plaster, paper,
 //     tint, mist) render a light surface, relative luminance 0.8 or more at every colour stop (white, mist
 //     paper, the pale accent tint), but a wash that starts there may end on the palette's sky (0.77 or more:
-//     ground-wash); dark tones (ink, night) a near-black one, 0.02 or less at every stop. A
+//     ground-wash); dark tones (ink, night) a near-black one, 0.02 or less at every stop, but a wash that
+//     holds near-black may rise to the accent's hover step (0.06 or less: ground-deep, white on it 9.5:1). A
 //     composed hero's gradient wash is judged by its first stop: under 0.4 for a dark tone, 0.8 or more
 //     for a light one (the /company wash starts at the pale tint). A film band is not judged, nor a dark
 //     band a picture covers (home's finale). Below 768 a film band may be a film over its words: across the
@@ -75,7 +76,8 @@
 //     [data-accordion], [data-calculator], form and [data-form-success] (by its own box; nothing inside one
 //     is measured) lies within L-1 to L+W+1 (inside [data-rail="wide"], within the header's wide rail instead:
 //     min(--container-wide, the viewport less both page margins), centred; a figure frame inside [data-bleed],
-//     a solution page's hero still, may run on to the window's own right edge). Below 768 the same edges lie
+//     a solution page's hero still, may run on to the window's own right edge, and inside
+//     [data-bleed="left"], the enquiry page's, to its left one). Below 768 the same edges lie
 //     within the 20px page margins (19 to viewport - 19). An in-flow centred h1 or h2 (computed text-align center) outside li and [data-card] is
 //     centred where the flow places it, within 1px, and so is each box above it that centres it (centred
 //     text, or a flex column centring its items), up to its band: a centred head block held to one side
@@ -1227,6 +1229,7 @@ const DARK_TONES = new Set(["ink", "night"]);
 const LIGHT_MIN = 0.8;
 const WASH_MIN = 0.77;
 const NEAR_BLACK = 0.02;
+const DEEP_MAX = 0.06;
 const DARK_STOP = 0.4;
 // The sweep kinds a [data-sweep] group may name.
 const SWEEP_KINDS = ["tab", "part", "beat", "disclosure", "form"];
@@ -1324,7 +1327,7 @@ function judge(route, width, vp, audit, sweeps, overflow, extra) {
     }
     if (DARK_TONES.has(tone)) {
       if (wash && s.luminance >= DARK_STOP) add(4, where, `${whose} is ${tone} (dark) but it renders ${surfaceText(s)}: a composed hero's wash starts under ${DARK_STOP}`);
-      else if (!wash && s.lightest > NEAR_BLACK) add(4, where, `${whose} is ${tone} (dark) but it renders ${s.gradient ? stopText(s, "light") : surfaceText(s)}: a dark tone renders near-black (${NEAR_BLACK} or less)`);
+      else if (!wash && s.lightest > (s.gradient && s.darkest <= NEAR_BLACK ? DEEP_MAX : NEAR_BLACK)) add(4, where, `${whose} is ${tone} (dark) but it renders ${s.gradient ? stopText(s, "light") : surfaceText(s)}: a dark tone renders near-black (${NEAR_BLACK} or less)`);
     }
   };
   for (const b of blocks) {

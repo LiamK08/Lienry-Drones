@@ -14,7 +14,7 @@ import { AppAnywhere } from "@/components/solutions/AppAnywhere";
 
 export const metadata: Metadata = pageMetadata(
   "/homes-and-rentals",
-  "A waterproof dock beside the house, a drone that knows each material, and an app that starts the clean wherever you are. For houses, apartments and rentals.",
+  "A weatherproof dock beside the house, a drone that knows each material, and an app that starts the clean wherever you are. For houses, townhouses and rentals.",
 );
 
 /**

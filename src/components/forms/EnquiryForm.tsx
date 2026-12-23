@@ -20,7 +20,8 @@ const typeCard = radioCard.replace("items-start gap-4", "items-center gap-3").re
 /**
  * The enquiry form on /register-interest and the home page. Every control is a Field (role tokens, so
  * it reads on plaster); the type comes from the page's own choice (EnquirerChoice, beside the form and part
- * of it by `form=`) or ?type=, and picks the organisation field's label. On /register-interest it is a real
+ * of it by `form=`) or ?type=, and picks the organisation field's label; an investor is asked about no property, and
+ * the message takes that room. On /register-interest it is a real
  * form before script too: a plain post runs the same checks (sendEnquiry) and comes back with its answer. Errors sit under their control and focus moves to the
  * first; on success the form is replaced by a panel whose heading takes the focus.
  *
@@ -59,6 +60,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
   const [type, setType] = useEnquiryType();
   const { posted: last, post } = useEnquiry();
   const short = variant === "booking";
+  const investor = type === "investor";
   // What a plain post brought back (no script): its errors, and what had been typed.
   const posted = short ? null : last;
   const typed = posted?.values ?? {};
@@ -137,7 +139,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
           <Field id={fid("type")} label="I am a">
             <SelectField id={fid("type")} options={enquiryTypes.map((t) => enquiryTypeLabels[t])} value={enquiryTypeLabels[type]} onChange={(label) => setType(enquiryTypes.find((t) => enquiryTypeLabels[t] === label) ?? type)} />
           </Field>
-          {text("organisation", `${type === "investor" ? "Fund or firm" : type === "commercial" ? "Company or strata" : "Organisation"} (optional)`, { autoComplete: "organization" })}
+          {text("organisation", `${investor ? "Fund or firm" : type === "commercial" ? "Company or strata" : "Organisation"} (optional)`, { autoComplete: "organization" })}
           {withCall ? (
             <fieldset className="@[24rem]:col-span-2">
               <legend className="text-small font-medium text-fg">{booking.callBy.legend}</legend>
@@ -170,21 +172,19 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
           {text("name", "Name", { autoComplete: "name", required: true })}
           {text("email", "Email", { type: "email", autoComplete: "email", required: true })}
           {text("phone", "Phone (optional)", { type: "tel", autoComplete: "tel" })}
-          {text("organisation", `${type === "investor" ? "Fund or firm" : type === "commercial" ? "Company or strata" : "Organisation"} (optional)`, { autoComplete: "organization" })}
-          {/* The investor's count label wraps at 211px, so this pair aligns on its controls. */}
-          <div className="self-end">
+          {text("organisation", `${investor ? "Fund or firm" : type === "commercial" ? "Company or strata" : "Organisation"} (optional)`, { autoComplete: "organization" })}
+          {/* Disabled, not removed: nothing of it is sent, and what was chosen is there again on the way back. */}
+          <fieldset disabled={investor} className={investor ? "hidden" : "contents"}>
             <Field id={fid("propertyType")} label="Property type">
               <SelectField id={fid("propertyType")} name="propertyType" options={propertyTypes} placeholder="Choose one" defaultValue={typed.propertyType ?? ""} />
             </Field>
-          </div>
-          <div className="self-end">
-            <Field id={fid("propertyCount")} label={type === "investor" ? "Properties you would like to see it on" : "How many properties"}>
+            <Field id={fid("propertyCount")} label="How many properties">
               <SelectField id={fid("propertyCount")} name="propertyCount" options={propertyCounts} placeholder="Choose one" defaultValue={typed.propertyCount ?? ""} />
             </Field>
-          </div>
-          <div className="@[24rem]:col-span-2">{text("location", "Suburb or city", { autoComplete: "address-level2", placeholder: "Sydney" })}</div>
+            <div className="@[24rem]:col-span-2">{text("location", "Suburb or city", { autoComplete: "address-level2", placeholder: "Sydney" })}</div>
+          </fieldset>
           <div className="@[24rem]:col-span-2">
-            <Field id={fid("message")} label="Anything else" error={errors.message}>
+            <Field id={fid("message")} label={investor ? "Your message" : "Anything else"} error={errors.message}>
               <textarea
                 id={fid("message")}
                 name="message"
@@ -192,8 +192,8 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
                 maxLength={2000}
                 defaultValue={typed.message}
                 {...invalid("message")}
-                className={fieldArea.replace("min-h-32", type === "investor" ? "min-h-24" : "min-h-24 lg:min-h-28")}
-                placeholder={type === "investor" ? "Fund, stage, and what you would like to see." : "How many buildings, which surfaces, and when."}
+                className={fieldArea.replace("min-h-32", investor ? "min-h-48 lg:min-h-[18.5rem]" : "min-h-24 lg:min-h-28")}
+                placeholder={investor ? "Fund, stage, and what you would like to see." : "How many buildings, which surfaces, and when."}
               />
             </Field>
           </div>

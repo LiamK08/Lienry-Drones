@@ -90,7 +90,7 @@ export const platformPage = {
         id: "home",
         lead: "A dock beside the house",
         fact: "By the garden tap",
-        ticks: ["A waterproof dock", "Power and water on one tether", "The drone sheltered between cleans", "A clean you can start from anywhere"],
+        ticks: ["A weatherproof dock", "Power and water on one tether", "The drone sheltered between cleans", "A clean you can start from anywhere"],
         action: { label: "See the home system", href: "/homes-and-rentals" },
         image: { id: "m3-pod-master", alt: "The Lienry dock open on a garden patio near the tap, the drone inside", position: "35% 50%" },
       },

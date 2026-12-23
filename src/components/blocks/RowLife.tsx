@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { usePageVisible } from "@/components/home/useScenes";
+import { usePageVisible } from "@/lib/hooks";
 import { useRevealPhase } from "@/components/ui/Reveal";
 
 /**

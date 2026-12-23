@@ -102,7 +102,7 @@ export function SectionHead(props: SectionHeadProps) {
     const content = (
       <>
         {heading}
-        {intro ? <p className="mx-auto mt-4 max-w-xl text-body text-fg-muted">{intro}</p> : null}
+        {intro ? <p className="mx-auto mt-4 max-w-xl text-balance text-body text-fg-muted">{intro}</p> : null}
         {link ? (
           <Button href={link.href} arrow className="mt-6">
             {link.label}

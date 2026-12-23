@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Action } from "@/lib/types";
 import { RowLife } from "@/components/blocks/RowLife";
@@ -21,8 +22,8 @@ type RoundPanelProps = {
   tag: string;
   facts: readonly Fact[];
   action: Action;
-  /** The media line, under the hairline. */
-  media: string;
+  /** The media line, under the hairline: its `link` label, where it falls in the words, goes to the form. */
+  media: { text: string; link: Action };
 };
 
 /** Every drawing stands on one ground line, at the same height in the same box, so the three read as one. */
@@ -34,10 +35,11 @@ const GROUND = 292;
  * the round's three facts, large, under one long line drawing: the system washing a building (what the round
  * funds), the drone on its own, close (who we want to hear from), and the same building as a plan of the flight
  * (what we share). The three stand on one ground line that runs the rail; on a phone each drawing stands over its
- * own fact. The media line sits under a hairline. No investor names, logos, amounts or certifications.
+ * own fact, the drone's without the sky a building needs. The media line sits under a hairline. No investor names, logos, amounts or certifications.
  */
 export function RoundPanel({ id, headline, emphasis, line, tag, facts, action, media }: RoundPanelProps) {
   const scenes = [<Washing key="w" />, <Portrait key="p" />, <Plan key="l" />];
+  const [before, after = ""] = media.text.split(media.link.label);
   return (
     <Band id={id} tone="plaster" labelledBy={`${id}-heading`} className="ground-wash overflow-hidden">
       <Container>
@@ -56,7 +58,7 @@ export function RoundPanel({ id, headline, emphasis, line, tag, facts, action, m
           <ul className="grid gap-y-14 md:grid-cols-3 md:gap-y-0">
             {facts.map((f, i) => (
               <li key={f.title} className="flex flex-col">
-                <div className={`${styles.scene} ${i ? styles.next : ""}`}>{scenes[i]}</div>
+                <div className={`${styles.scene} ${i === 1 ? styles.low : ""}`}>{scenes[i]}</div>
                 <div className={`mt-7 md:mt-8 ${i ? "md:pl-6" : ""} max-lg:md:pr-4`}>
                   <h3 className="text-h3 text-balance">
                     {keepWhole(f.title)}
@@ -69,7 +71,13 @@ export function RoundPanel({ id, headline, emphasis, line, tag, facts, action, m
           </ul>
         </RowLife>
         <div className="mt-14 border-t border-accent/25 pt-6 lg:mt-20">
-          <p className="max-w-none text-body leading-[1.5] text-pretty text-fg-muted">{media}</p>
+          <p className="max-w-none text-body leading-[1.5] text-pretty text-fg-muted">
+            {before}
+            <Link href={media.link.href} className="link-copy">
+              {media.link.label}
+            </Link>
+            {after}
+          </p>
         </div>
       </Container>
     </Band>

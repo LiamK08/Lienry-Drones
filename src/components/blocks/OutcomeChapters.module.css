@@ -50,10 +50,13 @@
   right: 0.625rem;
   padding: 1rem 1rem 2.25rem;
 }
+.scan {
+  height: 34rem;
+}
 .week {
   z-index: 2;
   right: 0.625rem;
-  bottom: 4.5rem;
+  bottom: 5.75rem;
   width: 14.5rem;
   padding: 1rem;
 }
@@ -103,6 +106,7 @@
 /* ---- Surfaces ---- */
 .surface {
   --floor: 8.4375rem;
+  height: 38rem;
 }
 .glass {
   position: absolute;
@@ -173,16 +177,15 @@
 }
 .material {
   z-index: 2;
-  top: 12rem;
+  top: 17.5rem;
   right: -0.5rem;
   width: 15rem;
   padding: 0.75rem 0.75rem 1rem;
 }
+/* From 1024 only: on a phone the bars and the panes fill the wall by themselves. */
 .passes {
+  display: none;
   z-index: 3;
-  left: 1rem;
-  bottom: 6rem;
-  width: 14rem;
   padding: 0.75rem 0.875rem 0.875rem;
 }
 
@@ -209,7 +212,7 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 36.75rem;
+  width: 23rem;
   max-width: none;
   overflow: visible;
 }
@@ -239,7 +242,9 @@
 }
 
 @media (min-width: 64rem) {
-  .scene {
+  .scene,
+  .scan,
+  .surface {
     height: 33.75rem;
   }
   .flight {
@@ -279,10 +284,13 @@
     width: 17.25rem;
   }
   .passes {
+    display: block;
     left: 5rem;
     top: 18.25rem;
-    bottom: auto;
     width: 16rem;
+  }
+  .home {
+    width: 36.75rem;
   }
   .history {
     top: 2.25rem;

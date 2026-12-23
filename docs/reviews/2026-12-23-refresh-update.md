@@ -30,36 +30,39 @@ possible (the web archive was out of reach), so the list below is measured again
   value cards.
 - **Tools:** they open already working, not empty, and explain their sums in small copies of the same drawing.
 
-## What we are building
+## What was built
 
 **Home**
-- The five steps become one 3D scene the page scrolls through (`ScanStory`): a tower is mapped as points, modelled, planned,
-  washed and recorded, with the owner's H1 doing the work. It has a drawn version for browsers without WebGL, and stands
-  finished under reduced motion.
-- A framed film with a play button, clear of the hero's veil.
-- The bento's panels gain living textures drawn from our own subject: spray, running water, solar rows, passes down a
-  facade, turning rings.
-- The reason cards play by themselves and carry larger pictures; the settings cards become blocks of colour with
-  drawings; the cited figures become large drawings; the fit check fits one screen; the safety section becomes a
-  drawn night sheet; Explore is led by one large card.
-- The page ends on a full-bleed picture (`Finale`), which carries the closing ask.
+- The five steps are one 3D scene the page scrolls through (`ScanStory`): a tower is mapped as points, planned, washed,
+  scanned again and recorded, with the H1 doing the work. The facade map tells the same story without WebGL or with
+  Save-Data on, and it stands finished under reduced motion.
+- The film sits in a frame of its own with a play button, clear of the hero.
+- The five reasons hang on one eye line and open in turn, once, each on a larger picture. The bento's panels gained textures
+  drawn from our own subject: spray, running water, solar rows, passes down a facade.
+- The cited figures became large drawings; the fit check became one console that fits one screen and draws the visitor's
+  own building; the setting cards became drawn posters; Explore is led by one large card; the safety section became a
+  drawn night sheet with six numbered points.
+- The page ends on a full-bleed picture (`Finale`) that carries the closing ask and the booking card.
 
 **Inner pages**
-- **Platform:** a hub, six parts on one tether round the badge, in place of the tabs (same anchors); chapters as colour fields
-  with overlapping coded screens; the supplies as an orbit.
-- **Solution pages:** the hero still runs to the edge of the screen with one coded story on it, and phones get the picture too;
-  the page's widest render runs edge to edge; rows become glass scenes; and each page gets one piece of its own: set the height
-  of your building (commercial), run the app from anywhere (homes and rentals), see what dust costs on a hundred panels (solar).
-- **Company:** a night opening, display headings, a statement between two towers being washed, picture-filled value cards.
-- **Lienry Desktop:** a full product story in coded screens, with one wide night scene.
-- **Tools and notes:** the calculator's chart fills as you type; the enquiry form is in the page's first HTML and its picture answers
-  the visitor's choice; notes open on night with their own drawing.
-- **Everywhere:** the closing panel is a wall of glass washed clean once as it arrives; brighter renders lead.
+- **Platform:** a hub, six parts on one tether round the badge, in place of the tabs (same anchors); three chapters as colour
+  fields with overlapping coded screens; the four supplies on two rings round the badge.
+- **Solution pages:** one split hero with one coded story on it, at every width; the page's widest render runs edge to edge
+  and settles to the rail; rows are glass scenes; and each page has a piece of its own: set the height of your building
+  (commercial), run the app from anywhere (homes and rentals), what dust costs on a hundred panels (solar).
+- **Company:** a night opening, a street of glass towers that two drones wash, picture-filled value cards, the founder's
+  statement lighting word by word, and the round under one long line drawing.
+- **Lienry Desktop:** one demo building shown four ways, and one wide night scene from plan to record.
+- **Tools:** the calculator's ten years stand as glass towers that fill as you type; the enquiry form is in the page's first HTML,
+  posts without JavaScript, and its picture follows the visitor's choice.
+- **Notes:** the index and each note open on a drawing of their own, and a cited figure is drawn on a night tile beside its summary.
+- **Everywhere:** the closing panel is a wall of glass washed once as it arrives, the menus and the footer were redrawn, and the
+  brighter renders lead. The 404 is a wall of dusty glass in which the drone washes the number.
 
 One set of drawings (`src/components/drawings/kit.tsx`) and one set of grounds, glass and shadows (`globals.css`) run through all of it,
-so the site reads as one hand.
+so the site reads as one hand. The rule book (`CLAUDE.md`, Product motion) says how each piece behaves, holds still and stops.
 
-## What we are leaving out, and why
+## What was left out, and why
 
 - **Quotes, logos, case studies, certifications, prices.** Lienry has none, and says so.
 - **A tool that counts the climbs** a building costs each year, and **a second 3D stage** on the platform page. Good ideas, later.
@@ -68,7 +71,18 @@ so the site reads as one hand.
 - **New pictures or film.** Everything uses the owner's existing renders; everything new is drawn in code.
 - **Relighting the darker renders.** Brighter crops and brighter stills lead instead.
 
-## Rules this round changes
+## Rules this round changed
 
-The design rules in `CLAUDE.md` change with the checks that encode them, in the same commit. The honesty rules do not move: no
-customers, results, prices, savings or approvals; every figure cited; nothing described as in service.
+The design rules in `CLAUDE.md` changed with the checks that encode them. The honesty rules did not move: no customers, results,
+prices, savings or approvals; every figure cited; nothing described as in service.
+
+These are calls about how the site looks that the owner may want to look at:
+
+- **Larger type.** A display step (72px, 40 on phones) for one or two headings a page, and one line a page at a statement
+  step (104px, 46). Card titles are larger too.
+- **Italics in bento card titles** on home, as well as in section headings.
+- **/company opens on night**, and the home page closes on a picture instead of the accent panel.
+- **One pinned scene**, the home page's scan story. Nothing else on the site holds the page while it scrolls.
+- **Glass plates and three new grounds** (a sky wash, a deep night and a glass gradient), all inside the same palette.
+- **The founder's words.** The towers' line on /company ("Keep people off ropes") and the opening's ("A property that looks
+  after its own exterior.") are drawn from the founder's statement, which itself is unchanged.

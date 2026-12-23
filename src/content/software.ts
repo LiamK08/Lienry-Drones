@@ -132,18 +132,18 @@ export const rowPanels = {
     ],
     status: "Sheltered and ready",
   },
-  /** A week of re-scans, two days apart (0 is Monday): one finds debris, and the clean follows it. */
+  /** A week of re-scans, two days apart (0 is Monday): Monday's finds debris (the window's scan is two days old), and Thursday's clean follows. */
   rescanWeek: {
-    label: "A week on the demo building: a re-scan every two days, debris shaded on Wednesday and a clean booked for the next morning.",
+    label: "A week on the demo building: a re-scan every two days, debris shaded on Monday and a clean booked for Thursday.",
     title: "Re-scan schedule",
     sub: "Every two days",
     days: ["M", "T", "W", "T", "F", "S", "S"],
     scans: [0, 2, 4, 6],
-    debris: 2,
+    debris: 0,
     clean: 3,
     found: { term: "Debris shaded", value: `${project.debrisZones} zones` },
     next: "Next clean",
-    status: "Next re-scan Friday",
+    status: "Next re-scan Wednesday",
   },
   groundPod: {
     label: "The dock fed from the garden tap, with power and water on one tether and the drone sheltered inside.",

@@ -103,7 +103,7 @@ Voice: plain, confident, specific. Short declaratives. Australian English. Pre-l
 - Property strip: Commercial towers under 70 m, Apartment buildings, Homes, Rental properties, Solar farms.
 - System explainer: "One drone. Six parts that run themselves." Tabs Dock, Tether, Drone, Scan, Software, Automation, each with a one-sentence claim and a two-sentence body drawn only from the brief.
 - 3D building: "The software sees the whole building." Scan sweep, wash progress, debris shading, with a caption that the model is illustrative.
-- Two systems: "Commercial system" (roof dock, tether fed from above, desktop software, re-scan every two days) and "Home system" (waterproof dock beside the house, material-aware pressure, personalised app and desktop software, start a clean remotely).
+- Two systems: "Commercial system" (roof dock, tether fed from above, desktop software, re-scan every two days) and "Home system" (weatherproof dock beside the house; "waterproof" until 23 December 2026, material-aware pressure, personalised app and desktop software, start a clean remotely).
 - Places it works: "Built for the buildings people own." Five portrait cards.
 - Landlord story: "Between tenants, from another country." Five beats: They open the app. They select the driveway and the solar panels. They tap start. The drone cleans while nobody is there. The property is ready for the next tenant sooner.
 - Counters: 2 days between re-scans (owner adjustable), 0 people on site during a clean, 70 m maximum building height, 5 surfaces, 2 systems on 1 platform.
@@ -117,7 +117,7 @@ Voice: plain, confident, specific. Short declaratives. Australian English. Pre-l
 - Commercial: "Window cleaning that lives on the roof." Dock, tether fed from above, scan to software, re-scan every two days, a cheaper long-term alternative to outsourced commercial window cleaning, and the pilot program invitation.
 - Homes and Rentals: "Your property, cleaned from anywhere." Dock, material-aware pressure, personalised app, the landlord story in full.
 - Solar: "Panels that stay at full output." Verified soiling statistics with citations (below), how the drone treats panels as their own material.
-- Company: "Built in Sydney for the buildings people own." Statement, two founders, concept stage, pre-seed round, the hose-free model as an idea in development (the one mention on the site), investor enquiries.
+- Company: "From Sydney, for the buildings people own" (it read "Built in Sydney" until 23 December 2026; nothing is built yet). Statement, two founders, concept stage, pre-seed round, the hose-free model as an idea in development (the one mention on the site), investor enquiries.
 - Register interest: "Tell us about your property." Type, name, email, phone (optional), property type, location, message.
 
 ### Verified statistics (the only ones the site may use, each cited on the page)

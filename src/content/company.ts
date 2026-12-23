@@ -14,7 +14,7 @@ export type PlanStage = { id: string; title: string; line: string; phase: PlanPh
 export const companyPage = {
   hero: {
     // A no-break space keeps "people own" together, so the italic line never ends on one word.
-    headline: "Built in Sydney, for the buildings people own",
+    headline: "From Sydney, for the buildings people own",
     emphasis: "for the buildings people own",
     lead: "A small team designing a cleaning drone that stays on the property, so the exterior stays clean and nobody climbs up to do it.",
     // The round pictures, bright in a circle; `zoom` closes in on the drone about its `position`.
@@ -51,11 +51,12 @@ export const companyPage = {
       { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall", position: "55% 50%" },
     ],
   },
-  // The statement band (PaneTowers): one line between two towers being washed, from the founder's own words below.
+  // The statement band (PaneTowers): one line between two towers being washed, from the founder's own words below,
+  // and what the design does about it.
   towers: {
     headline: "Keep people off ropes",
     emphasis: "off ropes",
-    line: "A property that looks after its own exterior.",
+    line: "The drone is designed to work at height, so nobody has to.",
   },
   // The plan, as a ruler of stems (PlanTimeline). It opens on the stage marked "now".
   plan: {
@@ -127,5 +128,6 @@ export const companyPage = {
     secondary: { label: "Check your building", href: "/fit-check" },
   },
   /** Under the pre-seed round's action. */
-  media: "For media enquiries, use the enquiry form and we will reply directly.",
+  // Check 24: a link to /register-interest reads exactly "Register interest".
+  media: { text: "For media enquiries, use the enquiry form on the Register interest page and we will reply directly.", link: { label: "Register interest", href: "/register-interest" } },
 };

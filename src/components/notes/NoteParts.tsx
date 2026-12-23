@@ -4,6 +4,7 @@ import type { Note } from "@/content/notes";
 import { statById } from "@/content/notes";
 import { CITED_NOTE } from "@/components/sections/StatBand";
 import { NoteText, SourceMark, type SourceIndex } from "@/components/notes/NoteText";
+import { keepWhole } from "@/components/ui/keepWhole";
 import { PaneField } from "@/components/ui/PaneField";
 import { TextLink } from "@/components/ui/TextLink";
 
@@ -60,7 +61,7 @@ export function NoteQuote({ stat, index }: { stat: string; index: SourceIndex })
     <figure className="mt-6 border-l-2 border-accent pl-5 md:pl-6">
       <div className={noteProse}>
         <p>
-          {s.detail}
+          {keepWhole(s.detail)}
           <SourceMark n={index(stat)} />
         </p>
       </div>

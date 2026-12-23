@@ -20,20 +20,23 @@ const toFailure = (el: HTMLElement | null) => el?.focus();
  * "Send me my result", in the result's place and no taller: a name, who is asking and an email, sent with the
  * answers and the score through the enquiry route and answered by a person (no report is sent). The name and the
  * email each keep a line of room under them for an error, and the line that says a send failed takes the
- * helper's place, so nothing moves. It stays mounted while the result shows, so what was typed is kept.
+ * helper's place, so nothing moves. It stays mounted while the result shows, so what was typed is kept; once sent,
+ * it says so for as long as the answers stay the ones that were sent.
  */
 export function SendForm({ hidden, pct, count, verdict, answers, onBack, focusRef }: { hidden: boolean; pct: number; count: string; verdict: Verdict; answers: Answers; onBack: () => void; focusRef: RefObject<HTMLParagraphElement | null> }) {
-  const [mode, setMode] = useState<"form" | "sending" | "sent" | "failed">("form");
+  const [mode, setMode] = useState<"form" | "sending" | "failed">("form");
   const [errors, setErrors] = useState<Partial<Record<"name" | "email", string>>>({});
-  const [sentTo, setSentTo] = useState("");
+  const [sent, setSent] = useState<{ name: string; email: string; message: string } | null>(null);
   const uid = useId();
   const fid = (name: string) => `${uid}-${name}`;
+
+  const lines = all.map((q, i) => `${i + 1}. ${q.text}: ${answers[q.id] ? labelOf(answers[q.id]) : "Not answered"}`);
+  const message = [`Fit check: ${pct} / 100 (${zoneLabel(verdict.zone)}), ${count}.`, ...lines].join("\n");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (mode === "sending") return;
     const form = new FormData(e.currentTarget);
-    const lines = all.map((q, i) => `${i + 1}. ${q.text}: ${answers[q.id] ? labelOf(answers[q.id]) : "Not answered"}`);
     const parsed = enquirySchema.safeParse({
       // The select shows each type's label; the enquiry carries its id.
       type: enquiryTypes.find((t) => enquiryTypeLabels[t] === form.get("type")) ?? "commercial",
@@ -41,7 +44,7 @@ export function SendForm({ hidden, pct, count, verdict, answers, onBack, focusRe
       name: form.get("name"),
       email: form.get("email"),
       company: form.get("company") ?? "",
-      message: [`Fit check: ${pct} / 100 (${zoneLabel(verdict.zone)}), ${count}.`, ...lines].join("\n"),
+      message,
     });
     if (!parsed.success) {
       const next: typeof errors = {};
@@ -58,8 +61,8 @@ export function SendForm({ hidden, pct, count, verdict, answers, onBack, focusRe
     setMode("sending");
     try {
       const res = await fetch("/api/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(parsed.data) });
-      if (res.ok) setSentTo(parsed.data.email);
-      setMode(res.ok ? "sent" : "failed");
+      if (res.ok) setSent({ name: parsed.data.name, email: parsed.data.email, message });
+      setMode(res.ok ? "form" : "failed");
     } catch {
       setMode("failed");
     }
@@ -80,7 +83,7 @@ export function SendForm({ hidden, pct, count, verdict, answers, onBack, focusRe
     </Button>
   );
 
-  if (mode === "sent") {
+  if (sent?.message === message) {
     return (
       <div hidden={hidden} className={hidden ? "" : `${styles.riseIn} flex grow flex-col`}>
         <div role="status" ref={focusOnMount} tabIndex={-1} className="my-auto py-8 focus-visible:outline-none">
@@ -90,7 +93,7 @@ export function SendForm({ hidden, pct, count, verdict, answers, onBack, focusRe
           <p className="mt-6 font-display text-h2s text-white">{send.sent.title}</p>
           <p className="mt-3 max-w-[26rem] text-body text-white">
             {sentLead}
-            <span className="font-semibold [overflow-wrap:anywhere]">{sentTo}</span>
+            <span className="font-semibold [overflow-wrap:anywhere]">{sent.email}</span>
             {sentTail}
           </p>
         </div>
@@ -112,13 +115,13 @@ export function SendForm({ hidden, pct, count, verdict, answers, onBack, focusRe
         </p>
       </div>
       <div className="my-auto grid gap-x-4 py-6 sm:grid-cols-2 lg:py-3 xl:py-6 lg:grid-cols-1 xl:grid-cols-2 [&_option]:bg-white [&_option]:text-ink">
-        {input("name", "Name", { autoComplete: "name" })}
+        {input("name", "Name", { autoComplete: "name", defaultValue: sent?.name })}
         <div className="min-h-[6.625rem]">
           <Field id={fid("type")} label={send.who}>
             <SelectField id={fid("type")} name="type" options={enquiryTypes.map((t) => enquiryTypeLabels[t])} defaultValue={enquiryTypeLabels.commercial} />
           </Field>
         </div>
-        <div className="sm:col-span-2 lg:col-span-1 xl:col-span-2">{input("email", "Email", { type: "email", autoComplete: "email", inputMode: "email" })}</div>
+        <div className="sm:col-span-2 lg:col-span-1 xl:col-span-2">{input("email", "Email", { type: "email", autoComplete: "email", inputMode: "email", defaultValue: sent?.email })}</div>
         <Button type="submit" size="lg" className="w-full sm:col-span-2 lg:col-span-1 xl:col-span-2" aria-disabled={mode === "sending" || undefined} aria-busy={mode === "sending" || undefined}>
           {mode === "sending" ? send.sending : send.submit}
         </Button>

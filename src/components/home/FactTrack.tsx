@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { usePageVisible } from "@/components/home/useScenes";
+import { usePageVisible, useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import { Container } from "@/components/ui/Band";
 import { IconButton } from "@/components/ui/IconButton";
 import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
 import type { RevealPhase } from "@/components/ui/Reveal";
-import { useMediaQuery, useOnScreen, usePrefersReducedMotion } from "@/lib/hooks";
 import s from "./FactRow.module.css";
 
 // About 40px a second at rest, a quarter of that under the pointer.

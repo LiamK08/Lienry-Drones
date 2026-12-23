@@ -19,6 +19,13 @@ export function NightSheet() {
   );
 }
 
+/** Between the meta line's parts, where it is one line; on a phone, where it wraps, a gap parts them. */
+const Dot = () => (
+  <span aria-hidden="true" className="hidden md:inline">
+    ·
+  </span>
+);
+
 /**
  * A note's head: its question on the night sheet at the section step (the page-title step on phones), the standfirst and one meta line (topic,
  * published and reviewed dates, the byline and the way back to all notes), with the picture its card showed at the
@@ -44,19 +51,19 @@ export function NoteHero({ note }: { note: Note }) {
               Below it the line holds the most rows it wraps to in the web font or a phone's fallback, so the
               font arriving moves nothing under it: its rows are 25px apart by their line height, with no
               gap, so the hold counts them in lines. */}
-          <div className={`mt-6 flex flex-wrap items-center gap-x-2.5 text-small leading-[1.5625rem] text-white/80 ${metaHold.className}`} style={metaHold.style}>
+          <div className={`mt-6 flex flex-wrap items-center gap-x-4 text-small md:gap-x-2.5 leading-[1.5625rem] text-white/80 ${metaHold.className}`} style={metaHold.style}>
             <span className="font-medium text-white">{note.topic}</span>
-            <span aria-hidden="true">·</span>
+            <Dot />
             <span>
               Published <time dateTime={note.published}>{noteDate(note.published)}</time>
             </span>
-            <span aria-hidden="true">·</span>
+            <Dot />
             <span>
               Reviewed <time dateTime={note.reviewed}>{noteDate(note.reviewed)}</time>
             </span>
-            <span aria-hidden="true">·</span>
+            <Dot />
             <span>{brand.name}</span>
-            <span aria-hidden="true">·</span>
+            <Dot />
             <Link href="/notes" className="link">
               All notes
             </Link>

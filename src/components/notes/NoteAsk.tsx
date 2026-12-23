@@ -18,7 +18,7 @@ function FitArt() {
   const to = hoseAt(drone);
   return (
     <Drawing ground="light" viewBox="0 0 400 296" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
-      <path d="M-200 286h800" strokeWidth="2" />
+      <path d="M-200 286h800" stroke="var(--d-line)" strokeWidth="2" />
       <Facade x={30} y={-40} w={128} h={326} cols={4} rows={10} pane={(r, c) => (r < 5 || (r === 5 && c > 1) ? "glass" : "dull")} floors />
       <path d={hosePath([318, 232], to, -34)} stroke="var(--d-soft)" strokeWidth="4" />
       <path d={hosePath([318, 232], to, -34)} stroke="var(--d-water)" strokeDasharray="7 6" />
