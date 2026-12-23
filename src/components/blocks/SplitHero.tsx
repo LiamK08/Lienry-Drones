@@ -63,8 +63,6 @@ export function SplitHero({
   phoneLines?: HoldBands;
   /** The h1's held lines from 1024. */
   lines?: number;
-  /** Unused: the lead carries its own lines now. Goes with the pages' own prop. */
-  leadLines?: unknown;
 }) {
   const hold = holdLines(phoneLines);
   const leadHold = holdLines(lead.lines.phone);
@@ -126,7 +124,7 @@ export function SplitHero({
           </div>
         </div>
       </div>
-      <div className={s.still} style={vars}>
+      <div data-bleed="" className={s.still} style={vars}>
         <div className="relative">
           <div className={s.frame}>
             <Picture

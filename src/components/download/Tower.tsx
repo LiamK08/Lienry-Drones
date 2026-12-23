@@ -71,6 +71,7 @@ export function Model({ look }: { look: keyof typeof glass }) {
       <use href="#dt-dark" fill="var(--color-accent)" fillOpacity="0.16" />
       {look === "model" ? (
         <>
+          <path d={t.OUTLINE} stroke="var(--color-white)" strokeWidth="2.4" />
           <path d={t.DEBRIS.light} fill="var(--color-debris-on-dark)" fillOpacity="0.6" />
           <path d={t.DEBRIS.deep} fill="var(--color-debris)" fillOpacity="0.92" />
         </>

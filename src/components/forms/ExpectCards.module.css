@@ -104,14 +104,14 @@
 
 /* Each drawing answers as the line reaches it. */
 .measure { stroke: var(--color-accent); }
-.life[data-arrive="hidden"] .panes rect { fill: var(--d-dull); }
+.life[data-arrive="hidden"] .panes rect { opacity: 0; }
 .life[data-arrive="visible"] .panes rect { animation: wash 420ms var(--ease-instrument) backwards; animation-delay: calc(var(--wait, 0ms) + 250ms + var(--row, 0) * 110ms); }
 .panes [data-r="1"] { --row: 1; }
 .panes [data-r="2"] { --row: 2; }
 .panes [data-r="3"] { --row: 3; }
 .panes [data-r="4"] { --row: 4; }
 @keyframes wash {
-  from { fill: var(--d-dull); }
+  from { opacity: 0; }
 }
 .flow { stroke-dasharray: 5 9; }
 .life[data-live] .flow { animation: flow 700ms linear infinite; }
@@ -135,17 +135,43 @@
 /* The rotors and the spray run only while their card is on screen. */
 .life:not([data-live]) .drawing :global(*),
 .flight:not([data-live]) .drone :global(*) { animation-play-state: paused; }
+.life:not([data-live]) .drawing :is(.tick, .tick path, .panes rect) { animation-play-state: running; }
 
 .sent {
-  display: flex;
-  align-items: flex-end;
+  position: relative;
+  overflow: hidden;
   flex: 1;
+  min-height: 16rem;
   margin-top: 2rem;
   border-radius: var(--radius-card);
   background-image: linear-gradient(to bottom, var(--color-sky), var(--color-tint));
 }
 
-.flight { display: none; }
+/* The H1 that draws the line and stands on its end, from 768 (hidden, not removed, below it, so a resize never
+   plays it again). */
+.flight {
+  visibility: hidden;
+  position: absolute;
+  inset: auto 0 100% 0;
+  pointer-events: none;
+}
+.drone {
+  width: 8.5rem;
+  margin-left: auto;
+  margin-bottom: -1px;
+}
+.flight[data-arrive="hidden"] { transform: translateX(calc(-100% + 8.5rem)); }
+.flight[data-arrive="visible"] { animation: fly calc(var(--leg) * 3) linear backwards; }
+.flight[data-arrive="hidden"] .drone { transform: translateY(-14px); opacity: 0; }
+.flight[data-arrive="visible"] .drone { animation: land calc(var(--leg) * 3 + 500ms) var(--ease-instrument) backwards; }
+@keyframes fly {
+  from { transform: translateX(calc(-100% + 8.5rem)); }
+}
+@keyframes land {
+  0% { transform: translateY(-14px); opacity: 0; }
+  12% { opacity: 1; }
+  72% { transform: translateY(-14px); }
+}
 
 @media (width >= 48rem) {
   .row { margin-top: 6.5rem; }
@@ -159,31 +185,7 @@
   .item:not(:last-child) .run { margin-right: -1.5rem; }
   .item:first-child .run { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
   .item:last-child .run { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
-
-  /* The H1 that draws the line and stands on its end. */
-  .flight {
-    display: block;
-    position: absolute;
-    inset: auto 0 100% 0;
-    pointer-events: none;
-  }
-  .drone {
-    width: 8.5rem;
-    margin-left: auto;
-    margin-bottom: -1px;
-  }
-  .flight[data-arrive="hidden"] { transform: translateX(calc(-100% + 8.5rem)); }
-  .flight[data-arrive="visible"] { animation: fly calc(var(--leg) * 3) linear backwards; }
-  .flight[data-arrive="hidden"] .drone { transform: translateY(-14px); opacity: 0; }
-  .flight[data-arrive="visible"] .drone { animation: land calc(var(--leg) * 3 + 500ms) var(--ease-instrument) backwards; }
-  @keyframes fly {
-    from { transform: translateX(calc(-100% + 8.5rem)); }
-  }
-  @keyframes land {
-    0% { transform: translateY(-14px); opacity: 0; }
-    12% { opacity: 1; }
-    72% { transform: translateY(-14px); }
-  }
+  .flight { visibility: visible; }
 }
 @media (width >= 64rem) {
   .copy { padding: 2rem 2rem 2.25rem; }

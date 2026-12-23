@@ -19,8 +19,8 @@ export function PaneTowers() {
     <Band id="towers" tone="night" pad="none" labelledBy="towers-heading" className="overflow-hidden px-0!">
       <TowerWash drones={<Drones />}>
         <div aria-hidden="true" className={s.sky} />
-        <Finished w={1440} h={800} words={{ half: 256, top: 190, foot: 474 }} className="max-md:hidden" />
-        <Finished w={390} h={640} words={{ half: 130, top: 76, foot: 250 }} className="md:hidden" />
+        <Finished w={1440} h={800} words={{ half: 256, foot: 474 }} className="max-md:hidden" />
+        <Finished w={390} h={640} words={{ half: 130, foot: 250 }} className="md:hidden" />
         <div className="pointer-events-none relative px-(--page-margin) pt-16 text-center md:pt-24 lg:pt-44">
           <h2 id="towers-heading" data-words="" className="em-accent mx-auto max-w-[46rem] text-statement text-white">
             <Headline text={towers.headline} emphasis={towers.emphasis} />

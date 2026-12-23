@@ -17,7 +17,7 @@ export function AppAnywhere() {
   const { stats } = homesPage;
   return (
     <>
-      <Band id="app" tone="tint" labelledBy="app-heading" className={`${styles.sky} lg:pb-72!`}>
+      <Band id="app" tone="tint" labelledBy="app-heading" className={styles.sky}>
         <Container>
           <h2 id="app-heading" className="em-accent text-display">
             <Headline text={landlordStory.headline} emphasis={landlordStory.emphasis} />
@@ -26,6 +26,8 @@ export function AppAnywhere() {
           <div className="mt-10 lg:mt-12">
             <AnywhereStage />
           </div>
+          {/* Room for the next band's drawings, which stand on the line where the sky ends. */}
+          <div aria-hidden="true" className="h-48 max-lg:hidden" />
         </Container>
       </Band>
       <Band id="australia" tone="plaster" pad="feature" labelledBy="australia-heading">

@@ -11,7 +11,6 @@ import type { RevealPhase } from "@/components/ui/Reveal";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { Dock, Drawing, H1, H1_AT } from "@/components/drawings/kit";
 import { MENU_GLYPHS } from "@/components/site/menuGlyphs";
-import { Tick } from "@/components/home/DemoPanels";
 import { DroneGlyph } from "@/components/home/DroneGlyph";
 import { PanelTexture, type Motif } from "@/components/home/PanelTexture";
 import { usePageVisible } from "@/components/home/useScenes";
@@ -44,6 +43,17 @@ const titles = {
   card: "text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em]",
   wide: "max-lg:text-[length:var(--text-card)] max-lg:leading-[1.16] max-lg:tracking-[-0.02em] lg:text-h3",
 } as const;
+
+/** A row's mark: a tick, or the debris sign. */
+function Tick({ tone = "accent" }: { tone?: "accent" | "debris" }) {
+  return (
+    <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-pill ${tone === "accent" ? "bg-tint text-accent" : "bg-fit-partly-soft text-debris-text"}`}>
+      <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {tone === "accent" ? <path d="m4 8.5 2.5 2.5L12 5.5" /> : <path d="M8 4.5v4.5M8 11.5v.01" />}
+      </svg>
+    </span>
+  );
+}
 
 /** A part's place in its screen's order of arrival, read by the module's delays. */
 const at = (i: number) => ({ "--i": i }) as CSSProperties;

@@ -19,7 +19,7 @@ export default function CalculatorPage() {
   const { hero, head, sum, faq, close } = calculatorPage;
   return (
     <>
-      <ToolHero wide headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} phoneLines={{ 371: 3, 768: 2 }} leadLines={{ 555: 2, 768: 1 }}>
+      <ToolHero wide headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} phoneLines={{ 371: 3, 768: 2 }} leadLines={{ 543: 2, 768: 1 }}>
         <CostCalculator heading={head.headline} headingId="cost-heading" noteId="cost-note" />
       </ToolHero>
       <HowItAddsUp copy={sum} />

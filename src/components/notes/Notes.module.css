@@ -10,6 +10,12 @@
   overflow: hidden;
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 }
+/* The accent rising from the sheet's corner, gone before the words begin. */
+.glow {
+  position: absolute;
+  inset: 0 0 0 14%;
+  background-image: radial-gradient(112% 130% at 100% 100%, var(--color-accent-hover) 0%, color-mix(in srgb, var(--color-accent-hover) 40%, var(--color-night)) 38%, var(--color-night) 72%);
+}
 /* The note's own picture, half out of the sheet's foot. */
 .plate {
   overflow: hidden;
@@ -169,6 +175,10 @@
   background: var(--color-white);
   box-shadow: 0 2px 8px rgb(17 26 34 / 0.2);
 }
+/* The focus ring goes round the handle, where the hand is. */
+.slider:focus-visible { outline: none; }
+.slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 /* ── The small card under the contents ──────────────────────────────────────────────────────────────── */
 .aside {

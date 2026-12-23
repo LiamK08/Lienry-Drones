@@ -126,28 +126,20 @@ try {
 // header lands at the top, as in one full-page capture), stitched by sharp onto one canvas.
 // Transitions are off while the tiles are taken: a capture beyond the viewport resizes the page for a moment,
 // so a width media query can drop and return, and a transition that lives inside it (the home reasons row's
-// translates, from 1400) would start again from nothing and be captured on its first frame.
+// translates, from 1200) would start again from nothing and be captured on its first frame.
 async function fullPageShot(page, file) {
   const sharp = createRequire(import.meta.url)("sharp");
   const { width, height } = await page.evaluate(() => ({ width: document.documentElement.clientWidth, height: document.documentElement.scrollHeight }));
   const still = await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
-  // The solution hero's cards take turns on a loop: hold each deck in its first card's settled turn (2.5s in,
-  // the moment check 13's hand-over audit judges first), so the capture shows a whole card, not one caught
-  // rising. The capture's resize recreates the deck's animations (they live inside a width query), so the hold
-  // is written into the styles they are recreated from: each delay moved 2.5s earlier, and paused.
+  // The solution hero's card plays one story on a loop, and with no animation at all it stands finished: take
+  // its animations off, so the capture shows the whole card, not one caught mid-scan.
   await page.evaluate(() => {
     window.__heldDeck = [];
-    const seconds = (v) => (v.trim().endsWith("ms") ? parseFloat(v) / 1000 : parseFloat(v));
     for (const deck of document.querySelectorAll("[data-hero-deck]"))
       for (const el of [deck, ...deck.querySelectorAll("*")]) {
-        const cs = getComputedStyle(el);
-        if (cs.animationName === "none") continue;
-        window.__heldDeck.push([el, el.style.animationDelay, el.style.animationPlayState]);
-        el.style.animationDelay = cs.animationDelay
-          .split(",")
-          .map((v) => `${seconds(v) - 2.5}s`)
-          .join(", ");
-        el.style.animationPlayState = "paused";
+        if (getComputedStyle(el).animationName === "none") continue;
+        window.__heldDeck.push([el, el.style.animation]);
+        el.style.animation = "none";
       }
   });
   const tiles = [];
@@ -159,10 +151,7 @@ async function fullPageShot(page, file) {
   }
   await still.evaluate((node) => node.remove());
   await page.evaluate(() => {
-    for (const [el, delay, state] of window.__heldDeck ?? []) {
-      el.style.animationDelay = delay;
-      el.style.animationPlayState = state;
-    }
+    for (const [el, animation] of window.__heldDeck ?? []) el.style.animation = animation;
     window.__heldDeck = [];
   });
   await sharp({ create: { width, height, channels: 3, background: "#ffffff" } }).composite(tiles).jpeg({ quality: 82 }).toFile(file);

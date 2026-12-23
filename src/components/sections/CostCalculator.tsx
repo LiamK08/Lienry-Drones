@@ -231,19 +231,24 @@ export function CostCalculator({ headingId, heading, noteId }: { headingId: stri
           <label htmlFor="cost-rise" className="text-small font-medium text-fg">
             {copy.fields.rise.label}
           </label>
-          <input
-            id="cost-rise"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            enterKeyHint="done"
-            value={rise}
-            onChange={(e) => change("rise", e.target.value)}
-            onBlur={() => blur("rise")}
-            aria-invalid={shown.rise || undefined}
-            aria-describedby={describedBy("cost-rise", copy.fields.rise.help, error("rise"))}
-            className={`${fieldControl} max-w-[5.5rem] text-center text-lead tabular-nums`}
-          />
+          <div className="relative w-[6rem] shrink-0">
+            <input
+              id="cost-rise"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              enterKeyHint="done"
+              value={rise}
+              onChange={(e) => change("rise", e.target.value)}
+              onBlur={() => blur("rise")}
+              aria-invalid={shown.rise || undefined}
+              aria-describedby={describedBy("cost-rise", copy.fields.rise.help, error("rise"))}
+              className={`${fieldControl} pr-9 text-lead tabular-nums`}
+            />
+            <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-body text-fg-muted">
+              %
+            </span>
+          </div>
         </div>
         {/* The track is twenty panes, one for each per cent. */}
         <div className={s.slider} style={{ "--at": riseAt / LIMITS.rise.max } as CSSProperties}>

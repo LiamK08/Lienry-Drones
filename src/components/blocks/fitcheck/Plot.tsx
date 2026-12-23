@@ -57,7 +57,6 @@ export function Plot({ answers, asking, lit, done, work, shown, pct, verdict, cl
                 </span>
               </p>
               <ZoneBar pct={pct} zone={verdict.zone} done={false} labels={false} className="mt-2.5 lg:mt-3.5" />
-              <p className="mt-2.5 text-small font-medium leading-[1.3] max-lg:hidden">{verdict.title}</p>
             </>
           ) : (
             <>

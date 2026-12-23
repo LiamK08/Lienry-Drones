@@ -18,8 +18,14 @@
   border-radius: var(--radius-panel);
 }
 @container pic (min-width: 30rem) {
+  .frame { height: 32.5rem; }
+}
+@container pic (min-width: 40rem) {
   .frame { height: auto; aspect-ratio: 690 / 552; }
 }
+
+/* The drone's rotors (drawings/kit) hold with the rest. */
+.frame path { animation-play-state: var(--run); }
 
 /* A card: it waits below the fold, then rises in its turn (--i). */
 .card { position: absolute; }

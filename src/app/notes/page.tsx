@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMetadata("/notes", "Short, sourced explain
  */
 export default function NotesPage() {
   // Measured at every phone width in the web fonts and the fallbacks a phone shows first (holdLines).
-  const hold = holdLines({ 514: 2, 768: 1 });
+  const hold = holdLines({ 347: 3, 768: 2 });
   const leadHold = holdLines({ 333: 9, 355: 8, 406: 7, 485: 6, 768: 5 });
   const [first, ...rest] = notes;
   return (
@@ -46,7 +46,7 @@ export default function NotesPage() {
           <div className="relative -mt-24 md:-mt-32 lg:-mt-40">
             <NoteCard note={first} lead ground="white" heading="h2" />
           </div>
-          <RevealList animate className="mt-6 grid gap-6 md:grid-cols-3">
+          <RevealList animate className="mt-6 grid gap-6 lg:grid-cols-3">
             {rest.map((n) => (
               <RevealItem key={n.slug} className="flex">
                 <NoteCard note={n} heading="h2" />

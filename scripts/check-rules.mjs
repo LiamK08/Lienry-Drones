@@ -79,11 +79,11 @@
 //     once, and its panel data keeps its Demo data line; the app panel (role="group") shows "Demo data"
 //     and its note. Windows on /platform, /commercial, /solar (its solar array) and /download, the app
 //     panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the app
-//     panel, every coded panel and card: DemoPanels' Shell, CardStory); each one shown (rendered, at
+//     panel, every coded panel and card); each one shown (rendered, at
 //     least 5% opaque and not wholly clipped away, as the solution hero's resting cards are) shows a
 //     "Demo data" tag that is rendered, inside the screen's box and at least
 //     half as opaque as the screen, in every state the audit puts the page in; a screen not shown in
-//     a state (a hero card waiting its turn, a closed reason card's panel) still carries its tag, not
+//     a state (a closed reason card's panel) still carries its tag, not
 //     hidden on its own, at least half as opaque as the screen and inside its box; and its band (the
 //     [data-band] it sits in) shows one of SPEC.demoNotes, rendered and at least half opaque. A shown
 //     screen's tag and its band's note must also read: ink (-webkit-text-fill-color where set, thinned by
@@ -105,9 +105,8 @@
 //     clip, place or opacity (an opacity() filter too) in that frame (a paused motion counts), or will be
 //     once a motion that repeats on it waits out its delay, or whose band or a box around it is fading
 //     (paused or not), is read in frames where it holds
-//     still: the solution hero's deck
-//     ([data-hero-deck]) is held at SPEC.heroHandovers, every 50ms of each card's arrival, a moment in its
-//     settled turn and every 25ms across each of its hand-overs, and its band audited at each (the
+//     still: the solution hero's card
+//     ([data-hero-deck]) is held at SPEC.heroMoments, every 500ms of its story, and its band audited at each (the
 //     clip-path insets read with their calc() sums); any other such screen has the animations on its tag
 //     and the boxes up to its band held, and those fading the band or a box around it, each that runs once
 //     at its end and each that repeats (for ever, or more than one iteration: then at its end as well,
@@ -174,7 +173,9 @@
 //     title or a description.
 // 23  Placeholders: no "to come", no data-media-placeholder, no empty photo box (a decorative layer,
 //     aria-hidden itself or above, is never one).
-// 24  Enquiry labels: every link to /register-interest carries the one label of its ?type=.
+// 24  Enquiry labels: every link to /register-interest carries the one label of its ?type=. And the served
+//     HTML of /register-interest holds the enquiry form with its email field, so the page's one job never
+//     waits for a script.
 // 26  Orphans: no h1-h3 or band-level intro paragraph of two or more lines ends on a line holding one
 //     word (failures at 1440 and 390, warnings at 1024 and 768).
 // 29  Labels: a .label is legal only inside [data-ui] or the header (body > header).
@@ -782,25 +783,19 @@ const SPEC = {
   // /platform, /commercial and /download, the solar array on /solar). They are recordings of the coded
   // model, not imagery, so a model's window may bring its own; nothing else may be added to public/video.
   windowRecordings: ["software-view", "solar-view"],
-  // Where the coded demos are (check 13): the home page no longer carries the window. `screens` is the
-  // fewest [data-demo] screens a route shows at rest at either width (a solution hero's three cards are
-  // drawn only from 1024, where one shows at a time and the resting two are clipped away, so the hero
-  // alone never meets a solution page's count; the home page's reasons open theirs only when a card is
-  // opened).
-  // Check 13: moments of the solution hero's 10.5s card loop (ms) at which its deck is held and audited:
-  // every 50ms of each card's arrival after its hand-over, from 0.6s into its turn to 2.45s (its rows,
-  // map cells, bars and key rising one by one until about 2.2s), each card settled in its turn (all its
-  // rows up, 2.5s into its 3.5s), and every 25ms across each of the three hand-overs, from 3.25s into a
-  // card's turn to 4.05s (its mask closing from 3.3s to 3.6s, the next card's rising from 3.5s to 4s and
-  // its title just after), so the gate judges every card and every frame of its arrival and hand-over a
-  // visitor could see on every run. Times past 10.5s are the loop's second turn (card one rising again).
-  heroHandovers: [0, 1, 2].flatMap((k) => [...Array.from({ length: 38 }, (_, j) => 600 + j * 50), 2500, ...Array.from({ length: 33 }, (_, j) => 3250 + j * 25)].map((t) => t + k * 3500)),
+  // Check 13: moments of the solution hero's story (ms) at which its card is held and audited: every 500ms of
+  // its 12s loop, from the finished state it opens on, through the scan, the choice and the wash, so the gate
+  // judges every scene a visitor could see on every run.
+  heroMoments: Array.from({ length: 24 }, (_, k) => k * 500),
+  // Where the coded demos are (check 13): the home page carries no window. `screens` is the fewest [data-demo]
+  // screens a route shows at rest at either width, its window or app panel among them (the home page's
+  // reasons show theirs only when a card opens).
   demos: {
     "/": { screens: 6 },
-    "/platform": { windows: 1, screens: 5 },
-    "/commercial": { windows: 1, screens: 3 },
-    "/homes-and-rentals": { apps: 1, screens: 3 },
-    "/solar": { windows: 1, screens: 3 },
+    "/platform": { windows: 1, screens: 10 },
+    "/commercial": { windows: 1, screens: 4 },
+    "/homes-and-rentals": { apps: 1, screens: 4 },
+    "/solar": { windows: 1, screens: 4 },
     "/download": { windows: 1, screens: 1 },
   },
   // Check 21: the effects a scroll may drive, by the marker on what moves, what they may change, and the
@@ -1646,9 +1641,7 @@ function pageLib() {
   // transition (running or held) between two keyframes that differ in them (an opacity() filter is an
   // opacity: movesNow), or one that repeats (for ever, or more than one iteration) still waiting out its
   // delay whose keyframes differ in them (it will move for turn after turn once it starts, so it is held
-  // in its active phase). The solution hero's cards mid
-  // hand-over, a mask closing on one tag while the next card rises, are read in their settled frames, not
-  // this one.
+  // in its active phase). A tag caught mid-change is read in its screen's settled frames, not this one.
   const FADE_PROPS = ["opacity", "filter"];
   const MOVE_PROPS = ["clipPath", "translate", "transform", "scale", ...FADE_PROPS];
   const movesNow = (a, props) => {
@@ -1928,7 +1921,7 @@ function pageLib() {
     return hidden && (!!s.closest("body > header") || chain.some(fadingOut));
   }
   // The first text of a screen, outside its tags, that a visitor sees in this frame (check 13 at the
-  // solution hero's held hand-overs): each line box of each text probed at five points, as unreadable()
+  // solution hero's held moments): each line box of each text probed at five points, as unreadable()
   // probes a tag (the screen brought to the middle of the view and put back, every box taking the
   // pointer), and a point counts where the text is reached with nothing painting above it, its ink not
   // transparent and its box at least 5% opaque. Null when none of it shows.
@@ -2100,10 +2093,9 @@ function pageLib() {
       readCache = new WeakMap();
     }
   }
-  // `held`: the solution hero's deck held at one moment of its loop (R.handoverAudit). There a screen
-  // mid hand-over is read as it stands in that frame, not passed over: any of its text a visitor sees
-  // needs its tag readable beside it, and a tag that its card's mask cuts away, or that the next card
-  // covers, is passed only while none of that screen's text shows either.
+  // `held`: the solution hero's card held at one moment of its story (R.heroAudit). There the screen is read
+  // as it stands in that frame, not passed over: any of its text a visitor sees needs its tag readable beside
+  // it, and a tag cut away or covered is passed only while none of that screen's text shows either.
   function demos(scope, report, held = false) {
     readCache = new WeakMap(); // each state is read afresh
     let reported = 0;
@@ -2137,8 +2129,7 @@ function pageLib() {
       const box = s.getBoundingClientRect();
       const inBox = (r) => r.left >= box.left - 1 && r.right <= box.right + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
       if (!present(s) || opacityTo(s) < 0.05 || clippedAway(s)) {
-        // A screen not shown in this state (a solution hero's card waiting its turn, a closed reason
-        // card's panel, a step the stage has not reached) is not counted, but it shows in another state,
+        // A screen not shown in this state (a closed reason card's panel) is not counted, but it shows in another state,
         // so its tag is audited all the same: there, not hidden on its own, at least half as opaque as
         // the screen and, where the screen has a box, inside it.
         const boxedScreen = box.width > 0 && box.height > 0;
@@ -2158,7 +2149,7 @@ function pageLib() {
       // body cross-fading out under the next one) is not read; the copy coming in is.
       // The band, the reach of a hand-over. A screen whose tag is changing in this frame (its clip, place or
       // opacity, on the tag or a box up to its band) is read in frames where it holds still: the solution
-      // hero's deck at the moments R.handoverAudit holds it (`held`); any other screen here, its tag's own
+      // hero's card at the moments R.heroAudit holds it (`held`); any other screen here, its tag's own
       // animations held (holdChain), each that runs once at its end, each that repeats at moments across
       // its cycle and each at rest in this frame (paused, or not changing yet) where it stands too, so a
       // screen that never settles (a card floating for ever, a fade paused or looping for days) is still
@@ -2205,11 +2196,10 @@ function pageLib() {
     demos(document, (check, el, kind) => out.push(kind));
     return out;
   };
-  // Check 13 at the solution hero's hand-overs: its deck ([data-hero-deck]) held at each given moment of
-  // its loop (every animation in it seeked there together), and its band audited there, so each card in
-  // its settled turn, and the frames where one card's mask closes on its tag while the next rises, are
-  // judged on every run, not by chance. The deck's animations are put back where they were after.
-  R.handoverAudit = (times) => {
+  // Check 13 through the solution hero's story: its card ([data-hero-deck]) held at each given moment of its
+  // loop (every animation in it seeked there together), and its band audited there, so every scene of the
+  // story is judged on every run, not by chance. Its animations are put back where they were after.
+  R.heroAudit = (times) => {
     const out = [];
     const counted = R.lastDemos;
     for (const deck of document.querySelectorAll("[data-hero-deck]")) {
@@ -2224,7 +2214,7 @@ function pageLib() {
             a.pause();
             a.currentTime = t;
           }
-          demos(scope, (check, el, kind, detail = "") => out.push({ check, where: where(el), kind: `${kind}, ${t}ms into the hero cards' loop`, sample: `${R.describe(el)}${detail ? ` ${detail}` : ""}` }), true);
+          demos(scope, (check, el, kind, detail = "") => out.push({ check, where: where(el), kind: `${kind}, ${t}ms into the hero card's story`, sample: `${R.describe(el)}${detail ? ` ${detail}` : ""}` }), true);
         }
       } finally {
         for (const [a, at, state] of saved) {
@@ -3990,15 +3980,14 @@ for (const route of opts.routes) {
       if (res) add(23, res.where, "empty box with nothing rendered in it (a photo or media placeholder?)", res.sample);
     }
     mark("readouts and empty boxes");
-    // Check 13 at the solution hero's hand-overs (each card's mask closing as the next rises), at 1024 and up
-    // where the cards are drawn: held at moments across each hand-over, every screen there judged. Any
-    // header menu the sweeps left open (its panel drops over the hero) is shut first, the pointer moved off.
+    // Check 13 through the solution hero's story: its card held at moments across the loop, every screen there
+    // judged. Any header menu the sweeps left open (its panel drops over the hero) is shut first, the pointer moved off.
     if (await call(page, () => !!document.querySelector("[data-hero-deck]"))) {
       await page.mouse.move(0, vp.height - 1);
       await page.keyboard.press("Escape");
       const left = await menusShut(page);
-      if (left.length) add(13, "header", "a header menu is still open 3s after Escape, so the hero hand-over audit did not run (it would read the hero under the panel)", left.join(", "));
-      else for (const v of await R(page, "handoverAudit", SPEC.heroHandovers)) failures.push({ ...v, where: String(v.where) });
+      if (left.length) add(13, "header", "a header menu is still open 3s after Escape, so the hero's story was not audited (it would read the hero under the panel)", left.join(", "));
+      else for (const v of await R(page, "heroAudit", SPEC.heroMoments)) failures.push({ ...v, where: String(v.where) });
     }
 
     if (opts.motion) {
@@ -4788,6 +4777,7 @@ for (const route of opts.routes) {
   try {
     const html = await (await fetch(opts.base + route)).text();
     texts.set(route, html);
+    if (route === "/register-interest" && !/<form[^>]+id="enquiry-form"[\s\S]*?<input[^>]+type="email"[\s\S]*?<\/form>/.test(html)) siteAdd(24, "the served page holds no enquiry form with an email field", route);
     for (const m of html.matchAll(/<script[^>]+src="([^"]+)"/g)) scripts.add(new URL(m[1], opts.base).href);
   } catch (err) {
     siteAdd(14, "could not fetch the HTML", `${route}: ${err.message}`);

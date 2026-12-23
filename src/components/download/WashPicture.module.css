@@ -44,8 +44,11 @@
 .surface { left: 1.75rem; bottom: 1.75rem; width: 14rem; }
 
 @container pic (min-width: 30rem) {
-  .art { left: 0; width: 100cqw; }
+  .art { left: -18cqw; width: 122cqw; }
   .map { left: auto; right: 1.75rem; bottom: 1.75rem; width: 17.25rem; }
+}
+@container pic (min-width: 40rem) {
+  .art { left: 0; width: 100cqw; }
 }
 @container pic (min-width: 30rem) and (max-width: 38rem) {
   .surface { display: none; }

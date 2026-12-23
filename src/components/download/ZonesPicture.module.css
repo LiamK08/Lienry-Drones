@@ -98,11 +98,12 @@
 }
 
 @container pic (min-width: 30rem) {
-  .tower { left: 4.5cqw; top: 2.8cqw; width: 50cqw; }
+  .tower { left: 4.5cqw; top: 1.75rem; width: 58cqw; }
   .list { left: auto; bottom: auto; top: 1.75rem; right: 1.75rem; width: 17.25rem; }
-  .dial { left: auto; right: 9.5rem; }
+  .dial { left: auto; right: 5rem; }
 }
 @container pic (min-width: 40rem) {
+  .tower { top: 2.8cqw; width: 50cqw; }
   .list { top: 2.5rem; }
   .dial { bottom: 2.25rem; right: 11.5rem; }
 }

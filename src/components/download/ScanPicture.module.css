@@ -33,14 +33,18 @@
   width: 38%;
 }
 .card { right: 1rem; bottom: 1rem; left: 1rem; }
-.path { left: 1.25rem; bottom: 1.25rem; width: 12.75rem; }
+.path { width: 12.75rem; }
 .flight { stroke-dasharray: 9 91; stroke-dashoffset: -58; }
 
 @container pic (min-width: 30rem) {
-  .tower { left: 13cqw; top: 2.4cqw; width: 51cqw; }
+  .tower { left: 14cqw; top: 1.5rem; width: 58cqw; }
   .drone { left: -23%; width: 40%; }
   .card { left: auto; right: 1.75rem; bottom: 1.75rem; width: 17.25rem; }
-  .path { left: auto; right: 1.75rem; top: 3.5rem; bottom: auto; }
+  .path { display: none; }
+}
+@container pic (min-width: 40rem) {
+  .tower { left: 13cqw; top: 2.4cqw; width: 51cqw; }
+  .path { display: flex; right: 1.75rem; top: 3.5rem; }
 }
 
 :global([data-phase="hidden"]) .level { transform: translateY(var(--rise)); }

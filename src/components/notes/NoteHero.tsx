@@ -8,17 +8,19 @@ import { PaneField } from "@/components/ui/PaneField";
 import { Picture } from "@/components/ui/Picture";
 import s from "./Notes.module.css";
 
-/** The night sheet a notes page opens on, under the white bar: the accent rising from one corner, and the panes. */
+/** The night sheet a notes page opens on, under the white bar: the accent rising from one corner, and the panes
+ *  round its picture, clear of the words. */
 export function NightSheet() {
   return (
-    <div aria-hidden="true" className={`${s.sheet} ground-deep`}>
-      <PaneField tone="night" at={[100, 100]} drift={[-40, -45]} className="inset-0" />
+    <div aria-hidden="true" className={`${s.sheet} bg-night`}>
+      <div className={s.glow} />
+      <PaneField tone="night" at={[100, 100]} drift={[-40, -45]} className="inset-x-0 bottom-0 h-56 md:h-96 lg:left-[58%] lg:h-full" />
     </div>
   );
 }
 
 /**
- * A note's head: its question at the section step on the night sheet, the standfirst and one meta line (topic,
+ * A note's head: its question on the night sheet at the section step (the page-title step on phones), the standfirst and one meta line (topic,
  * published and reviewed dates, the byline and the way back to all notes), with the picture its card showed at the
  * right, half over the sheet's foot. Below 1024 the picture stands under the words at 3:2, over the foot as well.
  */
@@ -32,7 +34,7 @@ export function NoteHero({ note }: { note: Note }) {
       <NightSheet />
       <Container className="relative grid pt-14 md:pt-20 lg:min-h-[29rem] lg:grid-cols-[minmax(0,1fr)_26.25rem] lg:gap-x-16 lg:pt-20">
         <div className="lg:self-center lg:pb-20">
-          <h1 id="note-heading" className={`max-w-[42rem] text-balance text-h2 ${hold.className}`} style={hold.style}>
+          <h1 id="note-heading" className={`max-w-[42rem] text-balance text-h1 md:text-h2 ${hold.className}`} style={hold.style}>
             {note.title}
           </h1>
           <p className={`mt-5 max-w-[34rem] text-lead text-white/85 ${standHold.className}`} style={standHold.style}>

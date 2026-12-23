@@ -23,7 +23,7 @@ const lit: Record<CardId, { ground: "light" | "accent" | "night"; tone: string; 
   rise: { ground: "accent", tone: "on-dark bg-accent text-white", towers: rising.map((h, i) => ({ h, base: rising[0], tone: i ? "white" : undefined })) },
   out: {
     ground: "night",
-    tone: "on-dark ground-deep text-white",
+    tone: "on-dark bg-night text-white",
     towers: [...level.map((h) => ({ h, tone: "deep" as const })), { h: 0.96, solid: false, dashed: true }],
   },
 };
@@ -51,8 +51,9 @@ export function HowItAddsUp({ copy }: { copy: SumCopy }) {
         <ul className={s.cards}>
           {copy.cards.map((c) => (
             <li key={c.id} className={`${s.card} ${lit[c.id].tone}`}>
-              <h3 className="text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em]">{c.title}</h3>
-              <p className={`mt-3 text-body ${c.id === "now" ? "text-fg-muted" : "text-white/85"}`}>{c.body}</p>
+              {c.id === "out" ? <span aria-hidden="true" className="ground-deep absolute inset-0" /> : null}
+              <h3 className="relative text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em]">{c.title}</h3>
+              <p className={`relative mt-3 text-body ${c.id === "now" ? "text-fg-muted" : "text-white/85"}`}>{c.body}</p>
               <RowLife className={s.picture}>
                 <Towers towers={lit[c.id].towers} size="small" ground={lit[c.id].ground} />
               </RowLife>

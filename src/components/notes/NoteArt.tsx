@@ -10,22 +10,23 @@ const wait = (i: number) => ({ "--i": i }) as CSSProperties;
 /**
  * The calculator's sum as its method, never data: ten columns of panes, each year the one before raised a
  * little. The panes that match year one are bright, the panes the increase adds are paler, and year one's level
- * runs across. No drone: Lienry stands nowhere in the sum, as the note says.
+ * runs across. `standing` sets its ground line on the foot of its box. No drone: Lienry stands nowhere in the sum, as the note says.
  */
-export function YearsArt({ ground = "accent", className = "" }: { ground?: Ground; className?: string }) {
+export function YearsArt({ ground = "accent", standing = false, className = "" }: { ground?: Ground; standing?: boolean; className?: string }) {
+  const light = ground === "light";
   const W = 31;
   const P = 13.5;
   const foot = 338;
   const rows = [5, 5.6, 6.4, 7.3, 8.4, 9.4, 10.6, 12.4, 13.8, 15.8];
   return (
-    <Drawing ground={ground} viewBox="0 0 440 400" preserveAspectRatio="xMidYMid slice" className={className}>
+    <Drawing ground={ground} viewBox={standing ? "0 0 440 348" : "0 0 440 400"} preserveAspectRatio={standing ? "xMidYMax slice" : "xMidYMid slice"} className={className}>
       {rows.map((n, i) => {
         const x = 31 + i * 38.4;
         return (
           <g key={i} stroke="none">
             {Array.from({ length: Math.ceil(n) }, (_, r) => {
               const h = Math.min(1, n - r) * P - 2;
-              return [0, 1].map((c) => <rect key={`${r}-${c}`} x={x + (c * W) / 2} y={+(foot - r * P - h - 1).toFixed(2)} width={W / 2 - 2} height={+h.toFixed(2)} rx="1" fill={r < 5 ? "var(--d-glow)" : "var(--d-glass)"} fillOpacity={r < 5 ? 0.94 : 0.85} />);
+              return [0, 1].map((c) => <rect key={`${r}-${c}`} x={x + (c * W) / 2} y={+(foot - r * P - h - 1).toFixed(2)} width={W / 2 - 2} height={+h.toFixed(2)} rx="1" fill={r < 5 ? (light ? "var(--d-line)" : "var(--d-glow)") : light ? "var(--d-water)" : "var(--d-glass)"} fillOpacity={r < 5 ? 0.94 : light ? 0.6 : 0.85} />);
             })}
           </g>
         );
@@ -66,12 +67,13 @@ export function PageWash({ className = "" }: { className?: string }) {
   const drone = { x: 416, y: 250, scale: 0.86 } as const;
   const [nx, ny] = nozzleAt(drone);
   const from = hoseAt(drone);
-  const hose = hosePath([from[0] + 40, from[1] + 330], from, 96);
+  // It runs on past its bend, so its end stays behind the card while the drone is still high.
+  const hose = `${hosePath([from[0] + 40, from[1] + 330], from, 96)}M${from[0] + 40} ${from[1] + 330}v250`;
   return (
     <Drawing ground="night" viewBox="0 0 580 400" className={className} style={{ "--drop": `${h}px`, "--lift": `${-(ny - y - 12)}px`, overflow: "visible" } as CSSProperties}>
       {/* The notes under it. */}
       <rect x={x} y={y} width={w} height={h} rx="6" fill="var(--color-night)" stroke="var(--d-soft)" strokeOpacity=".6" transform={`rotate(-7 ${x + w / 2} ${y + h})`} />
-      <rect x={x} y={y} width={w} height={h} rx="6" fill="var(--color-ink-raised)" stroke="var(--d-soft)" transform={`rotate(-3.500 ${x + w / 2} ${y + h})`} />
+      <rect x={x} y={y} width={w} height={h} rx="6" fill="var(--color-ink-raised)" stroke="var(--d-soft)" transform={`rotate(-3.5 ${x + w / 2} ${y + h})`} />
       {/* The page as it was. */}
       <rect x={x} y={y} width={w} height={h} rx="6" fill="var(--color-ink-raised)" stroke="var(--d-soft)" />
       <PageLines on={false} />
@@ -169,7 +171,7 @@ function OneInThree() {
 
 /** Money, worldwide, for a year: the globe with its arrays turned to the sun. */
 function World() {
-  const row = (a: number) => <path key={a} transform={`rotate(${a} 141 226)`} d="M127 90.500h24l4-13h-24zM139 90.500v-13M134 97v-6.500M146 97v-6.500" fill="var(--color-accent-on-night)" stroke="var(--d-line)" />;
+  const row = (a: number) => <path key={a} transform={`rotate(${a} 141 226)`} d="M127 90.500h24l4-13h-24zM139 90.500v-13M134 97v-6.500M146 97v-6.5" fill="var(--color-accent-on-night)" stroke="var(--d-line)" />;
   return (
     <Drawing ground="night" viewBox={TILE}>
       <circle cx="141" cy="226" r="129" fill="var(--color-accent)" fillOpacity=".5" stroke="var(--d-line)" />
@@ -178,7 +180,7 @@ function World() {
       {[-48, -24, 0, 24, 48].map(row)}
       <g className={s.lit} style={wait(6)} stroke="var(--color-white)">
         <circle cx="232" cy="42" r="13" />
-        <path d="M232 21v-6M232 69v-6M211 42h-6M259 42h-6M217 27l-4.200-4.200M251 61.200 246.800 57M217 57l-4.200 4.200M251 22.800 246.800 27" />
+        <path d="M232 21v-6M232 69v-6M211 42h-6M259 42h-6M217 27l-4.2-4.200M251 61.2 246.8 57M217 57l-4.2 4.200M251 22.8 246.8 27" />
       </g>
     </Drawing>
   );

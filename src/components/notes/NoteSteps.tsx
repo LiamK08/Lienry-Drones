@@ -10,7 +10,7 @@ const at = (t: number, more?: Record<string, string>) => ({ "--at": t, ...more }
 const GROUND = 250;
 const tower = { x: 20, y: 30, w: 88, h: GROUND - 30, cols: 4, rows: 10 } as const;
 const marks = new Set(["3-1", "4-1", "4-2", "7-3"]);
-const washed = (r: number, c: number): Pane => (r < 4 || (r === 4 && c > 1) ? "glass" : "dull");
+const washed = (r: number, c: number): Pane => (r < 4 || (r === 4 && c > 1) ? "glass" : "off");
 
 /** One bay of the drawing: 180 units wide on a ground line that meets its neighbours'. */
 function Bay({ children }: { children: ReactNode }) {
@@ -55,12 +55,15 @@ const bays: readonly ReactNode[] = [
       {/* Each zone's own setting. */}
       <path d="M122 76h46M122 184h46" stroke="var(--d-soft)" strokeWidth="3" />
       <path d="M122 76h32M122 184h16" stroke="var(--d-line)" strokeWidth="3" />
-      <circle cx="154" cy="76" r="5.500" fill="var(--color-night)" stroke="var(--color-white)" />
-      <circle cx="138" cy="184" r="5.500" fill="var(--color-night)" stroke="var(--color-white)" />
+      <circle cx="154" cy="76" r="5.5" fill="var(--color-night)" stroke="var(--color-white)" />
+      <circle cx="138" cy="184" r="5.5" fill="var(--color-night)" stroke="var(--color-white)" />
     </g>
   </Bay>,
   <Bay key="clean">
-    <Facade {...tower} pane={washed} />
+    <Facade {...tower} />
+    <g className={s.act} style={at(2)}>
+      <Facade {...tower} frame={false} pane={washed} />
+    </g>
     <path d="M180 247h-14c-26 0-36-20-26-52 9-28 20-38 17-60" stroke="var(--d-soft)" strokeWidth="4" />
     <path d="M180 247h-14c-26 0-36-20-26-52 9-28 20-38 17-60" stroke="var(--d-water)" strokeDasharray="6 5" />
     <g className={s.fly} style={at(1.7, { "--from": "26px, 14px" })}>
@@ -88,9 +91,9 @@ const bays: readonly ReactNode[] = [
     <g className={s.fly} style={at(3, { "--from": "0px, 14px" })}>
       <rect x="62" y="14" width="68" height="78" rx="4" fill="var(--color-white)" stroke="none" />
       <path d="M86 32h34M86 49h26M86 66h30" stroke="var(--color-muted-on-dark)" strokeWidth="3" />
-      <path className={s.draw} pathLength={1} style={at(3.4, { "--for": "0.4s" })} d="m70 32 3 3 5-6" stroke="var(--color-accent)" strokeWidth="2.500" />
-      <path className={s.draw} pathLength={1} style={at(3.55, { "--for": "0.4s" })} d="m70 49 3 3 5-6" stroke="var(--color-accent)" strokeWidth="2.500" />
-      <path className={s.draw} pathLength={1} style={at(3.7, { "--for": "0.4s" })} d="m70 66 3 3 5-6" stroke="var(--color-accent)" strokeWidth="2.500" />
+      <path className={s.draw} pathLength={1} style={at(3.4, { "--for": "0.4s" })} d="m70 32 3 3 5-6" stroke="var(--color-accent)" strokeWidth="2.5" />
+      <path className={s.draw} pathLength={1} style={at(3.55, { "--for": "0.4s" })} d="m70 49 3 3 5-6" stroke="var(--color-accent)" strokeWidth="2.5" />
+      <path className={s.draw} pathLength={1} style={at(3.7, { "--for": "0.4s" })} d="m70 66 3 3 5-6" stroke="var(--color-accent)" strokeWidth="2.5" />
       <path d="M70 81h50" stroke="var(--color-accent)" strokeWidth="3" />
     </g>
     </g>
@@ -115,9 +118,9 @@ export function NoteSteps({ id, caption, rows, source, index }: { id: string; ca
             <li key={i} className="grid grid-cols-[6.75rem_minmax(0,1fr)] items-center gap-x-5 py-4 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-x-8 lg:block lg:py-0">
               {bays[i]}
               <div className="lg:px-5 lg:pt-5">
-                <p className="font-display text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em]">
+                <h3 className="text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em]">
                   <NoteText text={name} index={index} />
-                </p>
+                </h3>
                 <p className="mt-1.5 text-small leading-[1.5] text-white/80">
                   <NoteText text={what} index={index} />
                 </p>

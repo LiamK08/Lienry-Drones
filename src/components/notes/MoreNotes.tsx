@@ -17,7 +17,7 @@ export function MoreNotes({ current }: { current: Note }) {
         <h2 id="more-notes-heading" className="text-h2s">
           {notesIndex.more}
         </h2>
-        <RevealList animate className="mt-10 grid gap-6 md:grid-cols-3">
+        <RevealList animate className="mt-10 grid gap-6 lg:grid-cols-3">
           {others.map((n) => (
             <RevealItem key={n.slug} className="flex">
               <NoteCard note={n} ground="white" heading="h3" />

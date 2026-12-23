@@ -71,7 +71,7 @@ export default function RegisterInterestPage() {
       <Band id="questions" tone="night" labelledBy="questions-heading">
         <Container>
           <div className="grid gap-10 lg:grid-12 lg:gap-y-0">
-            <h2 id="questions-heading" className="em-accent text-h2 text-balance text-white lg:col-span-5">
+            <h2 id="questions-heading" className="em-accent text-h2 text-balance text-white lg:col-span-6 lg:text-display">
               <Headline text={r.faq.headline} emphasis={r.faq.emphasis} />
             </h2>
             {/* FaqRows draws its rows for light grounds; on the night its questions, chevrons and labels

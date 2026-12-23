@@ -39,12 +39,12 @@ export function NightScene({ id, headline, emphasis, intro, note, image }: { id:
             <Picture id={image.id} alt={image.alt} fit="fill" rounded="none" sizes="(min-width: 1248px) 1560px, (min-width: 768px) 130vw, 130vw" className="absolute inset-0" imgClassName={s.img} />
           </div>
           <span aria-hidden="true" data-glass-plate="smoke" className={s.glass} />
-          <div role="group" aria-label="The plan, the live wash and the record. Scroll sideways to see each one." tabIndex={0} className={s.cards}>
+          <div role="group" aria-label="The plan, the live wash and the record" tabIndex={0} className={s.cards}>
             <Screen
               order={0}
               label={`The wash plan, four zones in order: ${zones.map((z) => `${z.name.toLowerCase()}, ${z.surface.toLowerCase()}`).join("; ")}.`}
               title="Wash plan"
-              sub={project.name}
+              sub="Four zones, in order"
               className={`${s.card} ${s.plan} p-5`}
             >
               <ol className="relative mt-4 flex flex-1 flex-col justify-between">
@@ -78,7 +78,7 @@ export function NightScene({ id, headline, emphasis, intro, note, image }: { id:
                 <Chip tone="live">Washing</Chip>
               </span>
             </Screen>
-            <Screen order={2} label={`The record: ${CELL_COUNT} panels scanned, ${project.debrisZones} zones of debris found on the last scan, ${project.scanAge} ago, and the next clean on Thursday at 07:00.`} title="Record" sub={`Scanned ${project.scanAge} ago`} className={`${s.card} ${s.record} p-5`}>
+            <Screen order={2} label={`What the last scan left for next time: ${project.debrisZones} zones of debris, and the next clean on Thursday at 07:00.`} title="Record" sub={`Scanned ${project.scanAge} ago`} className={`${s.card} ${s.record} p-5`}>
               <span className="mt-auto flex items-center justify-between border-t border-line py-2.5 text-small leading-[1.2]">
                 <span>Panels scanned</span>
                 <span className="font-semibold tabular-nums">{CELL_COUNT}</span>
@@ -94,7 +94,7 @@ export function NightScene({ id, headline, emphasis, intro, note, image }: { id:
             </Screen>
           </div>
         </RowLife>
-        <p className="mx-auto mt-8 text-center text-small text-fg-muted">{note}</p>
+        <p className="mx-auto mt-8 text-center text-small text-white/80">{note}</p>
       </Container>
     </Band>
   );

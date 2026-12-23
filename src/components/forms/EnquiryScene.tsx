@@ -26,8 +26,6 @@ export function EnquiryScene() {
                 alt={im.alt}
                 fit="fill"
                 frameAspect={1.75}
-                position={im.position}
-                positionMd={im.positionSm}
                 rounded="none"
                 priority={i === 0}
                 sizes={`(min-width: 1024px) ${Math.round(74 * im.zoom)}vw, ${Math.round(100 * im.zoomSm)}vw`}

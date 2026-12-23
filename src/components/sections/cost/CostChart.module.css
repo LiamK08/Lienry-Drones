@@ -31,7 +31,6 @@
 .key span {
   width: 8px;
   height: 12px;
-  border-radius: 1px;
   background: var(--color-accent-on-dark);
 }
 .key span[data-late] {
@@ -55,17 +54,17 @@
   align-items: flex-end;
   gap: 3px;
 }
-.blank b {
+.blank span {
   width: 15px;
   height: 24px;
   border: 1px solid color-mix(in srgb, var(--color-accent-on-dark) 46%, transparent);
-  border-radius: 2px;
   background: color-mix(in srgb, var(--color-accent-on-dark) 6%, transparent);
 }
-.blank i {
+.blank span[data-comma] {
   width: 2px;
   height: 6px;
   margin: 0 1px;
+  border: 0;
   background: color-mix(in srgb, var(--color-accent-on-dark) 46%, transparent);
 }
 
@@ -188,11 +187,11 @@
   .blank {
     gap: 5px;
   }
-  .blank b {
+  .blank span {
     width: 23px;
     height: 36px;
   }
-  .blank i {
+  .blank span[data-comma] {
     height: 8px;
   }
   .stage {

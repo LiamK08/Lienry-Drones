@@ -28,17 +28,17 @@ export function NoteCard({ note, ground = "tint", lead = false, heading: Title =
   const date = <time dateTime={note.published}>{noteDate(note.published)}</time>;
   return (
     <Link href={noteHref(note)} data-link-card={ground} className={`group group/card link-card relative flex w-full flex-col rounded-card ${lead ? "shadow-float lg:rounded-panel" : ""}`}>
-      <span className={`on-light flex flex-1 flex-col overflow-hidden rounded-card ${lead ? "md:grid md:min-h-[25rem] md:grid-cols-2 lg:min-h-[30rem] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:rounded-panel" : ""}`}>
+      <span className={`on-light flex flex-1 flex-col overflow-hidden rounded-card ${lead ? "md:grid md:min-h-[25rem] md:grid-cols-2 lg:min-h-[30rem] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:rounded-panel" : "md:max-lg:grid md:max-lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"}`}>
         {still ? (
           lead ? (
             <span className="relative block aspect-[4/3] md:aspect-auto">
               <Picture id={still.id} alt="" fit="fill" rounded="none" zoom priority position={still.lead ?? still.position} frameAspect={1.4} sizes="(min-width: 1248px) 700px, (min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw" className="absolute inset-0" />
             </span>
           ) : (
-            <Picture id={still.id} alt="" rounded="none" zoom aspect="1/1" aspectSm="4/3" position={still.position} sizes="(min-width: 1248px) 384px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw" />
+            <Picture id={still.id} alt="" rounded="none" zoom aspect="1/1" aspectSm="4/3" position={still.position} sizes="(min-width: 1248px) 384px, (min-width: 1024px) 31vw, (min-width: 768px) 38vw, 100vw" />
           )
         ) : (
-          <YearsPlate className={lead ? "aspect-[4/3] md:aspect-auto" : "aspect-[4/3] md:aspect-square"} />
+          <YearsPlate className={lead ? "aspect-[4/3] md:aspect-auto" : "aspect-[4/3] shrink-0 md:aspect-square"} />
         )}
         <span className={`flex flex-1 flex-col p-6 ${lead ? "lg:p-10" : ""}`}>
           <Title className={`text-balance ${lead ? "text-h1" : "text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em]"}`}>{note.title}</Title>

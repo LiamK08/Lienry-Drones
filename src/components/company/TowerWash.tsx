@@ -69,15 +69,22 @@ export function TowerWash({ children, drones }: { children: ReactNode; drones: R
         const place = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${at.lean.toFixed(2)}) scale(${at.scale.toFixed(3)})`;
         bodies[i]?.setAttribute("transform", place);
         jets[i]?.setAttribute("transform", place);
-        jets[i]?.setAttribute("opacity", f.water(t).toFixed(2));
+        const water = f.water(t);
+        jets[i]?.setAttribute("opacity", water.toFixed(2));
+        jets[i]?.setAttribute("display", water ? "inline" : "none");
         const [dx, dy] = street.docks[i];
-        const from = dy - 14 * street.dock;
+        const from = dy - 24 * street.dock;
         const hx = x - side * 38 * at.scale;
         const hy = y + 21 * at.scale;
-        // The hose hangs: it leaves the dock on the street's side, dips under the drone and comes up to its belly.
         const span = Math.hypot(hx - dx, hy - from);
-        const sag = Math.max(hy, from) + Math.min(90, span * 0.42);
-        const d = `M${dx.toFixed(1)} ${from.toFixed(1)}C${(dx - side * span * 0.5).toFixed(1)} ${(hy > from ? from - span * 0.12 : from - span * 0.05).toFixed(1)} ${(hx - side * span * 0.3).toFixed(1)} ${sag.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`;
+        const n = (v: number) => v.toFixed(1);
+        // Above its dock the hose rises to it in one easy curve; below, it leaves on the street's side, dips under
+        // the drone and comes up to its belly.
+        const turns =
+          hy < from
+            ? `${n(dx)} ${n(from - span * 0.55)} ${n(hx)} ${n(hy + span * 0.4)}`
+            : `${n(dx - side * span * 0.5)} ${n(from - span * 0.12)} ${n(hx - side * span * 0.3)} ${n(hy + Math.min(90, span * 0.42))}`;
+        const d = `M${n(dx)} ${n(from)}C${turns} ${n(hx)} ${n(hy)}`;
         for (const h of hoses.slice(i * 2, i * 2 + 2)) h.setAttribute("d", d);
       });
     };
@@ -119,15 +126,14 @@ export function TowerWash({ children, drones }: { children: ReactNode; drones: R
       const w = Math.round(box.width);
       const h = Math.round(box.height);
       if (!w || !h || !text.length) return;
-      const lines2 = text.flatMap((t) => {
+      const rows = text.flatMap((t) => {
         const range = document.createRange();
         range.selectNodeContents(t);
         return [...range.getClientRects()];
       });
       const words: Words = {
-        half: Math.max(...lines2.map((r) => Math.max(box.left + w / 2 - r.left, r.right - box.left - w / 2))),
-        top: Math.min(...lines2.map((r) => r.top)) - box.top,
-        foot: Math.max(...lines2.map((r) => r.bottom)) - box.top,
+        half: Math.max(...rows.map((r) => Math.max(box.left + w / 2 - r.left, r.right - box.left - w / 2))),
+        foot: Math.max(...rows.map((r) => r.bottom)) - box.top,
       };
       const scale = Math.min(2, window.devicePixelRatio || 1);
       cv.width = Math.round(w * scale);

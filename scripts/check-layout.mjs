@@ -22,18 +22,20 @@
 //     [data-icon-button] rendered as a link, and a link laid out as a box 64px tall at most, so a tertiary
 //     link's 44px target is content, not empty paper; a taller link is a container and is measured by what
 //     it holds); elements with a background other than the band's or a border on all four sides; and the
-//     rules drawn by top and bottom borders. A blurred glow (a blur() filter) is light, not content, and so
-//     is a box at a negative z-index buried under the band's own background. Among siblings marked
+//     rules drawn by top and bottom borders. A blurred glow (a blur() filter) and a pane field are light, not
+//     content, and so is a box at a negative z-index buried under the band's own background. Among siblings marked
 //     [data-col] that sit side by side, no column's content may end more than the limit above the lowest
 //     of them; unmarked side-by-side columns that end further apart are a warning.
-//     Sub-pixel layout adds up to 1px of noise, so a run or a column fails above limit + 1. Every block is
+//     What the next band stands up into this one (drawings on the line between the two) counts as this one's
+//     content too. Sub-pixel layout adds up to 1px of noise, so a run or a column fails above limit + 1. Every block is
 //     measured again with each tab selected, each h3 disclosure open and each member of a [data-sweep]
 //     group active. A film band is one a video or picture covers (90% of it or more); a composed hero is a
 //     [data-scatter] band holding 3 or more absolutely placed pictures, and [data-scatter] on a band without
 //     them fails ("skip: scatter hero" is earned, not declared). The page is measured once every Reveal has
 //     hydrated and risen in; a reveal still hidden after that is a warning (rerun the route alone).
-//  3  Band heights. At 1440 a band taller than twice the viewport is a warning, unless it holds the h1
-//     or the software window. A band's height never changes when one of its tabs or parts is selected
+//  3  Band heights. At 1440 a band taller than twice the viewport is a warning, unless it holds the h1,
+//     the software window or home's pinned scan story (which check 2 skips too: its stage fills the window
+//     while its words pass, and check:rules 21 holds the pinning). A band's height never changes when one of its tabs or parts is selected
 //     (sweep kinds "tab" and "part", spread 1px at most); the kind is the group's [data-sweep] value, or
 //     "part" / "beat" from a part- / story- id. A "form" group (the enquiry tabs choose the form's fields),
 //     beats and disclosures may change it; they are still swept for check 2. A [data-sweep] value is one of
@@ -44,11 +46,15 @@
 //     bottom to top on what shows through from behind it (alpha and opacity included): its own background
 //     colour, its gradients, its ::before, then each box covering 90% of it or more (98% over a band that
 //     paints its own background: a layer laid over all of it) with that box's ::before and ::after, in
-//     document order, then its ::after. A blurred glow is not a surface. (c) Light tones (plaster, paper,
-//     tint, mist) render a light surface, relative luminance 0.8 or more at every colour stop (white, warm
-//     paper, the pale accent tint); dark tones (ink, night) a near-black one, 0.02 or less at every stop. A
+//     document order, then its ::after. A blurred glow is not a surface, nor is a pane field (small panes shown
+//     through a mask: a pattern). (c) Light tones (plaster, paper,
+//     tint, mist) render a light surface, relative luminance 0.8 or more at every colour stop (white, mist
+//     paper, the pale accent tint), but a wash that starts there may end on the palette's sky (0.77 or more:
+//     ground-wash); dark tones (ink, night) a near-black one, 0.02 or less at every stop. A
 //     composed hero's gradient wash is judged by its first stop: under 0.4 for a dark tone, 0.8 or more
-//     for a light one (the /company wash starts at the pale tint). A film band is not judged.
+//     for a light one (the /company wash starts at the pale tint). A film band is not judged, nor a dark
+//     band a picture covers (home's finale). Below 768 a film band may be a film over its words: across the
+//     band from its top edge, down half of it or more, on a near-black ground (home's hero).
 //     (d) The footer's data-tone is ink or night and it renders near-black (0.02 or less), by the same model.
 // 19  Overflow. Nothing runs past the viewport's edge, with the phone menu open and closed. The page
 //     clips overflow-x on <html> and <body>, which hides overflow from documentElement.scrollWidth, so
@@ -68,7 +74,8 @@
 //     holds no text), figure frame and first [data-button] of an action row, and the outermost li, [data-card],
 //     [data-accordion], [data-calculator], form and [data-form-success] (by its own box; nothing inside one
 //     is measured) lies within L-1 to L+W+1 (inside [data-rail="wide"], within the header's wide rail instead:
-//     min(--container-wide, the viewport less both page margins), centred). Below 768 the same edges lie
+//     min(--container-wide, the viewport less both page margins), centred; a figure frame inside [data-bleed],
+//     a solution page's hero still, may run on to the window's own right edge). Below 768 the same edges lie
 //     within the 20px page margins (19 to viewport - 19). An in-flow centred h1 or h2 (computed text-align center) outside li and [data-card] is
 //     centred where the flow places it, within 1px, and so is each box above it that centres it (centred
 //     text, or a flex column centring its items), up to its band: a centred head block held to one side
@@ -334,7 +341,7 @@ function pageLib(cfg) {
   P.shown = shown;
   // Under a blur() filter, from `el` up to (not including) `root`: a glow.
   const glow = (el, root) => {
-    for (let e = el; e && e !== root; e = e.parentElement) if (/blur\(/.test(getComputedStyle(e).filter)) return true;
+    for (let e = el; e && e !== root; e = e.parentElement) if (/blur\(/.test(getComputedStyle(e).filter) || e.hasAttribute("data-pane-field")) return true;
     return false;
   };
 
@@ -345,7 +352,8 @@ function pageLib(cfg) {
     for (let e = from; e; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (/inset\(50%/.test(cs.clipPath)) return null; // the visually hidden pattern
-      if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
+      // A display: contents box has no box to clip by (a phone's swipe track, spread out on a desktop).
+      if (cs.display !== "contents" && (cs.overflowX !== "visible" || cs.overflowY !== "visible")) {
         const r = e.getBoundingClientRect();
         if (cs.overflowX !== "visible") {
           left = Math.max(left, r.left);
@@ -414,7 +422,7 @@ function pageLib(cfg) {
       if (el.closest("svg") && tag !== "svg") continue;
       if (notContent.some((g) => g.contains(el))) continue;
       const cs = getComputedStyle(el);
-      if (/blur\(/.test(cs.filter) || (cs.position !== "static" && num(cs.zIndex) < 0 && buried(el))) {
+      if (/blur\(/.test(cs.filter) || el.hasAttribute("data-pane-field") || (cs.position !== "static" && num(cs.zIndex) < 0 && buried(el))) {
         notContent.push(el);
         continue;
       }
@@ -464,9 +472,11 @@ function pageLib(cfg) {
   };
 
   // The empty horizontal stripes of an element's content box.
-  const gaps = (el, bandBg, limit) => {
+  const gaps = (el, bandBg, limit, next = null) => {
     const box = contentBox(el);
-    const boxes = P.boxes(el, bandBg)
+    // What the next band stands in this one (drawings on the line between the two) fills it as its own does.
+    const lent = next ? P.boxes(next, bandBg).filter((b) => b.top < box.bottom - 1) : [];
+    const boxes = [...P.boxes(el, bandBg), ...lent]
       .map((b) => ({ ...b, top: Math.max(b.top, box.top), bottom: Math.min(b.bottom, box.bottom) }))
       .filter((b) => b.bottom - b.top > 0.2);
     boxes.sort((a, b) => a.top - b.top);
@@ -620,6 +630,15 @@ function pageLib(cfg) {
       if (mr.width >= r.width * 0.9 && mr.height >= r.height * 0.9) return true;
     }
     return false;
+  };
+  // A film over its words: it runs the band's width from its top edge, down half of it or more.
+  const filmTop = (el) => {
+    const r = el.getBoundingClientRect();
+    return [...el.querySelectorAll("video, img")].some((m) => {
+      if (!mediaId(m)) return false;
+      const mr = m.getBoundingClientRect();
+      return mr.width >= r.width * 0.98 && Math.abs(mr.top - r.top) <= 4 && mr.height >= r.height * 0.5;
+    });
   };
   // A composed hero (the /company bubble hero): its text sits in a scatter of pictures, not in rows.
   // data-scatter claims it; it is one when it holds SCATTER_MIN pictures placed absolutely (check 2
@@ -807,6 +826,8 @@ function pageLib(cfg) {
       height: px(r.height),
       hasH1: !!el.querySelector("h1"),
       hasWindow: !!el.querySelector(windowSelector),
+      hasStory: !!el.querySelector("[data-scan-story]"),
+      filmTop: filmTop(el),
       pad: el.getAttribute("data-pad"),
       paddingTop: Math.round(num(cs.paddingTop) * 100) / 100,
       paddingBottom: Math.round(num(cs.paddingBottom) * 100) / 100,
@@ -824,11 +845,12 @@ function pageLib(cfg) {
     const info = blockInfo(el, index + 1, it.marked, surfaced);
     const hiddenReveals = [...el.querySelectorAll("[data-reveal]")].filter((e) => e.getClientRects().length && num(getComputedStyle(e).opacity) < 0.99).length;
     if (info.film) return { ...info, hiddenReveals, skipped: "film band" };
+    if (info.hasStory) return { ...info, hiddenReveals, skipped: "pinned scan story" };
     if (info.scatter) return { ...info, hiddenReveals, skipped: "scatter hero" };
     const root = surfaced.root;
     const bandBg = surfaced.bg;
     const panel = root !== el ? nameOf(root) : null;
-    return { ...info, hiddenReveals, panel, space: gaps(root, bandBg, limit), columns: columns(el, bandBg, limit), unmarkedColumns: unmarkedColumns(el, bandBg, limit) };
+    return { ...info, hiddenReveals, panel, space: gaps(root, bandBg, limit, P.state.items[index + 1]?.el), columns: columns(el, bandBg, limit), unmarkedColumns: unmarkedColumns(el, bandBg, limit) };
   };
 
   const rendered = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible" && !el.closest("[hidden], .sr-only");
@@ -1003,14 +1025,20 @@ function pageLib(cfg) {
     const skipped = { exempt: 0, fullBleed: 0, list: [] };
     // A text element (an eyebrow, a heading, a paragraph) is measured by its content box: its padding
     // holds no text (the home strip's label pads its text in from the page edge over its own colour).
-    const add = (el, kind, { figure = false, text = false } = {}) => {
+    const add = (el, kind, { figure = false, text = false, clipped = false } = {}) => {
       if (!el || items.has(el) || !rendered(el)) return;
       if (exempt(el)) {
         skipped.exempt++;
         skipped.list.push(`${kind} ${P.describe(el)}`);
         return;
       }
-      const r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
+      // A frame its card clips (a tile's zoomed picture) is as wide as what shows of it.
+      if (clipped) {
+        const seen = clip(r, el.parentElement, main);
+        if (!seen) return;
+        r = { left: seen.left, right: seen.right, width: seen.right - seen.left, height: seen.bottom - seen.top };
+      }
       if (r.width < 1 || r.height < 1) return;
       if (figure && r.width >= vw * 0.98) {
         skipped.fullBleed++;
@@ -1018,7 +1046,7 @@ function pageLib(cfg) {
         return;
       }
       const box = text ? contentBox(el) : r;
-      items.set(el, { el, kind, left: box.left, right: box.right, wide: !!el.closest('[data-rail="wide"]') });
+      items.set(el, { el, kind, left: box.left, right: box.right, wide: !!el.closest('[data-rail="wide"]'), bleed: figure && !!el.closest("[data-bleed]") });
     };
     const free = (el) => !el.closest(COMPONENT);
     for (const el of main.querySelectorAll(".eyebrow, h1, h2")) if (free(el)) add(el, el.matches(".eyebrow") ? "eyebrow" : el.tagName.toLowerCase(), { text: true });
@@ -1033,7 +1061,7 @@ function pageLib(cfg) {
       while (frame && frame !== main && !/(hidden|clip)/.test(getComputedStyle(frame).overflowX)) frame = frame.parentElement;
       if (!frame || frame === main) frame = m;
       if (frame.closest(COMPONENT)) continue;
-      add(frame, "figure frame", { figure: true });
+      add(frame, "figure frame", { figure: true, clipped: true });
     }
     for (const b of main.querySelectorAll("[data-button]:not([data-actions] > :not(:first-child))")) if (!b.closest(COMPONENT)) add(b, `[data-button="${b.getAttribute("data-button")}"]`);
     // Components by their own box: the outermost of each (a list item, a card, an accordion, a form or
@@ -1047,8 +1075,8 @@ function pageLib(cfg) {
     const span = mode === "margin" ? `the ${margin}px page margins (x ${r1(lo)} to ${r1(hi)})` : `the rail (x ${r1(lo)} to ${r1(hi)})`;
     for (const it of items.values()) {
       const what = P.describe(it.el);
-      const [L, H] = it.wide ? [wideLo, wideHi] : [lo, hi];
-      const where = it.wide && mode !== "margin" ? `the wide rail (x ${r1(L)} to ${r1(H)})` : span;
+      const [L, H] = it.wide ? [wideLo, wideHi] : it.bleed ? [lo, vw] : [lo, hi];
+      const where = it.wide && mode !== "margin" ? `the wide rail (x ${r1(L)} to ${r1(H)})` : it.bleed ? `the rail and the window's right edge (x ${r1(L)} to ${r1(H)})` : span;
       if (it.left < L - 1) out.push({ kind: it.kind, what, band: bandOf(it.el), message: `left edge at x ${r1(it.left)} is ${r1(L - it.left)}px outside ${where}` });
       if (it.right > H + 1) out.push({ kind: it.kind, what, band: bandOf(it.el), message: `right edge at x ${r1(it.right)} is ${r1(it.right - H)}px outside ${where}` });
     }
@@ -1197,6 +1225,7 @@ const DARK_TONES = new Set(["ink", "night"]);
 // Relative luminance: a light surface is 0.8 or more, a near-black one 0.02 or less, and a dark composed
 // hero's wash ([data-scatter]) starts under 0.4 (the /company hero's is light: it starts at the pale tint).
 const LIGHT_MIN = 0.8;
+const WASH_MIN = 0.77;
 const NEAR_BLACK = 0.02;
 const DARK_STOP = 0.4;
 // The sweep kinds a [data-sweep] group may name.
@@ -1256,7 +1285,7 @@ function judge(route, width, vp, audit, sweeps, overflow, extra) {
   if (runs(3)) {
     for (const b of blocks) {
       const tallest = Math.max(b.height, ...sweeps.filter((s) => s.block === b.index).map((s) => s.height));
-      const exempt = b.hasH1 ? "holds the h1" : b.hasWindow ? "holds the software window" : null;
+      const exempt = b.hasH1 ? "holds the h1" : b.hasWindow ? "holds the software window" : b.hasStory ? "holds the pinned scan story" : null;
       b.exempt = exempt;
       if (width === 1440 && tallest > vp.height * 2 + 0.5 && !exempt) warn(3, b.index, `${fmt(tallest)}px tall at 1440, over twice the ${vp.height}px viewport`);
     }
@@ -1291,7 +1320,7 @@ function judge(route, width, vp, audit, sweeps, overflow, extra) {
     const wash = s.gradient && b.scatter;
     if (LIGHT_TONES.has(tone)) {
       if (wash && s.luminance < LIGHT_MIN) add(4, where, `${whose} is ${tone} (light) but it renders ${surfaceText(s)}: a light tone renders ${LIGHT_MIN} or more`);
-      else if (!wash && s.darkest < LIGHT_MIN) add(4, where, `${whose} is ${tone} (light) but it renders ${s.gradient ? stopText(s, "dark") : surfaceText(s)}: a light tone renders ${LIGHT_MIN} or more`);
+      else if (!wash && s.darkest < (s.gradient && s.luminance >= LIGHT_MIN ? WASH_MIN : LIGHT_MIN)) add(4, where, `${whose} is ${tone} (light) but it renders ${s.gradient ? stopText(s, "dark") : surfaceText(s)}: a light tone renders ${LIGHT_MIN} or more`);
     }
     if (DARK_TONES.has(tone)) {
       if (wash && s.luminance >= DARK_STOP) add(4, where, `${whose} is ${tone} (dark) but it renders ${surfaceText(s)}: a composed hero's wash starts under ${DARK_STOP}`);
@@ -1310,10 +1339,13 @@ function judge(route, width, vp, audit, sweeps, overflow, extra) {
       continue;
     }
     if (b.dataTone === "film") {
+      if (width < 768 && !b.film && b.filmTop && b.surface.lightest <= NEAR_BLACK) continue;
       if (!b.film) add(4, b.index, `data-tone is film, but no film or picture covers 90% of it (it renders ${surfaceText(b.surface)}): it is measured as a band, and its tone names the surface it paints`);
       continue;
     }
-    // (b, c) The surface it renders matches the tone's lightness.
+    // (b, c) The surface it renders matches the tone's lightness; where a picture covers a dark band, the
+    // picture is what shows.
+    if (b.film && DARK_TONES.has(b.dataTone)) continue;
     judgeSurface(b, b.dataTone, b.index, "data-tone");
   }
   // (d) The footer: ink or night, rendering near-black.

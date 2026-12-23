@@ -46,7 +46,7 @@ export const companyPage = {
     where: "Everything on this site describes the design, and none of it is in service yet. The platform, both systems and the software are designed. We are raising a pre-seed round to build the system and run a pilot with a small number of commercial buildings under 70 metres in Sydney.",
     // Framed once each on the page (the bubble hero's are decorative). Below 768 the first is left out.
     pictures: [
-      { id: "p2-apartments", alt: "The Lienry drone washing the rendered front of a low apartment building", position: "50% 30%", zoom: 1.55 },
+      { id: "p2-apartments", alt: "The Lienry drone washing the rendered front of a low apartment building", position: "50% 34%", zoom: 1.2 },
       { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "52% 50%" },
       { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall", position: "55% 50%" },
     ],

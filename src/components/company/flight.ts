@@ -22,7 +22,7 @@ export function createFlight(street: Street, words: Words, s: 0 | 1) {
   const [dx, dy] = docks[s];
   const beside = cx - words.half > 190;
   // The left-hand drone comes right down the street to the reader; the right-hand one holds further up it.
-  const full = beside ? clamp(w / 1440, 0.72, 1.35) * (s ? 0.64 : 0.9) : s ? 0.36 : 0.46;
+  const full = beside ? clamp(w / 1440, 0.72, 1.35) * (s ? 0.64 : 0.9) : clamp((w / 390) ** 0.7, 0.9, 1.75) * (s ? 0.36 : 0.46);
   // Never nearer to the words than the drone's own half width and a little air.
   const near = beside ? words.half + 158 * full + 14 : 0;
   const d = Math.abs(dx - cx);

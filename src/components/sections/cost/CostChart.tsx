@@ -8,8 +8,7 @@ import { LEVEL, YEARS, skyline } from "./skyline";
 import s from "./CostChart.module.css";
 
 /** What an increase could add, sketched behind the outlines while there is none: a shape, never a figure. */
-const SKETCH = skyline(8);
-const SKETCH_PHONE = skyline(8, LEVEL.phone);
+const sketch = (i: number) => (i === 0 ? undefined : ([LEVEL.wide * 1.08 ** i, LEVEL.phone * 1.08 ** i] as const));
 
 /** A total, set as large as its column takes it (--n: its characters), or its place in empty panes. */
 function Total({ id, label, value, shown, needs, late = false }: { id: string; label: string; value: string | null; shown: string | null; needs: string; late?: boolean }) {
@@ -29,7 +28,7 @@ function Total({ id, label, value, shown, needs, late = false }: { id: string; l
           <>
             <span className="sr-only">{needs}</span>
             <span aria-hidden="true" className={s.blank}>
-              {"000,000".split("").map((c, i) => (c === "," ? <i key={i} /> : <b key={i} />))}
+              {"000,000".split("").map((c, i) => <span key={i} data-comma={c === "," ? "" : undefined} />)}
             </span>
           </>
         )}
@@ -129,7 +128,7 @@ export function CostChart({
           data-filled={filled ? "" : undefined}
         >
           <Towers
-            towers={heights.map((h, i) => ({ h, hp: phone[i], late: i > 4, on: filled && i === year - 1, ghost: [SKETCH[i], SKETCH_PHONE[i]] as const }))}
+            towers={heights.map((h, i) => ({ h, hp: phone[i], late: i > 4, on: filled && i === year - 1, ghost: sketch(i) }))}
             empty={!filled}
             ghost={rise === 0}
             live={sliding}

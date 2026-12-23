@@ -28,7 +28,7 @@ export default function SolarPage() {
   const items = rows.map((r) => (r.id === "software" ? { ...r, media: <SoftwareWindow model="solar" />, wideMedia: true } : r));
   return (
     <>
-      <SplitHero phoneLines={{ 355: 4, 470: 3, 768: 2 }} lines={3} leadLines={{ phone: { 362: 5, 450: 4, 768: 3 }, wide: 3, lg: 4, xl: 3 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
+      <SplitHero phoneLines={{ 330: 4, 470: 3, 768: 2 }} lines={3} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
       <WideStill {...strip} />
       <FeatureRows id="features" variant="solutions" items={items.slice(0, 1)} />
       <PanelArray />

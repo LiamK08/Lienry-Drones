@@ -33,7 +33,7 @@ function ScanArt() {
 function DockArt() {
   return (
     <Drawing viewBox="0 0 240 240" className={s.svg}>
-      <path d="M-90 200h420v300H-90z" fill="var(--d-face)" />
+      <path d="M-90 200h420v300H-90z" fill="var(--color-tint)" />
       <path d="M-90 200h420M-90 212h420" stroke="var(--d-line)" />
       <path d="M112 128C112 96 176 104 174 74S146 70 142 66" stroke="var(--d-line)" strokeWidth="4" />
       <path d="M112 128C112 96 176 104 174 74S146 70 142 66" stroke="var(--color-white)" className={s.water} />
@@ -117,6 +117,7 @@ export function PartTiles({ id, headline, items }: { id: string; headline: strin
           {items.map((p) => (
             <li key={p.id} className="min-w-0">
               <Link href={p.href} data-part={p.id} className={`group/card link-card ${s.tile}`}>
+                <span aria-hidden="true" className={s.wash} />
                 <span aria-hidden="true" className={s.art}>
                   {art[p.id]}
                 </span>

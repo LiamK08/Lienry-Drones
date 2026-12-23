@@ -17,8 +17,8 @@ function FitArt() {
   const drone = { x: 262, y: 128, scale: 0.6 } as const;
   const to = hoseAt(drone);
   return (
-    <Drawing ground="light" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
-      <path d="M-200 286h800" />
+    <Drawing ground="light" viewBox="0 0 400 296" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
+      <path d="M-200 286h800" strokeWidth="2" />
       <Facade x={30} y={-40} w={128} h={326} cols={4} rows={10} pane={(r, c) => (r < 5 || (r === 5 && c > 1) ? "glass" : "dull")} floors />
       <path d={hosePath([318, 232], to, -34)} stroke="var(--d-soft)" strokeWidth="4" />
       <path d={hosePath([318, 232], to, -34)} stroke="var(--d-water)" strokeDasharray="7 6" />
@@ -51,7 +51,7 @@ export function NoteAsk({ tool }: { tool: Note["ask"] }) {
         </div>
       </div>
       <div aria-hidden="true" className="relative h-52 md:h-auto">
-        <div className="absolute inset-0">{tool === "calculator" ? <YearsArt ground="light" className="h-full w-full" /> : <FitArt />}</div>
+        <div className="absolute inset-0">{tool === "calculator" ? <YearsArt ground="light" standing className="h-full w-full" /> : <FitArt />}</div>
       </div>
     </aside>
   );

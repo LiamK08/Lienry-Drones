@@ -29,11 +29,18 @@
   .row[data-arrive="visible"] .flight {
     animation: draw 2.4s var(--ease-instrument) 350ms backwards;
   }
+  /* A clean pane comes up out of the ground's own white, floor by floor from the top. */
   .row[data-arrive="hidden"] .wash rect[data-r] {
-    fill: var(--d-dull);
+    opacity: 0.15;
+  }
+  .row[data-arrive="hidden"] .wash rect[data-r="5"],
+  .row[data-arrive="hidden"] .wash rect[data-r="6"],
+  .row[data-arrive="hidden"] .wash rect[data-r="7"],
+  .row[data-arrive="hidden"] .wash rect[data-r="8"] {
+    opacity: 1;
   }
   .row[data-arrive="visible"] .wash rect[data-r] {
-    animation: wash 700ms linear backwards;
+    animation: wash 700ms var(--ease-instrument) backwards;
   }
   .row[data-arrive="visible"] .wash rect[data-r="0"] { animation-delay: 300ms; }
   .row[data-arrive="visible"] .wash rect[data-r="1"] { animation-delay: 620ms; }
@@ -56,9 +63,6 @@
 
 @keyframes wash {
   from {
-    fill: var(--d-dull);
-  }
-  35% {
-    fill: var(--color-white);
+    opacity: 0.15;
   }
 }

@@ -54,16 +54,22 @@
 
 @media (min-width: 48rem) {
   .band { padding-block: 6rem 5rem; }
-  .scene { margin-top: 3rem; padding-bottom: 5.5rem; }
+  .scene { margin-top: 3rem; }
+  .still { aspect-ratio: 16 / 9; }
+  .card { min-height: 18rem; }
+}
+@media (min-width: 64rem) {
+  .band { padding-block: 7rem 6rem; }
+  .scene { margin-top: 4rem; padding-bottom: 5.5rem; }
   .still { aspect-ratio: auto; height: 35rem; border-radius: 0.5rem; }
   .img { object-position: 50% 10%; transform-origin: 60% 18%; scale: 1.3; }
   .glass { display: block; inset: auto 1.5rem 0; height: 15.5rem; }
   .cards {
     position: absolute;
-    inset: auto 3rem 1.5rem;
+    inset: auto 3.5rem 1.5rem;
     align-items: flex-end;
     justify-content: center;
-    gap: 1rem;
+    gap: 1.5rem;
     margin: 0;
     padding: 0;
     overflow: visible;
@@ -72,11 +78,6 @@
   .plan { height: 20.5rem; }
   .live { height: 16rem; }
   .record { height: 13rem; }
-}
-@media (min-width: 64rem) {
-  .band { padding-block: 7rem 6rem; }
-  .scene { margin-top: 4rem; }
-  .cards { inset-inline: 3.5rem; gap: 1.5rem; }
 }
 @media (min-width: 75rem) {
   .glass { inset-inline: 4.75rem; }

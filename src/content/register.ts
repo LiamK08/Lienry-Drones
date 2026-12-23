@@ -13,7 +13,7 @@ export const registerPage = {
     homeowner: {
       line: "Tell us about your house. We reply ourselves with what the home system is designed to clean, and keep you posted as it takes shape.",
       link: { label: "The home system", href: "/homes-and-rentals" },
-      image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "11% 100%", zoom: 1.25, positionSm: "46% 100%", zoomSm: 1.4, lift: 1.25 },
+      image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "20% 100%", zoom: 1.25, positionSm: "46% 100%", zoomSm: 1.4, lift: 1.25 },
     },
     landlord: {
       line: "Own rentals, nearby or from overseas? We explain how the dock and the app are designed to clean a property between tenants with nobody on site.",

@@ -71,27 +71,18 @@ export function NoteQuote({ stat, index }: { stat: string; index: SourceIndex })
 
 /**
  * Two figures that stand side by side and are not to be combined: on the night panel, each numeral over its label
- * and its source line (the note's own index and a link to the primary source, new tab), with the times sign between
- * them struck out. The Sources section carries the cited note.
+ * and its source line (the note's own index and a link to the primary source, new tab), a rule holding them apart.
+ * The Sources section carries the cited note.
  */
 export function NoteFigures({ stats, index }: { stats: readonly string[]; index: SourceIndex }) {
   return (
     <div className="on-dark ground-deep relative isolate my-10 overflow-hidden rounded-panel px-6 py-9 text-white md:px-10 md:py-12">
       <PaneField tone="night" className="inset-0 -z-10" />
-      <ul className="relative grid gap-y-20 md:grid-cols-2 md:gap-x-28 md:gap-y-0">
+      <ul className="relative grid md:grid-cols-2">
         {stats.map((id, i) => {
           const s = statById(id);
           return (
-            <li key={id} className="relative">
-              {i ? (
-                <span aria-hidden="true" className="absolute -top-[3.875rem] left-0 md:-left-14 md:top-1 md:-translate-x-1/2">
-                  <svg viewBox="0 0 44 44" className="size-11 text-accent-on-dark" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                    <circle cx="22" cy="22" r="20" />
-                    <path d="m16 16 12 12M28 16 16 28" strokeOpacity=".65" />
-                    <path d="M7.900 36.100 36.100 7.900" stroke="var(--color-white)" strokeWidth="2" />
-                  </svg>
-                </span>
-              ) : null}
+            <li key={id} className={i ? "mt-9 border-t border-white/20 pt-9 md:mt-0 md:border-l md:border-t-0 md:pl-12 md:pt-0" : "md:pr-12"}>
               <p data-stat={id} className="numeral text-[clamp(3.25rem,2rem+3.5vw,4.5rem)] text-white">
                 {s.value}
               </p>

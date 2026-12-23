@@ -3,7 +3,7 @@
 // from them as an svg (PaneTowers), and the canvas paints the same street pane by pane (streetPainter.ts).
 
 /** Where the words stand: half their width, and the foot of the last line. */
-export type Words = { half: number; top: number; foot: number };
+export type Words = { half: number; foot: number };
 
 type Pt = readonly [x: number, y: number];
 

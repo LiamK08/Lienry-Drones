@@ -32,6 +32,8 @@ export function MissionPanel({ line, action, stills }: { line: string; action: A
     };
     const io = new IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1].isIntersecting;
+      // A still waiting under the wash's edge can be passed over by lazy loading, and would then turn up blurred.
+      if (onScreen) for (const img of el.querySelectorAll("img")) img.loading = "eager";
       sync();
     });
     io.observe(el);

@@ -1,12 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { project, rowPanels, solarProject } from "@/content/software";
 import { Dock, Drawing, H1, Tap } from "@/components/drawings/kit";
-import { CardPanelStill } from "@/components/home/DemoPanels";
 import { RowLife } from "@/components/blocks/RowLife";
 import { DemoTag } from "@/components/ui/DemoTag";
 import styles from "./RowPanel.module.css";
 
-export type RowPanelId = "between-cleans" | "rescan-week" | "home-dock" | "home-surfaces" | "solar-glass" | "row-interval" | "right-pressure";
+export type RowPanelId = "between-cleans" | "rescan-week" | "home-dock" | "home-surfaces" | "solar-glass" | "row-interval";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -320,7 +319,5 @@ export function RowPanel({ id }: { id: RowPanelId }) {
       return <SolarGlass />;
     case "row-interval":
       return <RowInterval />;
-    case "right-pressure":
-      return <CardPanelStill id="sliders" />;
   }
 }

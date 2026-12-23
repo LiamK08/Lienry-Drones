@@ -21,18 +21,12 @@
   z-index: -1;
   height: 60%;
   overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 42%, rgb(0 0 0 / 0.55) 66%, rgb(0 0 0 / 0.12) 86%, transparent 98%);
 }
 
 .picture > :first-child {
   scale: var(--zoom);
   transform-origin: var(--at);
-}
-
-.picture::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, transparent 42%, color-mix(in srgb, var(--fade) 45%, transparent) 66%, color-mix(in srgb, var(--fade) 88%, transparent) 86%, var(--fade) 98%);
 }
 
 @media (min-width: 48rem) {

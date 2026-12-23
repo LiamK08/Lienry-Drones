@@ -85,7 +85,7 @@ export const notes: readonly Note[] = [
   {
     slug: "what-dust-costs-solar",
     title: "What does dust cost a solar farm?",
-    phoneLines: { title: { 509: 2, 768: 1 }, standfirst: { 387: 5, 768: 4 }, meta: { 419: 3, 686: 2 } },
+    phoneLines: { title: { 509: 2, 768: 1 }, standfirst: { 387: 5, 514: 4, 768: 3 }, meta: { 419: 3, 686: 2 } },
     standfirst:
       "Three studies put a figure on what dirt on panels costs. They measure different things in different places, and none of them can tell you what dust costs one particular site.",
     summary: "Three studies of soiling, what each one found, and what none of them can say about one site.",
@@ -321,7 +321,7 @@ export const notes: readonly Note[] = [
   {
     slug: "cleaning-costs-over-ten-years",
     title: "What does exterior cleaning add up to over ten years?",
-    phoneLines: { title: { 422: 3, 768: 2 }, standfirst: { 336: 6, 396: 5, 768: 4 }, meta: { 419: 3, 690: 2 } },
+    phoneLines: { title: { 422: 3, 768: 2 }, standfirst: { 336: 6, 396: 5, 514: 4, 768: 3 }, meta: { 419: 3, 690: 2 } },
     standfirst:
       "Our cost calculator adds up what you pay for outsourced exterior cleaning over five and ten years, from your own figures. Here is how the sum works, and what it leaves out.",
     summary: "How the cost calculator adds up five and ten years of what you pay now, and what the sum leaves out.",
@@ -434,7 +434,7 @@ export const notes: readonly Note[] = [
   {
     slug: "how-a-lienry-clean-runs",
     title: "How is a Lienry clean meant to run?",
-    phoneLines: { title: { 555: 2, 768: 1 }, standfirst: { 330: 8, 373: 7, 436: 6, 768: 5 }, meta: { 419: 3, 706: 2 } },
+    phoneLines: { title: { 555: 2, 768: 1 }, standfirst: { 330: 8, 373: 7, 436: 6, 531: 5, 768: 4 }, meta: { 419: 3, 706: 2 } },
     standfirst:
       "Every Lienry clean is designed to follow the same steps: scan, plan, clean, check and report, with a re-scan that decides when the next clean is due. This is design intent for a system at concept stage, and several parts are still being finalised.",
     summary: "Scan, plan, clean, check and report: how a Lienry clean is designed to run, and what is still undecided.",
@@ -547,7 +547,7 @@ export const notes: readonly Note[] = [
       { href: "/platform", label: "How the platform works" },
     ],
     ask: "fit-check",
-    card: { picture: { id: "s2-tether", position: "72% 50%", square: "72% 50%", lead: "60% 50%" } },
+    card: { picture: { id: "p1-tower", position: "50% 26%", lead: "50% 24%", square: "50% 22%" } },
   },
 ];
 

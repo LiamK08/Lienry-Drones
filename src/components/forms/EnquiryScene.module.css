@@ -135,6 +135,7 @@
 .img {
   transform: scale(calc(var(--z-sm) * 1.06));
   transform-origin: var(--at-sm);
+  object-position: var(--at-sm) !important;
   filter: brightness(var(--lift));
   transition: transform 0s 650ms;
 }
@@ -288,7 +289,7 @@
     padding: 1.25rem 1.5rem 0.625rem;
   }
   .card { padding: 2rem; margin-top: 2rem; }
-  .sides { margin-top: 1.75rem; }
+  .sides { margin-top: 1.5rem; }
 }
 
 @media (width >= 64rem) {
@@ -297,36 +298,58 @@
     grid-template-rows: auto 1fr;
     column-gap: 1.5rem;
   }
-  .intro { grid-area: 1 / 1 / 2 / 8; }
+  .intro { grid-area: 1 / 1 / 2 / 7; }
   .scene {
-    grid-area: 2 / 1 / 3 / 8;
+    grid-area: 2 / 1 / 3 / 7;
     margin-top: 2rem;
   }
   .card {
-    grid-area: 1 / 8 / 3 / 13;
-    margin-top: 0.75rem;
+    grid-area: 1 / 7 / 3 / 13;
+    margin-top: 0.125rem;
+    padding: 1.5rem;
     border-color: transparent;
     box-shadow: var(--shadow-float);
   }
   .frame {
     position: absolute;
-    inset: 6.25rem -14rem -3rem calc(-1 * max(var(--page-margin), (100vw - var(--container-grid)) / 2));
+    inset: 7.5rem -14rem -3rem calc(-1 * max(var(--page-margin), (100vw - var(--container-grid)) / 2));
     height: auto;
     margin: 0;
     border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
   }
   .answers {
     width: 27rem;
-    max-width: 100%;
+    max-width: calc(100% - 1.5rem);
     margin: auto 0 0;
-   
   }
   .scene > fieldset { margin-bottom: 16rem; }
   /* The booking card's own height with its longest zone lines, so its dates arriving move nothing. */
   .sides { min-height: 43rem; }
+}
+/* At 1024 the left half is too narrow for four across. */
+@media (64rem <= width < 75rem) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-height: 4rem;
+    padding: 0.625rem 0.875rem;
+  }
+  .name { flex: 1; }
+  .dot { position: static; }
+  .glyph { order: 1; }
+}
+@media (width >= 75rem) {
+  .intro { grid-column-end: 8; }
+  .scene { grid-column-end: 8; }
+  .card { grid-column-start: 8; padding: 2rem; }
+  .frame { top: 6.25rem; }
   .img {
     transform: scale(calc(var(--z) * 1.05));
     transform-origin: var(--at);
+    object-position: var(--at) !important;
   }
   .board:has([value="homeowner"]:checked) [data-for="homeowner"] .img,
   .board:has([value="landlord"]:checked) [data-for="landlord"] .img,

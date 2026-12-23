@@ -11,8 +11,8 @@ export const commercialPage = {
     headline: "Window cleaning that lives on the roof. Nobody on a rope.",
     emphasis: "Nobody on a rope.",
     lead: {
-      text: "A weatherproof dock on the roof, a drone on a tether, and software that runs it all, for buildings under 70\u00a0metres.",
-      lines: { phone: { 367: 4, 514: 3, 768: 2 }, md: 2, lg: 3, xl: 3 },
+      text: "A weatherproof dock on the roof, a drone on a tether, and software that runs it all, designed for buildings under 70\u00a0metres.",
+      lines: { phone: { 374: 4, 568: 3, 768: 2 }, md: 2, lg: 3, xl: 3 },
     },
     primary: { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
     secondary: { label: "Check your building", href: "/fit-check" },

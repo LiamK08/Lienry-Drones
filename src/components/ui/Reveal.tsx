@@ -138,7 +138,7 @@ export function RevealGate({ children, className = "", ...rest }: { children: Re
  * the list enters the viewport; a list on screen when the page hydrates (or mounted on screen later)
  * stays shown, and so does every list without JavaScript or under reduced motion. Without `animate`
  * (the default) it is a plain list. Use it for grids of cards only:
- *   <RevealList animate className="grid ..."><RevealItem className="flex"><LinkCard ... /></RevealItem></RevealList>
+ *   <RevealList animate className="grid ..."><RevealItem className="flex">a card</RevealItem></RevealList>
  */
 export function RevealList({ children, animate = false, className = "", stagger = 0.04, ...rest }: { children: ReactNode; animate?: boolean; className?: string; stagger?: number } & DataAttributes) {
   const reduce = useReducedMotion();

@@ -1,4 +1,4 @@
-/* The bento's panels. Linked like LinkCard: a panel rises 3px on hover and keyboard focus (300ms) with a soft
+/* The bento's panels. Linked like the other cards (`link-card`): a panel rises 3px on hover and keyboard focus (300ms) with a soft
    slate shadow, its night glow or its sky comes up, and its arrow nudges 2px. */
 .panel {
   transition: translate 300ms var(--ease-settle), box-shadow 300ms var(--ease-settle);

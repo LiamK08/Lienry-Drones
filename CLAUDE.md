@@ -37,7 +37,7 @@ counts each route's screens, reads a screen in frames where it holds still, hold
 ends and one that repeats, for ever or for a number of turns, at moments across its cycle, whatever its delay (and
 where it ends, if it ends), a paused motion, or one at rest in that frame (between two keyframes alike in what it
 moves, or waiting out its delay with nothing of it shown), judged where it stands as well as held, and holds the solution hero's
-cards through their arrivals and hand-overs to judge those too, where none of a card's text may show without its tag
+card at moments through its story to judge those too, where none of its text may show without its tag
 readable beside it); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
 No new or replacement media without the user's instructions. The software window's own recordings
@@ -132,6 +132,10 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
 - Home: `ScanStory` (`#how`) is the site's one pinned scene: the software's demo building is mapped, planned, washed,
   scanned again and recorded by the page's own scroll, its stage held under the header while each step's words pass
   (three/scan, loaded only as the band comes near; the facade map tells it without WebGL or with Save-Data on).
+  The five reasons (`#why`) are one strip whose drones hang on one eye line: from 1200 the five stand together about 0.7s, then
+  each card opens in turn (700ms) and its coded Demo data screen plays one nine-second story, once through, and the
+  first is left open and still; the pointer or keyboard focus opens and holds a card, the row carries on 400ms after they
+  leave, and one button pauses and plays again. Below 1200 it is a swipe row where only a card in view plays, once.
   The bento (`#one-system`) assembles each panel's coded Demo data screen once, over a drawn texture that keeps
   moving. The fact row (`#facts`) drifts at about 40px a second from 768, eases to a quarter of that under the pointer, stops
   while focus is inside it and has a pause control; its drawings light once. The setting cards are drawn posters that
@@ -144,6 +148,12 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   seconds and its landing turns the card; a choice (press, arrow keys, a link to a part) sends it there and stops the
   turns until Play is pressed, and without JavaScript every part's card shows. Each chapter's cards assemble once and
   keep one quiet loop. The four supplies turn slowly on two rings round the badge, held under the pointer, with a pause control.
+- The solution pages open on one render at every width (`SplitHero`): from 1024 the text stands in the left half of the
+  wide rail and the still runs from the middle of the window to its right edge (`data-bleed`), straight under the bar;
+  below 1024 the text is centred and short and the still follows at the window's full width. One coded Demo data card
+  stands on it and plays one 12s story (a re-scan or a few taps, the choice, the wash), whose first frame is its finished
+  state: held under the pointer or its button's focus, with a pause button. Under it one serif sentence says what the system is
+  designed for, over the widest still (`WideStill`).
 - /commercial: the height tool (`#height`) is a drawn tower the visitor sets from 7 to 90 metres with a slider, three
   picks or the handle on its ruler (pointer only and aria-hidden: the slider is the control). The drone washes it on a
   loop with a pause control; from 70 metres the part above the line turns to an amber outline and the wash stops there. The number is
@@ -162,8 +172,11 @@ Three effects follow the scroll, by the marker on what moves (check 21 holds eac
 founder's statement lights word by word (`data-scroll-lit`: colour only, every word in place, never dimmer than white
 40% on night, 3.8:1), the home film's words leave with the film (`data-hero-exit`), and a solution page's widest
 still settles to the rail (`data-scroll-settle`: a picture with no words in it). Each is whole without scroll timelines, JavaScript or
-motion. The /register-interest form card switches between Write to us and Book a call (`?mode=call` or `#book`
-opens the call).
+motion. On /register-interest one large still per enquirer type follows the "I am a" choice: a slanted wipe of 650ms, in CSS, so it
+works without script, and at once under reduced motion. The form card stands over it and switches between Write to us and
+Book a call (`?mode=call` or `#book` opens the call); both are in the served page, and the form posts without JavaScript
+(`sendEnquiry`, through the same route as the rest; check 24 holds the form in the served HTML). The line over What to
+expect fills once behind a small H1.
 
 Checks: `check:a11y`, `perf:vitals`, `check:layout` and `check:rules` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
@@ -193,6 +206,15 @@ height and the result opens downward. On the result seven numbered discs reopen 
 with a pause control. The score, and the calculator's totals when an input changes, count to
 the new value over about 450ms (a first figure arrives at once, and the live region reads only the final
 values; check 33); under reduced motion steps swap at once and nothing counts or washes.
+
+Calculator (23 December 2026): one console on the content rail. The ten years stand as small glass towers on night,
+outlines until there is a spend, then glass rising from the ground from the left, washed once by a passing light when
+the spend changes. The heights keep the years' true proportions from a zero at the ground; only the scale gives way as
+the increase rises. The increase is one value in a field and in a slider of twenty panes (0 to 20% in half steps). One
+year is always read on a chip, chosen by pointing, a tap or the axis (one keyboard stop, a slider from year one to
+ten); the dashed tops shown at 0% are a sketch and carry no figure. The worked example under it carries an Example tag,
+says its figures are made up and is written without a currency sign ("$" stays inside the calculator, check 11).
+Under reduced motion the towers switch at once.
 
 Notes (the owner's brief, 9 December 2026): /notes holds a few evergreen explainers (`src/content/notes.ts`),
 only where every sentence can be defended. Every statistic is a stat of `stats.ts` rendered from its id (a cited

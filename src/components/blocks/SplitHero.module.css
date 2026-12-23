@@ -21,14 +21,15 @@
   inset: auto 1.25rem calc(var(--overhang) * -1);
 }
 .note {
-  margin-top: calc(var(--overhang) + 1.25rem);
+  margin: calc(var(--overhang) + 1.25rem) var(--page-margin) 0;
   text-align: center;
+  text-wrap: balance;
 }
 
 /* On a phone the payoff keeps to a line of its own rather than starting at the end of the one before. */
 @media (width < 26.25rem) {
   .text em {
-    display: inline-block;
+    display: block;
   }
 }
 

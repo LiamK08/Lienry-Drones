@@ -432,35 +432,36 @@ NODE_USE_ENV_PROXY=1 node scripts/perf-vitals.mjs http://localhost:3000 [routes]
 
 ## Building blocks
 
-- **Pattern blocks** (`src/components/blocks`): `ProductHero` (/platform and /download: centred head, then
-  the software window in a framed glass tray), `ToolHero` (/fit-check and /calculator: tint hero, the tool
-  under the lead), `CenterHero` (solution pages, with a `secondary` path), `BubbleHero` (company),
-  `WordStrip`, `FeatureRows` (alternating rows with checks, callout, fact strip, a node such as the software
-  window, or a coded Demo-data `RowPanel` card over the picture; the solutions variant gives every row its
-  own tint or white band), `PillarTabs` (the six parts; each panel id is the footer anchor), `PanelPair`
-  (/platform's what-it-needs and safety cards), `SafetyBlock` (a night panel of four tiles), `AccentPanel`
-  (the compact inset close with an optional white `secondary` link on its `.on-accent` surface, or the full
-  bleed band), `FaqCentered` (the heading in its own sticky column from 1024, with `intro` and `link`) and
-  `FaqRows` (serif questions on hairline rows), `LegalToc`, `FitCheck` (`head="progress"` and `resultAfter`
-  on /fit-check), `Icon`, `holdLines`, `FiguresPanel`, `CostCalculator layout="listing"`, `EnquiryTypeTabs`
-  (with `EnquiryTypeProvider`). `ui/Button` exports `ButtonFace`, the pill drawn inside a card link that
-  names itself `group/card`.
-- **Company** (`src/components/company`): `PictureFan` (three framed stills), `PlanTimeline` (the five
-  plan stages as tabs on a ruler, no dates or amounts) and `VisionBand` (Liam's statement, a quotation on a
-  night panel over a darkened full-bleed still).
-- **Home** (`src/components/home`): `Hero`, `Strip` (marquee), `WhyFit`, `ExpandCards`, `StepTimer`,
-  `SystemCards`, `Explore`, `SafetyPanel`, `FaqForm`; `DemoPanels` (the coded panels in the reason
-  cards and the step stage); `WashMap` (the Clean step's hands-on map), `DroneGlyph` (the intro's
-  quadcopter, shared), `useIndicator` (the gliding selection marker); `LandlordStory` is used on
-  /homes-and-rentals. `forms/BookingCard` is the FAQ band's call booking; `ui/Pager` the carousel
-  buttons and dots; `site/PageTransition` the keyed `<main>` and its entrance.
-- **Earlier sections still in use**: `StatBand` (cited figures), `CostCalculator`, `PageHero` (404),
-  `Faq` types.
-- **Copy:** one module per route in `src/content` (`tools.ts` for /fit-check and /calculator). Menus
-  and footer links in `src/lib/site.ts`.
-- **Tokens** (`src/app/globals.css`): `bg-paper`, `bg-tint`, `bg-night`, `border-line`, `text-accent`,
-  `rounded-card`, `rounded-panel`, `rounded-pill`; Band tones `plaster` (white), `paper`, `tint`,
-  `ink`, `night`.
+What each file does is in its own comment; this is the map (23 December 2026).
+
+- **Shared** (`src/components/ui`, `src/components/drawings`): `Band`, `Container`, `SectionHead`/`Headline`,
+  `Button`, `IconButton`, `Pager`, `Picture`, `PaneField` (the drifting grid of panes), `DemoTag`, `RevealGate` (starts a
+  scene once when it is on screen), `RevealList`, `ui/Wordmark`. `drawings/kit.tsx` is the one kit for every line
+  drawing (`H1`, `Dock`, `Facade`, `House`, `Tap`, `SolarTable`, `hosePath`, `hoseAt`, `nozzleAt`), on light, night
+  and accent grounds. `GlassScene` lays a coded card on a plate of glass over a still.
+- **Page blocks** (`src/components/blocks`): `ProductHero` (/platform, /download: centred head, then the software window
+  in a glass frame), `SplitHero` with `HeroDemoCard` and `HeroStory` (the solution pages), `WideStill` (the picture under it),
+  `ToolHero` (/fit-check, /calculator), `BubbleHero` (/company), `FeatureRows` with `RowPanel` (a coded card per
+  row, alive through `RowLife`), `PartsHub` (/platform's six parts), `OutcomeChapters` with `ChapterScenes`, `SystemsBand`,
+  `PanelPair` with `SupplyOrbit`, `SafetyBlock` with `SafetyScenes`, `OnwardCards` (Keep exploring, on home's `ExploreTile`),
+  `FaqCentered` and `FaqRows`, `AccentPanel` with `GlassWall` and `WashRun` (the closing ask), `FitCheck` with
+  `fitcheck/` (the console, its drawing and its score model) and `fitguide/` (the rows under it), `Icon`, `holdLines`.
+- **Home** (`src/components/home`): `Intro`, `Hero`, `Strip`, `ScanStory` (the pinned scene, its 3D in `three/scan`),
+  `ExpandCards` with `CardStories` (the five reasons), `PlatformBento` with `PanelTexture`, `FactRow`, `WhyFit`,
+  `SystemCards` with `SettingDrawings`, `Explore`, `SafetyPanel` with `SafetySheet`, `FaqForm`, `Finale`. `DroneGlyph`
+  is the intro's quadcopter.
+- **Solution pages' own scenes** (`src/components/solutions`): `HeightTower` (/commercial), `PanelArray` (/solar),
+  `AppAnywhere` (/homes-and-rentals).
+- **Company** (`src/components/company`), **notes** (`src/components/notes`), **Lienry Desktop** (`src/components/download`),
+  **calculator** (`src/components/sections/cost`), **enquiry** (`src/components/forms`).
+- **Unused since before this round** (nothing reaches them; delete or reuse): `blocks/CenterHero`, `company/FounderList`,
+  `sections/{CardGrid,ClosingSection,FeatureRow,HeroFilmFrame,PageHero,StepCards}`, `software/SoftwareBand`,
+  `ui/{FactList,HoverClip,MediaCard,SnapTrack,StepTabs}`, `ui/useCountUp`, `content/pages`.
+- **Copy:** one module per route in `src/content`; `software.ts` holds the demo data every coded screen reads, `stats.ts`
+  the only statistics. Menus and footer links are in `src/lib/site.ts`.
+- **Tokens** (`src/app/globals.css`): colours, type steps, radii and shadows; the grounds `ground-wash`, `ground-deep` and
+  `ground-glass`; Band tones `plaster` (white), `paper`, `tint`, `ink`, `night`. `text-card` is a type step and a colour's
+  name in Tailwind's eyes: write card titles as `text-[length:var(--text-card)]`.
 
 ## Waiting on the owner
 

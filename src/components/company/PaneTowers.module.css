@@ -15,7 +15,7 @@
   /* The light at the end of the street: a low bright line at the horizon, its bloom in the air above, its own
      long reflection down the wet road, and the road, darker than the sky it lies under. */
   background-image:
-    radial-gradient(9% 3.2% at 50% var(--at), color-mix(in srgb, var(--color-white) 85%, transparent), transparent 100%),
+    radial-gradient(10% 3.4% at 50% var(--at), var(--color-white), color-mix(in srgb, var(--color-accent-on-dark) 72%, transparent) 34%, color-mix(in srgb, var(--color-water) 30%, transparent) 66%, transparent 100%),
     linear-gradient(to bottom, transparent var(--at), color-mix(in srgb, var(--color-night) 62%, transparent) calc(var(--at) + 0.2%), color-mix(in srgb, var(--color-night) 88%, transparent) 100%),
     radial-gradient(26% 15% at 50% var(--at), color-mix(in srgb, var(--color-accent-on-dark) 80%, transparent), transparent 100%),
     radial-gradient(60% 76% at 50% var(--at), var(--color-accent), color-mix(in srgb, var(--color-accent-hover) 60%, transparent) 46%, transparent 100%);

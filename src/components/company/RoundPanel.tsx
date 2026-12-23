@@ -57,7 +57,7 @@ export function RoundPanel({ id, headline, emphasis, line, tag, facts, action, m
             {facts.map((f, i) => (
               <li key={f.title} className="flex flex-col">
                 <div className={`${styles.scene} ${i ? styles.next : ""}`}>{scenes[i]}</div>
-                <div className={`mt-7 md:mt-8 ${i ? "md:pl-6 lg:pl-8" : ""} md:pr-4`}>
+                <div className={`mt-7 md:mt-8 ${i ? "md:pl-6" : ""} max-lg:md:pr-4`}>
                   <h3 className="text-h3 text-balance">
                     {keepWhole(f.title)}
                     {i === 0 ? <span className="ml-3 inline-block translate-y-[-0.3em] rounded-hard bg-accent px-2 py-1 align-baseline font-sans text-small font-medium leading-none tracking-normal text-white">{tag}</span> : null}

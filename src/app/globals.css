@@ -412,23 +412,6 @@
     background-color: var(--color-night);
     background-image: radial-gradient(120% 130% at 100% 100%, var(--color-accent-hover) 0%, color-mix(in srgb, var(--color-accent-hover) 40%, var(--color-night)) 38%, var(--color-night) 72%);
   }
-  /* A plate of glass laid over a picture or a gradient, with a white card on it (GlassScene): the plate is a
-     decorative layer of its own (aria-hidden, no text in it) beside the card it holds. `smoke` is for a dark
-     still, where a clear plate would only read grey. */
-  .glass-plate {
-    border: 1px solid rgb(255 255 255 / 0.55);
-    background-color: rgb(255 255 255 / 0.25);
-    backdrop-filter: blur(12px) saturate(1.15);
-  }
-  .glass-plate[data-glass-plate="smoke"] {
-    border-color: rgb(255 255 255 / 0.3);
-    background-color: rgb(255 255 255 / 0.12);
-  }
-  @supports not (backdrop-filter: blur(1px)) {
-    .glass-plate { background-color: rgb(255 255 255 / 0.6); }
-    .glass-plate[data-glass-plate="smoke"] { background-color: rgb(255 255 255 / 0.24); }
-  }
-
   /* A heading whose italic phrase takes the surface's accent (the FAQ, inner heroes). */
   .em-accent em {
     color: var(--s-accent);
@@ -443,25 +426,6 @@
     animation: marquee 40s linear infinite;
   }
 
-  /* The about hero's round pictures: each pops in (a small overshoot), then drifts slowly about its
-     spot. The pop is on the item and the drift on its frame, so the two never fight over transform. */
-  @keyframes bubble-pop {
-    from { opacity: 0; transform: scale(0.3); }
-    to { opacity: 1; transform: scale(1); }
-  }
-  @keyframes bubble-drift {
-    0%, 100% { translate: 0 0; }
-    25% { translate: 7px -10px; }
-    50% { translate: -6px -4px; }
-    75% { translate: -9px 7px; }
-  }
-  .bubble-pop {
-    animation: bubble-pop 750ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-  .bubble-drift {
-    animation: bubble-drift 10s ease-in-out infinite;
-  }
-
   /* The hero holds (holdLines.ts), and a note's meta line: below each width an element holds its band's
      lines (--hold-<width>), the narrowest rule last, so it wins where two of the element's bands apply. */
   @media (width < 768px) { .hold[style*="--hold-768"] { min-height: calc(var(--hold-768) * 1lh); } }
@@ -473,6 +437,7 @@
   @media (width < 630px) { .hold[style*="--hold-630"] { min-height: calc(var(--hold-630) * 1lh); } }
   @media (width < 624px) { .hold[style*="--hold-624"] { min-height: calc(var(--hold-624) * 1lh); } }
   @media (width < 581px) { .hold[style*="--hold-581"] { min-height: calc(var(--hold-581) * 1lh); } }
+  @media (width < 568px) { .hold[style*="--hold-568"] { min-height: calc(var(--hold-568) * 1lh); } }
   @media (width < 555px) { .hold[style*="--hold-555"] { min-height: calc(var(--hold-555) * 1lh); } }
   @media (width < 543px) { .hold[style*="--hold-543"] { min-height: calc(var(--hold-543) * 1lh); } }
   @media (width < 531px) { .hold[style*="--hold-531"] { min-height: calc(var(--hold-531) * 1lh); } }
@@ -605,24 +570,13 @@
   #main:has(> :last-child[data-tone="ink"]) ~ [data-foot-ground] { background-color: var(--color-ink); }
   #main:has(> :last-child[data-tone="night"]) ~ [data-foot-ground] { background-color: var(--color-night); }
 
-  /* The step timer's rule: fills left to right over one step. */
+  /* A bar that fills from the left (the bento's screens, the reasons' stories). */
   @keyframes fill {
     from { width: 0%; }
     to { width: 100%; }
   }
-  /* The closing panel's wash: two soft glows that drift slowly behind the heading. */
-  @keyframes glow-drift {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 6% -8%; }
-  }
-  .glow-drift {
-    animation: glow-drift 14s ease-in-out infinite;
-  }
-  .glow-drift-alt {
-    animation: glow-drift 18s ease-in-out infinite reverse;
-  }
   @media (prefers-reduced-motion: reduce) {
-    .marquee, .glow-drift, .glow-drift-alt, .bubble-pop, .bubble-drift { animation: none; }
+    .marquee { animation: none; }
   }
 
   /* The founder letter: the serif at the H3 step, the one run of serif text. */
@@ -1012,14 +966,14 @@
     transition-duration: 450ms;
   }
 
-  /* The linked card (LinkCard.tsx, and MediaCard with `href`). A card that is one link answers the
+  /* The linked card (`link-card`: ExploreTile, NoteCard and the download page's tiles). A card that is one link answers the
      pointer and keyboard focus as one object: it rises 3px over 300ms on the settle curve, with a soft
      slate shadow on a light band, or its ground one step lighter on a night band (where a shadow would
      not show); its picture grows to 1.04 inside its frame over 500ms (Picture's zoom), so it trails the
      card. Hover only where a pointer can hover. Under reduced motion nothing moves: the shadow and the
      ground answer at once.
        --card-lift                the shadow a lifted card casts on this surface (none on the night)
-       --card-bg, --card-bg-lit   a LinkCard's ground at rest and lifted (per ground and surface) */
+       --card-bg, --card-bg-lit   the card's ground at rest and lifted (per ground and surface) */
   :root, .on-light, .surface-raised, .surface-sunken {
     --card-lift: 0 12px 28px rgb(17 26 34 / 0.12);
     --card-tint-lit: var(--color-tint);

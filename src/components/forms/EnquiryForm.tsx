@@ -192,7 +192,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
                 maxLength={2000}
                 defaultValue={typed.message}
                 {...invalid("message")}
-                className={fieldArea.replace("min-h-32", "min-h-24")}
+                className={fieldArea.replace("min-h-32", type === "investor" ? "min-h-24" : "min-h-24 lg:min-h-28")}
                 placeholder={type === "investor" ? "Fund, stage, and what you would like to see." : "How many buildings, which surfaces, and when."}
               />
             </Field>

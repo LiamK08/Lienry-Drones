@@ -14,9 +14,6 @@ export type FitCheckProps = {
   id?: string;
 };
 
-/** A white panel's raised shadow, mixed from the palette's night (the calculator's). */
-export const raisedShadow = "shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--color-night)_22%,transparent)]";
-
 /** How long a chosen answer shows before the next statement arrives by itself. */
 const HOLD = 300;
 

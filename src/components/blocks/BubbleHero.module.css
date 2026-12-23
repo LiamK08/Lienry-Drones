@@ -16,9 +16,9 @@
 }
 .lit {
   position: absolute;
-  inset: 0;
-  -webkit-mask-image: radial-gradient(66% 100% at 50% 104%, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.42) 40%, rgb(0 0 0 / 0.2) 74%, transparent 100%), radial-gradient(34% 44% at 50% 44%, transparent 78%, #000 100%);
-  mask-image: radial-gradient(66% 100% at 50% 104%, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.42) 40%, rgb(0 0 0 / 0.2) 74%, transparent 100%), radial-gradient(34% 44% at 50% 44%, transparent 78%, #000 100%);
+  inset: 11% 0 0;
+  -webkit-mask-image: radial-gradient(66% 112% at 50% 104%, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.42) 40%, rgb(0 0 0 / 0.2) 74%, transparent 100%), radial-gradient(34% 49% at 50% 37%, transparent 78%, #000 100%);
+  mask-image: radial-gradient(66% 112% at 50% 104%, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.42) 40%, rgb(0 0 0 / 0.2) 74%, transparent 100%), radial-gradient(34% 49% at 50% 37%, transparent 78%, #000 100%);
 }
 .lit {
   mask-composite: intersect;

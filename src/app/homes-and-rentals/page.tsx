@@ -27,7 +27,7 @@ export default function HomesPage() {
   const { hero, strip, rows, safety, close } = homesPage;
   return (
     <>
-      <SplitHero phoneLines={{ 345: 4, 463: 3, 768: 2 }} lines={3} leadLines={{ phone: { 339: 6, 428: 5, 543: 4, 768: 3 }, wide: 3, lg: 5, xl: 4 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
+      <SplitHero phoneLines={{ 345: 4, 463: 3, 768: 2 }} lines={3} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
       <WideStill {...strip} />
       <FeatureRows id="features" variant="solutions" items={rows} />
       <AppAnywhere />

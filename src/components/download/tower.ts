@@ -143,7 +143,6 @@ export const STRAY_POINTS = Array.from({ length: 90 }, (_, i) => {
 /** The scan's level: the two edges of a level frame round the building that pass in front of it, at height 0
  *  (it is moved up the building by a transform), and the sheet of light between them and the glass. */
 const M = 2.6;
-export const RING = line([at(W + M, D * 0.42, 0), at(W + M, -M, 0), at(-M, -M, 0), at(-M, D + M, 0), at(W * 0.3, D + M, 0)]);
 export const RING_FRONT = line([at(W + M, -M, 0), at(-M, -M, 0), at(-M, D + M, 0)]);
 export const SHEET = poly([at(W + M, -M, 0), at(-M, -M, 0), at(-M, D + M, 0), at(0, D + M, 0), at(0, D, 0), at(0, 0, 0), at(W, 0, 0), at(W + M, 0, 0)]);
 export const WET_LINE = line([at(W, 0, 0), at(0, 0, 0), at(0, D, 0)]);
@@ -159,12 +158,11 @@ export function levelMask(above: number, below: number) {
   return `polygon(${px(lx)} ${py(ly - above)}, ${px(cx)} ${py(cy - above)}, ${px(rx)} ${py(ry - above)}, ${px(rx)} ${py(ry + below)}, ${px(cx)} ${py(cy + below)}, ${px(lx)} ${py(ly + below)})`;
 }
 
-/** The ground the building stands on: a plan grid, four metres a square, and the building's own footprint. */
+/** The ground the building stands on: a plan grid, four metres a square. */
 export const GROUND = [
   ...Array.from({ length: 15 }, (_, i) => line([at(-14 + i * 4, -14, 0), at(-14 + i * 4, 30, 0)])),
   ...Array.from({ length: 12 }, (_, i) => line([at(-14, -14 + i * 4, 0), at(42, -14 + i * 4, 0)])),
 ].join("");
-export const FOOTPRINT = poly([at(0, 0, 0), at(0, D, 0), at(W, D, 0), at(W, 0, 0)]);
 /** The shadow it throws, away from the light on the left. */
 export const SHADOW = poly([at(0, 0, 0), at(-9, 7, 0), at(-9, D + 7, 0), at(0, D, 0)]);
 

@@ -26,8 +26,9 @@ function BuildingDrawing() {
         <path d="M84 86h16M84 256h16" strokeWidth="2" />
       </g>
       <rect x="120" y="86" width="136" height="170" fill="var(--d-face)" stroke="none" />
+      <Facade x={120} y={86} w={136} h={170} cols={6} rows={8} />
       <g className={s.panes}>
-        <Facade x={120} y={86} w={136} h={170} cols={6} rows={8} pane={(r) => (r < 5 ? "glass" : "dull")} />
+        <Facade x={120} y={86} w={136} h={170} cols={6} rows={8} frame={false} pane={(r) => (r < 5 ? "glass" : "off")} />
       </g>
       <Dock x={168} y={85} scale={0.54} open />
       <Tap x={222} y={85} scale={0.82} />
@@ -69,15 +70,16 @@ function DockDrawing() {
   );
 }
 
-/** The same dock by day, under the form's confirmation. */
+/** Under the form's confirmation: the drone away on its hose, its dock open below. */
 export function SentDrawing() {
+  const away = { x: 200, y: 134, scale: 0.92 };
   return (
     <div aria-hidden="true" className={s.sent}>
-      <Drawing viewBox="0 0 384 280" rest className="w-full">
-        <Dock x={192} y={236} scale={1.75} parked />
-        <path d="M24 236h336" stroke="var(--d-soft)" strokeWidth="2" />
-        <circle cx="292" cy="112" r="26" fill="var(--color-accent)" stroke="var(--color-tint)" strokeWidth="6" />
-        <path d="m281 113 8 8 15-17" stroke="var(--color-white)" strokeWidth="3.5" />
+      <Drawing viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" className={s.drawing}>
+        <path d={hosePath([200, 346], hoseAt(away), 40)} stroke="var(--d-line)" strokeWidth="3" />
+        <Dock x={200} y={392} scale={0.95} open />
+        <H1 {...away} lance={false} />
+        <path d="M0 392h400" stroke="var(--d-soft)" strokeWidth="2" />
       </Drawing>
     </div>
   );
@@ -92,7 +94,7 @@ function RunCard({ n, tone, drawing, title, children }: { n: number; tone: "sky"
         <div data-tone={tone} className={`${s.card} ${tone === "sky" ? "" : "on-dark"}`}>
           <div className={s.scene}>{drawing}</div>
           <div className={s.copy}>
-            <h3 className={`text-h3 text-balance ${tone === "sky" ? "text-ink" : "text-white"}`}>{title}</h3>
+            <h3 className={`text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em] text-balance lg:text-h3 ${tone === "sky" ? "text-ink" : "text-white"}`}>{title}</h3>
             {children}
           </div>
         </div>
