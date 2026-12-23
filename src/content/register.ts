@@ -26,7 +26,7 @@ export const registerPage = {
       image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof", position: "0% 21%", zoom: 1.1, positionSm: "72% 17%", zoomSm: 1.15, lift: 1 },
     },
     investor: {
-      line: "We are raising a pre-seed round to build the system and run the Sydney pilot. Liam, our founder, replies to investor enquiries himself.",
+      line: "We are raising a pre-seed round to build the system and run the Sydney pilot. Liam, our founder, personally replies to investor enquiries.",
       link: { label: "About the company", href: "/company" },
       image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck in low sun, the drone lifting off above it on its tether", position: "0% 0%", zoom: 1.3, positionSm: "50% 0%", zoomSm: 1.25, lift: 1.15 },
     },

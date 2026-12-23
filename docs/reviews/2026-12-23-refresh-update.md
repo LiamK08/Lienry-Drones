@@ -100,3 +100,13 @@ A last review read every page at both widths and in every state, and confirmed 4
 the site. One new rule holds a band's words inside their own band as the page scrolls (check 48), and check 21 now tells a drawing that
 keeps its own clock from one the scroll moves. The accessibility check found focus rings, a list and a faint label to put right on the
 new sections; all are fixed. The final results are in `docs/HANDOFF.md`.
+
+## Lighter on phones
+
+The new drawings made the pages heavy: on a slow phone connection the largest picture of a page took three to four seconds to show.
+It now takes about two, with nothing on the pages changed:
+
+- A large drawing is sent once. Next sends what a server component draws twice, in the page and in the page's data.
+- The fonts are cut to what the site draws, about half their size before, and wait behind the styles and the first picture.
+- Each page asks for its first picture before anything else, and the three solution heroes send phones a crop of the same still.
+

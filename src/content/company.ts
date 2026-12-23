@@ -88,8 +88,8 @@ export const companyPage = {
       { title: "Built for owners", body: "If it does not make a property easier to own, it does not ship." },
     ],
   },
-  // Liam's vision statement, in the words he approved on 7 November 2026: the first two sentences as the
-  // display line, the third under it, then his name and title. Over the home hero's still, darkened.
+  // The founder's vision statement, in the words approved on 7 November 2026: the first two sentences as the
+  // display line, the third under it, then the name and title. Over the home hero's still, darkened.
   vision: {
     label: "A note from our founder",
     lead: "Exterior cleaning still means a crew, a rope and a date weeks away.",
@@ -106,7 +106,7 @@ export const companyPage = {
     // No italic payoff: the hero and the story carry /company's, about one heading in three.
     headline: "Raising our pre-seed round",
     // The investor tab's own line on /register-interest.
-    line: "Liam, our founder, replies to investor enquiries himself.",
+    line: "Liam, our founder, personally replies to investor enquiries.",
     tag: "Now",
     facts: [
       { title: "What the round funds", text: "Building the system and running the Sydney pilot." },

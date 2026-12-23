@@ -150,7 +150,7 @@ export const faqItems: readonly FaqEntry[] = [
   {
     id: "enquiry-who",
     q: "Who replies to my enquiry?",
-    a: "We read every enquiry ourselves, and every enquiry gets a personal reply. Liam, our founder, replies to investor enquiries himself.",
+    a: "We read every enquiry ourselves, and each one gets a personal reply. Investor enquiries go to Liam, our founder.",
   },
   {
     id: "enquiry-ready",
