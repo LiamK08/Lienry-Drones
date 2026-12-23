@@ -10,6 +10,7 @@ import { Wordmark } from "@/components/ui/Wordmark";
 import { HomeLink } from "@/components/site/HomeLink";
 import { MenuPanel } from "@/components/site/MenuPanel";
 import { MenuTile } from "@/components/site/MenuTile";
+import styles from "./Nav.module.css";
 
 type MenuId = string;
 
@@ -147,6 +148,11 @@ export function Nav() {
     setMenu(null);
     setSub(null);
   }
+  // From here the bar keeps its own colours: the head's stand-in for them (src/lib/bar.ts) steps down.
+  useEffect(() => {
+    headerRef.current?.setAttribute("data-live", "");
+    document.documentElement.removeAttribute("data-past-film");
+  }, []);
   // The open panel as last committed, for the hover handler below.
   const menuNow = useRef<MenuId | null>(null);
   useEffect(() => {
@@ -265,8 +271,9 @@ export function Nav() {
       role={open ? "dialog" : undefined}
       aria-modal={open ? true : undefined}
       aria-label={open ? "Menu" : undefined}
+      data-over-film={overHero && overFilm ? "" : undefined}
       style={overHero ? { backgroundColor: ground } : undefined}
-      className={`fixed inset-x-0 top-0 z-50 h-[var(--nav-h)] border-b transition-[background-color,border-color,color] duration-200 ease-instrument motion-reduce:transition-none ${
+      className={`${styles.bar} fixed inset-x-0 top-0 z-50 h-[var(--nav-h)] border-b transition-[background-color,border-color,color] duration-200 ease-instrument motion-reduce:transition-none ${
         overHero ? "on-dark border-transparent text-white" : atTop ? "border-transparent bg-white/70 text-ink backdrop-blur-md" : "border-line bg-white text-ink"
       }`}
     >

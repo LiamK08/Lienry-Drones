@@ -35,7 +35,9 @@ export const TALL: Shot[] = [
   { s: 5, target: [0, 20, 0], dist: 170, az: 0.6, pol: 1.25, shift: 0.17, follow: 0 },
 ];
 
-export type View = { target: Vec3; dist: number; az: number; pol: number; shift: number; follow: number };
+/** `aim` is how far the camera points at the drone: it lets go later than `follow` does, so as the shot pulls
+ *  back the drone stays in frame to the foot of the building. */
+export type View = { target: Vec3; dist: number; az: number; pol: number; shift: number; follow: number; aim: number };
 
 /** The shot at a point of the story: eased from one keyframe to the next, the distance by ratio so a zoom feels even. */
 export function shotAt(path: Shot[], s: number, out: View): View {
@@ -44,7 +46,8 @@ export function shotAt(path: Shot[], s: number, out: View): View {
   const a = path[i];
   const b = path[i + 1];
   const t = Math.min(1, Math.max(0, (s - a.s) / (b.s - a.s)));
-  const k = t * t * (3 - 2 * t);
+  const ease = (x: number) => x * x * (3 - 2 * x);
+  const k = ease(t);
   const mix = (x: number, y: number) => x + (y - x) * k;
   out.target[0] = mix(a.target[0], b.target[0]);
   out.target[1] = mix(a.target[1], b.target[1]);
@@ -54,5 +57,6 @@ export function shotAt(path: Shot[], s: number, out: View): View {
   out.pol = mix(a.pol, b.pol);
   out.shift = mix(a.shift, b.shift);
   out.follow = mix(a.follow, b.follow);
+  out.aim = b.follow < a.follow ? a.follow + (b.follow - a.follow) * ease(t * t) : out.follow;
   return out;
 }

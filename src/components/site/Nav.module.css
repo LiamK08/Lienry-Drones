@@ -1,0 +1,17 @@
+/* The bar the server drew over the home film, before the app's script is live or without it (src/lib/bar.ts
+   marks <html> once the film has left the bar): the white bar's own colours. Live, Nav.tsx sets them itself. */
+:global(html[data-past-film]) .bar[data-over-film] {
+  --s-logo: var(--color-logo);
+  border-color: var(--color-line);
+  background-color: #fff !important;
+  color: var(--color-ink);
+}
+:global(html[data-past-film]) .bar[data-over-film] > [data-bar-scrim] {
+  opacity: 0;
+}
+/* With JavaScript off nothing can follow the scroll, so the bar stays with the film. */
+@media (scripting: none) {
+  .bar[data-over-film] {
+    position: absolute;
+  }
+}

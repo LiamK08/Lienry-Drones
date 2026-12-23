@@ -66,7 +66,7 @@ export class ScanStage {
   private readonly drone = buildDrone();
   private readonly tether: { mesh: Mesh<BufferGeometry, ShaderMaterial>; position: Float32Array };
   private readonly spray: Points<BufferGeometry, ShaderMaterial>;
-  private readonly view: View = { target: [0, 20, 0], dist: 120, az: 1, pol: 1.2, shift: 0.18, follow: 0 };
+  private readonly view: View = { target: [0, 20, 0], dist: 120, az: 1, pol: 1.2, shift: 0.18, follow: 0, aim: 0 };
   private readonly dronePlace = new Vector3();
   private readonly aim = new Vector3();
   private readonly v = Array.from({ length: 10 }, () => new Vector3());
@@ -414,8 +414,8 @@ export class ScanStage {
     const az = view.az + Math.sin(time * 0.13) * 0.025 + p.x * 0.07;
     const pol = view.pol - p.y * 0.035;
     const at = this.v[1].set(...view.target);
-    at.x = mix(at.x, this.dronePlace.x * 0.86, view.follow);
-    at.y = mix(at.y, this.dronePlace.y, view.follow * 0.8);
+    at.x = mix(at.x, this.dronePlace.x * 0.86, view.aim);
+    at.y = mix(at.y, this.dronePlace.y, view.aim * 0.8);
     this.camera.position.set(at.x + view.dist * Math.sin(pol) * Math.sin(az), at.y + view.dist * Math.cos(pol), at.z + view.dist * Math.sin(pol) * Math.cos(az));
     this.camera.lookAt(at);
     if (wide) this.camera.setViewOffset(this.width, this.height, -this.width * view.shift, 0, this.width, this.height);

@@ -100,7 +100,7 @@
 }
 .text {
   position: absolute;
-  bottom: 0;
+  inset: auto var(--page-margin) 0;
   transition:
     opacity 320ms var(--ease-instrument),
     translate 520ms var(--ease-instrument);
@@ -193,8 +193,7 @@
     width: min(44rem, 54vw);
   }
   .text {
-    bottom: auto;
-    top: 0;
+    inset: 0 auto auto;
     transform: translateY(-50%);
   }
   .rail {

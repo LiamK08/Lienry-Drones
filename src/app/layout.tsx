@@ -7,6 +7,7 @@ import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { PageTransition } from "@/components/site/PageTransition";
 import { OrganizationJsonLd } from "@/components/site/JsonLd";
+import { barScript } from "@/lib/bar";
 import { introScript } from "@/lib/intro";
 
 // The fallbacks under every page's own metadata (src/lib/site.ts pageMetadata). They carry no canonical
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Before the body is parsed, so a first visit to home opens on the intro, not a flash of the page. */}
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
+        <script dangerouslySetInnerHTML={{ __html: barScript }} />
       </head>
       <body>
         <MotionConfig reducedMotion="user">

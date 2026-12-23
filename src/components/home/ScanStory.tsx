@@ -258,8 +258,8 @@ export function ScanStory() {
           <div data-block="" className={styles.block}>
             <div data-scan-stage="words" className={styles.hold}>
               <Container>
-                <div className={`${styles.text} lg:max-w-[30rem]`}>
-                  <h2 id="how-heading" className="em-accent text-h2">
+                <div className={`${styles.text} lg:max-w-[40rem]`}>
+                  <h2 id="how-heading" className="em-accent text-display">
                     <Headline text={how.headline} emphasis={how.emphasis} />
                   </h2>
                   <p className="mt-5 max-w-[24rem] text-lead text-fg-muted">{how.intro}</p>
