@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import type { Stat } from "@/content/stats";
 import { Drawing, House } from "@/components/drawings/kit";

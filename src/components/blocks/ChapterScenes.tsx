@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import { project, zones } from "@/content/software";
 import { ChapterScene } from "@/components/blocks/ChapterScene";

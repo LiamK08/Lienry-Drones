@@ -14,8 +14,8 @@ const inline = (file, cls) =>
     .replace(/<svg ([^>]*)role="img" aria-label="[^"]*"/, `<svg class="${cls}" $1aria-hidden="true"`)
     .replace(/fill="#0a0a6d"/, 'fill="currentColor"');
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:"PT Serif";src:url("${font("pt-serif-latin-400-normal.woff2")}") format("woff2");font-weight:400}
-@font-face{font-family:"Inter";src:url("${font("inter-latin-opsz-normal.woff2")}") format("woff2-variations");font-weight:100 900}
+@font-face{font-family:"PT Serif";src:url("${font("pt-serif-regular.woff2")}") format("woff2");font-weight:400}
+@font-face{font-family:"Inter";src:url("${font("inter-text.woff2")}") format("woff2-variations");font-weight:400 600}
 html,body{margin:0}body{width:1200px;height:630px;background:#f4f6f8;color:#141e28;font-family:Inter,sans-serif;font-optical-sizing:auto;position:relative;overflow:hidden}
 .logo{position:absolute;left:72px;top:64px;height:44px;width:auto;display:block;color:#0a0a6d}
 .ring{position:absolute;right:-210px;top:40px;width:720px;height:720px;border:20px solid #0a0a6d;border-radius:50%;box-sizing:border-box;opacity:.05}

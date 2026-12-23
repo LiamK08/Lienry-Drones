@@ -23,7 +23,7 @@
 //     full or the image radii [0.5rem], [0.625rem] and [0.75rem] (side prefixes and variants allowed).
 //     box-shadow is allowed.
 //  6  Two families: all text is PT Serif or Inter (the faces of --font-ptserif, --font-ptserif-italic,
-//     --font-inter and --font-inter-italic); every h1-h3 is in PT Serif; PT Serif italic only inside an
+//     --font-inter, its -more and -light files, and --font-inter-italic); every h1-h3 is in PT Serif; PT Serif italic only inside an
 //     em or i, and Inter italic only on the footer tagline; [data-button], form fields (input, select,
 //     textarea, option) with their labels and legends, .eyebrow, .label and [data-prose] paragraphs are
 //     never in the serif (display lines and the menus may be); the fonts loaded are
@@ -1171,7 +1171,8 @@ function pageLib() {
     probe.remove();
     return h;
   };
-  // The four faces next/font emits, read from the family variables on <html>.
+  // The faces globals.css declares, read from the family variables on <html>. Inter is three files of one family: its
+  // text, the rest of its characters, and its light weight for large figures.
   let families = null;
   const firstFamily = (list) => (list || "").split(",")[0].replace(/["']/g, "").trim();
   R.families = () => {
@@ -1182,7 +1183,7 @@ function pageLib() {
     const serifItalic = face("--font-ptserif-italic");
     const inter = face("--font-inter");
     const interItalic = face("--font-inter-italic");
-    families = { serif, serifItalic, inter, interItalic, serifs: new Set([serif, serifItalic].filter(Boolean)), all: new Set([serif, serifItalic, inter, interItalic].filter(Boolean)) };
+    families = { serif, serifItalic, inter, interItalic, serifs: new Set([serif, serifItalic].filter(Boolean)), all: new Set([serif, serifItalic, inter, interItalic, face("--font-inter-more"), face("--font-inter-light")].filter(Boolean)) };
     return families;
   };
 

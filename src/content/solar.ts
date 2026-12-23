@@ -17,7 +17,7 @@ export const solarPage = {
     // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: a check
     // along the array finds the soiling left on its last two rows, one press, and the drone washes each until it is clear.
     ticks: ["Material identified during the clean", "Pressure set for solar glass", "Rooftops and ground-mounted rows", "Nobody on site during a clean"],
-    image: { id: "so2-solar-closeup", alt: "The drone's nozzle spraying a solar panel, a clean dark band behind the water", position: "22% 50%", positionSm: "48% 50%" },
+    image: { id: "so2-solar-closeup", alt: "The drone's nozzle spraying a solar panel, a clean dark band behind the water", position: "22% 50%" },
     place: { inset: "auto auto 1.5rem -1.5rem", wide: "auto auto 2.5rem -3rem", button: "end" as const },
     cards: {
       story: "array" as const,

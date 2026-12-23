@@ -228,6 +228,8 @@ Everything else read as the product: hexacopter with six guards on the commercia
 
 `scripts/media/fetch.mjs` downloads every manifest entry, writes the optimised files into `public/media` and keeps a copy of the raw downloads and the finished output in `.next/cache/lienry-media`. Each index entry records the source URL it was made from and is only reused while the manifest still points at that URL, so this regeneration (same ids, new URLs) refetches everything on the next run instead of restoring the old renders from the build cache; files that no current entry lists are deleted at the end of a run. It runs in three places:
 
+A still may carry art-directed crops of itself (`variants` in the manifest: the frame's shape, the point it looks at, how close, its widths). The three solution heroes have one called `phone`: below 768 the page shows that part of the picture and downloads no more than it, at the picture's own sharpness (the rental's fell from 118 KB to 40). It is the same render, cut, not a new one; changing the crop in the manifest re-encodes it on the next build.
+
 1. `npm run media:fetch` on any machine with open internet, after which `public/media` can be committed.
 2. `prebuild` (soft mode) before every `next build`, so a Vercel deploy downloads and encodes the set on its first build and restores it from the build cache on later builds. Video encoding uses `ffmpeg-static`, which is a dev dependency, so the build must install dev dependencies (Vercel's default).
 3. The "Fetch and optimise media" GitHub Actions workflow, which commits the result back to the branch, once Actions is enabled for the repository.

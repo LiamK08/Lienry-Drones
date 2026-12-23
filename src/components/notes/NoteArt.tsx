@@ -1,5 +1,7 @@
-import type { CSSProperties } from "react";
-import { Drawing, H1, House, hoseAt, hosePath, nozzleAt, type Ground } from "@/components/drawings/kit";
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+import { Dock, Drawing, Facade, H1, House, hoseAt, hosePath, nozzleAt, type Ground } from "@/components/drawings/kit";
 import s from "./Notes.module.css";
 
 /** A list's index as the `--i` its motion waits on. */
@@ -186,13 +188,32 @@ function World() {
   );
 }
 
-/** What each study or count looks like, by its stat, and how to read it. */
-const tiles = {
-  "iea-soiling": { art: <Panes from={4} to={7} />, key: "One pane is one per cent. Amber marks the range, the paler panes its upper end." },
-  "unsw-soiling": { art: <Panes from={8} to={9} />, key: "One pane is one per cent, on the same count." },
-  "joule-soiling": { art: <World />, key: "Money, not a share, so it has no panes to count." },
-  "cer-rooftop": { art: <OneInThree />, key: "One house of the three has panels." },
-  "abs-renting": { art: <Homes share={30.6} />, key: "One small house is one per cent of dwellings." },
-} as const;
+/** The fit check's picture: a tower half washed, its dock beside it. */
+export function FitArt() {
+  const drone = { x: 262, y: 128, scale: 0.6 } as const;
+  const to = hoseAt(drone);
+  return (
+    <Drawing ground="light" viewBox="0 0 400 296" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
+      <path d="M-200 286h800" stroke="var(--d-line)" strokeWidth="2" />
+      <Facade x={30} y={-40} w={128} h={326} cols={4} rows={10} pane={(r, c) => (r < 5 || (r === 5 && c > 1) ? "glass" : "dull")} floors />
+      <path d={hosePath([318, 232], to, -34)} stroke="var(--d-soft)" strokeWidth="4" />
+      <path d={hosePath([318, 232], to, -34)} stroke="var(--d-water)" strokeDasharray="7 6" />
+      <H1 {...drone} spray reach={56} />
+      <Dock x={318} y={286} scale={0.92} open />
+    </Drawing>
+  );
+}
 
-export const figureTile = (stat: string) => (stat in tiles ? tiles[stat as keyof typeof tiles] : null);
+/** What each study or count looks like, by its stat. */
+const tiles: Record<string, ReactNode> = {
+  "iea-soiling": <Panes from={4} to={7} />,
+  "unsw-soiling": <Panes from={8} to={9} />,
+  "joule-soiling": <World />,
+  "cer-rooftop": <OneInThree />,
+  "abs-renting": <Homes share={30.6} />,
+};
+
+/** A cited figure's drawing. Client drawings, like every large one: their lines are sent once, in the HTML. */
+export function FigureArt({ stat }: { stat: string }) {
+  return tiles[stat] ?? null;
+}

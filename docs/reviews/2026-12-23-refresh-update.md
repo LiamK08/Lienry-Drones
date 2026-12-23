@@ -84,5 +84,19 @@ These are calls about how the site looks that the owner may want to look at:
 - **/company opens on night**, and the home page closes on a picture instead of the accent panel.
 - **One pinned scene**, the home page's scan story. Nothing else on the site holds the page while it scrolls.
 - **Glass plates and three new grounds** (a sky wash, a deep night and a glass gradient), all inside the same palette.
-- **The founder's words.** The towers' line on /company ("Keep people off ropes") and the opening's ("A property that looks
-  after its own exterior.") are drawn from the founder's statement, which itself is unchanged.
+- **The founder's words.** The towers' line on /company ("Keep people off ropes") and the line on the panel under the opening ("We are
+  building Lienry so a property can look after its own exterior.") are drawn from the founder's statement, which itself is unchanged.
+
+Three facts about the company are now said more exactly, and are the owner's to confirm:
+
+- **"From Sydney"** opens /company. It said "Built in Sydney", and nothing is built yet.
+- **"Weatherproof"** describes the home system's dock, as it already did the roof's. It said "waterproof", which names a rating.
+- **The privacy policy** lists everything the forms collect now: an organisation, how many properties, the time and time zone of
+  a call, and the fit check's answers and score. It is dated December 2026.
+
+## How it was checked
+
+A last review read every page at both widths and in every state, and confirmed 46 findings; all are fixed. The checks grew with
+the site. One new rule holds a band's words inside their own band as the page scrolls (check 48), and check 21 now tells a drawing that
+keeps its own clock from one the scroll moves. The accessibility check found focus rings, a list and a faint label to put right on the
+new sections; all are fixed. The final results are in `docs/HANDOFF.md`.

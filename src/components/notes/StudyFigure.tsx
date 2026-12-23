@@ -1,9 +1,18 @@
 import { statById } from "@/content/notes";
 import { RowLife } from "@/components/blocks/RowLife";
-import { figureTile } from "@/components/notes/NoteArt";
+import { FigureArt } from "@/components/notes/NoteArt";
 import { SourceMark, type SourceIndex } from "@/components/notes/NoteText";
 import { TextLink } from "@/components/ui/TextLink";
 import s from "./Notes.module.css";
+
+/** How to read each figure's drawing (FigureArt), by its stat. */
+const keys: Record<string, string> = {
+  "iea-soiling": "One pane is one per cent. Amber marks the range, the paler panes its upper end.",
+  "unsw-soiling": "One pane is one per cent, on the same count.",
+  "joule-soiling": "Money, not a share, so it has no panes to count.",
+  "cer-rooftop": "One house of the three has panels.",
+  "abs-renting": "One small house is one per cent of dwellings.",
+};
 
 /**
  * A cited figure beside the paragraph that sets it out (in the margin from 1200, under it below): what it counts,
@@ -12,12 +21,12 @@ import s from "./Notes.module.css";
  */
 export function StudyFigure({ stat, index }: { stat: string; index: SourceIndex }) {
   const f = statById(stat);
-  const tile = figureTile(stat);
+  const key = keys[stat];
   return (
     <RowLife className="grid gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,17.625rem)_minmax(0,1fr)] sm:items-center min-[75rem]:grid-cols-1">
-      {tile ? (
+      {key ? (
         <div aria-hidden="true" className={`${s.tile} ground-deep`}>
-          {tile.art}
+          <FigureArt stat={stat} />
         </div>
       ) : null}
       <div>
@@ -28,7 +37,7 @@ export function StudyFigure({ stat, index }: { stat: string; index: SourceIndex 
           {f.label}
           <SourceMark n={index(stat)} />
         </p>
-        {tile ? <p className="mt-2.5 text-small text-fg-muted">{tile.key}</p> : null}
+        {key ? <p className="mt-2.5 text-small text-fg-muted">{key}</p> : null}
         <p className="mt-1.5 text-small">
           <TextLink external href={f.sourceUrl} className="inline-block py-1">
             Source

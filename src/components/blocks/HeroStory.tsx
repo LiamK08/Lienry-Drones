@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import { Drawing, House, type Ground } from "@/components/drawings/kit";
 import { DemoTag } from "@/components/ui/DemoTag";

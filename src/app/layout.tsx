@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { MotionConfig } from "motion/react";
 import "./globals.css";
 import { brand, openGraphBase, siteUrl } from "@/lib/site";
-import { fontClassName } from "@/lib/fonts";
+import { FontPreloads } from "@/components/site/FontPreloads";
 import { Nav } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { PageTransition } from "@/components/site/PageTransition";
@@ -47,13 +47,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     // The intro's head script sets data-intro on <html> before hydration, hence suppressHydrationWarning
     // (it covers this element's own attributes only).
-    <html lang="en-AU" className={fontClassName} suppressHydrationWarning>
+    <html lang="en-AU" suppressHydrationWarning>
       <head>
         {/* Before the body is parsed, so a first visit to home opens on the intro, not a flash of the page. */}
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <script dangerouslySetInnerHTML={{ __html: barScript }} />
       </head>
       <body>
+        <FontPreloads />
         <MotionConfig reducedMotion="user">
           <a
             href="#main"

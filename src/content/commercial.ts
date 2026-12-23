@@ -19,7 +19,7 @@ export const commercialPage = {
     // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: the
     // re-scan finds debris, the visitor plans the clean, and the drone washes it from the top floor down.
     ticks: ["Weatherproof roof dock", "Tether fed from above", "Re-scan every two days, adjustable", "Pressure set for each surface"],
-    image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck in low sun, the drone lifting off above it on its tether", position: "48% 50%", positionSm: "46% 50%" },
+    image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck in low sun, the drone lifting off above it on its tether", position: "48% 50%" },
     place: { inset: "auto 1.25rem 1.25rem auto", wide: "auto 2.5rem -1.75rem auto", button: "start" as const },
     cards: {
       story: "facade" as const,

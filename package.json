@@ -20,7 +20,7 @@
     "prebuild": "node scripts/media/fetch.mjs --soft",
     "shots:set": "node scripts/shots-set.mjs",
     "perf:scroll": "node scripts/perf-scroll.mjs",
-    "fonts": "node scripts/fonts.mjs",
+    "fonts": "python3 scripts/fonts.py",
     "icons": "node scripts/icons.mjs",
     "contrast": "node scripts/contrast-hero.mjs"
   },

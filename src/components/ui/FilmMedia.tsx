@@ -7,6 +7,7 @@ import type { FilmId, PosterId } from "@/lib/types";
 import { bindPlayback, refresh } from "@/lib/video";
 import { IconButton } from "@/components/ui/IconButton";
 import { positionCls, positionVars, stillSources, type FrameAspects } from "@/components/ui/Picture";
+import { PreloadStill } from "@/components/ui/PreloadStill";
 
 export type Film = {
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -137,7 +138,7 @@ export function FilmLayer({
   }, [defer, sourced, preload, videoRef, src]);
 
   const style = positionVars(posterId, position, positionMd, positionSm) as CSSProperties;
-  const still = poster ? stillSources(posterId, sizes, frame ?? null, variant) : null;
+  const still = poster ? stillSources(posterId, sizes, frame ?? null, variant, priority && !tallPoster) : null;
   const fallbackSrc = video ? `/media/${videoId}-poster.webp` : null;
 
   return (
@@ -146,6 +147,8 @@ export function FilmLayer({
         <picture>
           {tallPoster ? (
             <>
+              {priority ? <PreloadStill files={srcSet(tallPoster, "avif")} sizes="100vw" media="(max-width: 767px)" /> : null}
+              {priority ? <PreloadStill files={srcSet(posterId, "avif")} sizes={still.imgSizes} media="(min-width: 768px)" /> : null}
               <source media="(max-width: 767px)" type="image/avif" srcSet={srcSet(tallPoster, "avif")} sizes="100vw" />
               <source media="(max-width: 767px)" type="image/webp" srcSet={srcSet(tallPoster, "webp")} sizes="100vw" />
             </>

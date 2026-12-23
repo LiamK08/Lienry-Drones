@@ -12,7 +12,8 @@ import s from "./SplitHero.module.css";
 
 /** The lead with the lines it holds: on phones by width band (holdLines), from 768, from 1024 and from 1280. */
 export type HeroLead = { text: string; lines: { phone: HoldBands; md: number; lg: number; xl: number } };
-/** The hero's still, brought in on the drone: `position` picks the part and `zoom` how close, by width. */
+/** The hero's still, brought in on the drone: `position` picks the part and `zoom` how close, from 768; a phone
+ *  gets the still's own crop (scripts/media/manifest.json `variants`). */
 export type HeroImage = ImageRef & { zoom?: number; zoomSm?: number };
 /** Where the card stands on the still from 1024: a CSS inset, another from 1280, and the side of it the
  *  pause button takes. */
@@ -66,15 +67,18 @@ export function SplitHero({
 }) {
   const hold = holdLines(phoneLines);
   const leadHold = holdLines(lead.lines.phone);
-  const { zoom = 1, zoomSm = zoom } = image;
+  const { zoom = 1 } = image;
   const still = getImage(image.id);
+  // Below 768 a still brings its own crop (`phone` in the media manifest), cut to this frame, so it stands as it is.
+  const crop = still?.variants?.phone;
+  const zoomSm = crop ? 1 : (image.zoomSm ?? zoom);
   const own = still?.width && still?.height ? still.width / still.height : 1;
   const over = (frame: number, z: number) => 1 / (Math.max(1, own / frame) * z);
   const at = image.position ?? "50% 50%";
   const vars = {
     "--at": at,
     "--at-md": image.positionMd ?? at,
-    "--at-sm": image.positionSm ?? at,
+    "--at-sm": crop ? "50% 50%" : (image.positionSm ?? at),
     "--zoom": zoom,
     "--zoom-sm": zoomSm,
     "--card-at": place.inset,
@@ -133,7 +137,8 @@ export function SplitHero({
               fit="fill"
               rounded="none"
               priority
-              sizes={coverSizes("(min-width: 1024px) calc(50vw + 80px), (min-width: 768px) 100vw, 100vw", { sm: over(FRAMES.sm, zoomSm), md: over(FRAMES.md, zoom), lg: over(FRAMES.lg, zoom) }, 1)}
+              variant="phone"
+              sizes={coverSizes("(min-width: 1024px) calc(50vw + 80px), (min-width: 768px) 100vw, 100vw", { sm: crop ? 1 : over(FRAMES.sm, zoomSm), md: over(FRAMES.md, zoom), lg: over(FRAMES.lg, zoom) }, 1)}
               className="absolute inset-0"
               imgClassName={s.picture}
             />

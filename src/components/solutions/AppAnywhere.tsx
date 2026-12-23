@@ -1,6 +1,7 @@
 import { homesPage, landlordStory } from "@/content/homes";
 import { australiaStats } from "@/content/stats";
-import { StreetDrone, StreetFigures } from "@/components/blocks/FiguresPanel";
+import { StreetFigures } from "@/components/blocks/FiguresPanel";
+import { StreetDrone } from "@/components/blocks/FigureStreets";
 import { CITED_NOTE, pickStats } from "@/components/sections/StatBand";
 import { AnywhereStage } from "@/components/solutions/AnywhereStage";
 import { Band, Container } from "@/components/ui/Band";

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { coverSizes, focusOf, getImage, largest, ratio, srcSet, variantSrcSet } from "@/lib/media";
+import { PreloadStill } from "@/components/ui/PreloadStill";
 
 export type PictureAspect = "21/9" | "16/9" | "2/1" | "3/2" | "7/5" | "4/3" | "9/7" | "5/4" | "7/6" | "1/1" | "7/8" | "4/5" | "3/4" | "2/3";
 
@@ -65,19 +66,20 @@ export const positionCls =
 /**
  * The `<source>` elements of a still: the art-directed variant below 768 when the index lists it
  * (AVIF, then WebP), then the full AVIF set. The `<img>` carries the WebP set with `imgSizes`.
+ * `first`: the page's first-screen picture, asked for from the head too.
  */
-export function stillSources(id: string, sizes: string, frame: FrameAspects | null, variant?: string): { sources: ReactNode; imgSizes: string } {
+export function stillSources(id: string, sizes: string, frame: FrameAspects | null, variant?: string, first = false): { sources: ReactNode; imgSizes: string } {
   const asset = getImage(id);
   const imageAspect = asset?.width && asset?.height ? asset.width / asset.height : null;
   const imgSizes = frame && imageAspect ? coverSizes(sizes, frame, imageAspect) : sizes;
   const v = variant ? asset?.variants?.[variant] : undefined;
   let variantSources: ReactNode = null;
   if (variant && v) {
-    const entries = sizes.split(",").map((e) => e.trim());
-    const bare = entries.find((e) => !e.startsWith("(")) ?? "100vw";
-    const vSizes = frame ? coverSizes(bare, { sm: frame.sm, md: frame.sm, lg: frame.sm }, v.width / v.height) : bare;
+    // A crop is cut to its frame's shape, so it is as wide as its frame: the bare entry as it was given.
+    const vSizes = sizes.split(",").map((e) => e.trim()).find((e) => !e.startsWith("(")) ?? "100vw";
     variantSources = (
       <>
+        {first ? <PreloadStill files={variantSrcSet(id, variant, "avif")} sizes={vSizes} media="(max-width: 767px)" /> : null}
         <source media="(max-width: 767px)" type="image/avif" srcSet={variantSrcSet(id, variant, "avif")} sizes={vSizes} />
         <source media="(max-width: 767px)" type="image/webp" srcSet={variantSrcSet(id, variant, "webp")} sizes={vSizes} />
       </>
@@ -86,6 +88,7 @@ export function stillSources(id: string, sizes: string, frame: FrameAspects | nu
   return {
     sources: (
       <>
+        {first ? <PreloadStill files={srcSet(id, "avif")} sizes={imgSizes} media={variantSources ? "(min-width: 768px)" : undefined} /> : null}
         {variantSources}
         <source type="image/avif" srcSet={srcSet(id, "avif")} sizes={imgSizes} />
       </>
@@ -174,7 +177,7 @@ export function Picture({
   const frameAspects: FrameAspects = fill && !fillLg
     ? { sm: frameAspect ?? own, md: frameAspect ?? own, lg: frameAspect ?? own }
     : { sm: r(aspectSm ?? aspectMd ?? aspect), md: r(aspectMd ?? aspect), lg: fillLg ? (frameAspect ?? own) : r(aspect) };
-  const { sources, imgSizes } = stillSources(id, sizes, frameAspects, variant);
+  const { sources, imgSizes } = stillSources(id, sizes, frameAspects, variant, priority);
 
   const picture = (
     <picture>

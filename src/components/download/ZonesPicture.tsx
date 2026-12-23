@@ -1,3 +1,5 @@
+"use client";
+
 import { zones } from "@/content/software";
 import { Screen } from "./Screen";
 import { Stage } from "./Stage";

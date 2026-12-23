@@ -1,10 +1,17 @@
 import type { Action } from "@/lib/types";
 import { RowLife } from "@/components/blocks/RowLife";
-import { SAFETY_SCENES, type SafetySceneName } from "@/components/blocks/SafetyScenes";
+import { SafetyScene, type SafetySceneName } from "@/components/blocks/SafetyScenes";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
 import styles from "./SafetyBlock.module.css";
+
+/** Each drawing's box, and its numbered marks (percentages across and down it), in the order of the facts. */
+const RATIO = "720 / 460";
+const MARKS: Record<SafetySceneName, readonly (readonly [number, number])[]> = {
+  glass: [[90.5, 34], [49, 40], [12, 36]],
+  house: [[91.5, 57], [27.5, 15], [24.5, 74]],
+};
 
 export type SafetyBlockProps = {
   headline: string;
@@ -29,7 +36,7 @@ export type SafetyBlockProps = {
  * approvals", stand in for badges: Lienry claims no certifications.
  */
 export function SafetyBlock({ headline, emphasis, aside, action, scene, alt, facts, pad = "section" }: SafetyBlockProps) {
-  const { Scene, marks, ratio } = SAFETY_SCENES[scene];
+  const marks = MARKS[scene];
   return (
     <Band id="safety" tone="plaster" pad={pad} labelledBy="safety-heading">
       <Container>
@@ -44,9 +51,9 @@ export function SafetyBlock({ headline, emphasis, aside, action, scene, alt, fac
               {action.label}
             </Button>
           </div>
-          <div className={styles.scene} style={{ aspectRatio: ratio }}>
+          <div className={styles.scene} style={{ aspectRatio: RATIO }}>
             <div role="img" aria-label={alt} className="absolute inset-0">
-              <Scene styles={styles} />
+              <SafetyScene name={scene} />
             </div>
             {marks.map(([x, y], i) => (
               <span key={i} aria-hidden="true" className={styles.mark} style={{ left: `${x}%`, top: `${y}%` }}>

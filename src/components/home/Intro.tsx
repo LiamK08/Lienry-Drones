@@ -1,3 +1,5 @@
+"use client";
+
 import { DroneGlyph } from "@/components/home/DroneGlyph";
 import s from "./Intro.module.css";
 

@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import { project, rowPanels, solarProject } from "@/content/software";
 import { Dock, Drawing, H1, Tap } from "@/components/drawings/kit";

@@ -156,6 +156,9 @@
         800,
         1200
       ],
+      "variants": {
+        "phone": { "frame": [4, 5], "at": [50, 14], "zoom": 1.6, "widths": [750] }
+      },
       "placement": "Places carousel: rental properties",
       "grade": false
     },
@@ -273,6 +276,9 @@
         1920,
         2560
       ],
+      "variants": {
+        "phone": { "frame": [4, 5], "at": [46, 50], "widths": [800, 1152] }
+      },
       "placement": "Commercial hero, film band poster, first and last frame of the commercial clip",
       "grade": false
     },
@@ -311,6 +317,9 @@
         1280,
         1920
       ],
+      "variants": {
+        "phone": { "frame": [4, 5], "at": [48, 50], "widths": [800, 1024] }
+      },
       "placement": "Solar rooftop section",
       "grade": false
     },

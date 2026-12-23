@@ -2,9 +2,11 @@
    The window is washed from one to the next: a slanted edge crosses it with the water's bright line on it,
    and the next still is behind it. The first still never moves and lies at the bottom; the second, third
    and fourth are uncovered in turn over it, and the fourth is wiped off again, so the first is back. Every
-   part runs on the same clock, so a hold stops them all in step. */
+   part runs on the same clock, so a hold stops them all in step. The clock starts a second in, once the first
+   still is whole: it is on the first screen, so it is there as the page opens. */
 .loop {
   --turn: 12s;
+  --from: -1s;
 }
 .still {
   position: absolute;
@@ -17,13 +19,13 @@
   scale: var(--zoom, 1);
 }
 .still:nth-child(2) {
-  animation: second var(--turn) infinite both;
+  animation: second var(--turn) var(--from) infinite both;
 }
 .still:nth-child(3) {
-  animation: third var(--turn) infinite both;
+  animation: third var(--turn) var(--from) infinite both;
 }
 .still:nth-child(4) {
-  animation: fourth var(--turn) infinite both;
+  animation: fourth var(--turn) var(--from) infinite both;
 }
 
 /* The wash's edge leans 12% of the window either way; it takes 0.9s (7.5% of the loop). */
@@ -81,7 +83,7 @@
 .edge {
   position: absolute;
   inset: 0;
-  animation: edge 3s infinite both;
+  animation: edge 3s var(--from) infinite both;
 }
 @keyframes edge {
   0% {

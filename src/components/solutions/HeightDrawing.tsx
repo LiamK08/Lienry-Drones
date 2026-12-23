@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import { Dock, Drawing, H1 } from "@/components/drawings/kit";
 import { FACE, GROUND, LIMIT, MAX, PARAPET, RULER, STILL, STOREY, UNIT, VIEW, sceneAt, yAt, type Attrs, type Part } from "./heightScene";

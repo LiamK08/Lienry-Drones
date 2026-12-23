@@ -1,3 +1,5 @@
+"use client";
+
 import { Dock, Drawing, H1, hoseAt } from "@/components/drawings/kit";
 import { WALL, hoseLine } from "./glassWallHose";
 import { WashRun } from "./WashRun";

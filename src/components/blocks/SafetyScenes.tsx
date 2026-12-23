@@ -1,13 +1,12 @@
-import type { ReactNode } from "react";
-import { Dock, Drawing, H1, House, Tap, hoseAt } from "@/components/drawings/kit";
+"use client";
 
-type Styles = Record<string, string>;
-type Scene = { Scene: (p: { styles: Styles }) => ReactNode; marks: readonly (readonly [number, number])[]; ratio: string };
+import { Dock, Drawing, H1, House, Tap, hoseAt } from "@/components/drawings/kit";
+import styles from "./SafetyBlock.module.css";
 
 const n = (v: number) => +v.toFixed(1);
 
 /** A hose with water in it: its wall, its ground, and the water. */
-function Hose({ d, styles, width = 9 }: { d: string; styles: Styles; width?: number }) {
+function Hose({ d, width = 9 }: { d: string; width?: number }) {
   return (
     <>
       <path d={d} stroke="var(--d-line)" strokeWidth={width} />
@@ -18,7 +17,7 @@ function Hose({ d, styles, width = 9 }: { d: string; styles: Styles; width?: num
 }
 
 /** /commercial: the H1 up close at a curtain wall, its tether running up out of the picture to the roof. */
-function AtTheGlass({ styles }: { styles: Styles }) {
+function AtTheGlass() {
   const at = { x: 432, y: 236, scale: 1.66 };
   const [hx, hy] = hoseAt(at);
   const wall = 128;
@@ -51,7 +50,7 @@ function AtTheGlass({ styles }: { styles: Styles }) {
       {/* What the camera takes in: the pane from rail to rail. */}
       <path d={`M${at.x - 62} ${at.y - 4}L${wall + 14} 128V320z`} fill="url(#safety-view)" />
       <g className={styles.hover}>
-        <Hose styles={styles} d={`M${n(hx)} ${n(hy)}C${n(hx)} 408 612 436 642 330S640 120 652-20`} />
+        <Hose d={`M${n(hx)} ${n(hy)}C${n(hx)} 408 612 436 642 330S640 120 652-20`} />
         <H1 {...at} spray reach={62} />
       </g>
       {/* The pane is ticked as the pass goes by. */}
@@ -64,7 +63,7 @@ function AtTheGlass({ styles }: { styles: Styles }) {
 }
 
 /** /homes-and-rentals: the house from the front, the drone nose down at its panels, the dock by the tap, and the ladder nobody needs. */
-function OverTheRoof({ styles }: { styles: Styles }) {
+function OverTheRoof() {
   const at = { x: 196, y: 146, scale: 0.6 };
   const tilt = 18;
   const [fx, fy] = hoseAt({ ...at, facing: "right" });
@@ -104,7 +103,7 @@ function OverTheRoof({ styles }: { styles: Styles }) {
       <path d="M49 371C49 396 58 396 74 396" stroke="var(--d-line)" strokeWidth="3" />
       <Dock x={118} y={410} scale={0.72} open />
       <g className={styles.hover}>
-        <Hose styles={styles} width={8} d={`M118 368C118 306 34 300 44 226S${hx - 44} ${hy + 40} ${hx} ${hy}`} />
+        <Hose width={8} d={`M118 368C118 306 34 300 44 226S${hx - 44} ${hy + 40} ${hx} ${hy}`} />
         <g transform={`rotate(${tilt} ${at.x} ${at.y})`}>
           <H1 {...at} facing="right" spray reach={132} />
         </g>
@@ -114,8 +113,8 @@ function OverTheRoof({ styles }: { styles: Styles }) {
 }
 
 export type SafetySceneName = "glass" | "house";
-/** Each drawing with its numbered marks (percentages across and down it), in the order of the facts. */
-export const SAFETY_SCENES: Record<SafetySceneName, Scene> = {
-  glass: { Scene: AtTheGlass, marks: [[90.5, 34], [49, 40], [12, 36]], ratio: "720 / 460" },
-  house: { Scene: OverTheRoof, marks: [[91.5, 57], [27.5, 15], [24.5, 74]], ratio: "720 / 460" },
-};
+
+/** A safety panel's drawing. A client drawing, like every large one: its lines are sent once, in the HTML. */
+export function SafetyScene({ name }: { name: SafetySceneName }) {
+  return name === "glass" ? <AtTheGlass /> : <OverTheRoof />;
+}

@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import { Dock, Drawing } from "@/components/drawings/kit";
 import { project, zones } from "@/content/software";

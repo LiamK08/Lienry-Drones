@@ -5,17 +5,10 @@ import { RowLife } from "@/components/blocks/RowLife";
 import { Band, Container } from "@/components/ui/Band";
 import { Picture } from "@/components/ui/Picture";
 import { Headline } from "@/components/ui/SectionHead";
-import { COLS, mapPath } from "./FacadeMap";
+import { EAST_AT } from "./nightAt";
+import { NightMap } from "./NightMap";
 import { Chip, Screen } from "./Screen";
 import s from "./NightScene.module.css";
-
-const PITCH = [9.6, 9.6] as const;
-const GAP = 12;
-const north = COLS.N * PITCH[0];
-const box = `0 0 ${north + GAP + COLS.E * PITCH[0] - 1.5} ${FLOORS * PITCH[1] - 1.5}`;
-// The hero window's own moment: the north face washed, the east face half way down.
-const EAST_AT = 6;
-const washed = (f: number) => f >= EAST_AT;
 
 const done = zones.map((_, i) => (i === 0 ? "Washed" : i === 1 ? "Washing" : "Queued"));
 
@@ -62,15 +55,7 @@ export function NightScene({ id, headline, emphasis, intro, note, image }: { id:
               </ol>
             </Screen>
             <Screen order={1} label={`The wash as it runs: the north facade washed, the east facade half way down, on floor ${EAST_AT} of ${FLOORS}.`} title="Live wash" sub={zones[1].name} className={`${s.card} ${s.live} p-5`}>
-              <svg viewBox={box} className="mt-4 w-full" aria-hidden="true">
-                <path d={mapPath("N", PITCH)} fill="var(--color-accent)" />
-                <g transform={`translate(${north + GAP} 0)`}>
-                  <path d={mapPath("E", PITCH, (f) => washed(f))} fill="var(--color-accent)" />
-                  <path d={mapPath("E", PITCH, (f) => !washed(f))} fill="var(--color-map-pending)" />
-                  <path d={mapPath("E", PITCH, (f, b) => f === EAST_AT - 1 && b < 6)} fill="var(--color-map-half)" />
-                  <path d={mapPath("E", PITCH, (f, b) => f === EAST_AT - 1 && b === 6)} fill="var(--color-water)" className={s.beat} />
-                </g>
-              </svg>
+              <NightMap />
               <span className="mt-auto flex items-center justify-between pt-3 text-small leading-none">
                 <span>
                   <span className="text-muted">Floor</span> <span className="font-semibold tabular-nums">{EAST_AT}</span> <span className="text-muted">of {FLOORS}</span>

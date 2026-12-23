@@ -763,7 +763,7 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
                       ) : null}
                     </div>
                     <p className="readout mt-3 flex items-baseline gap-0.5 text-ink">
-                      <span className="text-[2.5rem] font-light leading-none tracking-[-0.04em]">{shownPct}</span>
+                      <span className="text-[2.5rem] font-figure leading-none tracking-[-0.04em]">{shownPct}</span>
                       <span className="text-small text-muted">%</span>
                       <span className="sr-only"> of the route</span>
                     </p>

@@ -374,6 +374,15 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
   scene of its own (the map is under Building blocks); one drawing kit, three grounds and a glass plate run
   through all of it; the closing panel is a wall of glass the H1 washes. No new media: everything new is drawn
   in code. Built from the old sections' anchors, so every link still lands.
+  - A last review of every page, width and state confirmed 46 findings, all fixed. The first accessibility run on the new
+    sections found 23 more (focus rings, a list that held its own pager, a faint time, muted text over the pane field), all fixed.
+  - Check 48 is new (`check:layout`: a band's words stay in it). Check 21 looks at a drawing that moved a second time (back,
+    then down again), as many of this round's drawings run on a clock of their own. `SPEC.demos` may count a route's
+    coded screens on phones by a number of its own (`phone`).
+  - Under reduced motion `globals.css` drops every animation's delay too, so nothing arrives late.
+  - Gates on the final build: GATES_LINE
+  - Left for later: the "count the climbs" tool, a second 3D stage on /platform, a two-tone treatment of the renders (the
+    owner should see a sample first), relighting the darker stills. `p4-rental` and `p1-tower` are soft on dense screens.
 
 ## How the owner works
 
@@ -423,9 +432,14 @@ NODE_USE_ENV_PROXY=1 node scripts/perf-vitals.mjs http://localhost:3000 [routes]
   intent (say so) or cited from `src/content/stats.ts` with their source links.
 - **Original words:** take layout and interaction patterns from refresh.tech, never its text,
   headings, code, imagery, icons or logo. Write every line fresh for Lienry.
-- **Fonts:** PT Serif and Inter (OFL), self-hosted in `src/fonts`. Only the upright Inter and the two
-  PT Serif files are preloaded; preloading anything else (the Inter italic is 80 KB) pushes /download
-  over the 2.5 s LCP budget.
+- **Fonts:** PT Serif and Inter (OFL), cut to what the site draws by `scripts/fonts.py` and declared in
+  `globals.css` (`src/fonts/README.md`). Three files are asked for from the head, after the styles and the first
+  picture (`FontPreloads`); asked for before them they cost a phone half a second.
+- **Page weight (23 December 2026):** a phone's largest paint has 2.5 s, and three habits keep it there.
+  A large drawing is a client component with plain props, so it is sent once (a server component's markup goes out
+  twice, in the page and in its data). The page's first picture is `priority`, which asks for it from the head
+  (`PreloadStill`), and a solution hero's still brings its own crop for phones (`variants.phone` in the media
+  manifest). The 404's washed wall loads on demand (`LazyWall`), because the 404 is in every page's data.
 - **Font swap:** a heading can wrap one line differently in the fallback font at phone widths. Give
   each hero its `mobileLines` (the larger of the two wraps from 360 to 412) or the page shifts.
 - **Motion:** like the reference, sections do not fade in as they scroll; `Reveal` only animates with

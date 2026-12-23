@@ -1,8 +1,7 @@
 import { fitCheck } from "@/content/home";
 import { calculatorPage } from "@/content/tools";
 import type { Note } from "@/content/notes";
-import { Dock, Drawing, Facade, H1, hoseAt, hosePath } from "@/components/drawings/kit";
-import { YearsArt } from "@/components/notes/NoteArt";
+import { FitArt, YearsArt } from "@/components/notes/NoteArt";
 import { Button } from "@/components/ui/Button";
 import { TextLink } from "@/components/ui/TextLink";
 
@@ -11,22 +10,6 @@ export const asks = {
   "fit-check": { title: fitCheck.title, body: fitCheck.intro, action: { label: "Check your building", href: "/fit-check" } },
   calculator: { title: calculatorPage.hero.headline, body: calculatorPage.hero.lead, action: { label: "Add up what you spend now", href: "/calculator" } },
 } as const;
-
-/** The fit check's picture: a tower half washed, its dock beside it. */
-function FitArt() {
-  const drone = { x: 262, y: 128, scale: 0.6 } as const;
-  const to = hoseAt(drone);
-  return (
-    <Drawing ground="light" viewBox="0 0 400 296" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
-      <path d="M-200 286h800" stroke="var(--d-line)" strokeWidth="2" />
-      <Facade x={30} y={-40} w={128} h={326} cols={4} rows={10} pane={(r, c) => (r < 5 || (r === 5 && c > 1) ? "glass" : "dull")} floors />
-      <path d={hosePath([318, 232], to, -34)} stroke="var(--d-soft)" strokeWidth="4" />
-      <path d={hosePath([318, 232], to, -34)} stroke="var(--d-water)" strokeDasharray="7 6" />
-      <H1 {...drone} spray reach={56} />
-      <Dock x={318} y={286} scale={0.92} open />
-    </Drawing>
-  );
-}
 
 /**
  * The note's ask, at the end of its column: a panel of white running to sky, naming the tool the note leads to and

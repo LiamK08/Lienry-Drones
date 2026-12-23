@@ -53,9 +53,9 @@ export function MissionPanel({ line, action, stills }: { line: string; action: A
         <div className="relative flex flex-col items-center gap-10 px-6 pb-10 md:flex-row md:gap-14 md:px-14 md:py-12">
           <div ref={root} data-paused={paused ? "" : undefined} className={`${s.root} ${s.loop} relative -mt-24 size-[13.5rem] shrink-0 md:mt-0 md:size-[18.75rem]`}>
             <div className="absolute inset-[5%] overflow-hidden rounded-pill bg-accent-hover">
-              {stills.map((im) => (
+              {stills.map((im, i) => (
                 <div key={im.id} className={s.still} style={{ "--zoom": im.zoom ?? 1 } as CSSProperties}>
-                  <Picture id={im.id} alt={im.alt} position={im.position} aspect="1/1" rounded="none" sizes="(min-width: 768px) 270px, 195px" />
+                  <Picture id={im.id} alt={im.alt} position={im.position} aspect="1/1" rounded="none" priority={i === 0} sizes="(min-width: 768px) 270px, 195px" />
                 </div>
               ))}
               <div aria-hidden="true" className={s.edge}>
@@ -69,7 +69,7 @@ export function MissionPanel({ line, action, stills }: { line: string; action: A
               {stills.map((im, i) => (
                 <g key={im.id}>
                   <path d={arc(i)} stroke="var(--color-white)" strokeOpacity=".28" />
-                  <path d={arc(i)} pathLength={100} className={s.time} style={{ animationDelay: `${i * 3 - 12}s` }} stroke="var(--color-white)" />
+                  <path d={arc(i)} pathLength={100} className={s.time} style={{ animationDelay: `calc(${i * 3 - 12}s + var(--from))` }} stroke="var(--color-white)" />
                 </g>
               ))}
             </svg>

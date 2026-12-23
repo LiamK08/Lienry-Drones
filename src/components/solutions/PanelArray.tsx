@@ -1,6 +1,5 @@
-import { Drawing, H1, H1_AT } from "@/components/drawings/kit";
 import { CITED_NOTE, pickStats } from "@/components/sections/StatBand";
-import { PanelArrayScene } from "@/components/solutions/PanelArrayScene";
+import { ArrayDrone, PanelArrayScene } from "@/components/solutions/PanelArrayScene";
 import { PanelArrayStage } from "@/components/solutions/PanelArrayStage";
 import { cover, PHONE, WIDE } from "@/components/solutions/panelField";
 import { Band, Container } from "@/components/ui/Band";
@@ -23,7 +22,6 @@ export function PanelArray() {
   const stats = pickStats(solarStats, ["unsw-soiling", "iea-soiling", "joule-soiling"]);
   const covers = stats.map((stat) => (stat.value.endsWith("%") ? cover(...ends(stat.value)) : null));
   const [low, high] = ends(stats[2].value);
-  const { width, height } = H1_AT;
   return (
     <Band id="soiling" tone="night" pad="none" labelledBy="soiling-heading" className={s.band}>
       <Container className={s.head}>
@@ -44,11 +42,7 @@ export function PanelArray() {
             <PanelArrayScene id="array-sm" field={PHONE} cover={covers[0]!} className={s.phone} />
           </>
         }
-        drone={
-          <Drawing ground="night" viewBox={`${-width / 2 - 8} -56 ${width + 16} ${height + 24}`}>
-            <H1 />
-          </Drawing>
-        }
+        drone={<ArrayDrone />}
       />
     </Band>
   );

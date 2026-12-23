@@ -42,6 +42,11 @@ const VIDEO_BUDGET_BYTES = 4 * 1024 * 1024;
 // A film may carry its own size budget (`budgetMB`) and WebM quality (`webmCrf`, VP9 CRF, lower is finer):
 // the 15 s home hero film keeps the 8 s film's bitrate and grain that way. The defaults are 4 MB and 34.
 const encodeKey = (asset) => `${asset.budgetMB ?? 4}/${asset.webmCrf ?? 34}`;
+// A still may carry art-directed crops (`variants`), each the part of it one frame shows: the frame's shape, where it
+// looks (percentages across and down, as object-position reads them), how close, and its widths. A phone downloads
+// the part of a hero it shows, at the full picture's own sharpness, and none of the rest. An entry records the crops
+// it was made with, so changing one re-encodes the still.
+const cropsKey = (asset) => (asset.variants ? JSON.stringify(asset.variants) : "");
 
 const args = process.argv.slice(2);
 const only = (args.find((a) => a.startsWith("--only="))?.split("=")[1] ?? "").split(",").filter(Boolean);
@@ -69,6 +74,7 @@ function complete(entry, dir, asset) {
     entry?.source === asset.url &&
     entry?.grade === gradeKey(gradeFor(asset), asset.gradeFrom) &&
     (asset.kind !== "video" || (entry?.encode ?? "4/34") === encodeKey(asset)) &&
+    (entry?.crops ?? "") === cropsKey(asset) &&
     Array.isArray(entry?.files) &&
     entry.files.length > 0 &&
     entry.files.every((f) => existsSync(path.join(dir, f)))
@@ -129,6 +135,25 @@ async function download(url, dest) {
   return dest;
 }
 
+/** One width of a still, as AVIF and WebP. */
+async function encodeStill(input, width, name) {
+  await sharp(input).resize({ width, withoutEnlargement: true }).avif({ quality: 55, effort: 4 }).toFile(path.join(OUT_DIR, `${name}.avif`));
+  await sharp(input).resize({ width, withoutEnlargement: true }).webp({ quality: 78, effort: 5 }).toFile(path.join(OUT_DIR, `${name}.webp`));
+  return [`${name}.avif`, `${name}.webp`];
+}
+
+/** The part of a `width` by `height` still that a frame of this shape shows, covered, at this point and zoom. */
+function cropBox({ frame, at, zoom = 1 }, width, height) {
+  const wide = Math.min(width, (height * frame[0]) / frame[1]) / zoom;
+  const tall = (wide * frame[1]) / frame[0];
+  return {
+    left: Math.round(((width - wide) * at[0]) / 100),
+    top: Math.round(((height - tall) * at[1]) / 100),
+    width: Math.floor(wide),
+    height: Math.floor(tall),
+  };
+}
+
 async function processImage(asset, src) {
   const image = sharp(src, { failOn: "none" });
   const meta = await image.metadata();
@@ -138,16 +163,31 @@ async function processImage(asset, src) {
   const widths = (asset.widths ?? [640, 1280, 2048]).filter((w) => w <= (meta.width ?? 99999));
   if (widths.length === 0) widths.push(meta.width ?? 1280);
   const written = [];
-  for (const w of widths) {
-    const base = path.join(OUT_DIR, `${asset.id}-${w}`);
-    await sharp(graded).resize({ width: w, withoutEnlargement: true }).avif({ quality: 55, effort: 4 }).toFile(`${base}.avif`);
-    await sharp(graded).resize({ width: w, withoutEnlargement: true }).webp({ quality: 78, effort: 5 }).toFile(`${base}.webp`);
-    written.push(`${asset.id}-${w}.avif`, `${asset.id}-${w}.webp`);
+  for (const w of widths) written.push(...(await encodeStill(graded, w, `${asset.id}-${w}`)));
+  const variants = {};
+  for (const [name, crop] of Object.entries(asset.variants ?? {})) {
+    const box = cropBox(crop, meta.width, meta.height);
+    const part = await sharp(graded).extract(box).png({ compressionLevel: 1 }).toBuffer();
+    // Never wider than the part itself: the widest file is the crop at the still's own pixels.
+    const own = [...new Set(crop.widths.map((w) => Math.min(w, box.width)))];
+    const files = [];
+    for (const w of own) files.push(...(await encodeStill(part, w, `${asset.id}--${name}-${w}`)));
+    variants[name] = { width: box.width, height: box.height, widths: own, files };
+    written.push(...files);
   }
   // Tiny blur placeholder as a data URI for the blur-up while the real file loads.
   const blur = await sharp(graded).resize({ width: 24 }).webp({ quality: 40 }).toBuffer();
   const placeholder = `data:image/webp;base64,${blur.toString("base64")}`;
-  return { width: meta.width, height: meta.height, widths, files: written, placeholder, grade: gradeKey(grade), points: table?.points };
+  return {
+    width: meta.width,
+    height: meta.height,
+    widths,
+    files: written,
+    placeholder,
+    ...(asset.variants ? { variants, crops: cropsKey(asset) } : null),
+    grade: gradeKey(grade),
+    points: table?.points,
+  };
 }
 
 function run(bin, argv) {

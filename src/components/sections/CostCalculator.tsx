@@ -18,7 +18,7 @@ type FieldKey = "area" | "spend" | "rise";
 const fill = (template: string, values: Record<string, string>) => template.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? "");
 
 /** The spend is the one figure the chart waits for, so its field is the console's largest. */
-const fieldLarge = fieldControl.replace("h-12", "h-16").replace("text-body", "text-[1.75rem] font-light tracking-[-0.02em]");
+const fieldLarge = fieldControl.replace("h-12", "h-16").replace("text-body", "text-[1.75rem] font-figure tracking-[-0.02em]");
 
 /** Thousands commas, three digits at a time from the right ("0012000" keeps its zeros: "0,012,000"). */
 const group = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -93,7 +93,7 @@ function WholeInput({ id, value, onValue, onBlur, invalid, describedBy: describe
   if (!prefix) return input;
   return (
     <div className="relative">
-      <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-4 flex items-center text-fg-muted ${large ? "text-[1.75rem] font-light" : "text-body"}`}>
+      <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-4 flex items-center text-fg-muted ${large ? "text-[1.75rem] font-figure" : "text-body"}`}>
         {prefix}
       </span>
       {input}
@@ -310,7 +310,7 @@ export function CostCalculator({ headingId, heading, noteId }: { headingId: stri
           <dl className={s.rate}>
             <dt className="text-small font-medium text-fg">{copy.outputs.perArea}</dt>
             <dd id="cost-area-rate" className="mt-2 flex h-12 min-w-0 items-center">
-              {perAreaShown ? <span style={{ "--n": Math.max(perArea?.length ?? 0, 4) } as CSSProperties} className="font-light tracking-[-0.02em] tabular-nums text-fg">{perAreaShown}</span> : <small className="text-small leading-[1.35] text-fg-muted">{needsRate}</small>}
+              {perAreaShown ? <span style={{ "--n": Math.max(perArea?.length ?? 0, 4) } as CSSProperties} className="font-figure tracking-[-0.02em] tabular-nums text-fg">{perAreaShown}</span> : <small className="text-small leading-[1.35] text-fg-muted">{needsRate}</small>}
             </dd>
           </dl>
         </div>

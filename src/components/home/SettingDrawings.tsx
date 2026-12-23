@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import { Drawing, H1, H1_AT, Tap, hoseAt, type Ground } from "@/components/drawings/kit";
 import kit from "@/components/drawings/kit.module.css";

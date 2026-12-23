@@ -5,7 +5,7 @@ import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
 import { holdLines } from "@/components/blocks/holdLines";
-import { WashedWall } from "@/components/notFound/WashedWall";
+import { LazyWall } from "@/components/notFound/LazyWall";
 
 export const metadata: Metadata = {
   title: `Page not found | ${brand.name}`,
@@ -21,7 +21,7 @@ export default function NotFound() {
   const p = notFoundPage;
   return (
     <Band id="hero" as="header" tone="plaster" pad="none" labelledBy="hero-heading" className="px-0! pt-(--nav-h)">
-      <WashedWall />
+      <LazyWall />
       <Container>
         <div className="flex flex-col items-center pt-12 pb-20 text-center md:pt-14 md:pb-24">
           <h1 id="hero-heading" className={`em-accent text-h1 text-balance max-md:max-w-[15rem] ${headHold.className}`} style={headHold.style}>

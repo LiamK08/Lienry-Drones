@@ -1,3 +1,5 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import { Drawing, H1 } from "@/components/drawings/kit";
 import { BAYS_E, BAYS_N, CELL_COUNT, D, FLOORS, LANTERN, W } from "@/components/three/software/dims";
