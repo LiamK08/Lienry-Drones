@@ -6,6 +6,7 @@ import { Band, Container } from "@/components/ui/Band";
 import { Button, ButtonFace } from "@/components/ui/Button";
 import { PaneField } from "@/components/ui/PaneField";
 import { SectionHead } from "@/components/ui/SectionHead";
+import { RowLife } from "@/components/blocks/RowLife";
 import { CITED_NOTE } from "@/components/sections/StatBand";
 import { FieldDrawing, HouseDrawing, TowerDrawing } from "@/components/home/SettingDrawings";
 import s from "./SystemCards.module.css";
@@ -46,7 +47,7 @@ export function SystemCards() {
                 : (c.figures ?? []).map((f) => ({ value: f.value, unit: "unit" in f ? (f.unit ?? "") : "", label: f.label, source: null }));
             return (
               <li key={c.id} className={`group/card ${s.item}`}>
-                <div className={`${s.card} ${look.surface}`}>
+                <RowLife className={`${s.card} ${look.surface}`}>
                   <div aria-hidden="true" className={`${s.ground} ${look.ground}`} />
                   <div aria-hidden="true" className={s.art}>
                     {look.art}
@@ -66,9 +67,9 @@ export function SystemCards() {
                               </a>
                             ) : null}
                           </dt>
-                          <dd className="numeral order-1 font-display text-[2.5rem] font-normal leading-none tracking-[-0.04em]">
+                          <dd className={`${s.figure} numeral order-1 whitespace-nowrap font-display font-normal leading-none tracking-[-0.04em]`}>
                             {f.value}
-                            {f.unit ? <span className="ml-1 text-[1.25rem] tracking-[-0.02em]">{f.unit}</span> : null}
+                            {f.unit ? <span className="ml-1 text-[0.5em] tracking-[-0.02em]">{f.unit}</span> : null}
                           </dd>
                         </div>
                       ))}
@@ -79,7 +80,7 @@ export function SystemCards() {
                       </ButtonFace>
                     </Link>
                   </div>
-                </div>
+                </RowLife>
               </li>
             );
           })}

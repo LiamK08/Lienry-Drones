@@ -120,7 +120,7 @@ function RescanWeek() {
       </span>
       <span className="mb-3 mt-4 flex items-center justify-between border-y border-line py-2 text-caption leading-tight">
         <span className="flex items-center gap-2">
-          <span className="size-2.5 rounded-[0.125rem] bg-debris" />
+          <span className="size-2.5 bg-debris" />
           {p.found.term}
         </span>
         <span className="font-medium">{p.found.value}</span>

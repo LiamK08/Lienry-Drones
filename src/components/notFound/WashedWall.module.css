@@ -24,8 +24,8 @@
 }
 @media (hover: hover) {
   .pane:hover {
-    fill-opacity: 0.62;
-    transition: fill-opacity 90ms linear;
+    fill-opacity: 0.72;
+    transition: none;
   }
 }
 .clean {

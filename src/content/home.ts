@@ -56,10 +56,11 @@ export const film = {
  * question carries the point it raises when it is not a Yes. The three zones split the bar at 40 and 75.
  */
 export const fitCheck = {
-  /** The card's name: its title on the home page (with the line under it), and its label for assistive
+  /** The check's name: the home band's heading (with the line under it), and the console's label for assistive
    *  technology everywhere (on /fit-check the page's h1 is the visible title). */
   title: "Is your building a fit?",
-  intro: "Seven questions from the design brief. Your score builds as you answer.",
+  emphasis: "a fit?",
+  intro: "Seven questions from the design brief. Your building draws itself as you answer.",
   groups: [
     {
       label: "The building",
@@ -122,18 +123,19 @@ export const fitCheck = {
     },
   ],
   answers: [
-    { id: "yes", label: "Yes", score: 1 },
-    { id: "partly", label: "Partly", score: 0.5 },
-    { id: "no", label: "No", score: 0 },
+    { id: "yes" as const, label: "Yes", score: 1 },
+    { id: "partly" as const, label: "Partly", score: 0.5 },
+    { id: "no" as const, label: "No", score: 0 },
   ],
-  // The steps: the status row's count beside the bar, the two moves under the answers, and what the
-  // live line says as a new statement arrives.
+  // The steps: the count beside the bar, the moves under the answers (the last one while an answer is
+  // changed from the result), and what the live line says as a new statement arrives.
   steps: {
     count: "{n} of 7",
     announce: "Question {n} of 7.",
     back: "Back",
     next: "Next",
     finish: "See my result",
+    keep: "Back to my result",
   },
   panel: {
     label: "Your fit",
@@ -141,10 +143,12 @@ export const fitCheck = {
     // A score is partial until all seven are answered, and says so.
     soFar: "so far",
     outOf: "/ 100",
-    // The sheet's list of the seven statements: a record while answering, then where answers are changed.
+    // The seven answers on the result: each a disc that opens its statement again.
     record: "Your answers",
-    check: "Check your answers",
-    pending: "Not answered yet",
+    change: "Choose an answer to change it.",
+    waiting: "Your score builds here",
+    pause: "Pause the wash",
+    play: "Play the wash",
     // The score bar's zones, low to high: each runs from its own `from` to the next zone's.
     zones: [
       { id: "low", from: 0, label: "Worth a conversation" },
@@ -174,7 +178,7 @@ export const fitCheck = {
       sent: { title: "Sent. Thank you.", body: "We will reply to {email} personally, with your result and what a pilot would need." },
       failed: "We could not send it just now. Please try again later, or register interest instead.",
     },
-    note: "Indicative only, from the design brief. Site requirements are still being finalised.",
+    note: "Indicative only. Site requirements are still being finalised.",
   },
 };
 
@@ -182,39 +186,53 @@ export const fitCheck = {
 export const benefits = {
   headline: "What changes when the drone lives on site",
   intro: "Five things a resident system does that a booked crew cannot.",
-  // Under the cards: their panels are coded previews (CLAUDE.md: Demo data and an illustrative note).
+  // Under the cards: their screens are coded previews (CLAUDE.md: Demo data and an illustrative note).
   note: "The panels are illustrative interfaces with demo data.",
+  pause: "Pause the screens",
+  play: "Play the screens",
+  // `first`: the title's first line where it stands on two. `shot`: where the drone's body sits in its still (x
+  // across and y down, both shares of the picture's width) and how large the still is drawn, times the open
+  // card's width, so the drone lands on the same eye line in every card (ExpandCards.module.css).
   cards: [
     {
       icon: "shield",
-      title: "Nobody at height",
-      body: "The drone works on a tether from its dock, so nobody goes up on a rope or a lift.",
-      image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof", position: "50% 20%" },
+      title: "Nobody at\u00a0height",
+      first: "Nobody",
+      body: "The drone works on a tether from its dock, so nobody goes up on a rope or a\u00a0lift.",
+      image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof" },
+      shot: { x: 0.53, y: 0.41, z: 1.28 },
     },
     {
       icon: "repeat",
-      title: "Cleaner, more often",
-      body: "On commercial buildings it re-scans every two days and cleans when the scan says so.",
-      image: { id: "p2-apartments", alt: "The Lienry drone washing the balcony wall of an apartment building", position: "50% 40%" },
+      title: "Cleaner, more\u00a0often",
+      first: "Cleaner,",
+      body: "On commercial buildings it re-scans every two days and cleans when the scan says\u00a0so.",
+      image: { id: "p2-apartments", alt: "The Lienry drone washing the balcony wall of an apartment building" },
+      shot: { x: 0.54, y: 0.48, z: 1.3 },
     },
     {
       icon: "sliders",
-      // Held together, so the 32px title never leaves "pressure" alone on its last line.
-      title: "The right pressure",
-      body: "Glass, panels, render, roofing and paving each get the pressure they need.",
-      image: { id: "p3-house", alt: "The Lienry drone washing the bay window of a house", position: "50% 40%" },
+      title: "The right\u00a0pressure",
+      first: "The right",
+      body: "Glass, panels, render, roofing and paving each get the pressure they\u00a0need.",
+      image: { id: "p3-house", alt: "The Lienry drone washing the bay window of a house" },
+      shot: { x: 0.485, y: 0.68, z: 1.38 },
     },
     {
       icon: "phone",
       title: "Started from\u00a0anywhere",
-      body: "On the home system, start a clean from the app wherever you are.",
-      image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "50% 12%" },
+      first: "Started",
+      body: "On the home system, start a clean from the app wherever you\u00a0are.",
+      image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace" },
+      shot: { x: 0.5, y: 0.31, z: 1.5 },
     },
     {
       icon: "record",
-      title: "Every clean on record",
-      body: "The desktop software shows what was cleaned, when, and what is due next.",
-      image: { id: "y2-story-panels", alt: "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark", position: "50% 45%" },
+      title: "Every clean on\u00a0record",
+      first: "Every clean",
+      body: "The desktop software shows what was cleaned, when, and what is due\u00a0next.",
+      image: { id: "y2-story-panels", alt: "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark" },
+      shot: { x: 0.49, y: 0.43, z: 1.36 },
     },
   ],
 };
@@ -322,7 +340,7 @@ export const systems = {
       statement: "Panels washed at the pressure set for solar glass, on the interval you choose.",
       // Cited figures from src/content/stats.ts, by id, each with a short label and source name for the card.
       cited: [
-        { id: "unsw-soiling", label: "Lost to dust, Australian farms", source: "Prasad et al." },
+        { id: "unsw-soiling", label: "Lost to dust, most Australian farms studied", source: "Prasad et al." },
         { id: "iea-soiling", label: "Global output lost to soiling", source: "IEA PVPS" },
         { id: "cer-rooftop", label: "Suitable homes with solar", source: "CER" },
       ],

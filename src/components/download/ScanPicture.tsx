@@ -144,7 +144,7 @@ export function ScanPicture() {
             </li>
           ))}
           <li className="flex items-center gap-2.5 border-t border-line pt-[0.5625rem] text-small leading-[1.2]">
-            <span aria-hidden="true" className="mx-0.5 size-3 shrink-0 rounded-[2px] bg-debris" />
+            <span aria-hidden="true" className="mx-0.5 size-3 shrink-0 bg-debris" />
             <span className="flex-1">Built-up debris</span>
             <Chip tone="debris">{`${project.debrisZones} zones`}</Chip>
           </li>

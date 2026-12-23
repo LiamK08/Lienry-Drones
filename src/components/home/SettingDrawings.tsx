@@ -94,31 +94,6 @@ function LoweredLance({ aim, reach }: { aim: number; reach: number }) {
   );
 }
 
-/**
- * Light on the washed glass, cut to its panes (`panes`, one path): two bands of sky that lie across them, and the
- * wet patch where the water lands, which moves with the drone.
- */
-function Shine({ id, panes, bands, wet: [x, y, rx, ry] }: { id: string; panes: string; bands: string; wet: readonly [number, number, number, number] }) {
-  return (
-    <g>
-      <clipPath id={`${id}-panes`}>
-        <path d={panes} />
-      </clipPath>
-      <radialGradient id={`${id}-wet`}>
-        <stop offset="0" stopColor="var(--d-glow)" stopOpacity=".85" />
-        <stop offset=".45" stopColor="var(--d-glow)" stopOpacity=".38" />
-        <stop offset="1" stopColor="var(--d-glow)" stopOpacity="0" />
-      </radialGradient>
-      <g clipPath={`url(#${id}-panes)`}>
-        <path className={s.bands} d={bands} fill="var(--color-white)" fillOpacity=".16" />
-        <g className={s.pass}>
-          <ellipse className={s.wet} cx={x} cy={y} rx={rx} ry={ry} fill={`url(#${id}-wet)`} />
-        </g>
-      </g>
-    </g>
-  );
-}
-
 type Placed = { x: number; y: number; scale: number };
 
 /**
@@ -160,6 +135,9 @@ function Flight({ from, drone, bend, wash, reach, aim }: { from: P2; drone: Plac
   );
 }
 
+/** A pane's place in the order they come clean behind the drone, in twentieths of its pass. */
+const after = (i: number) => ({ "--i": i }) as CSSProperties;
+
 /** A scene's two layers in one box: what stands there, fading out behind the words, and the work over it. */
 function Scene({ ground, base, children }: { ground: Ground; base: ReactNode; children: ReactNode }) {
   return (
@@ -193,7 +171,7 @@ export function TowerDrawing() {
           <path d={face(at, [W, 0, W], [-W, 0, W], [-W, -DEEP, W], [W, -DEEP, W])} fill="var(--d-shade)" stroke="var(--d-line)" />
           <path d={grid(front) + grid(right)} stroke="var(--d-line)" />
           <path d={range(9).flatMap((r) => range(COLS).flatMap((c) => (r > 3 ? [pane(front, r, c), pane(right, r, c)] : [pane(front, r, c), pane(right, r, c)]))).join("")} fill="var(--d-dull)" />
-          {range(4).flatMap((r) => range(COLS).map((c) => <path key={`${r}${c}`} d={pane(right, r, c)} fill="var(--d-glass)" />))}
+          {range(4).flatMap((r) => range(COLS).map((c) => <path key={`${r}${c}`} className={s.clean} style={after(r * 4 + (r % 2 ? COLS - 1 - c : c) * 0.7)} d={pane(right, r, c)} fill="var(--d-glass)" />))}
           <path d={face(at, [W, 0, W], [W, 0, -W], [-W, 0, -W], [-W, 0, W])} fill="var(--d-face)" stroke="var(--d-line)" />
           <path d={face(at, [W - 1, 0, W - 1], [W - 1, 0, 1 - W], [1 - W, 0, 1 - W], [1 - W, 0, W - 1])} stroke="var(--d-soft)" strokeWidth="1" />
         </>
@@ -229,7 +207,7 @@ export function HouseDrawing() {
           <path d={range(3).map((c) => wall.cell(0.12 + c * 0.3, 0.32 + c * 0.3, 0.26, 0.72)).join("")} fill="var(--d-glass)" stroke="var(--d-line)" />
           <path d={`M${range(20).map((i) => at([0, 4.35 + 0.42 * Math.cos((i * Math.PI) / 10), 0.42 * Math.sin((i * Math.PI) / 10)]).join(" ")).join("L")}Z`} fill="var(--d-glass)" stroke="var(--d-line)" />
           <path d={range(4).map((c) => doors.cell(c / 4 + 0.012, (c + 1) / 4 - 0.012, 0, 1)).join("")} fill="var(--d-dull)" />
-          {range(4).map((c) => <path key={c} d={doors.cell(c / 4 + 0.012, (c + 1) / 4 - 0.012, 0, 1)} fill={c > 0 ? "var(--d-glass)" : "none"} stroke="var(--d-line)" />)}
+          {range(4).map((c) => <path key={c} className={c > 0 ? s.clean : undefined} style={c > 0 ? after((3 - c) * 4.5 + 2) : undefined} d={doors.cell(c / 4 + 0.012, (c + 1) / 4 - 0.012, 0, 1)} fill={c > 0 ? "var(--d-glass)" : "none"} stroke="var(--d-line)" />)}
           <path d={face(at, [E, R, 0], [E, eave, -D - E], [E, eave - 0.2, -D - E], [E, R - 0.24, 0])} fill="var(--d-face)" stroke="var(--d-line)" />
           <path d={face(at, [E, R, 0], [E, eave, D + E], [-L, eave, D + E], [-L, R, 0])} fill="var(--d-face)" stroke="var(--d-line)" />
           <path d={range(10).map((i) => roof.cell((i % 5) / 5 + 0.008, ((i % 5) + 1) / 5 - 0.008, 0.13 + (i > 4 ? 0.36 : 0), 0.47 + (i > 4 ? 0.36 : 0))).join("")} fill="var(--d-glass)" stroke="var(--d-line)" />
@@ -272,7 +250,7 @@ export function FieldDrawing() {
               <g key={i} stroke="var(--d-line)">
                 {i < 4 ? <path d={row(i).map((k) => legs(i, k)).join("")} /> : null}
                 <path d={tables.map((t) => t.cell(0, 1, 0, 1)).join("")} fill={i ? "var(--d-glass)" : "var(--d-dull)"} strokeWidth={i < 3 ? 1.5 : 1.2} />
-                {i === 0 ? <path d={near.cell(0, 1, 0, 1) + next.cell(5 / 6, 1, 0, 1)} fill="var(--d-glass)" /> : null}
+                {i === 0 ? range(N + 1).map((j) => <path key={j} className={s.clean} style={after((N - j) * 2.2)} d={j ? near.cell((j - 1) / N, j / N, 0, 1) : next.cell(1 - 1 / N, 1, 0, 1)} fill="var(--d-glass)" />) : null}
                 {i < 6 ? <path d={tables.map(seams).join("")} strokeWidth=".9" strokeOpacity=".65" /> : null}
               </g>
             );

@@ -1,11 +1,17 @@
-/* The three settings (SystemCards.tsx): posters thrown on a table of panes. */
+/* The three settings (SystemCards.tsx): posters thrown on a table of panes, each a scene with the drone at
+   work in it (SettingDrawings.tsx) over its words. */
 .row {
   display: grid;
 }
 .item {
-  --lean: -1deg;
+  --lean: -1.2deg;
   position: relative;
-  z-index: 1;
+}
+.item:nth-child(2) {
+  --lean: 1.2deg;
+}
+.item + .item {
+  margin-top: -0.75rem;
 }
 .card {
   position: relative;
@@ -31,7 +37,10 @@
 .words {
   position: relative;
   margin-top: auto;
-  padding: 9.75rem 1.5rem 1.5rem;
+  padding: 70% 1.5rem 1.75rem;
+}
+.figure {
+  font-size: 2.5rem;
 }
 .notes {
   display: grid;
@@ -39,14 +48,18 @@
   margin-top: 1.75rem;
 }
 
-/* A scene is 384 by 700 units; --w is its width on the card, --x and --y where its corner falls. */
+/* A scene is 384 by 700 units, set --x in from the card's left edge (padding, so what runs on beyond its box is
+   drawn there too) and --y down. Its picture is the top 350 units: below that it fades to a trace behind the
+   words. */
 .scene {
   position: absolute;
   top: var(--y, 0);
-  left: var(--x, 0);
-  width: var(--w, 100%);
+  left: 0;
+  box-sizing: border-box;
+  width: 100%;
   height: auto;
   max-width: none;
+  padding-left: var(--x, 0%);
   overflow: visible;
 }
 .trace {
@@ -56,7 +69,35 @@
   visibility: hidden;
 }
 
-@media (min-width: 75rem) {
+/* On a phone the picture is a little smaller and hangs from the right. */
+@media (max-width: 39.9375rem) {
+  .scene {
+    --x: 17%;
+  }
+  .item:nth-child(2) .scene {
+    --y: -1.75rem;
+  }
+}
+
+/* A wide card: the words on the left, the picture on the right. */
+@media (min-width: 40rem) and (max-width: 63.9375rem) {
+  .card {
+    min-height: 24.5rem;
+    justify-content: center;
+  }
+  .art {
+    left: 46%;
+    mask-image: linear-gradient(to right, transparent 4%, #000 26%);
+  }
+  .words {
+    width: 48%;
+    margin: 0;
+    padding: 2.25rem 0 2.25rem 2rem;
+  }
+}
+
+/* Three posters side by side, leaning, the middle one lower and in front. */
+@media (min-width: 64rem) {
   .row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 0.5rem;
@@ -64,15 +105,21 @@
   }
   .item {
     --lean: -2.5deg;
+    z-index: 1;
+  }
+  .item + .item {
+    margin-top: 0;
   }
   .item:nth-child(2) {
     --lean: 3.5deg;
     z-index: 2;
-    margin-top: 3.75rem;
-    margin-bottom: -3.75rem;
+    margin-block: 3.75rem -3.75rem;
   }
   .words {
-    padding: 21rem 1.75rem 2rem;
+    padding: 90% 1.25rem 1.75rem;
+  }
+  .figure {
+    font-size: 2.125rem;
   }
   .notes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -81,5 +128,144 @@
   }
   .notes > :last-child {
     grid-column: 3;
+  }
+}
+@media (min-width: 80rem) {
+  .words {
+    padding-inline: 1.75rem;
+    padding-bottom: 2rem;
+  }
+  .figure {
+    font-size: 2.5rem;
+  }
+}
+
+/* How far the drone is through its pass, from its place (0) to where the pass begins (1). It arrives by --in and
+   goes again by --again, whichever is the further along, so the two never fight; the hose is scaled about the
+   dock by the drone's own move, so its end stays on the drone. */
+@property --in {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --again {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    --pace: cubic-bezier(0.45, 0.05, 0.25, 1);
+    --go: max(var(--in), var(--again));
+    transition:
+      --again 1100ms var(--pace),
+      rotate 400ms var(--ease-settle),
+      scale 400ms var(--ease-settle),
+      translate 400ms var(--ease-settle);
+  }
+  .item:nth-child(2) .card {
+    --wait: 140ms;
+  }
+  .item:nth-child(3) .card {
+    --wait: 280ms;
+  }
+  /* The rotors and the water run only while the card is on screen. */
+  .card:not([data-live]) .art * {
+    animation-play-state: paused;
+  }
+  .pass {
+    translate: calc(var(--wx) * var(--go)) calc(var(--wy) * var(--go));
+  }
+  .hose {
+    transform-origin: var(--dock);
+    scale: calc(1 + (var(--kx) - 1) * var(--go)) calc(1 + (var(--ky) - 1) * var(--go));
+  }
+
+  /* Arriving: the hose pays out of the dock with the drone on its end (900ms), then the drone washes in to its
+     place (1500ms) and the glass behind it comes clean. */
+  .card[data-arrive="hidden"] :is(.hose, .pass) {
+    visibility: hidden;
+  }
+  .card[data-arrive="hidden"] .clean {
+    fill-opacity: 0;
+  }
+  .card[data-arrive="visible"] {
+    animation: setting-in 1500ms calc(1150ms + var(--wait, 0ms)) var(--pace) backwards;
+  }
+  .card[data-arrive="visible"] .payout {
+    stroke-dasharray: 1;
+    animation: setting-payout 900ms calc(250ms + var(--wait, 0ms)) var(--ease-instrument);
+  }
+  .card[data-arrive="visible"] .hose {
+    animation: setting-held 1150ms var(--wait, 0ms) step-end backwards;
+  }
+  .card[data-arrive="visible"] .fly {
+    offset-path: var(--way);
+    offset-rotate: 0deg;
+    offset-distance: 100%;
+    animation: setting-fly 900ms calc(250ms + var(--wait, 0ms)) var(--ease-instrument) backwards;
+  }
+  .card[data-arrive="visible"] .grow {
+    transform-origin: var(--at);
+    animation: setting-grow 900ms calc(250ms + var(--wait, 0ms)) var(--ease-instrument) backwards;
+  }
+  .card[data-arrive="visible"] .spray {
+    animation: setting-on 220ms calc(1090ms + var(--wait, 0ms)) linear backwards;
+  }
+  .card[data-arrive="visible"] .clean {
+    animation: setting-clean 380ms calc(1200ms + var(--wait, 0ms) + var(--i, 0) * 75ms) linear backwards;
+  }
+}
+@keyframes setting-in {
+  from { --in: 1; }
+}
+@keyframes setting-payout {
+  from { visibility: visible; stroke-dashoffset: 1; }
+  to { visibility: visible; stroke-dashoffset: 0; }
+}
+@keyframes setting-held {
+  from { visibility: hidden; }
+}
+@keyframes setting-fly {
+  from { offset-distance: 0%; }
+}
+@keyframes setting-grow {
+  from { scale: 0.3; }
+}
+@keyframes setting-on {
+  from { opacity: 0; }
+}
+@keyframes setting-clean {
+  from { fill-opacity: 0; }
+}
+
+/* Under the pointer or focus a poster comes straight, forward and up, its neighbours give way a little, and the
+   drone makes its pass once more. */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .item {
+    transition: z-index 400ms step-end;
+  }
+  .item:is(:hover, :focus-within) {
+    z-index: 3;
+    transition: none;
+  }
+  .item:is(:hover, :focus-within) .card {
+    --again: 1;
+    rotate: 0deg;
+    scale: 1.03;
+    translate: 0 -10px;
+  }
+  .row:has(.item:nth-child(1):is(:hover, :focus-within)) .item:nth-child(2) .card {
+    translate: 8px 0;
+  }
+  .row:has(.item:nth-child(3):is(:hover, :focus-within)) .item:nth-child(2) .card {
+    translate: -8px 0;
+  }
+  .row:has(.item:nth-child(2):is(:hover, :focus-within)) .item:nth-child(1) .card {
+    translate: -6px 0;
+  }
+  .row:has(.item:nth-child(2):is(:hover, :focus-within)) .item:nth-child(3) .card {
+    translate: 6px 0;
   }
 }

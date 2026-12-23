@@ -248,7 +248,9 @@
     order: 1;
     height: clamp(24rem, 64svh, 40rem);
     margin-top: 2.5rem;
-    border-radius: var(--radius-panel);
+    /* One picture on the night, with no box round it: its ground runs out at the sides and the foot. */
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to top, transparent, #000 16%);
+    mask-composite: intersect;
   }
   .readout {
     order: 2;
