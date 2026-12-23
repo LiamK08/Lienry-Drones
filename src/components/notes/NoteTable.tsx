@@ -41,7 +41,7 @@ export function NoteTable({ id, caption, head, rows, source, index }: { id: stri
                         <span aria-hidden="true" className="block text-small text-fg-muted md:hidden">
                           {head[c]}
                         </span>
-                      ) : null}
+                      ) : null}{" "}
                       <NoteText text={cell} index={index} />
                     </td>
                   ),

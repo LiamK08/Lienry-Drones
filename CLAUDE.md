@@ -179,7 +179,8 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   stops them all. The night scene's glass and its three cards rise once.
 - /notes: the index's drone washes its page once as it loads; in a note the study tiles' dust settles and the five steps play once as they arrive.
 - The 404 page is a wall of dusty glass in which the drone washes the number once.
-Three effects follow the scroll, by the marker on what moves (check 21 holds each to its own properties): the
+Three effects follow the scroll, by the marker on what moves (check 21 holds each to its own properties, and tells a
+drawing that keeps its own clock from one the scroll moves): the
 founder's statement lights word by word (`data-scroll-lit`: colour only, every word in place, never dimmer than white
 40% on night, 3.8:1), the home film's words leave with the film (`data-hero-exit`), and a solution page's widest
 still settles to the rail (`data-scroll-settle`: a picture with no words in it). Each is whole without scroll timelines, JavaScript or

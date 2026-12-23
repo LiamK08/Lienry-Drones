@@ -123,7 +123,7 @@
 //     of that screen's text shows. Every header menu is shut, and gone from the page, before the hero is
 //     held (a menu still open 3s after Escape fails, as the audit would read the hero under it). A header
 //     menu's decorative tray (data-demo="tray", only inside body > header) needs the tag alone. Each
-//     route shows at least the screens SPEC.demos counts, so a marker cannot quietly go. Before any route
+//     route shows at least the screens SPEC.demos counts (`phone` below 768, where a route names one), so a marker cannot quietly go. Before any route
 //     loads, the reading is proved on SPEC.readingFixtures (a light chip's faint ink on a dark screen, a
 //     translucent light chip with muted ink on a night screen, an opaque chip faded to 0.55, a faint tag on
 //     a screen floating for ever, a tag fading for ever with a negative delay or after a 30s one, a screen
@@ -159,7 +159,8 @@
 //     section, a block of <main> or one holding a band) nor over two thirds of its band's width, and the
 //     parts of the one pinned scene (23 Dec 2026): each [data-scan-stage] in the home page's one
 //     [data-scan-story], under the header too. Nothing moves with the scroll (what an infinite animation
-//     moves, by transform, translate, offset, inset or margin, is not sampled) but the three effects
+//     moves, by transform, translate, offset, inset or margin, is not sampled, nor is a part of a drawing
+//     that stands elsewhere when the page comes back to the same place: that is the drawing's own clock) but the three effects
 //     SPEC.scrollLinked names, each by the marker on what moves and only by the properties it lists: a
 //     statement's words lighting in place, the home hero as it leaves, a wide picture settling in its
 //     frame; and none of them moves anything under reduced motion. No figure counts up. The form clause is
@@ -793,7 +794,8 @@ const SPEC = {
   // reasons show theirs only when a card opens).
   demos: {
     "/": { screens: 6 },
-    "/platform": { windows: 1, screens: 10 },
+    // One small card of the second chapter is left out on phones.
+    "/platform": { windows: 1, screens: 10, phone: 9 },
     "/commercial": { windows: 1, screens: 4 },
     "/homes-and-rentals": { apps: 1, screens: 4 },
     "/solar": { windows: 1, screens: 4 },
@@ -3010,15 +3012,18 @@ function pageLib() {
       return true;
     }
   };
-  R.positions = () => {
-    const linkedBoxes = R.cfg.scrollLinked.map((rule) => rule.on).join(", ");
-    R.posEls = [];
-    const pos = [];
-    const drifting = document
+  // Read at both ends of the scroll: a loop that waits off screen runs only once its scene is in view.
+  const drifts = () =>
+    document
       .getAnimations()
       .filter((a) => a.playState === "running" && a.effect?.getTiming?.().iterations === Infinity && moves(a))
       .map((a) => a.effect.target)
       .filter(Boolean);
+  R.positions = () => {
+    const linkedBoxes = R.cfg.scrollLinked.map((rule) => rule.on).join(", ");
+    R.posEls = [];
+    const pos = [];
+    const drifting = drifts();
     for (const el of document.querySelectorAll("main *")) {
       const r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 40) continue;
@@ -3038,12 +3043,24 @@ function pageLib() {
     R.posPrev = pos;
     return pos.length;
   };
+  // Where every sampled box stands now, kept in the order it was read (null: gone from the page).
+  R.seePlaces = () => {
+    (R.posSeen ??= []).push(R.posEls.map((el) => (el.isConnected ? el.getBoundingClientRect().top + scrollY : null)));
+    return R.posSeen.length;
+  };
+  const near = (a, b) => a !== null && b !== null && Math.abs(a - b) <= 3;
+  R.drawingsMoved = () => R.posEls.some((el, i) => el.ownerSVGElement && !near(R.posSeen[0][i], R.posPrev[i]));
+  // A drawing run from code keeps a clock of its own (the height tool's drone, the hose drawn after it). What follows
+  // the scroll stands where it stood each time the page comes back to the same place; what follows a clock does not.
+  // Only a part inside an svg is given that second look: the svg, and every box around it, is held to the page.
   R.positionChanges = () => {
     const moved = [];
+    const drifting = drifts();
+    const [there, back, again] = R.posSeen;
     R.posEls.forEach((el, i) => {
-      if (!el.isConnected) return;
-      const now = el.getBoundingClientRect().top + scrollY;
-      if (Math.abs(now - R.posPrev[i]) > 3 && !moved.some((m) => m.el.contains(el))) moved.push({ el, delta: Math.round(now - R.posPrev[i]) });
+      if (there[i] === null || near(there[i], R.posPrev[i]) || drifting.some((t) => t.contains(el))) return;
+      if (back && el.ownerSVGElement && !(near(back[i], R.posPrev[i]) && near(again[i], there[i]))) return;
+      if (!moved.some((m) => m.el.contains(el))) moved.push({ el, delta: Math.round(there[i] - R.posPrev[i]) });
     });
     return moved.slice(0, 5).map((m) => ({ where: where(m.el), sample: `${R.describe(m.el)} moved ${m.delta}px` }));
   };
@@ -3834,7 +3851,9 @@ for (const route of opts.routes) {
     const found = await R(page, "demosFound");
     const want = SPEC.demos[route];
     if (want) {
-      for (const [k, n] of Object.entries(want)) {
+      for (const [k, all] of Object.entries(want)) {
+        if (k === "phone") continue;
+        const n = k === "screens" && width < 768 ? (want.phone ?? all) : all;
         const name = { windows: "software window", apps: "app panel", screens: "coded screen ([data-demo])" }[k];
         if (k === "screens") {
           if ((found[k] ?? 0) < n) add(13, "page", `${found[k] ?? 0} coded screens ([data-demo]) shown on this route, where SPEC.demos counts ${n}`, "");
@@ -4004,9 +4023,14 @@ for (const route of opts.routes) {
       await page.waitForTimeout(400);
       await R(page, "idle", 2000);
       await R(page, "positions");
-      await call(page, (y) => window.scrollTo(0, y), y1 + 700);
-      await page.waitForTimeout(500);
-      await R(page, "idle", 2000);
+      const seeFrom = async (y) => {
+        await call(page, (v) => window.scrollTo(0, v), y);
+        await page.waitForTimeout(500);
+        await R(page, "idle", 2000);
+        await R(page, "seePlaces");
+      };
+      await seeFrom(y1 + 700);
+      if (await R(page, "drawingsMoved")) for (const y of [y1, y1 + 700]) await seeFrom(y);
       for (const m of await R(page, "positionChanges")) add(21, m.where, "element moves with the scroll (pinned or scroll-linked)", m.sample);
 
       // Two films never play at once: every start of a video is counted while the page scrolls from

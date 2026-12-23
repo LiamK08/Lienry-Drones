@@ -458,6 +458,10 @@
   .panel[data-on] .picture img {
     transition: none;
   }
+
+  .tile:hover:not([aria-selected="true"]) {
+    scale: none;
+  }
 }
 
 /* With no script there is nothing to turn the card: every part stands under the ring. */

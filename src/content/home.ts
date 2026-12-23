@@ -213,7 +213,7 @@ export const benefits = {
     },
     {
       icon: "sliders",
-      title: "The right\u00a0pressure",
+      title: "The right water\u00a0pressure",
       first: "The right",
       body: "Glass, panels, render, roofing and paving each get the pressure they\u00a0need.",
       image: { id: "p3-house", alt: "The Lienry drone washing the bay window of a house" },

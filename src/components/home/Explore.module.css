@@ -378,3 +378,16 @@
 .card:focus-visible .disc svg + svg {
   translate: 0 0;
 }
+/* Under reduced motion the disc turns at once and its arrow stays where it is. */
+@media (prefers-reduced-motion: reduce) {
+  .disc,
+  .disc svg {
+    transition: none;
+  }
+  .card:is(:hover, :focus-visible) .disc svg {
+    translate: 0 0;
+  }
+  .card:is(:hover, :focus-visible) .disc svg + svg {
+    translate: -200% 0;
+  }
+}

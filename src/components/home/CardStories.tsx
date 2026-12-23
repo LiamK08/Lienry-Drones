@@ -172,7 +172,7 @@ function Week() {
   );
 }
 
-/* ---- The right pressure: one dial, turned down for each surface ---- */
+/* ---- The right water pressure: one dial, turned down for each surface ---- */
 
 const SURFACES = [
   { name: "Glass facade", bar: zones[0].pressure },

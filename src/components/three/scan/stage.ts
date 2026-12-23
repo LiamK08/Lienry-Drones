@@ -435,12 +435,13 @@ export class ScanStage {
     const zone = (from: number) => smooth(s, from, from + 0.1) * (1 - smooth(s, from + 0.2, from + 0.42) * 0.86) * (1 - smooth(s, 1.94, 2.06));
     const [north, east, roof, shopfront] = ZONES_FROM;
     (u.uZone.value as Vector4).set(zone(north), zone(east), zone(roof), zone(shopfront));
-    // The record fits the free half of a wide stage, or the width of a tall one.
+    // The record fits the free half of a wide stage, or the width of a tall one, where it stands higher the
+    // shorter the stage is, clear of the words under it.
     const viewH = 2 * MAP_DEPTH * Math.tan((FOV * Math.PI) / 360);
     const viewW = viewH * (this.width / this.height);
     const cell = wide ? Math.min((viewW * 0.52) / RECORD.cols, (viewH * 0.62) / (RECORD.rows * RECORD.tall)) : (viewW * 0.9) / RECORD.cols;
     const map = u.uMap.value as Vector4;
-    map.set(wide ? viewW * -0.022 : 0, wide ? viewH * 0.02 : 0, cell, MAP_DEPTH);
+    map.set(wide ? viewW * -0.022 : 0, wide ? viewH * 0.02 : viewH * 0.4 * Math.max(0, 700 / this.height - 1), cell, MAP_DEPTH);
 
     const l = this.frame.material.uniforms;
     l.uModel.value = model;
