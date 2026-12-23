@@ -36,13 +36,33 @@
 .canvas[data-ready] {
   opacity: 1;
 }
-/* The facade map in the scene's place: a white card where the building would stand. */
+/* The facade map in the scene's place, where the building would stand. */
 .map {
   position: absolute;
-  inset: 12% var(--page-margin) auto;
-  padding: 1.25rem;
-  border-radius: var(--radius-card);
-  background: var(--color-plaster);
+  inset: 11% var(--page-margin) auto;
+  width: calc(100% - 2 * var(--page-margin));
+  height: auto;
+}
+.map rect {
+  fill: color-mix(in srgb, var(--color-accent-on-dark) 15%, var(--color-night));
+  transition: fill 260ms var(--ease-instrument);
+}
+.map rect[data-state="out"] {
+  fill: transparent;
+  stroke: color-mix(in srgb, var(--color-accent-on-dark) 26%, var(--color-night));
+  stroke-width: 0.5;
+}
+.map rect[data-state="lit"] {
+  fill: var(--color-accent-on-night);
+}
+.map rect[data-state="half"] {
+  fill: color-mix(in srgb, var(--color-water) 62%, var(--color-night));
+}
+.map rect[data-state="washed"] {
+  fill: var(--color-water);
+}
+.map rect[data-state="debris"] {
+  fill: var(--color-debris-on-dark);
 }
 /* Night behind the words: under them on a phone, beside them from 1024. */
 .scrim {
@@ -169,9 +189,8 @@
     background: linear-gradient(to right, color-mix(in srgb, var(--color-night) 92%, transparent) 0, color-mix(in srgb, var(--color-night) 80%, transparent) 30%, transparent 52%);
   }
   .map {
-    inset: 16% max(var(--page-margin), (100% - var(--container-grid)) / 2) auto auto;
-    width: 34rem;
-    padding: 1.75rem;
+    inset: 17% max(var(--page-margin), (100% - var(--container-grid)) / 2) auto auto;
+    width: min(44rem, 54vw);
   }
   .text {
     bottom: auto;

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { how } from "@/content/home";
 import { project, zones, type BuildingZoneId } from "@/content/software";
-import { FacadeMap } from "@/components/software/FacadeMap";
-import { CELL_COUNT } from "@/components/three/software/dims";
+import { DEBRIS_SHOWN, FACADE_MAP_SIZE, facadeCellBox } from "@/components/software/FacadeMap";
+import { CELLS, CELL_COUNT } from "@/components/three/software/dims";
 import { FINISHED, SCAN_ENDS, ZONES_FROM, storyCells, storyNumbers, type StoryNumbers } from "@/components/three/scan/story";
 import type { LabelId, Reading, ScanStage } from "@/components/three/scan/stage";
 import { Band, Container } from "@/components/ui/Band";
@@ -31,12 +31,27 @@ const READINGS: { before?: string; value: string; after?: string }[] = [
   { before: "Next clean", value: project.nextClean },
 ];
 
-/** The scene's stand-in, the software's facade map, at a point of the story. */
+/**
+ * The scene's stand-in, the software's facade map at a point of the story, straight on the night ground as the
+ * scene's own record is: outlines until the scan reaches them, then each zone lit as it is planned, the wash
+ * down the faces, and the re-scan's debris.
+ */
 function PlainMap({ s }: { s: number }) {
-  const cells = storyCells(s);
+  const passes = storyCells(s);
+  const { width, height } = FACADE_MAP_SIZE;
   const zone = ZONES_FROM.filter((from) => s >= from).length - 1;
   const lit = s < 2 && zone >= 0 ? ((["north", "east", "roof", "shopfront"] as const)[zone] satisfies BuildingZoneId) : null;
-  return <FacadeMap cells={cells} version={Math.round(s * 100)} wash={s >= 2} debris={s >= 3} reach={clamp(s / SCAN_ENDS)} lit={lit} selected={null} strong decorative />;
+  return (
+    <svg viewBox={`-1 -1 ${width + 2} ${height + 2}`} aria-hidden="true" className={styles.map}>
+      {CELLS.map((cell, i) => {
+        const box = facadeCellBox(i);
+        const mapped = clamp(s / SCAN_ENDS) * height > box.y;
+        const due = s >= 3 && passes[i] === 0 && cell.debris > DEBRIS_SHOWN;
+        const state = !mapped ? "out" : due ? "debris" : passes[i] === 1 ? "washed" : passes[i] ? "half" : lit && cell.zone === lit ? "lit" : "mapped";
+        return <rect key={i} {...box} rx={0.8} data-state={state} fillOpacity={due ? 0.5 + cell.debris * 0.5 : undefined} />;
+      })}
+    </svg>
+  );
 }
 
 /**
@@ -235,11 +250,7 @@ export function ScanStory() {
       <div ref={story} data-scan-story="" className={styles.story}>
         <div ref={pinned} data-scan-stage="" className={styles.stage}>
           <canvas ref={canvas} aria-hidden="true" className={styles.canvas} />
-          {plain !== null ? (
-            <div className={styles.map}>
-              <PlainMap s={plain} />
-            </div>
-          ) : null}
+          {plain !== null ? <PlainMap s={plain} /> : null}
           <div aria-hidden="true" className={styles.scrim} />
         </div>
 

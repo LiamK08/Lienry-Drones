@@ -9,6 +9,8 @@
   --color-paper: #f4f6f8;
   --color-mist: #eef2f6;
   --color-tint: #eaf0f6;
+  /* Where a light wash ends (the accent's pale step at 45% on white): muted text 5.1:1, accent text 5.5:1. */
+  --color-sky: #d2e7f7;
   --color-night: #111a22;
   --color-line: #e0e6ec;
   /* The one accent: white label 6.99:1, hover white 10.05:1 (a 1.44:1 step). */
@@ -62,14 +64,28 @@
   --radius-panel: 1.25rem;
   --radius-pill: 9999px;
 
+  /* Two soft slate layers under a coded screen on a light ground; a longer one under a card that floats over
+     a picture, a gradient or a night ground. */
+  --shadow-screen: 0 1px 3px rgb(17 26 34 / 0.06), 0 12px 40px rgb(17 26 34 / 0.09);
+  --shadow-float: 0 2px 6px rgb(17 26 34 / 0.12), 0 28px 60px -16px rgb(17 26 34 / 0.42);
+
   /* Clear Tailwind's default families (sans, serif, mono) so the only font utilities that
      exist are the two the site actually ships. Redefined in the @theme inline block below. */
   --font-*: initial;
 
-  /* Restrained fluid display sizes, with 16px reading text and 13px captions. */
-  --text-display: clamp(3.25rem, 2.5rem + 3vw, 5.75rem);
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.02em;
+  /* The display steps (the refresh update's third round, 23 December 2026), all PT Serif:
+     statement  46 to 104px  one line a page may be built round (the /company band, the home finale)
+     hero       40 to 78px   the home hero's headline, on one line from 768
+     display    40 to 72px   a section heading that opens a chapter of the page (/company, a night scene) */
+  --text-statement: clamp(2.875rem, 1rem + 6.2vw, 6.5rem);
+  --text-statement--line-height: 1;
+  --text-statement--letter-spacing: -0.045em;
+  --text-hero: clamp(2.5rem, 1.1rem + 4.15vw, 4.875rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.045em;
+  --text-display: clamp(2.5rem, 1.55rem + 3.25vw, 4.5rem);
+  --text-display--line-height: 1.03;
+  --text-display--letter-spacing: -0.035em;
   /* Heading sizes measured on the reference at 390 and 1440. */
   --text-h1: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem);
   --text-h1--line-height: 1.1;
@@ -84,6 +100,10 @@
   --text-h3: clamp(1.875rem, 1.8286rem + 0.19vw, 2rem);
   --text-h3--line-height: 1.1;
   --text-h3--letter-spacing: -0.01em;
+  /* The card step: a title or a statement inside a coloured card or a tile (24 to 26px). */
+  --text-card: clamp(1.5rem, 1.45rem + 0.21vw, 1.625rem);
+  --text-card--line-height: 1.16;
+  --text-card--letter-spacing: -0.02em;
   /* The row step: display lines on hairline rows (the FAQ questions, the fit guide's numbered rows), PT
      Serif at 18px on phones and 20px from 768 (the override follows this block). */
   --text-row: 1.125rem;
@@ -375,6 +395,39 @@
   }
 
   /* No eyebrows: headings stand alone, with no label above them (the owner's call, 21 October 2026). */
+
+  /* The grounds that carry colour (23 December 2026). Each is a decorative layer or a panel's own background
+     with no text straight on it, except where it says so:
+     ground-wash   white to sky at a slant: a product hero; dark text reads on all of it (5.1:1 at its end)
+     ground-glass  the accent to pale glass, corner to corner: coded cards stand on it, never text
+     ground-deep   night with the accent rising from one corner: white text reads on all of it */
+  .ground-wash {
+    background-image: linear-gradient(165deg, var(--color-white) 0%, var(--color-tint) 42%, var(--color-sky) 100%);
+  }
+  .ground-glass {
+    background-color: var(--color-accent);
+    background-image: linear-gradient(135deg, var(--color-accent) 12%, var(--color-accent-on-night) 40%, var(--color-water) 68%, var(--color-accent-on-dark) 100%);
+  }
+  .ground-deep {
+    background-color: var(--color-night);
+    background-image: radial-gradient(120% 130% at 100% 100%, var(--color-accent-hover) 0%, color-mix(in srgb, var(--color-accent-hover) 40%, var(--color-night)) 38%, var(--color-night) 72%);
+  }
+  /* A plate of glass laid over a picture or a gradient, with a white card on it (GlassScene): the plate is a
+     decorative layer of its own (aria-hidden, no text in it) beside the card it holds. `smoke` is for a dark
+     still, where a clear plate would only read grey. */
+  .glass-plate {
+    border: 1px solid rgb(255 255 255 / 0.55);
+    background-color: rgb(255 255 255 / 0.25);
+    backdrop-filter: blur(12px) saturate(1.15);
+  }
+  .glass-plate[data-glass-plate="smoke"] {
+    border-color: rgb(255 255 255 / 0.3);
+    background-color: rgb(255 255 255 / 0.12);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass-plate { background-color: rgb(255 255 255 / 0.6); }
+    .glass-plate[data-glass-plate="smoke"] { background-color: rgb(255 255 255 / 0.24); }
+  }
 
   /* A heading whose italic phrase takes the surface's accent (the FAQ, inner heroes). */
   .em-accent em {

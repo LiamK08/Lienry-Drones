@@ -1,0 +1,76 @@
+/* The drawing kit's colours (kit.tsx), by the ground a drawing sits on. One hand draws every line picture on
+   the site (the settings, the fit check, the safety sheet, the solution pages), so they share one set:
+     --d-line   the main line            --d-soft   a quieter line, further away
+     --d-face   the drone's and the dock's painted faces
+     --d-shade  a face in shadow (the belly, the louvres' ground)
+     --d-glow   the lit parts: the lance's ring, the dock's bay        --d-water  water, in the hose or the air
+     --d-glass  a clean pane             --d-dull   a pane still to be washed
+     --d-mark   debris, and a measure that asks for a conversation */
+.ground {
+  --d-line: var(--color-accent);
+  --d-soft: color-mix(in srgb, var(--color-accent) 42%, var(--color-white));
+  --d-face: var(--color-white);
+  --d-shade: color-mix(in srgb, var(--color-accent) 16%, var(--color-white));
+  --d-glow: var(--color-water);
+  --d-water: var(--color-water);
+  --d-glass: color-mix(in srgb, var(--color-accent-on-dark) 62%, var(--color-white));
+  --d-dull: var(--color-sunken);
+  --d-mark: var(--color-debris);
+}
+.ground[data-ground="night"] {
+  --d-line: var(--color-accent-on-dark);
+  --d-soft: color-mix(in srgb, var(--color-accent-on-dark) 45%, var(--color-night));
+  --d-face: var(--color-ink-raised);
+  --d-shade: var(--color-night);
+  --d-glow: var(--color-white);
+  --d-water: var(--color-accent-on-dark);
+  --d-glass: var(--color-accent-on-night);
+  --d-dull: var(--color-ink-raised);
+  --d-mark: var(--color-debris-on-dark);
+}
+.ground[data-ground="accent"] {
+  --d-line: var(--color-white);
+  --d-soft: color-mix(in srgb, var(--color-white) 48%, var(--color-accent));
+  --d-face: var(--color-accent-hover);
+  --d-shade: color-mix(in srgb, var(--color-accent-hover) 70%, var(--color-night));
+  --d-glow: var(--color-white);
+  --d-water: var(--color-accent-on-dark);
+  --d-glass: color-mix(in srgb, var(--color-accent-on-dark) 58%, var(--color-accent));
+  --d-dull: color-mix(in srgb, var(--color-white) 9%, var(--color-accent));
+  --d-mark: var(--color-debris-on-dark);
+}
+.ground :where(path, line, rect, circle, ellipse, polyline) {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The rotors: a faint disc and a bright blade that flickers across it. Still under reduced motion, and
+   wherever a drawing says it is resting (data-rest). */
+.blade {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blade 320ms steps(3, jump-none) infinite;
+}
+@keyframes blade {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.42); }
+}
+.ground[data-rest] .blade {
+  animation: none;
+}
+/* The spray: three fans of short strokes that run out from the nozzle. */
+.jet {
+  stroke-dasharray: 5 7;
+  animation: jet 420ms linear infinite;
+}
+@keyframes jet {
+  to { stroke-dashoffset: -12; }
+}
+.ground[data-rest] .jet {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blade,
+  .jet {
+    animation: none;
+  }
+}
