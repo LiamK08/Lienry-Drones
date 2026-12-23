@@ -1046,7 +1046,7 @@ function pageLib(cfg) {
         return;
       }
       const box = text ? contentBox(el) : r;
-      items.set(el, { el, kind, left: box.left, right: box.right, wide: !!el.closest('[data-rail="wide"]'), bleed: figure && !!el.closest("[data-bleed]") });
+      items.set(el, { el, kind, left: box.left, right: box.right, wide: !!el.closest('[data-rail="wide"]'), bleed: (figure && el.closest("[data-bleed]")?.getAttribute("data-bleed")) ?? null });
     };
     const free = (el) => !el.closest(COMPONENT);
     for (const el of main.querySelectorAll(".eyebrow, h1, h2")) if (free(el)) add(el, el.matches(".eyebrow") ? "eyebrow" : el.tagName.toLowerCase(), { text: true });
@@ -1075,8 +1075,8 @@ function pageLib(cfg) {
     const span = mode === "margin" ? `the ${margin}px page margins (x ${r1(lo)} to ${r1(hi)})` : `the rail (x ${r1(lo)} to ${r1(hi)})`;
     for (const it of items.values()) {
       const what = P.describe(it.el);
-      const [L, H] = it.wide ? [wideLo, wideHi] : it.bleed ? [lo, vw] : [lo, hi];
-      const where = it.wide && mode !== "margin" ? `the wide rail (x ${r1(L)} to ${r1(H)})` : it.bleed ? `the rail and the window's right edge (x ${r1(L)} to ${r1(H)})` : span;
+      const [L, H] = it.wide ? [wideLo, wideHi] : it.bleed === "left" ? [0, hi] : it.bleed != null && it.bleed !== false ? [lo, vw] : [lo, hi];
+      const where = it.wide && mode !== "margin" ? `the wide rail (x ${r1(L)} to ${r1(H)})` : it.bleed != null && it.bleed !== false ? `the rail and the window's ${it.bleed === "left" ? "left" : "right"} edge (x ${r1(L)} to ${r1(H)})` : span;
       if (it.left < L - 1) out.push({ kind: it.kind, what, band: bandOf(it.el), message: `left edge at x ${r1(it.left)} is ${r1(L - it.left)}px outside ${where}` });
       if (it.right > H + 1) out.push({ kind: it.kind, what, band: bandOf(it.el), message: `right edge at x ${r1(it.right)} is ${r1(it.right - H)}px outside ${where}` });
     }

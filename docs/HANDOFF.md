@@ -1,4 +1,4 @@
-# Handoff, 10 November 2026
+# Handoff, 23 December 2026
 
 Read this first in a new session, then `CLAUDE.md`. Update this file at the end of each session.
 
@@ -361,6 +361,20 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 - 10 November, later (the owner: "I want the video to be 15 seconds long now. continue to the same quality"). The hero film is now 15 s (360 frames, `h1-hero-film-v3-1280x720.mp4`): the 8 s film's 192 frames unchanged, then lane 2 (it climbs to the top of the next lane, the valve opens beside the washed lane, it washes down) in three more shots at the same settings. `glass.py` keeps lane 1 timed on `LOOP` (192) and runs to `END` (360); the simulation is causal, so nothing new moves before frame 195. `fetch.mjs` takes a per-asset `budgetMB` and `webmCrf` (recorded in the index as `encode`), and h1 carries `budgetMB: 8` so the longer film keeps its bitrate. The poster is unchanged (frame 1).
   - The portrait cut is still to come: its first 192 frames were paused for the landscape extension, then `render_final.sh portrait` (it keeps the frames already on disk) and `finish_final.sh portrait`, then the h3/h4 entries restored at 15 s (from 434888c, merged with this change, not checked out over it).
   - Gates: typecheck, lint and build; `check:layout` all 12 routes at 1440 and 390 (one warning, as before); `check:rules` with motion all 12 routes (check 14 sees h1 and h2 placed); `check:a11y` all 12 routes; `npm run contrast` over frames 193, 234 and 300 at 1440 and 390 (6.53:1 at worst, as before); `perf:vitals` alone on all 11 pages (home's mobile median LCP 1.95s, CLS 0.065; the rest 1.91-2.04s, /download 2.28s, /platform 2.30s); a three-lens review (two doc findings and render_final.sh ignoring its pass argument, fixed). PR frames: `docs/screenshots/hero-film/` (t9, t10_5, t13 and t14_8 added).
+- 16 and 17 November (the owner: refresh.tech had changed, do the same for Lienry). First refresh update:
+  `docs/reviews/2026-11-16-refresh-update.md`. The owner's own logo went in the same week (`docs/brand`,
+  `public/brand`). Live.
+- 9 to 11 December (the owner asked again). Second refresh update: `docs/reviews/2026-12-09-refresh-update.md`,
+  PR #33, live since 11 December (`8c5a9b6`): coded product screens that play short stories, outcome chapters on
+  /platform, the fuller fit check, /notes with four explainers, and the checks that read claims, Demo data tags
+  and notes figures as a visitor sees them (11, 13, 47).
+- 23 December (the owner: go through refresh.tech's new version and make ours "look insane", with our own
+  information). Third refresh update: `docs/reviews/2026-12-23-refresh-update.md`, PR #34, branch
+  `claude/nifty-wozniak-ini85h`. The home steps became one pinned 3D scan of a building; every page gained a
+  scene of its own (the map is under Building blocks); one drawing kit, three grounds and a glass plate run
+  through all of it; the closing panel is a wall of glass the H1 washes. No new media: everything new is drawn
+  in code. Built from the old sections' anchors, so every link still lands.
+
 ## How the owner works
 
 - They want results fast. Prefer to build, check, commit and push over long plans or multi-agent

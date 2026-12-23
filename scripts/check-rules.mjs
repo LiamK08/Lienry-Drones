@@ -206,8 +206,8 @@
 //     /platform (SPEC.pageEnterAnchor) brings it in with one animation that only fades (no transform in
 //     its keyframes) and lands at the scroll position a hard load of the same address does (within 2px);
 //     under reduced motion there is no entrance at all.
-// 47  Notes figures (CLAUDE.md "Notes", 9 Dec 2026): on each /notes/<slug>, in every block of the #note
-//     band (hidden states included, scripts not), every token that holds a digit is a figure as it stands
+// 47  Notes figures (CLAUDE.md "Notes", 9 Dec 2026): on each /notes/<slug>, in every block of the #note-head
+//     and #note bands (hidden states included, scripts not), every token that holds a digit is a figure as it stands
 //     in stats.ts, token for token with its unit or sign: a stat's value whole ("1 in 3", "30.6%") or a
 //     digit-bearing token of a stat's label ("2018"), so "30%" for "30.6%" or a bare "3" fails; a block
 //     whose whole text is a stat's detail or source, or one of the calculator's two output labels (note
@@ -438,6 +438,7 @@ const SPEC = {
   // removed from this list.
   unplaced: {
     "c2-commercial-clip": "the /commercial hover clip, unplaced since the refresh layout dropped hover clips",
+    "m2-capsule-master": "the dock small and dark on its roof deck, unplaced since 23 December 2026: brighter, closer dock renders stand in its places",
   },
   // Check 5 (src): the rounded-* utilities a class may use.
   rounded: /^rounded-(?:(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee)-)?(?:none|hard|card|panel|pill|full|\[0\.5rem\]|\[0\.625rem\]|\[0\.75rem\])$/,
@@ -796,7 +797,7 @@ const SPEC = {
     "/commercial": { windows: 1, screens: 4 },
     "/homes-and-rentals": { apps: 1, screens: 4 },
     "/solar": { windows: 1, screens: 4 },
-    "/download": { windows: 1, screens: 1 },
+    "/download": { windows: 1, screens: 9 },
   },
   // Check 21: the effects a scroll may drive, by the marker on what moves, what they may change, and the
   // block they may sit in (the home hero's film band; anywhere else in <main>).
@@ -3536,8 +3537,9 @@ const noteVerbatim = new Set((noteFigures?.verbatim ?? []).map(norm));
 const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const notePhraseRes = notePhrases.map((t) => new RegExp(`(^|[\\s,;:()])${escapeRe(t)}(?=$|[\\s,;:()]|[.,](?:\\s|$))`, "g"));
 function noteScan() {
-  const band = document.querySelector("#note");
-  if (!band) return null;
+  // The note's opening (its title, standfirst, topic and dates) and its body.
+  const bands = [...document.querySelectorAll("#note-head, #note")];
+  if (bands.length !== 2) return null;
   // The allow-list: a date in a <time datetime>, a source index (the Sources links a[aria-label^="Source "]
   // and the figure tiles' sup[data-source-index]), each read apart and held to its own shape. The notes
   // have no ordinal list markers in their text (the Sources list numbers itself in CSS).
@@ -3548,14 +3550,17 @@ function noteScan() {
   const BLOCK = ".sr-only, cite, p, li, td, th, h1, h2, h3, h4, h5, h6, dt, dd, figcaption, caption, summary, blockquote, button, label";
   // Each block's own text, its inline runs joined as they read; hidden states included, never a script.
   const parts = new Map();
-  const walker = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    const el = n.parentElement;
-    if (!el || el.closest("script, style, template, noscript") || el.closest(SKIP)) continue;
-    const block = el.closest(BLOCK) ?? el;
-    parts.set(block, `${parts.get(block) ?? ""}${n.data}`);
+  for (const band of bands) {
+    const walker = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!el || el.closest("script, style, template, noscript") || el.closest(SKIP)) continue;
+      const block = el.closest(BLOCK) ?? el;
+      parts.set(block, `${parts.get(block) ?? ""}${n.data}`);
+    }
   }
-  const skipped = [...band.querySelectorAll(SKIP)].map((e) => ({
+  const all = (sel) => bands.flatMap((b) => [...b.querySelectorAll(sel)]);
+  const skipped = all(SKIP).map((e) => ({
     kind: e.matches("time") ? "time" : "index",
     text: e.textContent.replace(/\s+/g, " ").trim(),
     datetime: e.getAttribute("datetime") || "",
@@ -3573,7 +3578,7 @@ function noteScan() {
   // A cell is a table cell, or a figure tile (an li whose figure is a block of its own: the numeral over
   // its label and source); a figure running in a block of copy (an In short item included) takes its own
   // sentence, so another figure's words in the same item never stand in for its own.
-  const figures = [...band.querySelectorAll("[data-stat]")].map((el) => {
+  const figures = all("[data-stat]").map((el) => {
     const id = el.getAttribute("data-stat");
     const row = el.closest("td, th") ?? (getComputedStyle(el).display === "inline" ? null : el.closest("li"));
     const block = row ?? el.closest("li, p, dd, blockquote, figcaption, h2, h3") ?? el.parentElement;
@@ -3626,7 +3631,7 @@ function strayNoteTokens(text) {
 }
 function judgeNoteFigures(scan, add) {
   if (content.error || !noteFigures) return add(47, "page", "notes figures not checked", content.error ?? "content path missing: stats or calculatorCopy.outputs");
-  if (!scan) return add(47, "page", "a note page without its #note band", "");
+  if (!scan) return add(47, "page", "a note page without its #note-head and #note bands", "");
   const bad = new Map();
   for (const text of scan.texts) for (const t of strayNoteTokens(text)) if (!bad.has(t)) bad.set(t, norm(text).slice(0, 90));
   for (const [t, where] of bad) add(47, "#note", `figure "${t}" is not a stats.ts value or a token of a stats.ts label, as it stands there`, `"${where}"`);

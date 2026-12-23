@@ -52,7 +52,8 @@ Layout (since 20 October 2026, the owner's brief): the site follows refresh.tech
 templates, section order and interaction patterns, in Lienry's own words, fonts, colours and
 media. Content sits on a 1200px rail (`--container-grid`, 75rem: twelve 78px columns, 24px gutters) inside
 the page margins; the header bar keeps a wider 1392px rail (`--container-wide`), and so do the home reasons row,
-a solution page's split hero and its widest still (`data-rail="wide"`); the footer follows the
+a solution page's split hero and its widest still, and /company's story panel (`data-rail="wide"`); a picture marked `data-bleed` may
+run on to one edge of the window (a solution hero's still to the right, the enquiry page's to the left); the footer follows the
 content rail; full-bleed media, band grounds, the strips and the drawn scenes run edge to edge (the owner, 7 November 2026). Colour is Glass and sky (the owner's palette, 28 October 2026): cool slate neutrals, a white ground, a
 cool mist paper band and a pale glass-blue tint; Lienry's glass blue (`--color-accent` #1f5d8c) is the one
 accent, its lighter step (`--color-accent-on-night`) filling buttons on the dark bands; deep slate night
@@ -71,10 +72,10 @@ footer tagline, loaded on demand). FAQ questions and the fit guide's numbered ro
 PT Serif at the row step (`--text-row`, 20px, 18 on phones) on hairline rows; a note's In short and its
 closing ask are titled at the card step. Sizes follow the reference (its larger ones since 23 December 2026; check 7
 holds the tokens): page titles 40px (30 on phones), or 48px in a solution page's split hero and a note's, and the
-display step on /notes and /register-interest from 1024; section titles 48px (36) and 36px (36); large card titles 32px (30), card titles 26px
-(24, `--text-card`). One or two headings a page may stand at the display step (72px, 40 on phones), and one line a
+display step on /notes and /register-interest; section titles 48px (36) and 36px (36); large card titles 32px (30), card titles 26px
+(24, `--text-card`). One or two headings a page (three on /company) may stand at the display step (72px, 40 on phones), and one line a
 page at the statement step (104px, 46: the home finale, /company's opening and its towers); the home film's headline has
-a step of its own (`--text-hero`). All with tight negative tracking. Section heads may end on an italic payoff, about one heading in three: the heading's own
+a step of its own (`--text-hero`), and so do the words of the founder's statement (52px, 32). All with tight negative tracking. Section heads may end on an italic payoff, about one heading in three: the heading's own
 trailing phrase, at most one per band and only in the heading that labels it (check 9), in the accent on
 light bands, the night's pale glass blue on night panels and the heading's white on the accent close (the
 owner, 7 November 2026); a home bento card's title may end on one of its own (`h3[data-card-title]`, 23 December
@@ -165,8 +166,16 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   array sends the drone over them. "A drawing of what the studies found, not a result of ours." always shows with it.
 - The safety panels of /commercial and /homes-and-rentals are line drawings whose water and drone move. The closing panel's
   wall is washed once, over 3.4s, as it arrives, and its rotors, water and glint then hold under the pointer or focus.
-- /company: the values cards lean, and straighten and lift under the pointer from 768 (they are not links, so focus does not
-  move them).
+- /company: the towers (`#towers`, `PaneTowers`) are a street of glass at night, seen up its middle: two drones wash it once, over
+  about 5s, as the band comes well on screen, and it then rests under a slow glint, a few office lights and the drones' hover, with a
+  pause button; no word stands over a pane, and without JavaScript the server's drawing of the finished street stands in its place. The values cards are
+  three that overlap and lean (a deck below 768), and straighten and lift under the pointer from 768 (they are not links, so focus does not
+  move them). The round (`#round`) is a light section, three facts under one long line drawing whose first building is washed, and whose
+  plan is drawn, once.
+- /download: four rows show one demo building four ways (the scan, the zones, the wash, the record), each a large coded Demo data
+  picture that assembles once as it arrives and then keeps one loop, held under the pointer and on focus; the pause button on any of them
+  stops them all. The night scene's glass and its three cards rise once.
+- /notes: the index's drone washes its page once as it loads; in a note the study tiles' dust settles and the five steps play once as they arrive.
 - The 404 page is a wall of dusty glass in which the drone washes the number once.
 Three effects follow the scroll, by the marker on what moves (check 21 holds each to its own properties): the
 founder's statement lights word by word (`data-scroll-lit`: colour only, every word in place, never dimmer than white
@@ -192,7 +201,8 @@ shows first (iOS's size-adjusted Times and Arial, Android's Noto Serif and Robot
 needs), or the fonts arriving shift the page.
 
 Sticky: only the header, a column under it (a nav, or a block holding a heading, nav or form) and the home scan
-story's stage (`[data-scan-stage]`, inside the page's one `[data-scan-story]`). Check 21
+story's stage (`[data-scan-stage]`, inside the page's one `[data-scan-story]`). On a note the contents column also holds one
+small night ask, which fades in once In short has passed and out as the note's own ask arrives. Check 21
 encodes it. Nothing is fixed but
 the header (with its dim page scrim while a desktop menu is open), the skip link and, while it plays, the intro's overlay.
 
@@ -222,13 +232,15 @@ run with its Sources index, its detail set apart as a cited summary, never marke
 its value), never retyped, rounded or prefaced with "around"; a note's own text holds no digits, so design facts and
 the tools' own numbers are written as words. Where a note says its figures are quoted exactly, it says too that the
 words around them are the site's. A figure on a note's card would stand without its source, so a card shows an
-existing still or a coded drawing. Anything about Lienry is design intent: concept stage, nothing in
+existing still or a coded drawing. In a note, a figure set out in a cited summary is also drawn on a night tile beside it (a
+hundred panes or homes for per cent, the dusted panes in the debris amber) with its whole label, index and source link in one
+block; the ten-years drawing's slider speaks in words and shows no figure. Anything about Lienry is design intent: concept stage, nothing in
 service, no savings, results, approvals or customers. Each note opens on In short, asks its sections as
 questions and ends with its questions, What we do not know yet and Sources (each cited source exactly, linked,
 then the cited note). Its meta line shows a published and a reviewed date; review every note when the pilot's
 status or a stat changes. The index shows every note at once (topic chips only from six notes), and More notes
-never shows the note being read. Check 47 encodes it on every note that `notes.ts` lists: each figure in a note's
-body is a stat's value whole or a figure of its label, token for token with its unit or sign (so "30%" for "30.6%",
+never shows the note being read. Check 47 encodes it on every note that `notes.ts` lists: each figure in a note's opening
+and body is a stat's value whole or a figure of its label, token for token with its unit or sign (so "30%" for "30.6%",
 or a bare "3", fails), and a block that sets out a stat's detail or source, or one of the calculator's two output
 labels, matches it whole; beyond them only the dates in `<time>` and the bare source index numbers carry digits; no
 softening word stands before a figure; each figure from a stat (`data-stat`, or a value typed into any block) keeps, in

@@ -16,7 +16,7 @@ export function EnquiryScene() {
   const t = registerPage.types;
   return (
     <>
-      <div className={s.frame}>
+      <div data-bleed="left" className={s.frame}>
         {enquiryTypes.map((k, i) => {
           const im = t[k].image;
           return (
