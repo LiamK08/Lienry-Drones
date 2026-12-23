@@ -21,6 +21,8 @@
 .notice {
   z-index: 3;
   display: flex;
+  /* As wide as its words and its tag need, so the tag never runs out of the card. */
+  min-width: max-content;
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 0.875rem;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import c from "./Stage.module.css";
 
 // One pause for every picture on the page: pressing it on one stops them all.
 let paused = false;
@@ -25,7 +26,7 @@ const setPaused = (v: boolean) => {
  * The round button pauses every picture on the page. Under reduced motion nothing is marked and no button is
  * drawn. No state is kept here, so nothing inside re-renders.
  */
-export function Stage({ children, className = "", settle = 4000, pause = "", tone = "light" }: { children: ReactNode; className?: string; settle?: number; pause?: string; tone?: "light" | "dark" }) {
+export function Stage({ children, ground, className = "", settle = 4000, pause = "right-1 top-1", tone = "light" }: { children: ReactNode; /** The frame's ground. */ ground: string; className?: string; settle?: number; pause?: string; tone?: "light" | "dark" }) {
   const root = useRef<HTMLDivElement>(null);
   const stopped = useSyncExternalStore(subscribe, () => paused, () => false);
 
@@ -70,8 +71,8 @@ export function Stage({ children, className = "", settle = 4000, pause = "", ton
   }, [settle]);
 
   return (
-    <div ref={root} data-stage="" data-paused={stopped ? "" : undefined} className={className}>
-      {children}
+    <div ref={root} data-stage="" data-paused={stopped ? "" : undefined} className={`${c.stage} ${className}`}>
+      <div className={`${c.frame} ${ground}`}>{children}</div>
       <button
         type="button"
         onClick={() => setPaused(!stopped)}

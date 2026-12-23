@@ -1,87 +1,155 @@
-import type { ImageRef } from "@/lib/types";
-import { fitCheck } from "@/content/home";
+import type { CSSProperties, ReactNode } from "react";
 import { Band, Container } from "@/components/ui/Band";
-import { Picture } from "@/components/ui/Picture";
+import { TextLink } from "@/components/ui/TextLink";
+import { RowLife } from "@/components/blocks/RowLife";
+import { Dock, Drawing, Facade, H1, Tap, hoseAt, hosePath, nozzleAt } from "@/components/drawings/kit";
+import s from "./ExpectCards.module.css";
 
-type PictureCard = { title: string; line: string; image: ImageRef };
+type Card = { title: string; line: string; link: { label: string; href: string } };
 
 type ExpectCardsProps = {
   id: string;
   headline: string;
-  building: PictureCard;
-  system: PictureCard;
+  building: Card;
+  system: Card;
   next: { title: string; steps: readonly { n: string; text: string }[] };
 };
 
-/** A 16px tick in a 24px box. */
-function Tick({ className = "" }: { className?: string }) {
+/** The fit check's first questions as a drawing: the tower's height on a measure, the dock's spot on its roof,
+ *  the tap beside it. The panes wash down to where the drone hovers. */
+function BuildingDrawing() {
+  const drone = { x: 316, y: 158, scale: 0.4 };
   return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className={`size-6 shrink-0 p-1 ${className}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m3 8.5 3 3 7-7" />
-    </svg>
+    <Drawing viewBox="0 0 384 280" preserveAspectRatio="xMidYMax slice" className={s.drawing}>
+      <g className={s.measure}>
+        <path d="M92 86v170" strokeDasharray="1 5" strokeWidth="2" />
+        <path d="M84 86h16M84 256h16" strokeWidth="2" />
+      </g>
+      <rect x="120" y="86" width="136" height="170" fill="var(--d-face)" stroke="none" />
+      <g className={s.panes}>
+        <Facade x={120} y={86} w={136} h={170} cols={6} rows={8} pane={(r) => (r < 5 ? "glass" : "dull")} />
+      </g>
+      <Dock x={168} y={85} scale={0.54} open />
+      <Tap x={222} y={85} scale={0.82} />
+      <path d={hosePath([168, 60], hoseAt(drone), 34)} strokeWidth="2" stroke="var(--d-line)" />
+      <H1 {...drone} spray reach={34} />
+      <path d="M0 256h384" stroke="var(--d-soft)" strokeWidth="2" />
+    </Drawing>
   );
 }
 
-const sizes = "(min-width: 1280px) 336px, (min-width: 768px) 30vw, calc(100vw - 4.5rem)";
+/** The system at work, close up: the H1 on its hose from the dock, its water on a wall of glass. */
+function SystemDrawing() {
+  const drone = { x: 232, y: 104, scale: 0.86 };
+  const [nx, ny] = nozzleAt(drone);
+  return (
+    <Drawing ground="accent" viewBox="0 0 384 280" preserveAspectRatio="xMidYMid slice" className={s.drawing}>
+      <Facade x={-58} y={-20} w={136} h={330} cols={2} rows={4} gap={7} inset={9} pane={(r) => (r < 2 ? "glass" : "dull")} />
+      <path d={`M${78} ${ny - 20}q6 20 0 40`} stroke="var(--d-water)" strokeWidth="2" />
+      <path d={hosePath([316, 222], hoseAt(drone), 26)} strokeWidth="3.5" stroke="var(--d-line)" />
+      <path d={hosePath([316, 222], hoseAt(drone), 26)} strokeWidth="1.5" stroke="var(--d-water)" className={s.flow} />
+      <Dock x={316} y={266} scale={0.74} open />
+      <H1 {...drone} spray reach={Math.round((nx - 78) / 0.86) - 6} />
+      <path d="M78 266h306" stroke="var(--d-soft)" strokeWidth="2" />
+    </Drawing>
+  );
+}
+
+/** What comes back: the dock, shut and lit with the drone parked in it, ticked. */
+function DockDrawing() {
+  return (
+    <Drawing ground="night" viewBox="0 0 384 280" preserveAspectRatio="xMidYMax slice" className={s.drawing}>
+      <Dock x={192} y={246} scale={2.05} parked />
+      <path d="M0 246h384" stroke="var(--d-soft)" strokeWidth="2" />
+      <g className={s.tick}>
+        <circle cx="306" cy="98" r="27" fill="var(--color-white)" stroke="var(--color-night)" strokeWidth="6" />
+        <path d="m294 99 8.5 8.5 16-18" pathLength="1" stroke="var(--color-accent)" strokeWidth="3.5" />
+      </g>
+    </Drawing>
+  );
+}
+
+/** The same dock by day, under the form's confirmation. */
+export function SentDrawing() {
+  return (
+    <div aria-hidden="true" className={s.sent}>
+      <Drawing viewBox="0 0 384 280" rest className="w-full">
+        <Dock x={192} y={236} scale={1.75} parked />
+        <path d="M24 236h336" stroke="var(--d-soft)" strokeWidth="2" />
+        <circle cx="292" cy="112" r="26" fill="var(--color-accent)" stroke="var(--color-tint)" strokeWidth="6" />
+        <path d="m281 113 8 8 15-17" stroke="var(--color-white)" strokeWidth="3.5" />
+      </Drawing>
+    </div>
+  );
+}
+
+/** One card under its stretch of the run line. It arrives by itself, so on a phone each fills as it comes. */
+function RunCard({ n, tone, drawing, title, children }: { n: number; tone: "sky" | "accent" | "night"; drawing: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <li className={s.item} style={{ "--n": n } as CSSProperties}>
+      <RowLife className={s.life}>
+        <span aria-hidden="true" className={s.run} />
+        <div data-tone={tone} className={`${s.card} ${tone === "sky" ? "" : "on-dark"}`}>
+          <div className={s.scene}>{drawing}</div>
+          <div className={s.copy}>
+            <h3 className={`text-h3 text-balance ${tone === "sky" ? "text-ink" : "text-white"}`}>{title}</h3>
+            {children}
+          </div>
+        </div>
+      </RowLife>
+    </li>
+  );
+}
 
 /**
- * What to expect (/register-interest, under the form band; enquiry-expect-cards): the inner section title
- * centred, then three tall cards (the card corners) on the pale tint, the accent and night. Each opens on
- * its title (the card-title step) and one line. The first two end on an existing still (the image
- * corners, 4:3): the first with a coded detail over its foot, the fit check's first question as a row with
- * its three answers, Yes chosen; the second, the render alone, with no label over it. The night card is
- * what happens next, its three steps as a checklist. The details are decoration (the lines say the same),
- * so they are hidden from assistive technology. The cards are not links: no hover. One column below 768.
+ * What to expect (/register-interest, under the first screen): three cards under one run line, whose three
+ * stretches deepen (the accent at 35, 65 and 100%) as the cards' grounds do, from the sky to the accent to
+ * night. As the row arrives the line fills once from left to right behind a small H1 that comes to rest on its
+ * end, and each drawing answers as the line reaches it: the panes wash, the water runs, the tick is drawn. On
+ * a phone each card carries its own stretch. The drawings are the kit's, decoration (the lines say the same),
+ * and show no screen. Without script, and under reduced motion, everything stands finished.
  */
 export function ExpectCards({ id, headline, building, system, next }: ExpectCardsProps) {
-  const question = fitCheck.groups[0].questions[0];
+  const line = "mt-3 text-lead leading-[1.5]";
   return (
     <Band id={id} tone="paper" labelledBy={`${id}-heading`}>
       <Container>
-        <h2 id={`${id}-heading`} className="mx-auto max-w-[40rem] text-center text-h2s text-balance">
+        <h2 id={`${id}-heading`} className="mx-auto max-w-[44rem] text-center text-h2 text-balance">
           {headline}
         </h2>
-        <ul className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-6">
-          <li className="flex flex-col rounded-card bg-tint p-6 lg:p-8">
-            <h3 className="text-h3 text-balance text-ink">{building.title}</h3>
-            <p className="mt-3 text-body leading-[1.6] text-fg-muted">{building.line}</p>
-            <div className="relative mt-8 md:mt-auto md:pt-8">
-              <Picture id={building.image.id} alt={building.image.alt} position={building.image.position} aspect="4/3" rounded="image" sizes={sizes} />
-              <div aria-hidden="true" className="absolute inset-x-3 bottom-3 rounded-card bg-white p-3 shadow-[0_12px_28px_-12px_rgb(17_26_34/0.35)]">
-                <p className="text-caption font-medium leading-[1.4] text-ink">{question.text}</p>
-                <div className="mt-2 grid grid-cols-3 gap-1.5">
-                  {fitCheck.answers.map((a, i) => (
-                    <span
-                      key={a.id}
-                      className={`flex h-7 items-center justify-center rounded-pill border text-caption font-medium ${i === 0 ? "border-accent bg-tint text-accent" : "border-line text-muted"}`}
-                    >
-                      {a.label}
+        <div className={s.row}>
+          <RowLife className={s.flight}>
+            <Drawing viewBox="-150 -44 300 108" className={s.drone}>
+              <H1 lance={false} facing="right" />
+            </Drawing>
+          </RowLife>
+          <ul className={s.cards}>
+            <RunCard n={0} tone="sky" title={building.title} drawing={<BuildingDrawing />}>
+              <p className={`${line} text-fg-muted`}>{building.line}</p>
+              <p className={s.link}>
+                <TextLink href={building.link.href}>{building.link.label}</TextLink>
+              </p>
+            </RunCard>
+            <RunCard n={1} tone="accent" title={system.title} drawing={<SystemDrawing />}>
+              <p className={`${line} text-white/90`}>{system.line}</p>
+              <p className={s.link}>
+                <TextLink href={system.link.href}>{system.link.label}</TextLink>
+              </p>
+            </RunCard>
+            <RunCard n={2} tone="night" title={next.title} drawing={<DockDrawing />}>
+              <ol className={s.steps}>
+                {next.steps.map((step) => (
+                  <li key={step.n}>
+                    <span aria-hidden="true" className={s.n}>
+                      {step.n}
                     </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </li>
-          <li className="on-dark flex flex-col rounded-card bg-accent p-6 lg:p-8">
-            <h3 className="text-h3 text-balance text-white">{system.title}</h3>
-            <p className="mt-3 text-body leading-[1.6] text-white/85">{system.line}</p>
-            {/* The render alone: no label or caption over the picture. */}
-            <div className="mt-8 md:mt-auto md:pt-8">
-              <Picture id={system.image.id} alt={system.image.alt} position={system.image.position} aspect="4/3" rounded="image" sizes={sizes} />
-            </div>
-          </li>
-          <li className="on-dark flex flex-col rounded-card bg-night p-6 lg:p-8">
-            <h3 className="text-h3 text-balance text-white">{next.title}</h3>
-            <ol className="mt-6 flex flex-col gap-3 md:mt-auto md:pt-8">
-              {next.steps.map((s) => (
-                <li key={s.n} className="flex items-start gap-3 rounded-card bg-ink-raised p-4 text-body leading-[1.5] text-white">
-                  <Tick className="text-accent-on-dark" />
-                  <span>{s.text}</span>
-                </li>
-              ))}
-            </ol>
-          </li>
-        </ul>
+                    {step.text}
+                  </li>
+                ))}
+              </ol>
+            </RunCard>
+          </ul>
+        </div>
       </Container>
     </Band>
   );

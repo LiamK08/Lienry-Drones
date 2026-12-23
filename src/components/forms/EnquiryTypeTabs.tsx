@@ -1,198 +1,163 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { enquiryTypes, type EnquiryType } from "@/lib/enquiry-schema";
-import { registerPage } from "@/content/register";
-import { TextLink } from "@/components/ui/TextLink";
-import { useIndicator } from "@/components/home/useIndicator";
+import { createContext, Suspense, useActionState, useContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { enquiryTypeLabels, enquiryTypes, type EnquiryType } from "@/lib/enquiry-schema";
+import { sendEnquiry, type Posted } from "@/components/forms/sendEnquiry";
+import { afterLoadIdle } from "@/lib/hooks";
+import s from "./EnquiryScene.module.css";
 
-// The enquirer type, shared by the tabs on /register-interest and the form's "I am a" radios, so
-// picking Investor in either place shows Investor in both. The URL's ?type= sets it until someone
-// picks; a pick is kept only while the URL's type is the one it was made under, so following a
+// The enquirer type, shared on /register-interest by the choice beside the picture, the form it belongs to and
+// the booking card's own select, so an answer in one place shows in all. The address's ?type= sets it until
+// someone picks; a pick is kept only while the address's type is the one it was made under, so following a
 // link to another ?type= on the same page still wins.
 
+type Address = { type: EnquiryType | null; call: boolean };
 type Picked = { type: EnquiryType; url: EnquiryType | null } | null;
-type Shared = { picked: Picked; setPicked: (p: Picked) => void; url: EnquiryType | null; setUrl: (u: EnquiryType | null) => void };
+type Shared = { type: EnquiryType; pick: (t: EnquiryType, url?: EnquiryType | null) => void; call: boolean; posted: Posted | null; post: (form: FormData) => void };
 
-const PickedContext = createContext<Shared | null>(null);
+const Enquiry = createContext<Shared | null>(null);
 
-const isEnquiryType = (v: string | null): v is EnquiryType => (enquiryTypes as readonly string[]).includes(v ?? "");
+/** The enquiry form's id: the choice stands outside the form and joins it by name (`form=`). */
+export const ENQUIRY_FORM = "enquiry-form";
 
-/** Wrap the tabs and the form in this to tie them together. Without it, each keeps its own pick. */
-export function EnquiryTypeProvider({ children }: { children: ReactNode }) {
-  const [picked, setPicked] = useState<Picked>(null);
-  const [url, setUrl] = useState<EnquiryType | null>(null);
-  const value = useMemo(() => ({ picked, setPicked, url, setUrl }), [picked, url]);
-  return <PickedContext.Provider value={value}>{children}</PickedContext.Provider>;
-}
+const asType = (v: string | null | undefined): EnquiryType | null => ((enquiryTypes as readonly string[]).includes(v ?? "") ? (v as EnquiryType) : null);
 
-/** The current enquirer type and its setter: the shared pick inside a provider, a local one outside. Reads ?type=, so render it under a Suspense boundary. */
-export function useEnquiryType(): [EnquiryType, (t: EnquiryType) => void] {
-  const raw = useSearchParams().get("type");
-  const fromUrl = isEnquiryType(raw) ? raw : null;
-  const shared = useContext(PickedContext);
-  const [own, setOwn] = useState<Picked>(null);
-  const picked = shared ? shared.picked : own;
-  const setPicked = shared ? shared.setPicked : setOwn;
-  const type = picked && picked.url === fromUrl ? picked.type : (fromUrl ?? "homeowner");
-  return [type, (t) => setPicked({ type: t, url: fromUrl })];
-}
+const noop = () => () => {};
+const onPop = (on: () => void) => {
+  window.addEventListener("popstate", on);
+  return () => window.removeEventListener("popstate", on);
+};
+const typeInAddress = () => new URLSearchParams(window.location.search).get("type") ?? "";
 
 /**
- * On /register-interest the tab row follows the form in the tab order but, from 1024, sits beside it,
- * above its end, so Tab from the submit scrolls back up to it. The browser stops that scroll at the
- * page's scroll padding, flush under the fixed bar; a keyboard focus that lands closer than 24px to
- * the bar moves the page down by the difference, so the focused tab is never under it (WCAG 2.4.11).
+ * The page's own address, read after the page has drawn, never before: the form and the picture are in the
+ * server's HTML, and only this empty leaf waits for the query.
  */
-function clearOfBar(el: HTMLElement) {
-  if (!el.matches(":focus-visible")) return;
-  const bar = document.querySelector("body > header")?.getBoundingClientRect().bottom ?? 56;
-  const short = bar + 24 - el.getBoundingClientRect().top;
-  if (short > 0) window.scrollBy({ top: -short, behavior: "instant" });
-}
-
-const ID = "enquirer";
-const tabId = (t: EnquiryType) => `${ID}-tab-${t}`;
-const panelId = (t: EnquiryType) => `${ID}-panel-${t}`;
-
-/**
- * The tab row and its panels. Arrow keys move along the row (and wrap), Home and End jump to the
- * ends, and focus selects. The row is one line on a hairline; where it does not fit (phones) it
- * scrolls sideways from the card's edge, its far edge fading out, and a choice is brought into view
- * inside the row (never by scrolling the page). The chosen tab's underline is one indicator that
- * glides to the next choice (useIndicator, 250ms, none under reduced motion); until it has measured,
- * the chosen tab draws its own, so the choice shows from the first paint. The panels share one grid
- * cell, so the row keeps the tallest panel's height and a change cross-fades instead of jumping; a
- * hidden panel is `invisible`, which also takes it and its link out of the tab order and the
- * accessibility tree.
- */
-function TabsView({ type, onSelect }: { type: EnquiryType; onSelect: (t: EnquiryType) => void }) {
-  const t = registerPage.types;
-  const n = enquiryTypes.length;
-  const rowRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  useIndicator(rowRef, enquiryTypes.indexOf(type));
-
-  // Bring the chosen tab wholly into the scrolling row, clear of the page margin and the fade.
-  useEffect(() => {
-    const sc = scrollerRef.current;
-    const el = document.getElementById(tabId(type));
-    if (!sc || !el || sc.scrollWidth <= sc.clientWidth) return;
-    const s = sc.getBoundingClientRect();
-    const e = el.getBoundingClientRect();
-    const inset = 20;
-    const fade = 32;
-    const by = e.left < s.left + inset ? e.left - (s.left + inset) : e.right > s.right - fade ? e.right - (s.right - fade) : 0;
-    if (!by) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    sc.scrollTo({ left: sc.scrollLeft + by, behavior: reduce ? "auto" : "smooth" });
-  }, [type]);
-
-  function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, i: number) {
-    const to = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-    if (to < 0) return;
-    e.preventDefault();
-    onSelect(enquiryTypes[to]);
-    document.getElementById(tabId(enquiryTypes[to]))?.focus();
-  }
-
-  // data-sweep="form": the tabs choose the form's fields, so the band's height follows them (check 3).
-  // The scroller clips what overflows it, so it keeps 4px round the row (taken back from its margins)
-  // for the tabs' focus ring; the hairline is drawn at the row's foot, under the gliding underline, and
-  // spans what it did before (the card's edges on phones, the column from 768).
-  return (
-    <div data-sweep="form">
-      <div
-        ref={scrollerRef}
-        className="no-scrollbar -mx-5 -my-1 overflow-x-auto bg-[linear-gradient(var(--color-line),var(--color-line))] bg-[position:0_calc(100%-0.25rem)] bg-[size:100%_1px] bg-no-repeat px-5 py-1 max-md:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] md:-mx-1 md:bg-[position:0.25rem_calc(100%-0.25rem)] md:bg-[size:calc(100%-0.5rem)_1px] md:px-1"
-      >
-        <div ref={rowRef} role="tablist" aria-label={t.label} className="group/ind relative flex w-max gap-6">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-(--iw) translate-x-(--ix) bg-accent opacity-0 group-data-[indicator-ready]/ind:opacity-100 group-data-[indicator-ready]/ind:transition-[translate,width] group-data-[indicator-ready]/ind:duration-[250ms] group-data-[indicator-ready]/ind:ease-instrument motion-reduce:transition-none! forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight]"
-          />
-          {enquiryTypes.map((k, i) => {
-            const on = k === type;
-            return (
-              <button
-                key={k}
-                id={tabId(k)}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls={panelId(k)}
-                tabIndex={on ? 0 : -1}
-                data-indicator-item=""
-                onClick={() => onSelect(k)}
-                onKeyDown={(e) => onKeyDown(e, i)}
-                onFocus={(e) => clearOfBar(e.currentTarget)}
-                className={`relative inline-flex h-11 shrink-0 cursor-pointer items-center whitespace-nowrap text-small font-medium transition-[color] duration-200 ease-instrument motion-reduce:transition-none ${
-                  on ? "text-fg" : "text-fg-muted hover:text-fg"
-                }`}
-              >
-                {t.items[k].tab}
-                {/* The chosen tab's own underline, until the gliding one has measured. */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-0.5 bg-accent forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] ${on ? "group-data-[indicator-ready]/ind:invisible" : "invisible"}`}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="mt-5 grid">
-        {enquiryTypes.map((k) => {
-          const on = k === type;
-          return (
-            <div
-              key={k}
-              id={panelId(k)}
-              role="tabpanel"
-              aria-labelledby={tabId(k)}
-              tabIndex={on ? 0 : undefined}
-              className={`[grid-area:1/1] transition-[opacity,visibility] duration-200 ease-instrument motion-reduce:transition-none ${on ? "visible opacity-100" : "invisible opacity-0"}`}
-            >
-              <p className="max-w-[34rem] text-body leading-[1.6] text-fg-muted">{t.items[k].line}</p>
-              <p className="mt-1 text-small">
-                <TextLink href={t.items[k].link.href} className="inline-flex min-h-11 items-center">{t.items[k].link.label}</TextLink>
-              </p>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/** Reports the URL's ?type= after hydration. It alone sits under Suspense, so the tabs never remount. */
-function UrlType({ onType }: { onType: (t: EnquiryType | null) => void }) {
-  const raw = useSearchParams().get("type");
-  useEffect(() => onType(isEnquiryType(raw) ? raw : null), [raw, onType]);
+function ReadAddress({ onRead }: { onRead: (a: Address) => void }) {
+  const q = useSearchParams();
+  const type = asType(q.get("type"));
+  const call = q.get("mode") === "call";
+  useLayoutEffect(() => onRead({ type, call }), [type, call, onRead]);
   return null;
 }
 
-/**
- * The enquirer tabs: the four types from enquiryTypes, each with Lienry's own line (content/register).
- * The server render (homeowner) stays in place through hydration; ?type= then selects its tab, so the
- * panel text is painted once, with the page, rather than swapped in when the script arrives.
- */
-export function EnquiryTypeTabs() {
-  const shared = useContext(PickedContext);
-  const [ownUrl, setOwnUrl] = useState<EnquiryType | null>(null);
-  const [ownPicked, setOwnPicked] = useState<Picked>(null);
-  const url = shared ? shared.url : ownUrl;
-  const setUrl = shared ? shared.setUrl : setOwnUrl;
-  const picked = shared ? shared.picked : ownPicked;
-  const setPicked = shared ? shared.setPicked : setOwnPicked;
-  const type = picked && picked.url === url ? picked.type : (url ?? "homeowner");
+/** Ties the choice, the form, the booking card and the picture together (/register-interest). */
+export function EnquiryTypeProvider({ children }: { children: ReactNode }) {
+  const [address, setAddress] = useState<Address>({ type: null, call: false });
+  const [picked, setPicked] = useState<Picked>(null);
+  const [posted, post] = useActionState(sendEnquiry, null);
+  const type = picked && picked.url === address.type ? picked.type : (address.type ?? asType(posted?.values.type) ?? "homeowner");
+  const value = useMemo<Shared>(() => ({ type, pick: (t, url = address.type) => setPicked({ type: t, url }), call: address.call, posted, post }), [type, address, posted, post]);
   return (
-    <>
+    <Enquiry.Provider value={value}>
       <Suspense fallback={null}>
-        <UrlType onType={setUrl} />
+        <ReadAddress onRead={setAddress} />
       </Suspense>
-      <TabsView type={type} onSelect={(t) => setPicked({ type: t, url })} />
+      {children}
+    </Enquiry.Provider>
+  );
+}
+
+/** What the address and a plain post say, inside the provider (nothing outside it). */
+export function useEnquiry() {
+  const shared = useContext(Enquiry);
+  return { call: shared?.call ?? false, posted: shared?.posted ?? null, post: shared?.post };
+}
+
+/** The enquirer type and its setter: the shared one inside the provider, the card's own elsewhere (home). */
+export function useEnquiryType(): [EnquiryType, (t: EnquiryType) => void] {
+  const shared = useContext(Enquiry);
+  const here = asType(useSyncExternalStore(onPop, typeInAddress, () => ""));
+  const [own, setOwn] = useState<Picked>(null);
+  if (shared) return [shared.type, shared.pick];
+  return [own && own.url === here ? own.type : (here ?? "homeowner"), (t) => setOwn({ type: t, url: here })];
+}
+
+// Before the first paint on a full load, set the choice and the card's side from the address, so a link to
+// ?type=investor or ?mode=call opens on its own picture and side; React then reads the same address.
+const FROM_ADDRESS =
+  'try{var q=new URLSearchParams(location.search),r=document.querySelector(\'#enquirer input[value="\'+(q.get("type")||"").replace(/[^a-z]/g,"")+\'"]\');if(r)r.checked=true;if(q.get("mode")==="call"||location.hash==="#book")document.getElementById("enquiry").setAttribute("data-mode","call")}catch(e){}';
+
+/** Runs in the served page only (a script React draws on the client never runs, and warns). */
+export function OpenFromAddress() {
+  return <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FROM_ADDRESS }} />;
+}
+
+/** The four choices' drawings, 48 by 36 in the kit's hand: a gabled house, a terrace, a tower, an open dock. */
+const GLYPHS: Record<EnquiryType, ReactNode> = {
+  homeowner: (
+    <>
+      <path d="M17 20h14v14H17z" data-pane="" />
+      <circle cx="24" cy="12.5" r="2.6" data-pane="" />
+      <path d="M9 14.5V34h30V14.5M4 17.5 24 3l20 14.5M24 20v14M1 34h46" />
     </>
+  ),
+  landlord: (
+    <>
+      <path d="M13.5 8.500h8l-2 5h-8zM23.5 8.500h8l-2 5h-8zM11 21h5v7h-5zM21.5 21h5v7h-5zM32 21h5v7h-5z" data-pane="" />
+      <path d="M6 17v17M42 17v17M3 17l6-12h30l6 12zM33 5V1h5v4M1 34h46" />
+    </>
+  ),
+  commercial: (
+    <>
+      {[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={16.5 + c * 5.5} y={5 + r * 6.5} width="4" height="4.5" data-pane="" style={{ "--n": r } as React.CSSProperties} />))}
+      <path d="M13.5 34V1.500h21V34M1 34h46" />
+    </>
+  ),
+  investor: (
+    <>
+      <path d="M14 21h20v5H14z" data-pane="" />
+      <path d="M10.5 34V18h27v16M10.5 18 6 6.500l7 1.5 3 10M37.5 18 42 6.5 35 8l-3 10M14 30h8M26 30h8M1 34h46" />
+      <path d="M20 7.500c1-2.5 7-2.5 8 0-1 1.5-7 1.5-8 0zM15.5 5.500h5M27.5 5.500h5" />
+    </>
+  ),
+};
+
+/**
+ * "I am a": four large choices that stand on the picture's edge, one radio each. They belong to the enquiry
+ * form beside them (`form=`), so a plain post carries the answer too, and the picture, the line under it and
+ * the form's own labels all follow. The picture follows the checked radio itself, in CSS (EnquiryScene), so
+ * it answers before and without script. The chosen tile fills with the accent and its panes light.
+ */
+export function EnquirerChoice({ className = "" }: { className?: string }) {
+  const [type, pick] = useEnquiryType();
+  // True only while the served page is being taken over: a choice made before then stands.
+  const served = useSyncExternalStore(noop, () => false, () => true);
+  const [warm, setWarm] = useState(false);
+  useLayoutEffect(() => {
+    if (!served) return;
+    const now = asType(document.querySelector<HTMLInputElement>("#enquirer input:checked")?.value);
+    const url = asType(typeInAddress());
+    if (now && now !== (url ?? "homeowner")) (pick as Shared["pick"])(now, url);
+    // Once, as the page is taken over.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The three stills not showing are fetched once the page is idle, and one is decoded as the pointer or the
+  // focus reaches its choice, so it wipes in whole.
+  useEffect(() => afterLoadIdle(() => setWarm(true)), []);
+  const ready = (t: EnquiryType) => {
+    if (warm) document.querySelector<HTMLImageElement>(`[data-still="${t}"] img`)?.decode().catch(() => {});
+  };
+  return (
+    <fieldset id="enquirer" data-warm={warm || undefined} className={`min-w-0 ${className}`}>
+      <legend className="text-small font-medium text-fg">I am a</legend>
+      <div className={s.tiles}>
+        {enquiryTypes.map((t) => (
+          <label key={t} className={s.tile} onPointerEnter={() => ready(t)}>
+            <input type="radio" name="type" value={t} form={ENQUIRY_FORM} checked={type === t} onChange={() => pick(t)} onFocus={() => enquiryTypes.forEach(ready)} className={s.radio} />
+            <svg viewBox="0 0 48 36" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={s.glyph}>
+              {GLYPHS[t]}
+            </svg>
+            <span aria-hidden="true" className={s.dot}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m4.5 8.5 2.5 2.5 4.5-5.5" />
+              </svg>
+            </span>
+            <span className={s.name}>{enquiryTypeLabels[t]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

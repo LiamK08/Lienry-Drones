@@ -1,0 +1,161 @@
+/* The supply and safety pair (PanelPair.tsx, SupplyOrbit.tsx). */
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  padding: 0 1.25rem 1.5rem;
+}
+.stage {
+  position: relative;
+  height: 18rem;
+  margin: 0 -1.25rem 1rem;
+}
+.row {
+  display: grid;
+  gap: 0.125rem 1.5rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+@media (min-width: 40rem) {
+  .row { grid-template-columns: 10.5rem minmax(0, 1fr); align-items: baseline; }
+}
+@media (min-width: 48rem) {
+  .panel { padding: 0 2.5rem 2rem; }
+  .stage { height: 22rem; margin-inline: -2.5rem; }
+}
+
+/* ── The drone on its tether ────────────────────────────────────────────────────────────────────── */
+.drone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sway {
+  transform-origin: 476px -70px;
+  animation: sway 7s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from { rotate: -1.6deg; }
+  to { rotate: 1.6deg; }
+}
+.water { stroke-dasharray: 9 9; animation: flow 760ms linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+.stage:not([data-live]) * { animation-play-state: paused; }
+
+/* ── The orbit ──────────────────────────────────────────────────────────────────────────────────────
+   Two dotted rings round the badge, turning opposite ways; each tile turns back as fast, so it stays upright. */
+.orbit {
+  --inner: 5.5rem;
+  --outer: 8.75rem;
+  position: relative;
+  height: 18.5rem;
+  margin: 0 -1.25rem 1rem;
+}
+.sun {
+  position: absolute;
+  inset: 6% 18% 10%;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  opacity: 0.75;
+  filter: blur(52px);
+}
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  margin: calc(var(--r) * -1);
+  border-radius: 50%;
+  animation: turn 90s linear infinite;
+}
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.5px dashed var(--color-accent);
+  border-radius: inherit;
+  opacity: 0.42;
+}
+.ring[data-ring="inner"] { --r: var(--inner); }
+.ring[data-ring="outer"] { --r: var(--outer); animation-duration: 140s; animation-direction: reverse; }
+/* A place on the ring at --at degrees, and the tile that undoes both turns. */
+.spot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  rotate: var(--at);
+}
+.spot > * {
+  translate: var(--r) 0;
+}
+.tile {
+  rotate: calc(var(--at) * -1);
+}
+.upright {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: max-content;
+  margin: -1.5rem 0 0 -1.5rem;
+  transform-origin: 1.5rem 1.5rem;
+  animation: turn 90s linear infinite reverse;
+}
+.ring[data-ring="outer"] .upright { animation-duration: 140s; animation-direction: normal; }
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-float);
+}
+.hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  margin: -2.625rem;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-float);
+}
+.pause {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+}
+@keyframes turn { to { transform: rotate(1turn); } }
+.orbit:not([data-live]) *,
+.orbit[data-paused] *,
+.orbit:hover *,
+.orbit:focus-within * { animation-play-state: paused; }
+@media (min-width: 48rem) {
+  .orbit {
+    --inner: 7rem;
+    --outer: 12rem;
+    height: 25.5rem;
+    margin-inline: -2.5rem;
+  }
+  .stage { height: 25.5rem; }
+  .upright { margin: -1.75rem 0 0 -1.75rem; transform-origin: 1.75rem 1.75rem; }
+  .glyph { width: 3.5rem; height: 3.5rem; }
+  .hub { width: 6.5rem; height: 6.5rem; margin: -3.25rem; }
+  .pause { right: 1rem; top: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring, .upright, .sway, .water { animation: none; }
+  .pause { display: none; }
+}
+@media (scripting: none) {
+  .pause { display: none; }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { Dock, Drawing, Facade, H1, type Pane } from "@/components/drawings/kit";
 import { type Answer, type Answers } from "./model";
 import { useFlight } from "./useFlight";
@@ -56,11 +56,16 @@ function Defs({ uid, glass }: { uid: string; glass: string }) {
 /** The city behind in two depths, the ground, and the low sun: always there, whatever the answers. */
 function Backdrop({ url }: { url: (name: string) => string }) {
   return (
-    <g stroke="none" className={s.backdrop}>
-      <path d="M-220 492V376h40v-30h30v64h34v-92h22v-16h16v16h14v80h44v-40h26v66h38v-26h34v94zM296 492v-86h28v-50h38v72h22v-128h18v-22h10v22h20v92h30v-58h14v-14h26v14h10v84h34v-104h48v76h40v-32h60v134z" fill="var(--color-white)" fillOpacity=".08" />
-      <path d="M-220 492v-52h62v-30h40v44h38v-66h34v52h52v-30h36v82zM330 492v-40h44v-54h30v38h48v-82h16v-10h14v10h12v60h52v-36h46v58h178v56z" fill="var(--color-white)" fillOpacity=".12" />
-      <path d="M-220 492H790V700H-220z" fill={url("ground")} />
-      <path d="M-220 492H790" stroke="var(--color-white)" strokeOpacity=".35" strokeWidth="1" />
+    <g stroke="none">
+      {/* Drawn three times over, side by side: the strip a phone or a tablet shows is far wider than it is tall. */}
+      {[-1010, 0, 1010].map((x) => (
+        <g key={x} transform={x ? `translate(${x} 0)` : undefined}>
+          <path d="M-220 492V376h40v-30h30v64h34v-92h22v-16h16v16h14v80h44v-40h26v66h38v-26h34v94zM296 492v-86h28v-50h38v72h22v-128h18v-22h10v22h20v92h30v-58h14v-14h26v14h10v84h34v-104h48v76h40v-32h60v134z" fill="var(--color-white)" fillOpacity=".08" />
+          <path d="M-220 492v-52h62v-30h40v44h38v-66h34v52h52v-30h36v82zM330 492v-40h44v-54h30v38h48v-82h16v-10h14v10h12v60h52v-36h46v58h178v56z" fill="var(--color-white)" fillOpacity=".12" />
+        </g>
+      ))}
+      <path d="M-1400 492H1900V760H-1400z" fill={url("ground")} />
+      <path d="M-1400 492H1900" stroke="var(--color-white)" strokeOpacity=".35" strokeWidth="1" />
       <circle cx={SUN.x} cy={SUN.y} r="170" fill={url("sun")} />
       <circle cx={SUN.x} cy={SUN.y} r="17" fill="var(--color-white)" />
     </g>
@@ -87,6 +92,7 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
   const surfaces = st("surfaces");
   const remote = st("remote");
   const stands = height !== "plot";
+  const base = height === "partly" || height === "no" ? SPLIT : F.y;
   // The floors in glass: from the 70 metre mark down when the building is taller, the upper half on a Partly.
   const glassFrom = height === "no" ? OVER : 0;
   const glassTo = surfaces === "partly" ? glassFrom + HALF : FLOORS;
@@ -96,8 +102,6 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
 
   const svg = useRef<SVGSVGElement>(null);
   useFlight(svg, { up: remote === "yes" || remote === "partly", work: work && remote !== "no", run });
-  // The reflections drift with the pointer, a few pixels, as they would past a real window.
-  useEffect(() => {}, []);
 
   return (
     <Drawing
@@ -108,6 +112,8 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
       className={`${s.scene} absolute inset-0 h-full w-full overflow-visible`}
       style={{ "--front": url("front"), "--side": url("side"), "--glass": url("glass"), "--glass-side": url("glass-side") } as CSSProperties}
       data-scene=""
+      data-work={work ? "" : undefined}
+      data-run={run ? "" : undefined}
     >
       <g ref={(n) => void (svg.current = n?.ownerSVGElement ?? null)} />
       <Defs uid={uid} glass={panesPath(glassFrom, glassTo)} />
@@ -123,16 +129,17 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
 
       <path d={`M${F.x} ${G}h${F.w}l${S.dx} ${S.dy}h-64L${X - 74} 600H${F.x - 96}z`} fill={url("shadow")} stroke="none" />
       <g clipPath={url("above")}>
-        {/* The lobby and the floors under the mark stand whatever the height; the floors over it answer. */}
-        <Part id="height" state={stands ? "yes" : "plot"} asking={asking === "height"} className={s.tower}>
-          <path className={stands ? s.front : s.hollow} d={front(stands ? SPLIT : F.y, G)} />
-          <path className={stands ? s.side : s.hollow} d={side(stands ? SPLIT : F.y, G)} />
-          <path className={s.empty} d={panesPath(stands ? OVER : 0, FLOORS)} />
+        {/* The lobby and the floors under the mark stand whatever the height; the floors over it answer, unless
+            all of it is under the mark and the tower is one piece. */}
+        <Part key={height === "yes" ? "one" : "two"} id="height" state={stands ? "yes" : "plot"} asking={asking === "height"} className={s.tower}>
+          <path className={stands ? s.front : s.hollow} d={front(base, G)} />
+          <path className={stands ? s.side : s.hollow} d={side(base, G)} />
+          <path className={s.empty} d={panesPath(base === SPLIT ? OVER : 0, FLOORS)} />
           <path className={s.door} d={doors} />
         </Part>
         <Part {...at("height")} className={s.tower}>
           <path className={height === "yes" || height === "partly" ? s.roof : s.hollow} d={`M${F.x} ${F.y}l${S.dx} ${S.dy}h${F.w}l${-S.dx} ${-S.dy}z`} />
-          {stands ? (
+          {base === SPLIT ? (
             <>
               <path className={height === "no" ? s.hollow : s.front} d={front(F.y, SPLIT)} />
               <path className={height === "no" ? s.hollow : s.side} d={side(F.y, SPLIT)} />

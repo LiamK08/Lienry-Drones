@@ -1,39 +1,38 @@
 import type { CSSProperties } from "react";
 import type { Action, ImageRef } from "@/lib/types";
-import { Band, Container } from "@/components/ui/Band";
+import { Band } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Picture } from "@/components/ui/Picture";
 import { Headline } from "@/components/ui/SectionHead";
-import { HeroDemoCard, type HeroCard } from "@/components/blocks/HeroDemoCard";
+import { HeroDemoCard } from "@/components/blocks/HeroDemoCard";
+import { HeroStory, type HeroStoryCard } from "@/components/blocks/HeroStory";
 import { holdLines, type HoldBands } from "@/components/blocks/holdLines";
+import { coverSizes, getImage } from "@/lib/media";
+import s from "./SplitHero.module.css";
 
-/** Where the card sits on the still: the side (start is toward the text) and the height. */
-export type HeroCardPlace = { side: "start" | "end"; y: "top" | "middle" | "bottom" };
+/** The lead with the lines it holds: on phones by width band (holdLines), from 768, from 1024 and from 1280. */
+export type HeroLead = { text: string; lines: { phone: HoldBands; md: number; lg: number; xl: number } };
+/** The hero's still, brought in on the drone: `position` picks the part and `zoom` how close, by width. */
+export type HeroImage = ImageRef & { zoom?: number; zoomSm?: number };
+/** Where the card stands on the still from 1024: a CSS inset, another from 1280, and the side of it the
+ *  pause button takes. */
+export type HeroCardPlace = { inset: string; wide: string; button: "start" | "end" };
 
-// From 1280 a start-side card hangs 48px off the frame into the gap toward the text; below, it sits
-// 20px inside. The button takes the bottom corner the card leaves free.
-const sides = { start: "left-5 xl:-left-12", end: "right-5" } as const;
-const heights = { top: "top-10", middle: "top-1/2 -translate-y-1/2", bottom: "bottom-10" } as const;
-const buttons = { start: "bottom-4 right-4", end: "bottom-4 left-4" } as const;
+// Where the frame stands at its usual sizes, for the pixels it asks for: 4:5, 7:5, and 800 by 772 at 1440.
+const FRAMES = { sm: 4 / 5, md: 7 / 5, lg: 1.04 };
+const buttons = { start: "lg:right-[calc(100%+0.75rem)] lg:bottom-10", end: "lg:left-[calc(100%+0.75rem)] lg:right-auto lg:bottom-0" } as const;
 
 /**
- * A solution page's first screen, split from 1024 as the reference's industry pages are.
+ * A solution page's first screen: the promise, and one big render with one story playing on it.
  *
- * - From 1024: on the 12-column rail, the text in columns 1 to 5, left-aligned: the h1 at the page-title
- *   step with its italic payoff, the lead, three or four ticks (design facts the page states further
- *   down, on FeatureRows' square chips) and the two pills. In columns 7 to 12 the page's own still in a
- *   tall 7:8 frame (the image corners), loaded first as the page's LCP image and never faded in, and
- *   over it the cycling Demo data card (HeroDemoCard) with its pause button. The text column is centred
- *   on the frame's height.
- * - Below 1024: today's centred hero, unchanged (CenterHero's layout: the h1 at 700px at most, the lead
- *   at 608px, the pills stacked and centred below 640), with no ticks and no picture, so the phone
- *   layout, the h1's held lines and the phone LCP (the h1) stay as they were. The still is not drawn
- *   there; its smallest file may still be fetched.
+ * - From 1024 the text stands in the left half of the wide rail, centred on the still's height: the h1 at the
+ *   section-title step (its italic payoff on a line of its own), the lead, the design facts and the two pills. The
+ *   still runs from the middle of the window to its right edge, straight under the bar.
+ * - Below 1024 the text is centred and short, and the still follows it at the window's full width, so a phone's
+ *   first screen has the drone in it. The card stands on the still's foot.
  *
- * Two soft accent glows sit behind it, fading out before the band ends. 64 under the bar and 96 above
- * the strip at every width. `leadLines` holds the lead's line count as CenterHero's does (phones, from
- * 768), and from 1024 and 1280 on the narrower measure, and `lines` the h1's from 1024: each the larger
- * of its counts in the web font and its fallback, so the fonts arriving never move the ticks or pills.
+ * The still is the page's largest paint at every width: one image, loaded first, never faded in. The card
+ * (HeroStory) plays one demo story of about ten seconds, held by HeroDemoCard.
  */
 export function SplitHero({
   headline,
@@ -43,97 +42,110 @@ export function SplitHero({
   primary,
   secondary,
   image,
-  cards,
+  cards: card,
   place,
   phoneLines,
   lines,
-  leadLines,
 }: {
   headline: string;
   emphasis?: string;
-  lead: string;
-  /** Three or four design facts already stated on the page, shown from 1024. */
+  lead: HeroLead;
+  /** Four design facts already stated on the page, shown from 1024. */
   ticks: readonly string[];
   primary: Action;
   /** The lighter second path beside the ask (the fit check): the white pill with the accent badge. */
   secondary?: Action;
   /** The page's own hero still (a manifest id), not shown anywhere else on the page. */
-  image: ImageRef;
-  cards: readonly [HeroCard, HeroCard, HeroCard];
+  image: HeroImage;
+  cards: HeroStoryCard;
   place: HeroCardPlace;
   /** The h1's held lines on phones, by width band (holdLines). */
   phoneLines?: HoldBands;
   /** The h1's held lines from 1024. */
   lines?: number;
-  /** The lead's held lines: below 768 by width band (holdLines), from 768, from 1024 and from 1280. */
-  leadLines?: { phone: HoldBands; wide: number; lg: number; xl: number };
+  /** Unused: the lead carries its own lines now. Goes with the pages' own prop. */
+  leadLines?: unknown;
 }) {
   const hold = holdLines(phoneLines);
-  const phoneLead = holdLines(leadLines?.phone);
-  const h1Style = { ...hold.style, ...(lines ? { "--lines-lg": lines } : null) } as CSSProperties;
-  const leadHold = leadLines
-    ? {
-        className: `${phoneLead.className} md:min-h-[calc(var(--lead-wide)*1lh)] lg:min-h-[calc(var(--lead-lg)*1lh)] xl:min-h-[calc(var(--lead-xl)*1lh)]`,
-        style: { ...phoneLead.style, "--lead-wide": leadLines.wide, "--lead-lg": leadLines.lg, "--lead-xl": leadLines.xl } as CSSProperties,
-      }
-    : { className: "", style: undefined };
+  const leadHold = holdLines(lead.lines.phone);
+  const { zoom = 1, zoomSm = zoom } = image;
+  const still = getImage(image.id);
+  const own = still?.width && still?.height ? still.width / still.height : 1;
+  const over = (frame: number, z: number) => 1 / (Math.max(1, own / frame) * z);
+  const at = image.position ?? "50% 50%";
+  const vars = {
+    "--at": at,
+    "--at-md": image.positionMd ?? at,
+    "--at-sm": image.positionSm ?? at,
+    "--zoom": zoom,
+    "--zoom-sm": zoomSm,
+    "--card-at": place.inset,
+    "--card-at-wide": place.wide,
+  } as CSSProperties;
   return (
-    <Band id="hero" as="header" tone="plaster" pad="none" labelledBy="hero-heading" className="isolate overflow-hidden pt-[calc(var(--nav-h)+4rem)] pb-24">
+    <Band id="hero" as="header" tone="plaster" pad="none" labelledBy="hero-heading" className={`isolate overflow-hidden pt-[calc(var(--nav-h)+2rem)] pb-14 md:pb-20 lg:pb-[4.5rem] lg:pt-(--nav-h) ${s.hero}`}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
-        <div className="absolute -left-24 -top-16 size-[26rem] rounded-pill bg-accent-on-dark/25 blur-3xl" />
-        <div className="absolute -right-24 top-0 size-[24rem] rounded-pill bg-accent/10 blur-3xl" />
+        <div className="absolute -left-40 -top-24 size-[34rem] rounded-pill bg-accent-on-dark/30 blur-3xl" />
       </div>
-      <Container>
-        <div className="lg:grid-12 lg:items-center">
-          <div className="mx-auto flex max-w-[43.75rem] flex-col items-center text-center lg:col-span-5 lg:mx-0 lg:max-w-none lg:items-start lg:text-left">
-            <h1 id="hero-heading" className={`em-accent text-h1 ${hold.className} ${lines ? "lg:min-h-[calc(var(--lines-lg)*1lh)]" : ""}`} style={h1Style}>
-              <Headline text={headline} emphasis={emphasis} />
-            </h1>
-            <p className={`mt-6 max-w-[38rem] text-lead leading-[1.55] text-fg-muted ${leadHold.className}`} style={leadHold.style}>
-              {lead}
-            </p>
-            <ul className="mt-7 hidden space-y-2.5 lg:block">
-              {ticks.map((t) => (
-                <li key={t} className="flex gap-3 text-body leading-[1.5] text-fg">
-                  <span aria-hidden="true" className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-hard bg-tint text-accent">
-                    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="m4.25 8.25 2.5 2.5 5-5.5" />
-                    </svg>
-                  </span>
-                  {t}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
-              <Button href={primary.href} arrow>
-                {primary.label}
+      <div data-rail="wide" className="mx-auto w-full max-w-wide">
+        <div className={`mx-auto flex max-w-[43.75rem] flex-col items-center text-center lg:mx-0 lg:max-w-none lg:items-start lg:justify-center lg:text-left ${s.text}`}>
+          <h1
+            id="hero-heading"
+            className={`em-accent text-h1 lg:text-h2 ${hold.className} ${lines ? "lg:min-h-[calc(var(--lines-lg)*1lh)]" : ""}`}
+            style={{ ...hold.style, ...(lines ? { "--lines-lg": lines } : null) } as CSSProperties}
+          >
+            <Headline text={headline} emphasis={emphasis} />
+          </h1>
+          <p
+            className={`mt-4 max-w-[38rem] text-lead leading-[1.55] text-fg-muted md:min-h-[calc(var(--lead-md)*1lh)] lg:mt-6 lg:max-w-[29rem] lg:min-h-[calc(var(--lead-lg)*1lh)] xl:min-h-[calc(var(--lead-xl)*1lh)] ${leadHold.className}`}
+            style={{ ...leadHold.style, "--lead-md": lead.lines.md, "--lead-lg": lead.lines.lg, "--lead-xl": lead.lines.xl } as CSSProperties}
+          >
+            {lead.text}
+          </p>
+          <ul className="mt-7 hidden space-y-2.5 lg:block">
+            {ticks.map((t) => (
+              <li key={t} className="flex gap-3 text-body leading-[1.5] text-fg">
+                <span aria-hidden="true" className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-hard bg-tint text-accent">
+                  <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m4.25 8.25 2.5 2.5 5-5.5" />
+                  </svg>
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:mt-9 lg:justify-start">
+            <Button href={primary.href} arrow>
+              {primary.label}
+            </Button>
+            {secondary ? (
+              <Button href={secondary.href} variant="secondary" arrow>
+                {secondary.label}
               </Button>
-              {secondary ? (
-                <Button href={secondary.href} variant="secondary" arrow>
-                  {secondary.label}
-                </Button>
-              ) : null}
-            </div>
-          </div>
-          <div className="hidden lg:col-span-6 lg:col-start-7 lg:block">
-            <div className="relative">
-              <Picture
-                id={image.id}
-                alt={image.alt}
-                position={image.position}
-                aspect="7/8"
-                rounded="image"
-                priority
-                drawFrom="lg"
-                sizes="(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 36px), 1px"
-              />
-              <HeroDemoCard cards={cards} className={`${sides[place.side]} ${heights[place.y]}`} buttonClassName={buttons[place.side]} />
-            </div>
-            {/* The cycling cards carry Demo data; the hero says the interface is illustrative. */}
-            <p className="mt-3 text-caption text-fg-muted">The cards are illustrative interfaces with demo data.</p>
+            ) : null}
           </div>
         </div>
-      </Container>
+      </div>
+      <div className={s.still} style={vars}>
+        <div className="relative">
+          <div className={s.frame}>
+            <Picture
+              id={image.id}
+              alt={image.alt}
+              fit="fill"
+              rounded="none"
+              priority
+              sizes={coverSizes("(min-width: 1024px) calc(50vw + 80px), (min-width: 768px) 100vw, 100vw", { sm: over(FRAMES.sm, zoomSm), md: over(FRAMES.md, zoom), lg: over(FRAMES.lg, zoom) }, 1)}
+              className="absolute inset-0"
+              imgClassName={s.picture}
+            />
+          </div>
+          <HeroDemoCard className={s.card} buttonClassName={`bottom-[calc(100%+0.75rem)] right-0 ${buttons[place.button]}`}>
+            <HeroStory card={card} />
+          </HeroDemoCard>
+        </div>
+        <p className={`text-small text-fg-muted ${s.note}`}>The card is an illustrative interface with demo data.</p>
+      </div>
     </Band>
   );
 }

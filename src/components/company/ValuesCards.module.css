@@ -1,16 +1,43 @@
-/* The values as tilted cards (company-values-cards). From 768 the three overlap by 2.5rem, leaning -4, 3
-   and -2 degrees (--tilt, inline) and stacked left to right (--z). With motion allowed and a pointer
-   that hovers, the card under it straightens, grows to 1.03, rises 12px and comes to the front over
-   300ms while the others stay put; its stacking drops back only once it has settled. The cards are not
-   links, so they take no focus. Under reduced motion nothing moves; below 768 they are a plain column. */
+/* The values as leaning cards. On a phone they are a deck: each lies 1.25rem over the one before, leaning a
+   degree or so (--small). From 768 they stand in a row, overlapping by 1.75rem and leaning -4, 3 and -2 degrees
+   (--tilt), stacked left to right (--z). With motion allowed and a pointer that hovers, the card under it
+   straightens, grows to 1.03, rises 12px and comes to the front over 300ms, and its picture closes in a little;
+   its stacking drops back only once it has settled. The cards are not links, so they take no focus. Under reduced
+   motion nothing moves. */
 .card {
   position: relative;
+  z-index: var(--z);
+  rotate: var(--small);
+}
+
+.card + .card {
+  margin-top: -1.25rem;
+}
+
+/* The picture fills the card's top and is gone, into the card's own ground, before the words begin. */
+.picture {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 60%;
+  overflow: hidden;
+}
+
+.picture > :first-child {
+  scale: var(--zoom);
+  transform-origin: var(--at);
+}
+
+.picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 42%, color-mix(in srgb, var(--fade) 45%, transparent) 66%, color-mix(in srgb, var(--fade) 88%, transparent) 86%, var(--fade) 98%);
 }
 
 @media (min-width: 48rem) {
   .card {
     rotate: var(--tilt);
-    z-index: var(--z);
     transition:
       rotate 300ms var(--ease-settle),
       translate 300ms var(--ease-settle),
@@ -18,7 +45,14 @@
       z-index 0s linear 300ms;
   }
   .card + .card {
-    margin-left: -2.5rem;
+    margin-top: 0;
+    margin-left: -1.75rem;
+  }
+  .picture {
+    height: 66%;
+  }
+  .picture > :first-child {
+    transition: scale 500ms var(--ease-settle);
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .card:hover {
@@ -28,11 +62,15 @@
       z-index: 20;
       transition-delay: 0s;
     }
+    .card:hover .picture > :first-child {
+      scale: calc(var(--zoom) * 1.05);
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .picture > :first-child {
     transition: none;
   }
 }

@@ -11,8 +11,6 @@ export type Verdict = (typeof fitCheck.panel.verdicts)[number];
 
 export const all: Question[] = fitCheck.groups.flatMap((g) => g.questions);
 export const { zones, verdicts } = fitCheck.panel;
-/** The group a question belongs to ("The building", "The clean"): part of the status row. */
-export const groupOf = (q: Question) => fitCheck.groups.find((g) => g.questions.some((x) => x.id === q.id))?.label ?? "";
 export const labelOf = (a: Answer) => fitCheck.answers.find((x) => x.id === a)?.label ?? "";
 export const zoneLabel = (z: Zone) => zones.find((x) => x.id === z)?.label ?? "";
 
@@ -58,6 +56,13 @@ export const tone: Record<Answer, { edge: string; fill: string; text: string }> 
   no: { edge: "border-fit-no", fill: "bg-fit-no-soft", text: "text-fit-no" },
 };
 export const chosen = (a: Answer) => `${tone[a].edge} ${tone[a].fill} font-semibold ${tone[a].text}`;
+/** The same three tones on the night console and in the drawing beside it: the pale glass blue, the amber and the rose. */
+export const night: Record<Answer, { text: string; edge: string; fill: string }> = {
+  yes: { text: "text-accent-on-dark", edge: "border-accent-on-dark", fill: "bg-accent-on-dark" },
+  partly: { text: "text-fit-partly-edge", edge: "border-fit-partly-edge", fill: "bg-fit-partly-edge" },
+  no: { text: "text-fit-no-edge", edge: "border-fit-no-edge", fill: "bg-fit-no-edge" },
+};
+export const zoneAnswer: Record<Zone, Answer> = { low: "no", mid: "partly", high: "yes" };
 export const forced = "forced-colors:forced-color-adjust-none forced-colors:border-[Highlight] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 
 // The score bar's zones: the pale track of each, its fill while the score sits in it, and its label.

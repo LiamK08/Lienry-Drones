@@ -1,70 +1,83 @@
 import type { Action } from "@/lib/types";
-import { Icon } from "@/components/blocks/Icon";
+import { RowLife } from "@/components/blocks/RowLife";
+import { SupplyOrbit, type Supply } from "@/components/blocks/SupplyOrbit";
+import { Drawing, H1, hoseAt } from "@/components/drawings/kit";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
+import { PaneField } from "@/components/ui/PaneField";
+import styles from "./PanelPair.module.css";
 
-export type PairTile = { icon: string; title: string; note: string };
-export type PairPanel = { title: string; body: string; tiles: readonly PairTile[]; link?: Action };
+export type PairRow = { title: string; note: string };
+export type SupplyPanel = { title: string; body: string; pause: string; play: string; rows: readonly (PairRow & { glyph: Supply })[]; link: Action };
+export type SafetyPanel = { title: string; body: string; rows: readonly PairRow[]; link: Action };
 
-/**
- * One panel of the pair: its title at the card step (an h2 at 32/30, as the feature rows' titles are),
- * one line, then four tiles, two by two, and an optional text link. Each tile is a card holding a 40px
- * round icon, a 16px title and a 14px note (plain text, not headings). On the tint the tiles are white;
- * on the night they are a faint white wash with a white hairline edge. Colours are the surface's roles,
- * so the night panel (.on-dark) resolves its own. Under a pointer a tile's icon ring fills with the
- * surface's action colour and its icon turns white (200ms); the tiles are not links, so nothing else moves.
- *
- * From 1024 the panel spans the pair's three rows as a subgrid, so both panels' tiles start on one line
- * and the two stand equal height whatever their lines run to.
- */
-function Panel({ id, panel, dark }: { id: string; panel: PairPanel; dark: boolean }) {
+function Rows({ rows }: { rows: readonly PairRow[] }) {
   return (
-    <div className={`grid content-start gap-y-8 rounded-panel p-6 md:p-10 lg:row-span-3 lg:grid-rows-subgrid lg:gap-y-10 lg:p-12 ${dark ? "on-dark bg-night text-fg" : "bg-tint text-fg"}`}>
-      <div>
-        <h2 id={`${id}-heading`} className="text-h3 text-balance">
-          {panel.title}
-        </h2>
-        <p className="mt-4 max-w-[30rem] text-body leading-[1.6] text-balance text-fg-muted">{panel.body}</p>
-      </div>
-      <ul className="grid grid-cols-2 gap-2.5 md:gap-3">
-        {panel.tiles.map((t) => (
-          <li key={t.title} className={`group/tile rounded-card border p-4 ${dark ? "border-white/10 bg-white/5" : "border-white bg-white"}`}>
-            <span
-              aria-hidden="true"
-              className={`flex size-10 items-center justify-center rounded-pill text-dot transition-[background-color,color] duration-200 ease-instrument group-hover/tile:bg-action group-hover/tile:text-white motion-reduce:transition-none ${dark ? "bg-white/10" : "bg-tint"}`}
-            >
-              <Icon name={t.icon} className="size-5" />
-            </span>
-            <p className="mt-4 text-body font-medium leading-[1.35] text-fg">{t.title}</p>
-            <p className="mt-1 text-small leading-[1.45] text-fg-muted">{t.note}</p>
-          </li>
-        ))}
-      </ul>
-      {panel.link ? (
-        <div className="-mt-4 lg:-mt-6">
-          <Button href={panel.link.href} variant="tertiary" arrow>
-            {panel.link.label}
-          </Button>
+    <dl className="mt-8">
+      {rows.map((r) => (
+        <div key={r.title} className={styles.row}>
+          <dt className="font-display text-row text-fg">{r.title}</dt>
+          <dd className="text-small text-fg-muted">{r.note}</dd>
         </div>
-      ) : null}
-    </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The H1 on its tether, hanging from the panel's top edge: it sways a little while it is on screen. */
+function Tethered() {
+  const at = { x: 262, y: 226, scale: 1.12 };
+  const [hx, hy] = hoseAt(at);
+  const hose = `M${hx} ${hy}C${hx} 356 446 372 462 276S428 90 476-70`;
+  return (
+    <Drawing ground="night" viewBox="0 0 588 408" className={styles.drone}>
+      <g className={styles.sway}>
+        <path d={hose} stroke="var(--d-line)" strokeWidth="8" />
+        <path d={hose} stroke="var(--color-night)" strokeWidth="5" />
+        <path d={hose} stroke="var(--d-water)" strokeWidth="2.25" className={styles.water} />
+        <H1 {...at} spray reach={70} />
+      </g>
+    </Drawing>
   );
 }
 
 /**
- * Two panels side by side from 1024 (six columns each, equal height), stacked below it: the light one on
- * the pale tint, the dark one on the night. /platform's honest stand-in for the reference's integrations
- * and security pair: what the building provides, and how the design keeps people off ropes. The band is
- * named by `label`; each panel by its own title.
+ * /platform's honest stand-in for the reference's integrations and security pair, side by side from 1024: on the
+ * sky, what the building supplies and what runs it, turning round the badge; on night, the drone on its tether and
+ * how the design keeps people off ropes. Each panel is named by its own title, the band by `label`.
  */
-export function PanelPair({ id, label, light, dark }: { id: string; label: string; light: PairPanel; dark: PairPanel }) {
+export function PanelPair({ id, label, light, dark }: { id: string; label: string; light: SupplyPanel; dark: SafetyPanel }) {
   return (
     <Band id={id} tone="plaster" ariaLabel={label}>
       <Container>
-        {/* Two equal columns one gutter apart: the twelve columns' six and six. */}
-        <div className="grid gap-4 md:gap-6 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto] lg:gap-x-(--gutter) lg:gap-y-10">
-          <Panel id={`${id}-provides`} panel={light} dark={false} />
-          <Panel id={`${id}-safety`} panel={dark} dark />
+        <div className="grid gap-4 md:gap-6 lg:grid-cols-2 lg:gap-x-(--gutter)">
+          <section aria-labelledby={`${id}-provides-heading`} className={`${styles.panel} bg-sky text-fg`}>
+            <SupplyOrbit supplies={light.rows.map((r) => ({ glyph: r.glyph, name: r.title }))} pause={light.pause} play={light.play} />
+            <h2 id={`${id}-provides-heading`} className="text-h3 text-balance">
+              {light.title}
+            </h2>
+            <p className="mt-3 text-body text-fg-muted">{light.body}</p>
+            <Rows rows={light.rows} />
+            <Button href={light.link.href} variant="tertiary" arrow className="mt-6">
+              {light.link.label}
+            </Button>
+          </section>
+          <section aria-labelledby={`${id}-safety-heading`} className={`on-dark ${styles.panel} bg-night text-fg`}>
+            <RowLife className={styles.stage}>
+              <PaneField tone="night" at={[70, 20]} drift={[-40, 40]} className="inset-0" />
+              <Tethered />
+            </RowLife>
+            <div className="relative">
+              <h2 id={`${id}-safety-heading`} className="text-h3 text-balance">
+                {dark.title}
+              </h2>
+              <p className="mt-3 text-body text-fg-muted">{dark.body}</p>
+              <Rows rows={dark.rows} />
+              <Button href={dark.link.href} variant="tertiary" arrow className="mt-6">
+                {dark.link.label}
+              </Button>
+            </div>
+          </section>
         </div>
       </Container>
     </Band>

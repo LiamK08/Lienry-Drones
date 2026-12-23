@@ -1,0 +1,114 @@
+/* The street of glass (/company). The stage stands on the band's night; the glow at the end of the street comes up
+   as the glass is washed. Until the canvas has painted (or without JavaScript) the server's own drawing of the
+   finished street stands in its place. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: 40rem;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  --at: 86%;
+  /* The light at the end of the street: a low bright line at the horizon, its bloom in the air above, its own
+     long reflection down the wet road, and the road, darker than the sky it lies under. */
+  background-image:
+    radial-gradient(9% 3.2% at 50% var(--at), color-mix(in srgb, var(--color-white) 85%, transparent), transparent 100%),
+    linear-gradient(to bottom, transparent var(--at), color-mix(in srgb, var(--color-night) 62%, transparent) calc(var(--at) + 0.2%), color-mix(in srgb, var(--color-night) 88%, transparent) 100%),
+    radial-gradient(26% 15% at 50% var(--at), color-mix(in srgb, var(--color-accent-on-dark) 80%, transparent), transparent 100%),
+    radial-gradient(60% 76% at 50% var(--at), var(--color-accent), color-mix(in srgb, var(--color-accent-hover) 60%, transparent) 46%, transparent 100%);
+}
+
+.drawn {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.canvas {
+  z-index: -1;
+}
+
+.over {
+  visibility: hidden;
+}
+
+.stage[data-live] .over {
+  visibility: visible;
+}
+
+.stage[data-live] .drawn {
+  visibility: hidden;
+}
+
+/* Dull glass gives nothing back, so the street starts dimmer and lights as it is washed. */
+.stage[data-live] .sky {
+  opacity: 0.5;
+}
+
+.stage[data-clean] .sky {
+  opacity: 1;
+}
+
+/* Whiter than the docks: the drones are what the eye follows. */
+.drone {
+  --d-line: var(--color-white);
+  stroke-width: 1.2;
+}
+
+.jet path {
+  stroke-dasharray: 9 5;
+}
+
+@media (min-width: 48rem) {
+  .stage {
+    height: 46rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    height: 50rem;
+  }
+  .sky {
+    --at: 80%;
+  }
+  .drone {
+    stroke-width: 1.75;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-clean] .sky {
+    transition: opacity 4.5s linear;
+  }
+  .jet path {
+    animation: jet 0.28s linear infinite;
+  }
+}
+
+.stage[data-hold] .jet path {
+  animation-play-state: paused;
+}
+
+@media (scripting: none) {
+  .pause {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause {
+    display: none;
+  }
+}
+
+@keyframes jet {
+  to {
+    stroke-dashoffset: -14;
+  }
+}

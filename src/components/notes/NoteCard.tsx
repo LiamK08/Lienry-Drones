@@ -1,54 +1,71 @@
+import Link from "next/link";
 import { noteDate, noteHref, notesIndex, type Note } from "@/content/notes";
-import { LinkCard } from "@/components/ui/LinkCard";
+import { YearsArt } from "@/components/notes/NoteArt";
+import { ButtonFace } from "@/components/ui/Button";
+import { PaneField } from "@/components/ui/PaneField";
+import { Picture } from "@/components/ui/Picture";
 
-/**
- * Ten bars rising a little each year: the calculator's sum drawn as its method (year one, then each later
- * year raised by an increase), not data. Year one is in the accent.
- */
-function YearsDrawing({ tall }: { tall: boolean }) {
-  const bars = Array.from({ length: 10 }, (_, i) => 34 + i * 3.4 + i * i * 0.22);
+/** A note's coded drawing in a frame its parent sizes: the ten years, on the accent. */
+export function YearsPlate({ className = "" }: { className?: string }) {
   return (
-    <span className="flex w-full flex-col items-center gap-3">
-      {/* Three fifths of the frame's width, so it holds its frame beside the stills, capped so the drawing,
-          the gap and the caption stand about 16px clear of the frame's top and foot: 284px wide in the 180px
-          frame (below 768), 332px in the 200px one, uncapped in the 300px tall frame (from 1200). */}
-      <svg viewBox="0 0 196 80" className={`h-auto w-3/5 max-w-[17.75rem] md:max-w-[20.75rem] ${tall ? "min-[75rem]:max-w-none" : ""}`} aria-hidden="true">
-        {bars.map((h, i) => (
-          <rect key={i} x={i * 20} y={80 - h} width="14" height={h} rx="2" className={i === 0 ? "fill-accent" : "fill-accent/25"} />
-        ))}
-      </svg>
-      <span className="text-small text-fg-muted">Year one to year ten</span>
+    <span aria-hidden="true" className={`relative isolate block overflow-hidden bg-accent ${className}`}>
+      <PaneField tone="accent" className="inset-0 -z-10" />
+      <YearsArt className="absolute inset-0 h-full w-full" />
     </span>
   );
 }
 
 /**
- * A note as a linked card (LinkCard): its title and "Read the note", with its topic over its published date
- * in the foot's meta slot. On top, an existing still where one truly fits the note, else the years drawing (no
- * figure: a figure on a card would stand without its source). The drawing is hidden from assistive
- * tech: the title names the card.
+ * A note as one linked card: its picture large on top (a still, or its drawing where none truly fits, never a
+ * figure: a figure on a card would stand without its source), then its title, and a foot with "Read the note" and
+ * the topic over the date. It answers the pointer and focus as every linked card does (globals.css, .link-card).
+ * `lead`: the index's newest note, the width of the rail from 768, its picture in seven columns, over the night
+ * sheet's foot; its still may be the page's largest paint, so it loads first.
  */
-/** `priority`: the card is first on the page, so its still may be the LCP (the notes index). */
-export function NoteCard({ note, ground = "tint", tall = false, heading, priority = false }: { note: Note; ground?: "tint" | "white"; tall?: boolean; heading?: "h2" | "h3"; priority?: boolean }) {
+export function NoteCard({ note, ground = "tint", lead = false, heading: Title = "h3" }: { note: Note; ground?: "tint" | "white"; lead?: boolean; heading?: "h2" | "h3" }) {
   const c = note.card;
-  const stand =
-    "drawing" in c ? (
-      <span aria-hidden="true" className="w-full">
-        <YearsDrawing tall={tall} />
-      </span>
-    ) : undefined;
+  const still = "picture" in c ? c.picture : null;
+  const date = <time dateTime={note.published}>{noteDate(note.published)}</time>;
   return (
-    <LinkCard
-      href={noteHref(note)}
-      title={note.title}
-      heading={heading}
-      action={notesIndex.action}
-      topic={note.topic}
-      meta={<time dateTime={note.published}>{noteDate(note.published)}</time>}
-      picture={"picture" in c ? { ...c.picture, priority, sizes: tall ? "(min-width: 1248px) 588px, (min-width: 768px) 50vw, 100vw" : undefined } : undefined}
-      stand={stand}
-      ground={ground}
-      tall={tall}
-    />
+    <Link href={noteHref(note)} data-link-card={ground} className={`group group/card link-card relative flex w-full flex-col rounded-card ${lead ? "shadow-float lg:rounded-panel" : ""}`}>
+      <span className={`on-light flex flex-1 flex-col overflow-hidden rounded-card ${lead ? "md:grid md:min-h-[25rem] md:grid-cols-2 lg:min-h-[30rem] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:rounded-panel" : ""}`}>
+        {still ? (
+          lead ? (
+            <span className="relative block aspect-[4/3] md:aspect-auto">
+              <Picture id={still.id} alt="" fit="fill" rounded="none" zoom priority position={still.lead ?? still.position} frameAspect={1.4} sizes="(min-width: 1248px) 700px, (min-width: 1024px) 58vw, (min-width: 768px) 50vw, 100vw" className="absolute inset-0" />
+            </span>
+          ) : (
+            <Picture id={still.id} alt="" rounded="none" zoom aspect="1/1" aspectSm="4/3" position={still.position} sizes="(min-width: 1248px) 384px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw" />
+          )
+        ) : (
+          <YearsPlate className={lead ? "aspect-[4/3] md:aspect-auto" : "aspect-[4/3] md:aspect-square"} />
+        )}
+        <span className={`flex flex-1 flex-col p-6 ${lead ? "lg:p-10" : ""}`}>
+          <Title className={`text-balance ${lead ? "text-h1" : "text-[length:var(--text-card)] leading-[1.16] tracking-[-0.02em]"}`}>{note.title}</Title>
+          {lead ? (
+            <>
+              <span className="mt-4 block max-w-prose text-body leading-[1.6] text-fg-muted">{note.summary}</span>
+              {/* What it answers, in its own In short leads: words only, since a figure here would stand without its source. */}
+              <span className="mt-6 hidden border-b border-line lg:block">
+                {note.inShort.map((it) => (
+                  <span key={it.lead} className="block border-t border-line py-3 text-body text-fg">
+                    {it.lead}
+                  </span>
+                ))}
+              </span>
+            </>
+          ) : null}
+          <span className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-4 pt-8">
+            <ButtonFace variant={lead ? "primary" : "secondary"} arrow={lead}>
+              {notesIndex.action}
+            </ButtonFace>
+            <span className="text-small text-fg-muted">
+              <span className="block text-fg">{note.topic}</span>
+              {date}
+            </span>
+          </span>
+        </span>
+      </span>
+    </Link>
   );
 }

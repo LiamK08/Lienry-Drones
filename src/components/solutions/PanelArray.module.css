@@ -1,0 +1,455 @@
+/* The hundred panels (PanelArray). The drawing keeps its proportions at every width, so everything placed over it
+   (the canvas, the hose, the drone, the euro scale) is placed in shares of it. --w is its width. */
+.band {
+  --w: min(100vw, 100rem);
+  padding-block: 4rem 3rem;
+  overflow: clip;
+}
+.head {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.intro {
+  margin-top: 1rem;
+  max-width: 22rem;
+  color: color-mix(in srgb, var(--color-white) 78%, var(--color-night));
+}
+.stage {
+  position: relative;
+}
+
+/* Edge to edge: the last light spreads along the whole horizon, past the drawing's own sides. */
+.scene {
+  --hy: 28.497%;
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to bottom, transparent, black 24%);
+  background:
+    linear-gradient(to bottom, transparent var(--hy), color-mix(in srgb, var(--color-night) 72%, transparent) var(--hy), var(--color-night) 74%),
+    radial-gradient(ellipse 46% 5% at 74% var(--hy), var(--color-sky), transparent),
+    radial-gradient(ellipse 60% 21% at 74% var(--hy), color-mix(in srgb, var(--color-water) 78%, transparent), transparent),
+    radial-gradient(ellipse 80% 42% at 72% var(--hy), color-mix(in srgb, var(--color-accent) 72%, transparent), transparent);
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: var(--hy) 0 auto;
+  height: 1px;
+  background: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-accent-on-dark) 45%, transparent) 30%, var(--color-sky) 74%, color-mix(in srgb, var(--color-accent-on-dark) 40%, transparent));
+}
+.frame {
+  position: relative;
+  width: var(--w);
+  margin-inline: auto;
+  aspect-ratio: 390 / 386;
+}
+.field,
+.canvas,
+.hose,
+.field > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.field > svg {
+  overflow: visible;
+}
+.field {
+  transition: opacity 500ms var(--ease-instrument);
+}
+.stage[data-choice="range"] .field {
+  opacity: 0.42;
+}
+.wide {
+  display: none;
+}
+
+/* The hose from the dock to the drone, with the water a brighter run inside it. */
+.hose {
+  stroke: var(--color-accent-on-dark);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.water {
+  stroke: var(--color-white);
+  stroke-width: 1.25;
+  stroke-dasharray: 10 16;
+  opacity: 0;
+  transition: opacity 300ms;
+}
+.stage[data-state="washing"] .water {
+  opacity: 1;
+}
+.stage[data-live][data-state="washing"] .water {
+  animation: flow 500ms linear infinite;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -26; }
+}
+
+/* The drone's box is a point, its own middle, at rest over the last light (panelField.ts, `rest`): the script
+   moves and scales it from there. Brighter than the kit's night line, and darker in the body, so it stands off
+   the lit glass it works over, and its lines thin with distance as everything here does. */
+.drone {
+  position: absolute;
+  top: 12.95%;
+  left: 64.1%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.drone svg[data-ground] {
+  --d-line: var(--color-white);
+  --d-soft: var(--color-water);
+  --d-face: var(--color-night);
+  --d-shade: var(--color-black);
+  --d-glow: var(--color-accent-on-dark);
+  position: absolute;
+  width: calc(var(--w) * 0.3949);
+  max-width: none;
+  translate: -50% -43.75%;
+}
+.drone svg[data-ground] * {
+  vector-effect: none;
+}
+.stage[data-live] .bob {
+  animation: bob 3.6s ease-in-out infinite;
+}
+.stage[data-state="washing"] .bob {
+  animation-play-state: paused;
+}
+.stage:not([data-live]) .drone :global(*) {
+  animation-play-state: paused;
+}
+@keyframes bob {
+  50% { transform: translateY(5px); }
+}
+
+/* The euro figure's scale, laid along the horizon: zero to five, the cited stretch lit. */
+.scale {
+  position: absolute;
+  top: var(--hy);
+  left: 5.13%;
+  right: 5.13%;
+  height: 2px;
+  margin-top: -1px;
+  background: color-mix(in srgb, var(--color-white) 55%, transparent);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-instrument);
+}
+.lit {
+  position: absolute;
+  inset: -2px 0 -2px calc(var(--low) * 100%);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  box-shadow: 0 0 18px 3px var(--color-accent-on-dark), 0 0 60px 14px color-mix(in srgb, var(--color-water) 80%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms var(--ease-instrument);
+}
+.stage[data-choice="range"] .scale {
+  opacity: 1;
+}
+.stage[data-choice="range"] .lit {
+  transform: none;
+  transition: transform 900ms 150ms var(--ease-settle);
+}
+.tick {
+  position: absolute;
+  top: 2px;
+  left: calc(var(--at) * 100%);
+  padding-top: 0.625rem;
+  translate: calc(var(--at) * -100%);
+  color: var(--color-white);
+  font-size: var(--text-small);
+  line-height: 1.25rem;
+}
+.tick::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+  height: 0.5rem;
+  border-left: 1px solid currentColor;
+}
+
+/* The figures: a swipe row of cards on phones, and from 768 a row on the array's own ground. */
+.panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.figures {
+  display: flex;
+  gap: 0.75rem;
+  margin-inline: calc(-1 * var(--page-margin));
+  padding-inline: var(--page-margin);
+  scroll-padding-inline: var(--page-margin);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.figure {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 82%;
+  padding: 1.25rem 1.25rem 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-ink-raised);
+  scroll-snap-align: start;
+}
+.rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: color-mix(in srgb, var(--color-white) 18%, transparent);
+  transition: background-color 300ms var(--ease-instrument);
+}
+.figure[data-on] .rule:not(:has(.progress)) {
+  background: var(--color-white);
+}
+.progress {
+  position: absolute;
+  inset: 0;
+  background: var(--color-white);
+  transform-origin: left;
+  animation: progress 4.4s linear both;
+}
+@keyframes progress {
+  from { transform: scaleX(0); }
+}
+.pick {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+/* The whole card is the button's; its source link stands over that. */
+.pick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.pick:focus-visible {
+  outline: none;
+}
+.pick:focus-visible::after {
+  outline: 2px solid var(--s-focus);
+  outline-offset: -4px;
+  border-radius: var(--radius-card);
+}
+.numeral {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-weight: 400;
+  font-variant-numeric: normal;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-inline-start: -0.03em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--color-white) 55%, var(--color-night));
+  transition: color 300ms var(--ease-instrument);
+}
+.label {
+  display: block;
+  margin-top: 0.625rem;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  text-wrap: pretty;
+  color: color-mix(in srgb, var(--color-white) 72%, var(--color-night));
+  transition: color 300ms var(--ease-instrument);
+}
+.figure[data-on] .numeral,
+.figure[data-on] .label {
+  color: var(--color-white);
+}
+@media (hover: hover) {
+  .figure:hover .numeral {
+    color: var(--color-white);
+  }
+}
+.source {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-block: 0.6875rem;
+  font-size: var(--text-small);
+  line-height: 1.375rem;
+}
+
+.words {
+  display: grid;
+  gap: 0.75rem;
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+/* On phones the button stands straight under the array, so a thumb on it never covers what it does. */
+.buttons {
+  order: -1;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.wash {
+  flex: 1;
+}
+.key {
+  max-width: none;
+  min-height: 3em;
+}
+.drawing,
+.note {
+  max-width: none;
+  color: var(--s-muted);
+}
+.note {
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+@media (min-width: 48rem) {
+  .band {
+    padding-block: 4rem 3rem;
+  }
+  /* The sky's upper half stands behind the heading: the horizon passes just under the intro. */
+  .scene {
+    --hy: 36.897%;
+    margin-top: calc(1.75rem - var(--w) * 214 / 1440);
+  }
+  .intro {
+    max-width: 21rem;
+  }
+  .frame {
+    aspect-ratio: 1440 / 580;
+  }
+  .drone {
+    top: 17.93%;
+    left: 72.64%;
+  }
+  .drone svg[data-ground] {
+    width: calc(var(--w) * 0.2139);
+  }
+  .wide {
+    display: block;
+  }
+  .phone {
+    display: none;
+  }
+  .scale {
+    left: max(var(--page-margin), 50% - 37.5rem);
+    right: max(var(--page-margin), 50% - 37.5rem);
+  }
+  .panel {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5rem 2rem;
+    margin-top: 1rem;
+  }
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gutter);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .figure {
+    width: auto;
+    padding: 1.25rem 0 0;
+    overflow: visible;
+    border-radius: 0;
+    background: none;
+  }
+  .pick:focus-visible::after {
+    inset: -0.25rem -0.75rem -0.25rem;
+    outline-offset: 0;
+    border-radius: var(--radius-hard);
+  }
+  .numeral {
+    font-size: clamp(4rem, 2.2rem + 3.75vw, 5.25rem);
+  }
+  .figures {
+    grid-column: 1 / -1;
+  }
+  .buttons {
+    order: 0;
+  }
+  .wash {
+    flex: none;
+    min-width: 11rem;
+  }
+  .words {
+    align-content: center;
+    gap: 0.125rem;
+  }
+  .key {
+    min-height: 0;
+  }
+  .note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 75rem) {
+  .intro {
+    max-width: none;
+  }
+  .panel {
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    grid-template-rows: auto 1fr;
+    gap: 1rem 3rem;
+  }
+  .figures {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  .buttons {
+    padding-top: 1.75rem;
+  }
+  .words {
+    align-content: start;
+    gap: 0.5rem;
+  }
+  .key {
+    min-height: 4.5em;
+  }
+  .note {
+    margin-top: 0.5rem;
+  }
+}
+
+/* Without a script there is nothing for the two buttons to do. */
+@media (scripting: none) {
+  .buttons {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .scale,
+  .lit,
+  .stage[data-choice="range"] .lit,
+  .numeral,
+  .label,
+  .rule,
+  .water {
+    transition: none;
+  }
+  .stage[data-live] .bob {
+    animation: none;
+  }
+}

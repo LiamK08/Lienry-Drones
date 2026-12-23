@@ -60,7 +60,7 @@ export const fitCheck = {
    *  technology everywhere (on /fit-check the page's h1 is the visible title). */
   title: "Is your building a fit?",
   emphasis: "a fit?",
-  intro: "Seven questions from the design brief. Your building draws itself as you answer.",
+  intro: "Answer seven questions and your building draws itself.",
   groups: [
     {
       label: "The building",
@@ -192,7 +192,8 @@ export const benefits = {
   play: "Play the screens",
   // `first`: the title's first line where it stands on two. `shot`: where the drone's body sits in its still (x
   // across and y down, both shares of the picture's width) and how large the still is drawn, times the open
-  // card's width, so the drone lands on the same eye line in every card (ExpandCards.module.css).
+  // card's width, so the drone lands on the same eye line in every card (ExpandCards.module.css); `light` lifts
+  // the darker stills, so the five read as one daylight.
   cards: [
     {
       icon: "shield",
@@ -200,23 +201,23 @@ export const benefits = {
       first: "Nobody",
       body: "The drone works on a tether from its dock, so nobody goes up on a rope or a\u00a0lift.",
       image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof" },
-      shot: { x: 0.53, y: 0.41, z: 1.28 },
+      shot: { x: 0.53, y: 0.41, z: 1.28, light: 1.05 },
     },
     {
       icon: "repeat",
       title: "Cleaner, more\u00a0often",
       first: "Cleaner,",
-      body: "On commercial buildings it re-scans every two days and cleans when the scan says\u00a0so.",
+      body: "On commercial buildings it re-scans every two days and cleans when\u00a0needed.",
       image: { id: "p2-apartments", alt: "The Lienry drone washing the balcony wall of an apartment building" },
-      shot: { x: 0.54, y: 0.48, z: 1.3 },
+      shot: { x: 0.54, y: 0.48, z: 1.3, light: 1.4 },
     },
     {
       icon: "sliders",
       title: "The right\u00a0pressure",
-      first: "The right",
+      first: "The",
       body: "Glass, panels, render, roofing and paving each get the pressure they\u00a0need.",
       image: { id: "p3-house", alt: "The Lienry drone washing the bay window of a house" },
-      shot: { x: 0.485, y: 0.68, z: 1.38 },
+      shot: { x: 0.485, y: 0.68, z: 1.38, light: 1.4 },
     },
     {
       icon: "phone",
@@ -224,7 +225,7 @@ export const benefits = {
       first: "Started",
       body: "On the home system, start a clean from the app wherever you\u00a0are.",
       image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace" },
-      shot: { x: 0.5, y: 0.31, z: 1.5 },
+      shot: { x: 0.5, y: 0.31, z: 1.5, light: 1.15 },
     },
     {
       icon: "record",
@@ -232,7 +233,7 @@ export const benefits = {
       first: "Every clean",
       body: "The desktop software shows what was cleaned, when, and what is due\u00a0next.",
       image: { id: "y2-story-panels", alt: "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark" },
-      shot: { x: 0.49, y: 0.43, z: 1.36 },
+      shot: { x: 0.49, y: 0.43, z: 1.36, light: 1.2 },
     },
   ],
 };

@@ -20,10 +20,11 @@ export const fitCheckPage = {
     emphasis: "gives you",
     lead: "It is worked out on the page from your seven answers, and nothing is sent unless you ask.",
     rows: [
-      { id: "score", title: "A score out of 100", body: "Your answers, weighted as the design brief is: a Yes counts in full and a Partly counts half." },
+      // In the order they stand on the result, whose example beside them carries the same numbers.
       { id: "zone", title: "Where your building lands", body: "One of three results: Worth a conversation, A likely fit or A strong fit." },
-      { id: "answers", title: "Your seven answers", body: "Each statement with its Yes, Partly or No, and each one can be changed in place." },
+      { id: "score", title: "A score out of 100", body: "Your answers, weighted as the design brief is: a Yes counts in full and a Partly counts half." },
       { id: "points", title: "The points to talk through", body: "Up to three of your Nos and Partlys, the building's first, come back as points worth a conversation." },
+      { id: "answers", title: "Your seven answers", body: "Each statement with its Yes, Partly or No, and each one can be changed in place." },
       { id: "next", title: "A next step", body: "Book a pilot conversation, or send us your result. We read every one and reply personally." },
     ],
     // A made-up set of answers, scored by the check's own sums (74, "A likely fit", two points).
@@ -98,11 +99,32 @@ export const calculatorPage = {
   hero: {
     headline: "Add up what outsourced cleaning costs you",
     emphasis: "costs you",
-    lead: "Enter your building type, its facade area and what you pay each year. See it over five and ten years.",
+    lead: "Enter what you pay each year, then drag the yearly increase.",
   },
   /** The results panel's heading; it also labels the band and the form. */
   head: {
     headline: "Your spend, over five and ten years",
+  },
+  /** "How it adds up": the chart three ways, then the sum in four steps. The words follow the ten-year note (notes.ts). */
+  sum: {
+    headline: "How it adds up",
+    link: { label: "Read the note on ten years of cleaning", href: "/notes/cleaning-costs-over-ten-years" },
+    cards: [
+      { id: "now" as const, title: "What you pay now", body: "Year one is the figure you enter. With no increase, every later year matches it." },
+      { id: "rise" as const, title: "What a yearly increase does", body: "Each rise applies to the year before, so the later years carry more of the total." },
+      { id: "out" as const, title: "What the total leaves out", body: "Anything you do not enter, such as the time spent booking a crew and arranging access." },
+    ],
+    example: {
+      tag: "Example",
+      title: "The sum in four steps",
+      note: "Round dollar figures, made up to show the steps.",
+      steps: [
+        { figure: "10,000", text: "Year one is what you pay now." },
+        { figure: "11,000", text: "Year two is year one, raised by 10%." },
+        { figure: "12,100", text: "Year three is year two, raised by 10%." },
+        { figure: "61,051", text: "Years one to five, added together." },
+      ],
+    },
   },
   faq: { headline: "Questions about the calculator" },
   close: {

@@ -1,4 +1,5 @@
-import { all, zones, zoneTone, type Question, type Zone } from "./model";
+import type { CSSProperties } from "react";
+import { night, zoneAnswer, zones, zoneTone, type Answer, type Question, type Zone } from "./model";
 
 // The fit check's shared drawings: the three-zone bar and a point to talk through. No state, so the
 // tool pages' example cards draw them too.
@@ -68,5 +69,51 @@ export function GapRow({ q, no, still = false }: { q: Question; no: boolean; sti
   );
 }
 
-/** The three longest points: a hidden copy of them holds the room the points can take. */
-export const longestGaps = [...all].sort((a, b) => b.gap.length - a.gap.length).slice(0, 3);
+const marks: Record<Answer, string> = { yes: "m4 8.4 2.7 2.7L12 5.4", partly: "M4.5 8h7", no: "m5 5 6 6m0-6-6 6" };
+
+/** An answer's mark: a tick, a dash or a cross, so its tone never says it alone. */
+export function Mark({ answer, className = "size-3" }: { answer: Answer; className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+      <path d={marks[answer]} />
+    </svg>
+  );
+}
+
+/**
+ * The three zones as one long gauge on the night console, where the score is shown at size: the score's
+ * tone fills up to it, a white needle stands on it, and the zone it is in is named in that tone.
+ */
+export function Gauge({ pct, zone, className = "" }: { pct: number; zone: Zone; className?: string }) {
+  const ink = night[zoneAnswer[zone]];
+  const move = "duration-500 ease-instrument motion-reduce:transition-none";
+  return (
+    <div aria-hidden="true" className={className}>
+      <div className="relative">
+        <div className="flex h-2 gap-1">
+          {zones.map((z, i) => {
+            const to = zones[i + 1]?.from ?? 100;
+            const filled = Math.max(0, Math.min(1, (pct - z.from) / (to - z.from)));
+            return (
+              <span key={z.id} style={{ flexBasis: `${to - z.from}%` }} className="relative min-w-0 grow overflow-hidden rounded-pill bg-white/14 forced-colors:bg-[GrayText]">
+                <span style={{ scale: `${filled} 1` }} className={`absolute inset-0 origin-left transition-[scale,background-color] ${move} forced-colors:bg-[Highlight] ${ink.fill}`} />
+              </span>
+            );
+          })}
+        </div>
+        <span style={{ left: `clamp(2px, ${pct}%, calc(100% - 2px))` }} className={`absolute -top-1.5 h-5 w-1 -translate-x-1/2 rounded-pill bg-white transition-[left] ${move}`} />
+      </div>
+      <div className="mt-3.5 flex justify-between gap-1 text-small">
+        {zones.map((z, i) => (
+          <span
+            key={z.id}
+            style={{ "--basis": `${(zones[i + 1]?.from ?? 100) - z.from}%` } as CSSProperties}
+            className={`leading-[1.3] sm:min-w-0 sm:grow sm:basis-(--basis) ${i === 0 ? "max-sm:max-w-[5.5rem] text-left" : i === 1 ? "text-center" : "text-right"} ${zone === z.id ? `font-semibold ${ink.text}` : "text-fg-muted"}`}
+          >
+            {z.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

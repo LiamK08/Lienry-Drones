@@ -6,7 +6,7 @@ import { AccentPanel } from "@/components/blocks/AccentPanel";
 import { FaqCentered } from "@/components/blocks/FaqCentered";
 import { OutcomeChapters } from "@/components/blocks/OutcomeChapters";
 import { PanelPair } from "@/components/blocks/PanelPair";
-import { PillarTabs } from "@/components/blocks/PillarTabs";
+import { PartsHub } from "@/components/blocks/PartsHub";
 import { ProductHero } from "@/components/blocks/ProductHero";
 import { SystemsBand } from "@/components/blocks/SystemsBand";
 import { Button } from "@/components/ui/Button";
@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMetadata(
 
 /**
  * /platform: the product first (the centred head and its two pills over the working software window),
- * the six parts as tabs (each panel is the anchor the menus and the footer link to), three outcome
+ * the six parts on one tether on night (PartsHub: each panel is the anchor the menus and the footer link to), three outcome
  * chapters on white (it maps the building, cleans each surface as its own material, keeps the record),
  * the two systems on night (#systems), what the building provides beside how it keeps people off ropes,
  * the questions on paper, and the closing panel with its two steps. The chapters' pills and the systems'
@@ -49,7 +49,7 @@ export default function PlatformPage() {
           </div>
         }
       />
-      <PillarTabs id="parts" headline={parts.headline} emphasis={parts.emphasis} items={parts.items} />
+      <PartsHub id="parts" {...parts} />
       <OutcomeChapters items={chapters} />
       <SystemsBand id="systems" headline={systems.headline} intro={systems.intro} columns={systems.columns} shared={systems.shared} />
       <PanelPair id="on-site" label={pair.label} light={pair.provides} dark={pair.safety} />

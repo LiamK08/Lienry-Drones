@@ -1,0 +1,187 @@
+/* The calculator's console (CostCalculator.tsx): on a phone, the spend, the chart, the slider and the rest in
+   reading order; from 1024 the fields stack beside one tall chart. */
+.console {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+.spend {
+  padding: 24px 20px;
+}
+.rise {
+  padding: 24px 20px 0;
+}
+.rest {
+  display: grid;
+  gap: 28px;
+  padding: 28px 20px;
+}
+.area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+.rate {
+  container-type: inline-size;
+}
+/* As large as its column takes it (--n: its characters). */
+.rate span {
+  font-size: min(1.75rem, calc(100cqi / (var(--n) * 0.6)));
+}
+.foot {
+  display: grid;
+  gap: 20px;
+  padding: 24px 20px 28px;
+  border-top: 1px solid var(--color-line);
+}
+.next {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+/* The slider: a native range, its thumb drawn, over a track of twenty panes. The track is inset by half a thumb,
+   so a pane ends under the thumb's middle at every whole per cent. */
+.slider {
+  --thumb: 32px;
+  position: relative;
+  height: 44px;
+  margin-top: 8px;
+}
+.track {
+  position: absolute;
+  inset: 12px calc(var(--thumb) / 2);
+  background: linear-gradient(90deg, var(--color-line) calc(100% - 3px), transparent 0) 0 0 / calc((100% + 3px) / 20) 100%;
+}
+.filled {
+  background-image: linear-gradient(90deg, var(--color-accent) calc(100% - 3px), transparent 0);
+  clip-path: inset(0 calc((1 - var(--at)) * 100%) 0 0);
+}
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+  border-radius: var(--radius-pill);
+}
+.range:active {
+  cursor: grabbing;
+}
+.range::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+}
+.range::-moz-range-track {
+  height: 100%;
+  background: none;
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-accent) 0 4px, var(--color-white) 5px);
+  box-shadow:
+    0 0 0 1px rgb(17 26 34 / 0.1),
+    0 2px 5px rgb(17 26 34 / 0.2),
+    0 8px 18px -4px rgb(17 26 34 / 0.34);
+  transition: scale 150ms var(--ease-instrument);
+}
+.range::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-accent) 0 4px, var(--color-white) 5px);
+  box-shadow:
+    0 0 0 1px rgb(17 26 34 / 0.1),
+    0 2px 5px rgb(17 26 34 / 0.2),
+    0 8px 18px -4px rgb(17 26 34 / 0.34);
+}
+.range:hover::-webkit-slider-thumb {
+  scale: 1.08;
+}
+
+@media (min-width: 768px) {
+  .spend,
+  .rise,
+  .rest,
+  .foot {
+    padding-inline: 40px;
+  }
+  .foot {
+    grid-template-columns: minmax(0, 20rem) auto;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 24px;
+  }
+  .next {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .next p {
+    max-width: 18rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .console {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .spend,
+  .rise,
+  .rest {
+    grid-column: 1;
+    padding-inline: 32px;
+  }
+  .spend {
+    padding-block: 36px 28px;
+  }
+  .rise {
+    padding-top: 0;
+  }
+  .rest {
+    align-content: start;
+    padding-block: 28px 32px;
+  }
+  .chart {
+    grid-row: 1 / 4;
+    grid-column: 2;
+  }
+  .foot {
+    grid-column: 1 / -1;
+    padding-inline: 32px 40px;
+  }
+}
+@media (min-width: 1280px) {
+  .spend,
+  .rise,
+  .rest,
+  .foot {
+    padding-inline: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .range::-webkit-slider-thumb {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .filled {
+    forced-color-adjust: none;
+    background-image: linear-gradient(90deg, Highlight calc(100% - 3px), transparent 0);
+  }
+}

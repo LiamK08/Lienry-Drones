@@ -1,41 +1,49 @@
 import { homesPage, landlordStory } from "@/content/homes";
 import { australiaStats } from "@/content/stats";
-import { FiguresPanel } from "@/components/blocks/FiguresPanel";
-import { LandlordAppFrame } from "@/components/home/LandlordStory";
+import { StreetDrone, StreetFigures } from "@/components/blocks/FiguresPanel";
 import { CITED_NOTE, pickStats } from "@/components/sections/StatBand";
+import { AnywhereStage } from "@/components/solutions/AnywhereStage";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
+import styles from "./AppAnywhere.module.css";
 
-/** /homes-and-rentals' own section: the app demo, the house that follows it, and the two cited figures. */
+/**
+ * /homes-and-rentals' own section, one landscape in two bands. Above, under a sky: the working app on a phone,
+ * the house that follows it and the two clocks (AnywhereStage). Below, on the white ground that sky meets: the
+ * two cited figures, each under the homes that draw it.
+ */
 export function AppAnywhere() {
   const { stats } = homesPage;
   return (
     <>
-      <Band id="app" tone="tint" labelledBy="app-heading">
+      <Band id="app" tone="tint" labelledBy="app-heading" className={`${styles.sky} lg:pb-72!`}>
         <Container>
           <h2 id="app-heading" className="em-accent text-display">
             <Headline text={landlordStory.headline} emphasis={landlordStory.emphasis} />
           </h2>
-          <p className="mt-6 max-w-[36rem] text-lead leading-[1.55] text-fg-muted">{landlordStory.intro}</p>
-          <div className="mt-12">
-            <LandlordAppFrame />
+          <p className="mt-5 max-w-[36rem] text-lead leading-[1.55] text-fg-muted">{landlordStory.intro}</p>
+          <div className="mt-10 lg:mt-12">
+            <AnywhereStage />
           </div>
         </Container>
       </Band>
-      <Band id="australia" tone="plaster" labelledBy="australia-heading">
+      <Band id="australia" tone="plaster" pad="feature" labelledBy="australia-heading">
         <Container>
-          <h2 id="australia-heading" className="text-h2">
-            {stats.headline}
-          </h2>
-          <p className="mt-4 text-body text-fg-muted">{stats.intro}</p>
-          <div className="mt-10">
-            <FiguresPanel items={pickStats(australiaStats, ["abs-renting", "cer-rooftop"])} />
+          <div className="grid gap-12 md:grid-cols-2 md:gap-x-10 lg:grid-cols-3 lg:gap-6">
+            <div className="relative flex flex-col items-start md:max-lg:col-span-2">
+              <StreetDrone className="absolute bottom-[calc(100%+5.5rem)] left-0 w-full max-lg:hidden" />
+              <h2 id="australia-heading" className="text-h2s">
+                {stats.headline}
+              </h2>
+              <p className="mt-4 max-w-[20rem] text-body text-fg-muted">{stats.intro}</p>
+              <Button href={stats.action.href} arrow className="mt-8">
+                {stats.action.label}
+              </Button>
+            </div>
+            <StreetFigures items={pickStats(australiaStats, ["abs-renting", "cer-rooftop"])} />
           </div>
-          <p className="mt-6 text-small text-fg-muted">{CITED_NOTE}</p>
-          <Button href={stats.action.href} arrow className="mt-8">
-            {stats.action.label}
-          </Button>
+          <p className="mt-12 max-w-[44rem] text-small text-fg-muted">{CITED_NOTE}</p>
         </Container>
       </Band>
     </>

@@ -5,32 +5,30 @@ export const registerPage = {
   headline: "Tell us about your property",
   emphasis: "your property",
   lead: "Homes, commercial buildings, rentals or investment. Lienry is pre-launch, and every enquiry gets a personal reply.",
-  checks: ["Commercial buildings under 70 metres: a pilot in Sydney is being prepared", "Homes and rentals: the home system and its app", "Investors: we are raising a pre-seed round"],
-  /** The left card: one tab per enquirer type (keys match enquiryTypes), each with Lienry's own line
-   *  about what a reply covers and a link into the page that describes it. No customers or quotes. */
+  /** The left side's answer to each choice (keys match enquiryTypes): the still that fills the first screen,
+   *  Lienry's own line about what a reply covers, and a link into the page that describes it. No customers or
+   *  quotes. `position` and `zoom` crop the still from 1024, the `Sm` pair the strip below it (the drone
+   *  stands clear of the cards over the picture); `lift` brightens a dim one. */
   types: {
-    label: "Who is asking",
-    items: {
-      homeowner: {
-        tab: "Homeowners",
-        line: "Tell us about your house. We reply ourselves with what the home system is designed to clean, and keep you posted as it takes shape.",
-        link: { label: "The home system", href: "/homes-and-rentals" },
-      },
-      landlord: {
-        tab: "Landlords",
-        line: "Own rentals, nearby or from overseas? We explain how the dock and the app are designed to clean a property between tenants with nobody on site.",
-        link: { label: "Homes and rentals", href: "/homes-and-rentals" },
-      },
-      commercial: {
-        tab: "Commercial",
-        line: "We are preparing a pilot with a small number of commercial buildings under 70 metres in Sydney. If yours could be one, we set up a conversation.",
-        link: { label: "The commercial system", href: "/commercial" },
-      },
-      investor: {
-        tab: "Investors",
-        line: "We are raising a pre-seed round to build the system and run the Sydney pilot. Liam, our founder, replies to investor enquiries himself.",
-        link: { label: "About the company", href: "/company" },
-      },
+    homeowner: {
+      line: "Tell us about your house. We reply ourselves with what the home system is designed to clean, and keep you posted as it takes shape.",
+      link: { label: "The home system", href: "/homes-and-rentals" },
+      image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "11% 100%", zoom: 1.25, positionSm: "46% 100%", zoomSm: 1.4, lift: 1.25 },
+    },
+    landlord: {
+      line: "Own rentals, nearby or from overseas? We explain how the dock and the app are designed to clean a property between tenants with nobody on site.",
+      link: { label: "Homes and rentals", href: "/homes-and-rentals" },
+      image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "0% 13%", zoom: 1.15, positionSm: "54% 7%", zoomSm: 1.3, lift: 1.08 },
+    },
+    commercial: {
+      line: "We are preparing a pilot with a small number of commercial buildings under 70 metres in Sydney. If yours could be one, we set up a conversation.",
+      link: { label: "The commercial system", href: "/commercial" },
+      image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof", position: "0% 21%", zoom: 1.1, positionSm: "72% 17%", zoomSm: 1.15, lift: 1 },
+    },
+    investor: {
+      line: "We are raising a pre-seed round to build the system and run the Sydney pilot. Liam, our founder, replies to investor enquiries himself.",
+      link: { label: "About the company", href: "/company" },
+      image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck in low sun, the drone lifting off above it on its tether", position: "0% 0%", zoom: 1.2, positionSm: "50% 0%", zoomSm: 1.25, lift: 1.15 },
     },
   },
   next: {
@@ -46,22 +44,13 @@ export const registerPage = {
   modes: { label: "How to get in touch", write: "Write to us", call: "Book a call" },
   // The booking card's status line here: the first open time, worked out from the card's own calendar.
   nextOpen: "Next open",
-  // Under the band: three cards on what an enquiry covers (ExpectCards). Each line is copy the site
-  // already says (the fit check's first questions; the plan's build stage and the story's "none of it is
-  // in service yet"); the night card is what happens next, moved here from the enquirer card. Each still
-  // is used once on the page, with its alt from the home page.
+  // Under the band: three cards on what an enquiry covers, under one run line (ExpectCards), each opening on
+  // a line drawing. Each line is copy the site already says (the fit check's first questions; the plan's build
+  // stage and the story's "none of it is in service yet"); the last card is what happens next.
   expect: {
     headline: "What to expect when you get in touch",
-    building: {
-      title: "About your building",
-      line: "Its height, a spot for the dock, and water and power close to it: the fit check's first questions.",
-      image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof", position: "50% 30%" },
-    },
-    system: {
-      title: "See the system",
-      line: "The drone, its dock, the tether and the software, as designed. None of it is in service yet.",
-      image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "50% 55%" },
-    },
+    building: { title: "About your building", line: "Its height, a spot for the dock, and water and power close to it: the fit check's first questions.", link: { label: "Check your building", href: "/fit-check" } },
+    system: { title: "See the system", line: "The drone, its dock, the tether and the software, as designed. None of it is in service yet.", link: { label: "See the platform", href: "/platform" } },
   },
   // The enquiry questions on the night band (faq.ts, set "enquiry"); the payoff in the night's pale glass blue.
   faq: { headline: "Questions before you get in touch", emphasis: "before you get in touch" },

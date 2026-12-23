@@ -1,59 +1,56 @@
 // /solar copy. Conventions shared with every content module. Facts come from docs/SITE-PLAN.md only.
 // Which system serves solar farms is not decided, so no copy here names one.
 
-import type { HeroCard } from "@/components/blocks/HeroDemoCard";
 import { solarProject, solarZones } from "@/content/software";
 
 export const solarPage = {
   hero: {
     eyebrow: "Solar",
-    headline: "Dust costs solar owners energy. Clean panels on your schedule.",
-    emphasis: "Clean panels on your schedule.",
-    lead: "Lienry treats a panel as its own material, sets the pressure for solar glass, and cleans on the interval you choose, from rooftop arrays to solar farm rows.",
+    headline: "Dust costs solar owners energy. Clean on your schedule.",
+    emphasis: "Clean on your schedule.",
+    lead: {
+      text: "Lienry treats a panel as its own material, sets the pressure for solar glass, and cleans on the interval you\u00a0choose.",
+      lines: { phone: { 371: 4, 520: 3, 768: 2 }, md: 2, lg: 3, xl: 3 },
+    },
     primary: { label: "Register interest", href: "/register-interest" },
     secondary: { label: "Check your site", href: "/fit-check" },
-    // From 1024 (SplitHero): design facts the rows below state, the page's own hero still, and the
-    // three Demo data cards that take turns over it (the demo array's plan, live wash and record).
+    // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: a check
+    // along the array finds soiling on two rows, one press, and the drone washes each until it is clear.
     ticks: ["Material identified during the clean", "Pressure set for solar glass", "Rooftops and ground-mounted rows", "Nobody on site during a clean"],
-    image: { id: "so2-solar-closeup", alt: "The drone's nozzle spraying a solar panel, a clean dark band behind the water", position: "50% 50%" },
-    place: { side: "end" as const, y: "bottom" as const },
-    cards: [
-      {
-        kind: "rows",
-        label: "The demo array's wash plan: four rows on the solar preset, two passes along each.",
-        title: "Wash plan",
-        sub: `${solarZones[0].surface} · ${solarZones[0].pressure}`,
-        rows: solarZones.map((z) => ({ text: z.name, note: "Two passes" })),
-      },
-      {
-        kind: "map",
-        label: "The live wash on the demo array: rows A and B washed, soiling shaded on rows C and D, still to wash.",
-        title: "Live wash",
-        sub: solarProject.name,
-        cols: 12,
-        cells: "wwwwwwwwwwww" + "wwwwwwwwwwww" + "..dd....d..." + ".d....ddd...",
-        legend: { washed: "Washed", debris: "Soiling shaded" },
-        foot: { label: "Next row", value: solarZones[2].name },
-      },
-      {
-        kind: "rows",
-        label: "The demo array after its clean: rows A to C washed, row D queued, and the next clean due.",
-        title: "Row schedule",
-        sub: `Next clean ${solarProject.nextClean}`,
-        rows: solarZones.map((z, n) => (n < 3 ? { text: z.name, note: "Washed" } : { text: z.name, note: "Queued", waiting: true })),
-      },
-    ] as [HeroCard, HeroCard, HeroCard],
+    image: { id: "so2-solar-closeup", alt: "The drone's nozzle spraying a solar panel, a clean dark band behind the water", position: "30% 50%", positionSm: "66% 50%" },
+    place: { inset: "auto auto 1.5rem -1.5rem", wide: "auto auto 2.5rem -3rem", button: "end" as const },
+    cards: {
+      story: "array" as const,
+      label: "The demo array: a check along the rows shades soiling on rows C and D, the wash is started, and the drone washes each row until it is clear. It ends with the rows washed and the next clean due.",
+      title: solarProject.name,
+      sub: `${solarZones[0].surface} · ${solarZones[0].pressure}`,
+      look: { text: "Checking the rows", note: `Last scan ${solarProject.scanAge} ago` },
+      found: { text: "Soiling on C and D", note: "Shaded on the map", button: "Wash rows" },
+      wash: { text: "Washing rows C and D", value: solarZones[2].pressure },
+      done: { text: "Rows C and D washed", note: `Next clean ${solarProject.nextClean}` },
+    },
   },
   // The widest render, edge to edge under the hero (WideStill), closing on what the system is designed for.
   strip: {
-    label: "Designed for solar",
-    items: ["Rooftop arrays", "Solar farm rows", "Commercial roofs", "Rental rooftops"],
+    label: "Designed for solar wherever it stands",
+    items: ["rooftop arrays", "solar farm rows", "commercial roofs", "rental rooftops"],
     image: { id: "so1-solar-hero", alt: "The Lienry drone washing a row of ground-mounted solar panels in low sun, a clean band behind its spray", position: "50% 50%" },
   },
   // The cited figures on the night panel, with the cited note.
   stats: {
-    headline: "What soiling costs",
-    intro: "Three figures from peer-reviewed and international sources, each cited.",
+    headline: "What dust takes from a\u00a0hundred panels",
+    emphasis: "a\u00a0hundred panels",
+    intro: "Each cited share settles on the array as dust. Choose a figure.",
+    figures: "The cited figures",
+    noun: "figure",
+    // Under the button, what the picture shows for each figure in turn, and what it is not.
+    share: "Dusty panels show the low end of the range. Half\u2011dusty ones take it to the high end.",
+    range: "The lit stretch of the horizon is the range, on a scale of billions of euros a year.",
+    drawing: "A drawing of what the studies found, not a\u00a0result of\u00a0ours.",
+    wash: "Wash the array",
+    dust: "Let the dust settle",
+    pause: "Pause the drawing",
+    play: "Play the drawing",
   },
   // Each row is a band of its own (FeatureRows). A picture is brought in on its subject by `position` and
   // `zoom` (GlassScene), with a coded Demo data card on the glass, on the side away from the drone.

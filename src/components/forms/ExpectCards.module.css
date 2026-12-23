@@ -1,0 +1,193 @@
+/* What to expect (ExpectCards.tsx). --n is a card's place, 0 to 2; --leg the time the line takes to cross one. */
+.row {
+  --leg: 520ms;
+  position: relative;
+  margin-top: 3rem;
+}
+.cards {
+  display: grid;
+  gap: 2.5rem;
+}
+.life {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* The run line: a pale rule, and the card's own depth of accent filling it. */
+.run {
+  position: relative;
+  display: block;
+  height: 4px;
+  margin-bottom: 1rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-mist);
+  overflow: hidden;
+}
+.run::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-accent) calc(35% + var(--n) * 32.5%), var(--color-white));
+}
+.life[data-arrive="hidden"] .run::after { transform: translateX(-100%); }
+.life[data-arrive="visible"] .run::after { animation: run var(--leg) linear var(--wait, 0ms) backwards; }
+@keyframes run {
+  from { transform: translateX(-100%); }
+}
+
+/* The cards, their grounds deepening with the line. */
+.card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+.card[data-tone="sky"] { background-color: var(--color-white); }
+.card[data-tone="accent"] { background-color: var(--color-accent); }
+.card[data-tone="night"] { background-color: var(--color-night); }
+.scene {
+  position: relative;
+  aspect-ratio: 384 / 280;
+}
+.card[data-tone="sky"] .scene { background-image: linear-gradient(to bottom, var(--color-sky), var(--color-tint) 88%, var(--color-white)); }
+.card[data-tone="accent"] .scene { background-image: radial-gradient(90% 80% at 70% 30%, color-mix(in srgb, var(--color-accent-on-night) 80%, var(--color-water)), transparent); }
+.card[data-tone="night"] .scene { background-image: radial-gradient(70% 75% at 50% 74%, color-mix(in srgb, var(--color-accent) 85%, transparent), transparent); }
+.drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.75rem 1.5rem 2rem;
+}
+.link {
+  margin-top: auto;
+  padding-top: 1rem;
+  font-size: var(--text-body);
+}
+.link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.steps { margin-top: 0.75rem; }
+.steps li {
+  display: flex;
+  gap: 0.875rem;
+  padding-block: 0.75rem;
+  color: var(--color-white);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.steps li + li { border-top: 1px solid rgb(255 255 255 / 0.16); }
+.steps li:last-child { padding-bottom: 0; }
+.n {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent-on-dark);
+  color: var(--color-night);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Each drawing answers as the line reaches it. */
+.measure { stroke: var(--color-accent); }
+.life[data-arrive="hidden"] .panes rect { fill: var(--d-dull); }
+.life[data-arrive="visible"] .panes rect { animation: wash 420ms var(--ease-instrument) backwards; animation-delay: calc(var(--wait, 0ms) + 250ms + var(--row, 0) * 110ms); }
+.panes [data-r="1"] { --row: 1; }
+.panes [data-r="2"] { --row: 2; }
+.panes [data-r="3"] { --row: 3; }
+.panes [data-r="4"] { --row: 4; }
+@keyframes wash {
+  from { fill: var(--d-dull); }
+}
+.flow { stroke-dasharray: 5 9; }
+.life[data-live] .flow { animation: flow 700ms linear infinite; }
+@keyframes flow {
+  to { stroke-dashoffset: -14; }
+}
+.tick {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tick path { stroke-dasharray: 1; }
+.life[data-arrive="hidden"] .tick { opacity: 0; }
+.life[data-arrive="visible"] .tick { animation: pop 420ms var(--ease-settle) calc(var(--wait, 0ms) + var(--leg)) backwards; }
+.life[data-arrive="visible"] .tick path { animation: draw 320ms var(--ease-instrument) calc(var(--wait, 0ms) + var(--leg) + 220ms) backwards; }
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.5); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+/* The rotors and the spray run only while their card is on screen. */
+.life:not([data-live]) .drawing :global(*),
+.flight:not([data-live]) .drone :global(*) { animation-play-state: paused; }
+
+.sent {
+  display: flex;
+  align-items: flex-end;
+  flex: 1;
+  margin-top: 2rem;
+  border-radius: var(--radius-card);
+  background-image: linear-gradient(to bottom, var(--color-sky), var(--color-tint));
+}
+
+.flight { display: none; }
+
+@media (width >= 48rem) {
+  .row { margin-top: 6.5rem; }
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .item { --wait: calc(var(--n) * var(--leg)); }
+  /* One line: each stretch runs on through the gap to the next. */
+  .run { border-radius: 0; }
+  .item:not(:last-child) .run { margin-right: -1.5rem; }
+  .item:first-child .run { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+  .item:last-child .run { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+
+  /* The H1 that draws the line and stands on its end. */
+  .flight {
+    display: block;
+    position: absolute;
+    inset: auto 0 100% 0;
+    pointer-events: none;
+  }
+  .drone {
+    width: 8.5rem;
+    margin-left: auto;
+    margin-bottom: -1px;
+  }
+  .flight[data-arrive="hidden"] { transform: translateX(calc(-100% + 8.5rem)); }
+  .flight[data-arrive="visible"] { animation: fly calc(var(--leg) * 3) linear backwards; }
+  .flight[data-arrive="hidden"] .drone { transform: translateY(-14px); opacity: 0; }
+  .flight[data-arrive="visible"] .drone { animation: land calc(var(--leg) * 3 + 500ms) var(--ease-instrument) backwards; }
+  @keyframes fly {
+    from { transform: translateX(calc(-100% + 8.5rem)); }
+  }
+  @keyframes land {
+    0% { transform: translateY(-14px); opacity: 0; }
+    12% { opacity: 1; }
+    72% { transform: translateY(-14px); }
+  }
+}
+@media (width >= 64rem) {
+  .copy { padding: 2rem 2rem 2.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row :global(*), .run::after { animation: none !important; }
+}

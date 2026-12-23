@@ -1,0 +1,192 @@
+/* The notes' own pictures and motion (/notes and /notes/[slug]). Everything stands finished in the server's
+   HTML; what moves plays once as it arrives (RowLife's data-arrive, or on load in the index's head) and is
+   transform, opacity, clip-path or a dash only. */
+
+/* ── The night sheet under the bar ─────────────────────────────────────────────────────────────────── */
+.sheet {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+/* The note's own picture, half out of the sheet's foot. */
+.plate {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-float);
+}
+@media (width >= 64rem) {
+  .plate { border-radius: 0.5rem; }
+}
+
+/* ── The index's drawing: the H1 washes a page until its lines read ─────────────────────────────────── */
+.run { transform: translateY(0); }
+.front { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .washed { animation: page-wash 2.6s cubic-bezier(0.45, 0, 0.35, 1) 0.45s both; }
+  .front { animation: page-front 2.6s cubic-bezier(0.45, 0, 0.35, 1) 0.45s both; }
+  .run { animation: page-run 2.6s cubic-bezier(0.45, 0, 0.35, 1) 0.45s both; }
+  .drip { animation: page-drip 0.9s ease-in calc(1.2s + var(--i) * 0.42s) both; }
+}
+@keyframes page-wash {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes page-front {
+  0% { opacity: 0; transform: translateY(0); }
+  8%, 88% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--drop)); }
+}
+@keyframes page-run {
+  from { transform: translateY(var(--lift)); }
+}
+@keyframes page-drip {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(46px); }
+}
+
+/* ── A figure's tile, in the margin beside its paragraph ────────────────────────────────────────────── */
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.tile svg { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-arrive="hidden"] .dust { opacity: 0; }
+  [data-arrive="visible"] .dust { animation: dust-in 420ms ease-out calc(0.35s + var(--i) * 70ms) both; }
+  [data-arrive="hidden"] .speck { opacity: 0; }
+  [data-arrive="visible"] .speck { animation: speck-fall 900ms cubic-bezier(0.4, 0, 0.8, 0.6) calc(var(--i) * 70ms - 0.25s) both; }
+  [data-arrive="hidden"] .lit { opacity: 0; }
+  [data-arrive="visible"] .lit { animation: dust-in 300ms ease-out calc(0.2s + var(--i) * 28ms) both; }
+}
+.speck { opacity: 0; }
+@keyframes dust-in {
+  from { opacity: 0; }
+}
+@keyframes speck-fall {
+  0% { opacity: 0; transform: translateY(-120px); }
+  25% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(0); }
+}
+
+/* ── The five steps ─────────────────────────────────────────────────────────────────────────────────── */
+.steps svg { display: block; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-arrive="hidden"] .act { opacity: 0; }
+  [data-arrive="visible"] .act { animation: dust-in 420ms ease-out calc(var(--at) * 1s) both; }
+  [data-arrive="hidden"] .draw { stroke-dashoffset: 1; }
+  [data-arrive="visible"] .draw { animation: step-draw var(--for, 0.8s) ease-in-out calc(var(--at) * 1s) both; }
+  [data-arrive="hidden"] .fly { opacity: 0; transform: translate(var(--from)); }
+  [data-arrive="visible"] .fly { animation: step-fly 0.9s var(--ease-settle) calc(var(--at) * 1s) both; }
+  /* The scan looks down the tower and back, once. */
+  [data-arrive="visible"] .sweep { animation: step-sweep 2.4s ease-in-out 1s 2 alternate; }
+}
+.draw { stroke-dasharray: 1; }
+@keyframes step-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes step-fly {
+  from { opacity: 0; transform: translate(var(--from)); }
+}
+@keyframes step-sweep {
+  from { transform: translateY(0); }
+  to { transform: translateY(128px); }
+}
+
+/* ── The ten years ──────────────────────────────────────────────────────────────────────────────────── */
+.bars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: clamp(0.3125rem, 1.6vw, 1.25rem);
+  height: clamp(12rem, 34vw, 21rem);
+}
+.bar {
+  position: relative;
+  height: 100%;
+}
+/* Both parts are the whole column cut to their height, so the panes never stretch as a bar grows. */
+.base,
+.gain {
+  position: absolute;
+  inset: 0;
+  --pane: clamp(0.875rem, 2.1vw, 1.3125rem);
+  background-image: repeating-linear-gradient(to top, transparent 0 calc(var(--pane) - 2px), var(--color-white) calc(var(--pane) - 2px) var(--pane)), linear-gradient(to right, transparent calc(50% - 1px), var(--color-white) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.base { background-color: var(--color-accent); clip-path: inset(calc(100% - var(--level)) 0 0 0); }
+.gain {
+  background-color: var(--color-water);
+  opacity: 0.62;
+  clip-path: inset(calc(100% - var(--top)) 0 var(--level) 0 round 3px 3px 0 0);
+  transition: clip-path 450ms var(--ease-settle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gain { transition: none; }
+}
+/* Year one's level, carried across the ten. */
+.level {
+  position: absolute;
+  inset: auto 0 var(--level);
+  border-top: 1.5px dashed var(--color-accent);
+}
+.slider {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--color-accent) var(--at), var(--color-plaster-hover) var(--at));
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: calc((4px - 1.75rem) / 2);
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 2px 8px rgb(17 26 34 / 0.2);
+}
+.slider::-moz-range-track { height: 4px; border-radius: 9999px; background: var(--color-plaster-hover); }
+.slider::-moz-range-progress { height: 4px; border-radius: 9999px; background: var(--color-accent); }
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 2px 8px rgb(17 26 34 / 0.2);
+}
+
+/* ── The small card under the contents ──────────────────────────────────────────────────────────────── */
+.aside {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 300ms ease-out, translate 300ms var(--ease-settle), visibility 0s 300ms;
+}
+.aside[data-shown] {
+  visibility: visible;
+  opacity: 1;
+  translate: none;
+  transition-delay: 0s;
+}
+/* The longest contents list and the card need this much window under the bar. */
+@media (height < 45rem) {
+  .aside { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aside { translate: none; transition: none; }
+}

@@ -1,0 +1,222 @@
+/* The calculator's chart (CostChart.tsx). --sky-h is the height a year reaches at the scale's top. */
+.panel {
+  --sky-h: 196px;
+  --side: 20px;
+  position: relative;
+  display: grid;
+  overflow: hidden;
+}
+.head {
+  position: relative;
+  padding: 24px var(--side) 0;
+}
+.line {
+  margin-top: 6px;
+  min-height: 1lh;
+}
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.total {
+  min-width: 0;
+  container-type: inline-size;
+}
+.key {
+  display: flex;
+  gap: 2px;
+}
+.key span {
+  width: 8px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--color-accent-on-dark);
+}
+.key span[data-late] {
+  background: var(--color-water);
+}
+.figure {
+  --max: 38px;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin-top: 2px;
+  font-size: min(var(--max), calc(100cqi / (var(--n) * 0.56)));
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* A figure's place, before there is one: six empty panes and their comma. */
+.blank {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.blank b {
+  width: 15px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--color-accent-on-dark) 46%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-accent-on-dark) 6%, transparent);
+}
+.blank i {
+  width: 2px;
+  height: 6px;
+  margin: 0 1px;
+  background: color-mix(in srgb, var(--color-accent-on-dark) 46%, transparent);
+}
+
+.stage {
+  position: relative;
+  align-self: end;
+  margin: 60px var(--side) 0;
+  padding-bottom: 24px;
+}
+/* The whole column over a year answers the pointer, up to the scale's top; a finger still scrolls the page. */
+.plot {
+  position: relative;
+  touch-action: pan-y;
+}
+.plot[data-filled] {
+  cursor: crosshair;
+}
+.years:focus-visible {
+  border-radius: 4px;
+  outline-offset: 2px;
+}
+/* The ground. */
+.plot::after {
+  content: "";
+  position: absolute;
+  inset: var(--sky-h) calc(var(--side) * -1) auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-accent-on-dark) 50%, transparent) 14% 86%, transparent);
+}
+.years {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 11px;
+  padding: 12px 5px 12px 0;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.875rem;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.years span[data-on] {
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+/* The year being read, on a chip over its tower. It rides the tower's roof, and hangs from its own point at the
+   year's place along the axis, so the first and the last never leave the panel. */
+.chip {
+  --at: var(--hp);
+  position: absolute;
+  top: 0;
+  left: calc(100% * var(--x));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 0.5rem;
+  background: var(--color-white);
+  box-shadow: var(--shadow-float);
+  font-size: 0.875rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: calc(-100% * var(--x)) calc((1 - var(--at)) * var(--sky-h) - 46px);
+  transition:
+    translate 450ms var(--ease-settle),
+    left 200ms var(--ease-settle),
+    opacity 200ms var(--ease-instrument);
+}
+.chip[data-shown] {
+  opacity: 1;
+}
+.chip[data-live] {
+  transition-duration: 130ms;
+  transition-timing-function: linear;
+}
+
+@media (max-width: 379px) {
+  .line {
+    min-height: 2lh;
+  }
+}
+
+/* From 768 the totals and the towers share one tall room. */
+@media (min-width: 768px) {
+  .panel {
+    --sky-h: 430px;
+    --side: 40px;
+    min-height: 600px;
+  }
+  .head,
+  .stage {
+    grid-area: 1 / 1;
+  }
+  .head {
+    align-self: start;
+    max-width: 480px;
+    padding-top: 36px;
+    /* The plot under it answers the pointer. */
+    pointer-events: none;
+    z-index: 1;
+  }
+  .line {
+    margin-top: 8px;
+  }
+  .totals {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 22px;
+  }
+  .figure {
+    --max: 64px;
+    height: 60px;
+    margin-top: 4px;
+  }
+  .blank {
+    gap: 5px;
+  }
+  .blank b {
+    width: 23px;
+    height: 36px;
+  }
+  .blank i {
+    height: 8px;
+  }
+  .stage {
+    margin-top: 0;
+    padding-bottom: 38px;
+  }
+  .years {
+    gap: 26px;
+    padding: 14px 10px 10px 0;
+  }
+  .chip {
+    height: 38px;
+    padding: 0 14px;
+    --at: var(--h);
+    translate: calc(-100% * var(--x)) calc((1 - var(--at)) * var(--sky-h) - 54px);
+  }
+}
+@media (min-width: 1024px) {
+  .panel {
+    --sky-h: 480px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}

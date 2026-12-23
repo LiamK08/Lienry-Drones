@@ -1,7 +1,6 @@
 // /commercial copy. Conventions shared with every content module. Facts come from docs/SITE-PLAN.md
 // only: no price, saving or comparison is claimed (the calculator adds up the visitor's own figures).
 
-import type { HeroCard } from "@/components/blocks/HeroDemoCard";
 import { project, zones } from "@/content/software";
 
 const zone = (id: string) => zones.find((z) => z.id === id)!;
@@ -11,54 +10,56 @@ export const commercialPage = {
     eyebrow: "Commercial buildings",
     headline: "Window cleaning that lives on the roof. Nobody on a rope.",
     emphasis: "Nobody on a rope.",
-    lead: "A weatherproof dock on the roof, a tether fed from above, and desktop software that runs the whole building. Designed for office and apartment buildings under 70 metres.",
+    lead: {
+      text: "A weatherproof dock on the roof, a drone on a tether, and software that runs it all, for buildings under 70\u00a0metres.",
+      lines: { phone: { 367: 4, 514: 3, 768: 2 }, md: 2, lg: 3, xl: 3 },
+    },
     primary: { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
     secondary: { label: "Check your building", href: "/fit-check" },
-    // From 1024 (SplitHero): design facts the rows below state, the page's own hero still, and the
-    // three Demo data cards that take turns over it (the plan, the live wash, the record).
+    // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: the
+    // re-scan finds debris, the visitor plans the clean, and the drone washes it from the top floor down.
     ticks: ["Weatherproof roof dock", "Tether fed from above", "Re-scan every two days, adjustable", "Pressure set for each surface"],
-    image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck in low sun, the drone lifting off above it on its tether", position: "50% 50%" },
-    place: { side: "start" as const, y: "middle" as const },
-    cards: [
-      {
-        kind: "bars",
-        label: "The demo building's wash plan: the water pressure set for three zones, strongest on the curtain wall glass.",
-        title: "Pressure by zone",
-        sub: "Wash plan",
-        rows: ["north", "roof", "shopfront"].map((id) => ({ name: zone(id).name, note: zone(id).pressure, share: parseInt(zone(id).pressure, 10) / 70 })),
-        foot: { label: "Last scan", value: `${project.scanAge} ago` },
-      },
-      {
-        kind: "map",
-        label: "The live wash on the demo building's north facade: the top rows of panes washed, three shaded for debris, the rest still to wash.",
-        title: "Live wash",
-        sub: zone("north").name,
-        cols: 10,
-        cells: "wwwwwwwwww" + "wwwwwwwwww" + "wwwww..d.." + ".d......d.",
-        legend: { washed: "Washed", debris: "Debris shaded" },
-        foot: { label: "Next zone", value: zone("east").name },
-      },
-      {
-        kind: "rows",
-        label: "The demo building's clean history: three zones washed and the next clean due.",
-        title: "Clean history",
-        sub: project.app,
-        rows: ["north", "east", "roof"].map((id) => ({ text: zone(id).name, note: "Washed" })),
-        foot: { label: "Next clean", value: project.nextClean },
-      },
-    ] as [HeroCard, HeroCard, HeroCard],
+    image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck in low sun, the drone lifting off above it on its tether", position: "48% 50%", positionSm: "46% 50%" },
+    place: { inset: "auto 1.25rem 1.25rem auto", wide: "auto 2.5rem -1.75rem auto", button: "start" as const },
+    cards: {
+      story: "facade" as const,
+      label: "The demo building's north facade in the software: a re-scan shades three debris zones, the clean is planned, and the drone washes the panes from the top floor down. It ends with the facade washed and the next clean due.",
+      title: zone("north").name,
+      sub: project.name,
+      look: { text: "Re-scan", note: "Every two days" },
+      found: { text: `${project.debrisZones} debris zones`, note: "Shaded on the map", button: "Plan the clean" },
+      wash: { text: "Washing, top floor first", value: zone("north").pressure },
+      done: { text: "Washed, and on record", note: `Next clean ${project.nextClean}` },
+    },
   },
   // The widest render, edge to edge under the hero (WideStill), closing on what the system is designed for.
   strip: {
-    label: "Designed for buildings under 70 metres",
-    items: ["Office towers", "Apartment blocks", "Mixed use", "Strata", "Glass facades", "Rendered walls"],
+    label: "Designed for buildings under 70\u00a0metres",
+    items: ["office towers", "apartment blocks", "mixed use", "strata", "glass facades", "rendered walls"],
     image: { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "50% 40%" },
   },
   // The page's own section (HeightTower): a tower the visitor sets to the height of their building.
   height: {
     headline: "How tall is your building?",
     emphasis: "your building?",
-    intro: "Set the height and see how the drone would work its way down the glass.",
+    intro: "Set the height and see how the drone would work its way down the\u00a0glass.",
+    // The visitor's own number beside the tower, the slider, three quick picks and the line at the limit.
+    tool: {
+      label: "Height of your building",
+      unit: "metres",
+      picks: [
+        { label: "Office block", metres: 28 },
+        { label: "Apartment tower", metres: 56 },
+        { label: "High-rise", metres: 84 },
+      ],
+      covered: "passes down the face, two a\u00a0floor.",
+      past: { line: "Taller than the design covers today.", ask: "Tell us about it all the\u00a0same." },
+      limit: "Designed for buildings under 70\u00a0metres",
+      pause: { on: "Pause the wash", off: "Play the wash" },
+    },
+    primary: { label: "Check your building", href: "/fit-check" },
+    secondary: { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
+    note: "Design intent. Concept stage.",
   },
   // Each row is a band of its own (FeatureRows). A picture is brought in on its subject by `position` and
   // `zoom` (GlassScene), with a coded Demo data card on the glass, on the side away from the drone.
@@ -95,11 +96,14 @@ export const commercialPage = {
     emphasis: "from the dock up",
     aside: "Designed in, not supervised in.",
     action: { label: "Read about the tether", href: "/platform#tether" },
-    tiles: [
-      { icon: "tether", title: "Always tethered", text: "Water and power through one line from the dock, for the whole clean." },
-      { icon: "camera", title: "Obstacle camera", text: "A camera on the drone watches the surface and what is around it." },
-      { icon: "check", title: "Surface checks", text: "The drone checks the surface onboard, on every pass." },
-      { icon: "doc", title: "Site permissions", text: "We do not claim any approvals. What each site will need is still being finalised." },
+    scene: "glass" as const,
+    alt: "A line drawing of the H1 close up at a glass wall: a tether full of water runs down to it from above, its camera takes in the whole pane, and the pane it has washed carries a tick.",
+    // In the order of the drawing's marks; the last has none.
+    facts: [
+      { title: "Always tethered", text: "Water and power through one line from the dock, for the whole clean." },
+      { title: "Obstacle camera", text: "A camera on the drone watches the surface and what is around it." },
+      { title: "Surface checks", text: "The drone checks the surface onboard, on every pass." },
+      { title: "Site permissions", text: "We do not claim any approvals. What each site will need is still being finalised." },
     ],
   },
   close: {

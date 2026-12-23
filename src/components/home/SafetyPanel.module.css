@@ -1,16 +1,17 @@
+/* The safety sheet (SafetyPanel.tsx, SafetySheet.tsx, SafetyDrawing.tsx): a blueprint on the accent. */
 .sheet {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "head" "stage" "list" "more";
   overflow: hidden;
+  padding: 2rem 1.25rem 1.5rem;
   border-radius: var(--radius-panel);
   background-color: var(--color-accent);
 }
-.ground {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: linear-gradient(160deg, transparent 20%, var(--color-accent-hover));
-}
+/* The ruled ground: the accent deepening to one corner, a fine square rule and a broad one, and a crop mark in
+   each corner. It holds nothing. */
 .grid {
   position: absolute;
   inset: 0;
@@ -19,12 +20,114 @@
     linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px),
     linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(160deg, transparent 20%, var(--color-accent-hover));
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px, 100% 100%;
 }
+.head { grid-area: head; }
+.stage { grid-area: stage; margin: 1.25rem -1.25rem 0.75rem; }
+.list { grid-area: list; }
+.more { grid-area: more; margin-top: 1.5rem; }
+
+@media (min-width: 48rem) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    grid-template-areas: "head head" "list stage" "more stage";
+    column-gap: 2rem;
+    padding: 2.5rem;
+  }
+  .stage { align-self: center; margin: 1.5rem -1rem 0 0; }
+  .list { margin-top: 1.5rem; }
+}
+@media (min-width: 64rem) {
+  .sheet {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1.1fr;
+    grid-template-areas: ". stage" "head stage" "list stage" "more stage" ". stage";
+    column-gap: 1.5rem;
+    padding: 2rem 1.25rem 2rem 2.5rem;
+  }
+  .stage { margin: 0; }
+}
+@media (min-width: 75rem) {
+  .sheet {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    padding: 1.75rem 1.25rem 1.75rem 3rem;
+  }
+}
+
+/* ── The points ─────────────────────────────────────────────────────────────────────────────────────
+   Six rows on hairlines, one open; the open row's number is filled, as its marker on the drawing is. */
+.point {
+  border-top: 1px solid rgb(255 255 255 / 0.24);
+}
+.point:last-child {
+  border-bottom: 1px solid rgb(255 255 255 / 0.24);
+}
+.ask {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+}
+.num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  transition: background-color 200ms, color 200ms, border-color 200ms;
+}
+.point[data-open] .num,
+.ask:hover .num {
+  border-color: var(--color-white);
+  background-color: var(--color-white);
+  color: var(--color-accent);
+}
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 320ms var(--ease-settle), visibility 0s 320ms;
+}
+.fold > p {
+  min-height: 0;
+  overflow: hidden;
+  padding-left: 2.25rem;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.fold > p::after {
+  content: "";
+  display: block;
+  height: 0.75rem;
+}
+.point[data-open] .fold {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 320ms var(--ease-settle), visibility 0s;
+}
+
+/* ── The drawing ────────────────────────────────────────────────────────────────────────────────── */
 .drawing {
   position: relative;
   width: 100%;
+}
+.drawing[data-plan="wide"] { display: none; }
+@media (min-width: 64rem) {
+  .drawing[data-plan="wide"] { display: block; }
+  .drawing[data-plan="phone"] { display: none; }
 }
 .svg {
   position: absolute;
@@ -42,14 +145,97 @@
   margin: -0.875rem;
   border: 1.5px solid var(--color-white);
   border-radius: 50%;
-  background: var(--color-accent-hover);
+  background-color: var(--color-accent-hover);
   color: var(--color-white);
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
+  cursor: pointer;
+  transition: background-color 240ms, color 240ms, box-shadow 320ms var(--ease-settle), scale 320ms var(--ease-settle);
 }
-.cone { opacity: .6 }
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+  border-radius: 50%;
+}
+.mark[data-on] {
+  background-color: var(--color-white);
+  color: var(--color-accent);
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.2);
+  scale: 1.1;
+}
+.limit {
+  position: absolute;
+  translate: -50% -50%;
+  rotate: 180deg;
+  writing-mode: vertical-rl;
+  color: rgb(255 255 255 / 0.88);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* What a point lights: its own part at full strength, the building half, the rest further back. */
+.svg [data-part] {
+  transition: opacity 360ms var(--ease-settle);
+}
+.sheet[data-on] .svg [data-part] { opacity: 0.32; }
+.sheet[data-on] .svg [data-part="building"] { opacity: 0.55; }
+.sheet[data-on="tether"] .svg :is([data-part="hose"], [data-part="drone"], [data-part="dock"]),
+.sheet[data-on="camera"] .svg :is([data-part="camera"], [data-part="drone"]),
+.sheet[data-on="surface"] .svg :is([data-part="pane"], [data-part="drone"]),
+.sheet[data-on="dock"] .svg [data-part="dock"],
+.sheet[data-on="height"] .svg :is([data-part="rope"], [data-part="limit"]),
+.sheet[data-on="site"] .svg [data-part="site"] {
+  opacity: 1;
+}
+
+/* 1: water runs from the dock to the drone. */
 .water { stroke-dasharray: 9 7; }
-.lid { rotate: -104deg; }
-.lidRight { rotate: 104deg; }
-.parked { opacity: 0; }
+.sheet[data-on="tether"][data-live] .water { animation: flow 640ms linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -16; } }
+/* 2: the camera looks left and right, then down. */
+.cone { opacity: 0.7; }
+.sheet[data-on="camera"] .cone { opacity: 1; }
+.sheet[data-on="camera"][data-live] .cone { animation: look 2.4s var(--ease-settle) 200ms both; }
+@keyframes look {
+  30% { rotate: 24deg; }
+  70% { rotate: -14deg; }
+}
+/* 3: the pane lights and is ticked. */
+.tick { stroke-dasharray: 1; }
+.sheet[data-on="surface"][data-live] .tick { animation: draw 420ms var(--ease-settle) 520ms both; }
+.sheet[data-on="surface"][data-live] .pane { animation: light 900ms var(--ease-settle) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes light { from { opacity: 0.15; } }
+/* 4: the drone goes home and the lids close over it. */
+.lid { rotate: -104deg; transition: rotate 720ms var(--ease-settle); }
+.lidRight { rotate: 104deg; transition: rotate 720ms var(--ease-settle); }
+.parked { opacity: 0; transition: opacity 300ms; }
+.sheet[data-on="dock"] :is(.lid, .lidRight) { rotate: 0deg; transition-delay: 260ms; }
+.sheet[data-on="dock"] .parked { opacity: 1; }
+.sheet[data-on="dock"] .svg :is([data-part="drone"], [data-part="hose"], .cone) { opacity: 0; }
+/* 5: the height is measured, and the rope is crossed out. */
+.cross, .height { stroke-dasharray: 1; }
+.sheet[data-on="height"] .rope { stroke: var(--d-line); }
+.sheet[data-on="height"][data-live] .height { animation: draw 900ms var(--ease-settle) both; }
+.sheet[data-on="height"][data-live] .cross { animation: draw 260ms var(--ease-settle) 700ms both; }
+.sheet[data-on="height"][data-live] .cross + .cross { animation-delay: 900ms; }
+/* 6: the notice's last line, still to be written. */
+.sheet[data-on="site"][data-live] .blank { animation: write 1.4s steps(6, end) 2 both; }
+@keyframes write { from { stroke-dasharray: 0 60; } to { stroke-dasharray: 3 5; } }
+
+/* Nothing in the drawing moves while the sheet is off screen. */
+.sheet:not([data-live]) .svg * { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet *,
+  .sheet *::after { animation: none !important; transition: none !important; }
+}
+/* Without scripts nothing can be chosen: every answer stands open and the drawing is whole. */
+@media (scripting: none) {
+  .fold { grid-template-rows: 1fr; visibility: visible; }
+  .sheet[data-on] .svg [data-part] { opacity: 1; }
+  .sheet[data-on] .svg [data-part="building"] { opacity: 0.8; }
+}

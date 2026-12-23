@@ -1,1 +1,520 @@
-.light {}
+/* The hub of six parts (PartsHub, PartsHubStage): a night band, a ring of tiles on the tether round the badge,
+   and the chosen part's card. The ring is a size container, so every tile, the badge and the glow keep the
+   hose's own geometry at any width: the phone's ring is 350 by 330 units, the desktop's 690 by 600. */
+
+/* Two lights on the night ground: a pool under the ring, and one rising from the far corner. Each fades out
+   inside its own box, so the band's edges stay night. */
+.light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.light::before,
+.light::after {
+  content: "";
+  position: absolute;
+}
+
+.light::before {
+  inset: 0 0 36%;
+  background-image: radial-gradient(46rem 50% at 50% 50%, color-mix(in srgb, var(--color-accent) 62%, transparent), transparent);
+}
+
+.light::after {
+  inset: 22% 0 0;
+  background-image: radial-gradient(60rem 100% at 100% 100%, color-mix(in srgb, var(--color-accent-hover) 80%, transparent), transparent);
+}
+
+.stage {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 1.5rem;
+}
+
+.ring {
+  --p: 0;
+  --full: 600;
+  --dir: 1;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 26rem;
+  aspect-ratio: 350 / 330;
+  margin-inline: auto;
+}
+
+/* The hose. */
+.hose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wide {
+  --hose: 13;
+  display: none;
+}
+
+.phone {
+  --hose: 9;
+}
+
+.halo {
+  stroke: color-mix(in srgb, var(--color-night) 42%, transparent);
+  stroke-width: calc(var(--hose) + 3);
+  translate: 0 calc(var(--hose) * 0.7);
+}
+
+.dry {
+  stroke: color-mix(in srgb, var(--color-accent-on-night) 48%, var(--color-night));
+  stroke-width: var(--hose);
+}
+
+.wall,
+.core {
+  stroke-dasharray: var(--full) 600;
+}
+
+.wall {
+  stroke: var(--color-sky);
+  stroke-width: var(--hose);
+}
+
+.core {
+  stroke: var(--color-accent);
+  stroke-width: calc(var(--hose) - 3);
+}
+
+/* The light along the hose's upper edge, which makes it a tube, and the bubbles that show the water moving. */
+.shine {
+  stroke: rgb(255 255 255 / 0.34);
+  stroke-width: calc(var(--hose) * 0.2);
+  stroke-dasharray: var(--full) 600;
+  translate: calc(var(--hose) * -0.1) calc(var(--hose) * -0.17);
+}
+
+.flow {
+  stroke: var(--color-sky);
+  stroke-width: calc(var(--hose) * 0.3);
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 4.6 0.01 8.2 0.01 7.17;
+  opacity: calc((var(--full) - 560) / 40 * 0.85);
+}
+
+/* The droplet: dashes that end at --p, their tails on the side it comes from. */
+.drop {
+  --len: 0.01;
+  stroke-linecap: round;
+  stroke-dasharray: var(--len) calc(600 - var(--len));
+  stroke-dashoffset: calc(var(--len) * (1 + var(--dir)) / 2 - var(--p));
+}
+
+.tail1,
+.tail2,
+.tail3 {
+  stroke: var(--color-white);
+}
+
+.tail1 {
+  --len: 6;
+  stroke-width: calc(var(--hose) - 2.5);
+  stroke-opacity: 0.75;
+}
+
+.tail2 {
+  --len: 12;
+  stroke-width: calc(var(--hose) - 3);
+  stroke-opacity: 0.5;
+}
+
+.tail3 {
+  --len: 19;
+  stroke-width: calc(var(--hose) - 3);
+  stroke-opacity: 0.4;
+}
+
+.bloom {
+  stroke: var(--color-accent-on-dark);
+  stroke-opacity: 0.38;
+  stroke-width: calc(var(--hose) * 3.2);
+}
+
+.head {
+  stroke: var(--color-white);
+  stroke-width: calc(var(--hose) * 1.5);
+}
+
+/* The badge on its tile, over a disc of light that turns through the accent, water and pale glass. */
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 47cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.glow > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-image: conic-gradient(var(--color-accent-on-night), var(--color-water) 20%, var(--color-accent-on-dark) 34%, var(--color-sky) 42%, var(--color-accent-on-dark) 50%, var(--color-accent-on-night) 72%, var(--color-accent) 86%, var(--color-accent-on-night));
+}
+
+.glow > .haze {
+  inset: -42%;
+  /* Faded by a mask, not a blur: nothing to filter on each frame of its turn. */
+  mask-image: radial-gradient(closest-side, black 34%, rgb(0 0 0 / 0.62) 56%, rgb(0 0 0 / 0.2) 78%, transparent);
+  opacity: 0.68;
+}
+
+/* The lens: a clear edge over the haze. */
+.glow > .lens {
+  opacity: 0.85;
+}
+
+.glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  box-shadow: 0 0 0 1.6cqw rgb(255 255 255 / 0.1);
+}
+
+.hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 26.4cqw;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: var(--radius-panel);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-float);
+}
+
+.badge {
+  width: 76%;
+  height: auto;
+}
+
+/* The six tiles, each centred on the hose. */
+.tiles {
+  position: absolute;
+  inset: 0;
+}
+
+.tile {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: max(5.25rem, 25.143cqw);
+  height: max(4.25rem, 20.571cqw);
+  translate: -50% -50%;
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 18px 36px -10px rgb(17 26 34 / 0.7);
+  cursor: pointer;
+  transition:
+    background-color 240ms var(--ease-instrument),
+    scale 240ms var(--ease-settle),
+    box-shadow 240ms var(--ease-instrument);
+}
+
+.tile:nth-child(1) { --x: 22.53%; --y: 76.32%; }
+.tile:nth-child(2) { --x: 14.5%; --y: 39.2%; }
+.tile:nth-child(3) { --x: 42.18%; --y: 13.97%; }
+.tile:nth-child(4) { --x: 77.5%; --y: 23.71%; }
+.tile:nth-child(5) { --x: 85.5%; --y: 60.8%; }
+.tile:nth-child(6) { --x: 57.82%; --y: 86.03%; }
+
+.glyph {
+  width: 3rem;
+  height: auto;
+}
+
+.tile[aria-selected="true"] {
+  z-index: 1;
+  background-color: var(--color-accent-on-dark);
+  scale: 1.07;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-accent-on-dark) 28%, transparent), 0 0 44px color-mix(in srgb, var(--color-accent-on-dark) 55%, transparent), 0 18px 36px -10px rgb(17 26 34 / 0.7);
+}
+
+/* The droplet's landing: one ring off the tile. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--color-accent-on-dark);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* White, with night between it and the tile: the surface's own ring is the lit tile's colour. */
+.tile:focus-visible {
+  --s-focus: var(--color-white);
+  box-shadow: 0 0 0 2px var(--color-night), 0 0 44px color-mix(in srgb, var(--color-accent-on-dark) 55%, transparent);
+}
+
+.toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+/* The card. */
+.card {
+  display: grid;
+  min-width: 0;
+  border-radius: var(--radius-panel);
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
+}
+
+.panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background-color: var(--color-white);
+  opacity: 0;
+  visibility: hidden;
+  /* The part it replaces stays whole under it until the new one has faded in. */
+  transition: opacity 0s 250ms, visibility 0s 250ms;
+}
+
+.panel[data-on] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 250ms var(--ease-instrument);
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.picture img {
+  transition: scale 0s 250ms;
+  scale: 1.06;
+}
+
+.panel[data-on] .picture img {
+  scale: 1;
+  transition: scale 1400ms var(--ease-settle);
+}
+
+/* Every card is as tall as the tallest, so on a phone the picture grows into what a short text leaves: the
+   words and the pill keep one spacing. From 768 the picture keeps its shape and the pill stands at the foot. */
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+  .part .picture {
+    display: flex;
+    flex: 1 0 auto;
+  }
+
+  .part .picture > * {
+    flex: 1;
+  }
+
+  .words {
+    flex: none;
+  }
+}
+
+.words .link {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.words p {
+  padding-bottom: 1.25rem;
+}
+
+@media (hover: hover) {
+  .tile:hover:not([aria-selected="true"]) {
+    background-color: var(--color-sky);
+    scale: 1.04;
+  }
+}
+
+@media (min-width: 48rem) {
+  .light::before {
+    inset: 10% 0 0;
+    background-image: radial-gradient(46rem 50% at calc(50% - min(23vw, 16rem)) 50%, color-mix(in srgb, var(--color-accent) 62%, transparent), transparent);
+  }
+
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+    margin-top: 2.5rem;
+  }
+
+  .words {
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .stage {
+    grid-template-columns: minmax(0, 690fr) minmax(0, 470fr);
+    gap: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  .ring {
+    max-width: none;
+    aspect-ratio: 690 / 600;
+  }
+
+  .wide {
+    display: block;
+  }
+
+  .phone {
+    display: none;
+  }
+
+  .hub {
+    width: 24.35cqw;
+  }
+
+  .tile {
+    gap: 0.5rem;
+    width: 16.812cqw;
+    height: 15.652cqw;
+    border-radius: var(--radius-panel);
+  }
+
+  .tile:nth-child(1) { --x: 20.66%; --y: 76.96%; }
+  .tile:nth-child(2) { --x: 14.62%; --y: 38.31%; }
+  .tile:nth-child(3) { --x: 44.17%; --y: 14.61%; }
+  .tile:nth-child(4) { --x: 79.34%; --y: 23.04%; }
+  .tile:nth-child(5) { --x: 85.38%; --y: 61.69%; }
+  .tile:nth-child(6) { --x: 55.83%; --y: 85.39%; }
+
+  .glyph {
+    width: 10.435cqw;
+  }
+
+  .words {
+    padding: 1.75rem 2rem 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow {
+    animation: flow 2600ms linear infinite paused;
+  }
+
+  .glow > span {
+    animation: turn 26s linear infinite paused;
+  }
+
+  .ring[data-live] :is(.flow, .glow > span) {
+    animation-play-state: running;
+  }
+
+  .tile[aria-selected="true"]::after {
+    animation: land 900ms var(--ease-settle);
+  }
+
+  .tile[data-wet] {
+    animation: wet 900ms var(--ease-instrument);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .panel,
+  .panel[data-on],
+  .picture img,
+  .panel[data-on] .picture img {
+    transition: none;
+  }
+}
+
+/* With no script there is nothing to turn the card: every part stands under the ring. */
+@media (scripting: none) {
+  .stage {
+    display: block;
+  }
+
+  .ring {
+    max-width: 43rem;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .card {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    background: none;
+    box-shadow: none;
+  }
+
+  .panel,
+  .panel[data-on] {
+    grid-area: auto;
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+
+@keyframes wet {
+  25% {
+    background-color: var(--color-accent-on-dark);
+    scale: 1.07;
+  }
+}

@@ -1,0 +1,332 @@
+/* The height tool (/commercial). Below 1024 the picture is a full-bleed stage between the words and the
+   controls; from 1024 it fills the band and the words and controls stand in a column on its quiet left side. */
+.tool {
+  position: static;
+}
+.head,
+.panel {
+  position: relative;
+  z-index: 1;
+}
+.stage {
+  position: relative;
+  height: 30rem;
+  margin: -1.5rem calc(var(--page-margin) * -1) 0;
+  overflow: hidden;
+}
+.box {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 640 / 820;
+  translate: -50% 0;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.panel {
+  margin-top: 1.5rem;
+}
+@media (max-width: 379.98px) {
+  .stage {
+    height: 27.5rem;
+  }
+}
+@media (min-width: 768px) {
+  .stage {
+    height: 38rem;
+  }
+}
+@media (min-width: 1024px) {
+  .tool {
+    display: flex;
+    min-height: 43rem;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .head,
+  .panel {
+    width: calc(100% - min(39rem, 100vw - 26rem));
+    min-width: 22rem;
+    max-width: 29rem;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+  }
+  .box {
+    right: max(var(--page-margin), calc(50% - 37.5rem));
+    left: auto;
+    height: min(100%, 57rem, calc((100vw - 27.5rem) * 1.28));
+    translate: none;
+  }
+  .panel {
+    margin-top: 2.5rem;
+  }
+}
+
+/* The light on the horizon, behind the city, and the shade that keeps the words' side of the band quiet. */
+.duskA { stop-color: color-mix(in srgb, var(--color-water) 62%, var(--color-accent)); stop-opacity: 0.74; }
+.duskB { stop-color: var(--color-accent); stop-opacity: 0.6; }
+.duskC { stop-color: var(--color-accent-hover); stop-opacity: 0.34; }
+.duskD { stop-color: var(--color-accent-hover); stop-opacity: 0; }
+.stage::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.5rem;
+  background: linear-gradient(var(--color-transparent), var(--color-night));
+  content: "";
+  pointer-events: none;
+}
+.quiet {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+@media (min-width: 1024px) {
+  .quiet {
+    display: block;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-night) 86%, var(--color-transparent)) calc(50% - 26rem), color-mix(in srgb, var(--color-night) 74%, var(--color-transparent)) calc(50% - 10rem), var(--color-transparent) calc(50% + 6rem));
+  }
+}
+
+/* The city, three depths: the further, the closer to the colour of the light behind it. It sinks a little as
+   the tower rises (--rise, -0.6 to 0.4). */
+.depth {
+  transform: translateY(calc(var(--rise, 0) * var(--drift)));
+}
+.farTop { stop-color: color-mix(in srgb, var(--color-accent-hover) 58%, var(--color-night)); stop-opacity: 0.62; }
+.farFoot { stop-color: var(--color-accent); stop-opacity: 0.5; }
+.midTop { stop-color: color-mix(in srgb, var(--color-accent-hover) 44%, var(--color-night)); }
+.midFoot { stop-color: color-mix(in srgb, var(--color-accent-hover) 66%, var(--color-night)); }
+.nearTop { stop-color: var(--color-night); }
+.nearFoot { stop-color: color-mix(in srgb, var(--color-accent-hover) 26%, var(--color-night)); }
+.farEdge { stroke: var(--color-accent-on-dark); stroke-opacity: 0.12; }
+.midEdge { stroke: var(--color-accent-on-dark); stroke-opacity: 0.2; }
+.nearEdge { stroke: var(--color-accent-on-dark); stroke-opacity: 0.3; }
+.farLit { fill: var(--color-accent-on-dark); fill-opacity: 0.4; }
+.midLit { fill: var(--color-sky); fill-opacity: 0.55; }
+.nearLit { fill: var(--color-sky); fill-opacity: 0.75; }
+
+/* The street and the tower's walls. */
+.street { fill: color-mix(in srgb, var(--color-accent-hover) 22%, var(--color-night)); }
+.ground { stroke: var(--color-accent-on-dark); stroke-opacity: 0.55; }
+.streetA { stop-color: var(--color-accent-on-dark); stop-opacity: 0.42; }
+.streetB { stop-color: var(--color-water); stop-opacity: 0; }
+.bodyA { stop-color: color-mix(in srgb, var(--color-accent-hover) 26%, var(--color-night)); }
+.bodyB { stop-color: color-mix(in srgb, var(--color-accent-hover) 52%, var(--color-night)); }
+.sideA { stop-color: var(--color-night); }
+.sideB { stop-color: color-mix(in srgb, var(--color-accent-hover) 60%, var(--color-night)); }
+.sidePane { fill: var(--color-accent); fill-opacity: 0.34; }
+.sideLit { fill: var(--color-accent-on-dark); fill-opacity: 0.6; }
+.sideSlab { stroke: var(--color-accent-on-dark); stroke-opacity: 0.16; }
+.slab { stroke: var(--color-accent-on-dark); stroke-opacity: 0.22; }
+
+/* The glass: dull and marked, or washed and full of the evening. */
+.dull { fill: color-mix(in srgb, var(--color-border-strong) 34%, var(--color-night)); }
+.dust { stroke: var(--color-muted-on-dark); stroke-opacity: 0.3; }
+.lit { fill: var(--color-muted-on-dark); fill-opacity: 0.42; }
+.litClean { fill: var(--color-white); fill-opacity: 0.5; }
+.glassA { stop-color: var(--color-accent-on-dark); }
+.glassB { stop-color: var(--color-water); }
+.glassC { stop-color: var(--color-accent-on-dark); }
+.reflected { fill: var(--color-accent); fill-opacity: 0.42; }
+.runA { stop-color: var(--color-sky); stop-opacity: 0.95; }
+.runB { stop-color: var(--color-accent-on-dark); stop-opacity: 0; }
+.lobby { fill: var(--color-sky); }
+.doors { stroke: var(--color-accent); }
+.lightB { stop-color: var(--color-accent-on-dark); stop-opacity: 0.26; }
+.lightC { stop-color: var(--color-accent-on-dark); stop-opacity: 0; }
+
+/* Roof, hose and spray. */
+.cap { fill: var(--color-ink-raised); }
+.capSide { fill: var(--color-night); }
+.hoseCase { stroke: var(--color-night); stroke-width: 9; }
+.hose { stroke: var(--color-water); stroke-width: 5; }
+.hoseWater { stroke: var(--color-white); stroke-width: 2; }
+.jets { stroke: var(--color-white); }
+
+/* The measure. */
+.tick { stroke: var(--color-accent-on-dark); stroke-opacity: 0.5; stroke-width: 1; }
+.measure { stroke: var(--color-accent-on-dark); stroke-width: 3; }
+.measurePast { stroke: var(--color-debris-on-dark); stroke-width: 3; }
+.level { stroke: var(--color-white); stroke-opacity: 0.8; }
+.limit { stroke-width: 1.5; }
+path.limit:not([stroke]) { stroke: var(--color-white); }
+
+/* Past the limit. */
+.past { opacity: 0; transition: opacity 300ms var(--ease-instrument); }
+.pastBody { fill: var(--color-night); fill-opacity: 0.9; }
+.pastPane { stroke: var(--color-debris-on-dark); stroke-opacity: 0.42; }
+.pastEdge { stroke: var(--color-debris-on-dark); stroke-width: 2; }
+.stage[data-over] .past { opacity: 1; }
+.cap,
+.capSide { transition: stroke 300ms var(--ease-instrument); }
+.stage[data-over] :is(.cap, .capSide) { stroke: var(--color-debris-on-dark); }
+
+.numbers span,
+.limitNote {
+  position: absolute;
+  left: 67%;
+  font-size: var(--text-small);
+  line-height: 1.25;
+}
+.numbers span {
+  color: var(--color-sky);
+  font-variant-numeric: tabular-nums;
+  translate: 0 -50%;
+}
+.limitNote {
+  width: 11rem;
+  padding-top: 0.5rem;
+  color: var(--color-white);
+}
+@media (max-width: 767.98px) {
+  .numbers span:is([data-m="20"], [data-m="40"], [data-m="60"], [data-m="80"]) { display: none; }
+  .numbers span,
+  .limitNote { left: 69.4%; }
+  .limitNote { width: 6.375rem; }
+}
+@media (max-width: 349.98px) {
+  .limitNote { width: 5.25rem; }
+  .numbers span[data-m="50"] { display: none; }
+}
+.knob {
+  position: absolute;
+  left: 61.25%;
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-float);
+  cursor: ns-resize;
+  touch-action: none;
+}
+.knob svg { width: 1.125rem; height: 1.125rem; }
+.pause {
+  position: absolute;
+  z-index: 1;
+  right: var(--page-margin);
+  bottom: 0.625rem;
+}
+@media (min-width: 1024px) {
+  .pause { right: max(var(--page-margin), calc(50% - 37.5rem)); }
+}
+
+/* The visitor's own number and what it means. */
+.height {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  color: var(--color-white);
+}
+.figure { font-feature-settings: "lnum", "tnum"; }
+.lines { display: grid; margin-top: 0.75rem; color: var(--color-muted-on-dark); }
+.lines span { display: block; }
+.lines p { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.lines p[data-on] { visibility: visible; opacity: 1; transition: opacity 250ms var(--ease-instrument); }
+.pastLine { color: var(--color-debris-on-dark); }
+
+.controls { margin-top: 1rem; }
+.range { position: relative; height: 2.75rem; }
+.track {
+  position: absolute;
+  inset: calc(50% - 3px) 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-ink-hover) calc(1.375rem + var(--limit) * (100% - 2.75rem)), color-mix(in srgb, var(--color-debris-on-dark) 55%, var(--color-night)) 0);
+}
+.track::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-accent-on-dark) calc(1.375rem + var(--limit) * (100% - 2.75rem)), var(--color-debris-on-dark) 0);
+  clip-path: inset(0 calc(100% - 1.375rem - var(--at) * (100% - 2.75rem)) 0 0);
+  content: "";
+}
+.range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+}
+.range input::-webkit-slider-thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 9999px;
+  appearance: none;
+  background: var(--thumb) center / 1.125rem no-repeat var(--color-white);
+  box-shadow: var(--shadow-float);
+}
+.range input::-moz-range-thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--thumb) center / 1.125rem no-repeat var(--color-white);
+  box-shadow: var(--shadow-float);
+}
+.range input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-accent-on-dark); outline-offset: 3px; }
+.range input:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-accent-on-dark); outline-offset: 3px; }
+.range {
+  --thumb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231f5d8c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5'/%3E%3C/svg%3E");
+}
+.picks { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.picks button {
+  text-align: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-white);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: background-color 200ms var(--ease-instrument), color 200ms var(--ease-instrument), border-color 200ms var(--ease-instrument);
+}
+.picks button:hover { border-color: var(--color-white); }
+.picks button[aria-pressed="true"] { border-color: var(--color-white); background: var(--color-white); color: var(--color-ink); }
+@media (max-width: 767.98px) {
+  .picks button { flex: 1 1 auto; padding: 0 0.625rem; }
+}
+@media (max-width: 379.98px) {
+  .picks { flex-wrap: wrap; gap: 0.375rem; }
+  .picks button { padding: 0 0.3rem; }
+}
+/* Between a phone and the split: the reading on the left, the controls beside it. */
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .panel { display: grid; grid-template-columns: 1fr 1.15fr; column-gap: 2.5rem; }
+  .controls { margin-top: 1.25rem; }
+}
+@media (scripting: none) {
+  .controls,
+  .pause,
+  .knob { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth { transform: none; }
+  .past,
+  .cap,
+  .capSide,
+  .lines p[data-on],
+  .picks button { transition: none; }
+}

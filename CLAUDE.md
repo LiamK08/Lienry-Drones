@@ -51,27 +51,34 @@ committed, so the host's build can encode them (check 14).
 Layout (since 20 October 2026, the owner's brief): the site follows refresh.tech's page
 templates, section order and interaction patterns, in Lienry's own words, fonts, colours and
 media. Content sits on a 1200px rail (`--container-grid`, 75rem: twelve 78px columns, 24px gutters) inside
-the page margins; the header bar keeps a wider 1392px rail (`--container-wide`), and so does the home
-reasons row (`data-rail="wide"`, so its five resting cards hold their titles); the footer follows the
-content rail; full-bleed media, band grounds and the strips run edge to edge (the owner, 7 November 2026). Colour is Glass and sky (the owner's palette, 28 October 2026): cool slate neutrals, a white ground, a
+the page margins; the header bar keeps a wider 1392px rail (`--container-wide`), and so do the home reasons row,
+a solution page's split hero and its widest still (`data-rail="wide"`); the footer follows the
+content rail; full-bleed media, band grounds, the strips and the drawn scenes run edge to edge (the owner, 7 November 2026). Colour is Glass and sky (the owner's palette, 28 October 2026): cool slate neutrals, a white ground, a
 cool mist paper band and a pale glass-blue tint; Lienry's glass blue (`--color-accent` #1f5d8c) is the one
 accent, its lighter step (`--color-accent-on-night`) filling buttons on the dark bands; deep slate night
 (#111a22) for every dark band, the strip and the footer. Every colour comes from that palette (and the logo's own navy, below): a token in
 `globals.css`, or, where a value has to be literal (scrims and shadows, SVG and 3D map colours), the palette's
-own value; nothing warm is left but the honest status tones and the 3D scene's daylight. Status tones are not accents: the debris amber marks
-debris, and with the fit check's soft red (`fit-*` tokens) a Partly or a No and the score's zones; never
-a second accent. Section heads may be centred.
+own value; nothing warm is left but the honest status tones and the 3D scene's daylight. Three grounds mix it
+(23 December 2026): `ground-wash` (white to sky; dark text reads on all of it), `ground-deep` (night with the accent
+rising from a corner; white text does) and `ground-glass` (the accent to pale glass: coded cards stand on it, never
+text). Status tones are not accents: the debris amber marks debris (dust on /solar's panels too) and the part of a
+building past the 70 metres the design covers (/commercial's height tool), and with the fit check's soft red
+(`fit-*` tokens) a Partly or a No and the score's zones; never a second accent. Section heads may be centred.
 
 Type: two families only, both open-licensed and self-hosted: PT Serif (regular and italic) for
 headings and display lines, and Inter for everything else (its italic only in the
 footer tagline, loaded on demand). FAQ questions and the fit guide's numbered row titles are display lines:
 PT Serif at the row step (`--text-row`, 20px, 18 on phones) on hairline rows; a note's In short and its
-closing ask are titled at the card step. Sizes follow the reference: page titles 40px (30 on phones), home
-section titles 48px (36), inner section titles 36px (36), card and row titles 32px (30), with tight
-negative tracking. Section heads may end on an italic payoff, about one heading in three: the heading's own
+closing ask are titled at the card step. Sizes follow the reference (its larger ones since 23 December 2026; check 7
+holds the tokens): page titles 40px (30 on phones), or 48px in a solution page's split hero and a note's, and the
+display step on /notes and /register-interest from 1024; section titles 48px (36) and 36px (36); large card titles 32px (30), card titles 26px
+(24, `--text-card`). One or two headings a page may stand at the display step (72px, 40 on phones), and one line a
+page at the statement step (104px, 46: the home finale, /company's opening and its towers); the home film's headline has
+a step of its own (`--text-hero`). All with tight negative tracking. Section heads may end on an italic payoff, about one heading in three: the heading's own
 trailing phrase, at most one per band and only in the heading that labels it (check 9), in the accent on
 light bands, the night's pale glass blue on night panels and the heading's white on the accent close (the
-owner, 7 November 2026). A section's h2 set at the page-title step drops to 36px on phones. No eyebrows: headings stand alone,
+owner, 7 November 2026); a home bento card's title may end on one of its own (`h3[data-card-title]`, 23 December
+2026). A section's h2 set at the page-title step drops to 36px on phones. No eyebrows: headings stand alone,
 with no label above them (the owner's call, 21 October 2026). The header carries no pills.
 
 Logo (the owner's own, 16 November 2026): the LIENRY wordmark with DRONES under its right-hand end, and
@@ -82,8 +89,10 @@ redrawn or re-set in a font. It is the owner's navy (`--color-logo`, #0a0a6d; th
 (`--s-logo`); the navy is the logo's alone, never an accent or a colour for anything else. The favicons,
 app icons and share image carry it in navy too; only the favicons thicken the badge's ring, so it holds
 at tab sizes (`src/app/icon.svg`, `scripts/icons.mjs`). The wordmark is the header's and the footer's link home
-(`src/components/ui/Wordmark.tsx`; 28px tall in the bar, 48px and 60px in the footer); the badge is the
-favicon, the app icons and the JSON-LD logo (`scripts/icons.mjs`), and the share image carries the
+(`src/components/ui/Wordmark.tsx`; 28px tall in the bar; in the footer it is the page's last thing, whole, as wide
+as the rail); the badge is the
+favicon, the app icons and the JSON-LD logo (`scripts/icons.mjs`), stands in navy on a white tile at the centre of
+/platform's hub and its supply rings (artwork, with an empty alt), and the share image carries the
 wordmark (`scripts/og.mjs`). It is artwork, not text, so the type rules above do not reach it.
 
 Shape: buttons are pills (`rounded-pill`, optional round arrow badge) in one system: `md` for a page's calls
@@ -95,37 +104,66 @@ in the accent, glass ends in the accent's hover step inside its white edge. Unde
 switch at once and no label or arrow moves (check 21 hovers each pill and each control with an icon). Cards are `rounded-card`
 (16px), panels `rounded-panel` (20px); feature and story images follow the reference's softer
 corners (`Picture rounded="image"`, 12px, 8px from 1024; `rounded="media"`, 10px); small tags and form
-fields keep `--radius-hard` (4px). The closing ask is a compact accent panel (about 1000px on the rail)
-with one white pill and a white text link; the footer is a night sheet with the panel radius on its top corners. The header bar is 56px (`--nav-h`).
+fields keep `--radius-hard` (4px). An inner page's closing ask is an accent panel the width of the rail (`AccentPanel`):
+the words at the left, one white pill, a white text link and, where the ask is the fit check or a call, up to three
+small chips of what it involves; its right side is a glass wall drawn in code that the H1 washes, and no text stands
+on the glass (below 1024 the picture sits under the words). The home page closes on a full-bleed render instead (`Finale`), with its line, the ask and
+the booking card. The footer is a night sheet with the panel radius on its top corners. The header bar is 56px (`--nav-h`).
 Soft blurred accent glows are allowed behind heroes and accent panels. So is the pane field (`PaneField`): a
-fine grid of small panes in a palette colour at low alpha with a slow drifting light, on the night panels, the
-accent closing panel and a product hero's flanks; text over it sits in a positioned box, and the field covers a
-block of text wholly or not at all. No text shadows or gradient text.
+fine grid of small panes in a palette colour at low alpha with a slow drifting light, on night, accent and wash
+grounds; text over it sits in a positioned box, and the field covers a
+block of text wholly or not at all. A coded card may stand on a plate of glass over a still (`GlassScene`), and the
+product heroes' window in a frame of it: the plate is a layer of its own, aria-hidden with no text in it
+(`data-glass-plate`, the only `backdrop-filter` besides the header and the glass button, check 5). Long soft shadows
+come in two steps (`shadow-screen`, `shadow-float`). Every line drawing is made from one kit
+(`src/components/drawings/kit.tsx`: the H1, the dock, a facade, a house, a tap, a solar table), on light, night and
+accent grounds. No text shadows or gradient text.
 
-Links and card motion (the refresh update, 16 November 2026): `.link-copy` is the link inside body copy (a 35%
-underline that fills on hover and focus); `.link` stays the stand-alone text link. Linked cards (`LinkCard`, a
-MediaCard with a link) rise 3px on hover and focus (300ms), with a soft slate shadow on light bands or a one-step
-lighter ground on night bands, and their picture grows to 1.04 (500ms). Grids of cards rise in once as they
+Links and card motion (the refresh updates, 16 November and 23 December 2026): `.link-copy` is the link inside body
+copy (a 35% underline that fills on hover and focus); `.link` stays the stand-alone text link. Picture tiles
+(`ExploreTile`: home's Explore and a page's Keep exploring) let a render sink into the tile's own ground, or carry a
+drawing, and their picture grows on hover and focus. Grids of cards rise in once as they
 scroll into view (`RevealList animate`: 16px, 450ms, 40ms apart); headings and body text never do. The strip runs
 at about 20px a second, and the footer's pictures arrive once. None of it moves under reduced motion.
 
-Product motion (the refresh update's second round, 9 December 2026): from 1200 each open home reason card's Demo
-data panel loops a coded story of about 10s (three scenes, a coded pointer pressing a Next step bar at 0.96), and
-the steps stage gives each step 9s with the same press; both run only on screen in a visible tab, the stage holds
-on hover and focus, and under reduced motion each shows its finished last scene with no pointer. From 1200 the
-home setting cards lean (-1.5deg, 2deg, -1.5deg, the middle one 32px lower) and settle straight at 1.02 under
-the pointer or focus. The bento (`#one-system`) assembles each panel's coded Demo data screen once as it arrives,
-within about 2.2s. The fact row (`#facts`) drifts at about 40px a second, eases to about a third under the
-pointer, stops while focus is inside it, has a pause control, plays only on screen in a visible tab, and stands
-still as a wrapping list under reduced motion. The /platform hero window plays one Demo data event per view
-(`LiveEvent`). Solution pages open on a split hero from 1024 (`SplitHero`: the text in columns 1-5, the hero
-still at 7:8 in 7-12, drawn only from 1024, under three coded Demo data cards taking turns on a 10.5s loop, held
-on hover and focus, with a pause button); below 1024 the centred hero. The /company values cards and picture
-fan straighten and lift under the pointer from 768 (they are not links, so focus does not move them), and its
-founder's statement lights word by word as it scrolls (`data-scroll-lit`, the one scroll-driven effect): colour
-only, every word in place, never dimmer than white 40% on night (3.8:1), and fully lit without scroll timelines,
-JavaScript or motion (check 21). The /register-interest form card switches between Write to us and Book a call
-(`?mode=call` or `#book` opens the call). None of it moves under reduced motion.
+Product motion (the refresh update's third round, 23 December 2026, over the second's of 9 December). Every scene
+below is drawn in code; it moves only on screen in a visible tab, a loop that lasts past five seconds has a pause
+control or stops by itself, and under reduced motion (and without JavaScript) it stands finished and still.
+- Home: `ScanStory` (`#how`) is the site's one pinned scene: the software's demo building is mapped, planned, washed,
+  scanned again and recorded by the page's own scroll, its stage held under the header while each step's words pass
+  (three/scan, loaded only as the band comes near; the facade map tells it without WebGL or with Save-Data on).
+  The bento (`#one-system`) assembles each panel's coded Demo data screen once, over a drawn texture that keeps
+  moving. The fact row (`#facts`) drifts at about 40px a second from 768, eases to a quarter of that under the pointer, stops
+  while focus is inside it and has a pause control; its drawings light once. The setting cards are drawn posters that
+  lean from 768 and settle straight under the pointer or focus, each drawing itself once. The safety sheet (`#safety`) is one
+  drawing with six numbered points, one open at a time: with a mouse it walks through them once, held by the pointer or
+  focus, and a choice ends the walk. The questions' drone hangs in the heading's sticky block and is home in its dock as the
+  column ends.
+- /platform: the hero window plays one Demo data event per view (`LiveEvent`). The hub (`#parts`, `PartsHub`) is a
+  tablist of six tiles on the tether round the badge: the hose fills once, then a droplet runs to the next tile about every six
+  seconds and its landing turns the card; a choice (press, arrow keys, a link to a part) sends it there and stops the
+  turns until Play is pressed, and without JavaScript every part's card shows. Each chapter's cards assemble once and
+  keep one quiet loop. The four supplies turn slowly on two rings round the badge, held under the pointer, with a pause control.
+- /commercial: the height tool (`#height`) is a drawn tower the visitor sets from 7 to 90 metres with a slider, three
+  picks or the handle on its ruler (pointer only and aria-hidden: the slider is the control). The drone washes it on a
+  loop with a pause control; from 70 metres the part above the line turns to an amber outline and the wash stops there. The number is
+  the visitor's own, never a claim.
+- /homes-and-rentals: the app story (`#app`) plays only when Start is pressed: the start crosses between two live
+  clocks (yours and Sydney's), the dock opens and each chosen area is washed for 2.6s; under reduced motion Start goes straight to the end.
+- /solar: the hundred panels (`#soiling`): each cited share settles as dust on that many panels (its low end whole, the
+  rest of its range in halves, read from the stat), stepping through once unless the visitor chooses, and Wash the
+  array sends the drone over them. "A drawing of what the studies found, not a result of ours." always shows with it.
+- The safety panels of /commercial and /homes-and-rentals are line drawings whose water and drone move. The closing panel's
+  wall is washed once, over 3.4s, as it arrives, and its rotors, water and glint then hold under the pointer or focus.
+- /company: the values cards lean, and straighten and lift under the pointer from 768 (they are not links, so focus does not
+  move them).
+- The 404 page is a wall of dusty glass in which the drone washes the number once.
+Three effects follow the scroll, by the marker on what moves (check 21 holds each to its own properties): the
+founder's statement lights word by word (`data-scroll-lit`: colour only, every word in place, never dimmer than white
+40% on night, 3.8:1), the home film's words leave with the film (`data-hero-exit`), and a solution page's widest
+still settles to the rail (`data-scroll-settle`: a picture with no words in it). Each is whole without scroll timelines, JavaScript or
+motion. The /register-interest form card switches between Write to us and Book a call (`?mode=call` or `#book`
+opens the call).
 
 Checks: `check:a11y`, `perf:vitals`, `check:layout` and `check:rules` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
@@ -140,15 +178,21 @@ shows first (iOS's size-adjusted Times and Arial, Android's Noto Serif and Robot
 320 to 767 (`holdLines`: a few width bands, each the widest its count holds for, so no box keeps a line no font
 needs), or the fonts arriving shift the page.
 
-Sticky: only the header and a column under it (a nav, or a block holding a heading, nav or form). Check 21
+Sticky: only the header, a column under it (a nav, or a block holding a heading, nav or form) and the home scan
+story's stage (`[data-scan-stage]`, inside the page's one `[data-scan-story]`). Check 21
 encodes it. Nothing is fixed but
 the header (with its dim page scrim while a desktop menu is open), the skip link and, while it plays, the intro's overlay.
 
-Fit check (the refresh update, 16 November 2026): one statement at a time, with the live result sheet beside it
-from 1024, where the card keeps one height through every step and the result; below 1024 the steps share one
-height and the result opens downward. The score, and the calculator's totals when an input changes, count to
+Fit check (the refresh updates, 16 November and 23 December 2026): one console across the rail, on home and on
+/fit-check. Its night half shows one statement at a time with three full-sentence answers (the keys 1, 2 and 3 answer
+while focus is in it); the other half draws the visitor's own building, one part an answer (a Yes solid, a Partly
+dashed in amber, a No a soft dotted outline), with the score so far on a white card. It is a drawing of their answers, not a product
+screen, so it carries no Demo data tag. From 1024 the card keeps one height through every step, the result and the
+send form; below 1024 the drawing is a strip on top whose view goes to the part being asked about, the steps share one
+height and the result opens downward. On the result seven numbered discs reopen their statements, and the drone washes the drawn building,
+with a pause control. The score, and the calculator's totals when an input changes, count to
 the new value over about 450ms (a first figure arrives at once, and the live region reads only the final
-values; check 33); under reduced motion steps swap at once and nothing counts.
+values; check 33); under reduced motion steps swap at once and nothing counts or washes.
 
 Notes (the owner's brief, 9 December 2026): /notes holds a few evergreen explainers (`src/content/notes.ts`),
 only where every sentence can be defended. Every statistic is a stat of `stats.ts` rendered from its id (a cited
@@ -195,7 +239,7 @@ motion, and it never holds the navigation back (no View Transitions). Check 46 e
 
 Header contrast: over the home film the bar is clear, in white, until the film has left it (the hero's foot
 reaching the bar's foot), on its own scrim (`.bar-scrim`, which travels with the bar), with no blur; every other
-page opens light, under the white bar. A bar link takes a ground on hover and keyboard focus (ink at 6% on the
+page opens under the white bar, on a light ground or, on /company, on night. A bar link takes a ground on hover and keyboard focus (ink at 6% on the
 white bar, a near-white chip with an ink label over the film). `npm run contrast -- <frame> [width] [height]`
 proves the bar stays legible for as long as it is clear: at every scroll depth, over a real frame and against
 pure white, which covers the hero's headline passing under it (the script reads the scrim's stops from

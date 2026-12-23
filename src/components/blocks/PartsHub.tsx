@@ -92,8 +92,8 @@ const GLYPHS: Record<PartId, ReactNode> = {
 };
 
 /**
- * The tether as a closed loop, in the ring's own units: a dark hose with two pale edges, water moving in it,
- * and the droplet, all dashes on one path that starts at the dock and is 600 long (100 a part), so one
+ * The tether as a closed loop, in the ring's own units: a hose with two pale edges and its shadow, bubbles in
+ * the water moving through it, and the droplet, all dashes on one path that starts at the dock and is 600 long (100 a part), so one
  * number, `--p`, places the droplet and `--full` says how much of the hose it has filled (PartsHub.module.css).
  */
 function Hose({ d, box, className }: { d: string; box: string; className: string }) {
@@ -104,6 +104,7 @@ function Hose({ d, box, className }: { d: string; box: string; className: string
       <path {...line} className={styles.dry} />
       <path {...line} className={styles.wall} />
       <path {...line} className={styles.core} />
+      <path {...line} className={styles.shine} />
       <path {...line} className={styles.flow} />
       <path {...line} className={`${styles.drop} ${styles.tail3}`} />
       <path {...line} className={`${styles.drop} ${styles.tail2}`} />
@@ -130,7 +131,7 @@ function Panel({ part }: { part: Part }) {
         sizes="(min-width: 1248px) 470px, (min-width: 1024px) 38vw, (min-width: 768px) 50vw, calc(100vw - 3.5rem)"
       />
       <div className={styles.words}>
-        <h3 className="text-card">{part.title}</h3>
+        <h3 className="text-(length:--text-card) leading-(--text-card--line-height) tracking-(--text-card--letter-spacing)">{part.title}</h3>
         <p className="mt-3 max-w-none text-body leading-[1.55] text-fg-muted">{part.body}</p>
         <Button href={part.link.href} variant="secondary" arrow className={styles.link}>
           {part.link.label}
@@ -150,7 +151,7 @@ export function PartsHub({ id, headline, emphasis, pause, play, items }: PartsHu
   return (
     <Band id={id} tone="night" labelledBy={`${id}-heading`} className="isolate overflow-hidden">
       <div aria-hidden="true" className={styles.light} />
-      <PaneField tone="night" at={[20, 45]} drift={[50, 20]} className="inset-0" />
+      <PaneField tone="night" at={[20, 48]} drift={[50, 20]} className="inset-x-0 top-0 bottom-[6%]" />
       <Container className="relative">
         <h2 id={`${id}-heading`} className="em-accent scroll-mt-10 text-center text-display lg:scroll-mt-12">
           <Headline text={headline} emphasis={emphasis} />

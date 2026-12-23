@@ -15,7 +15,7 @@ import { usePathname } from "next/navigation";
  * opacity and transform animation moves nothing in the layout). None under reduced motion.
  *
  * A page reached at an anchor (/platform#parts) only fades. The anchor is scrolled to as the new <main>
- * mounts, by Next and by the page itself (PillarTabs brings its band in), and a scroll measured while the
+ * mounts, by Next and by the page itself (PartsHub brings its band in), and a scroll measured while the
  * rise still holds <main> 8px down would leave the anchor 8px under the bar once it ends.
  *
  * Why not the View Transitions API (React's <ViewTransition>): it holds the new page back until the old

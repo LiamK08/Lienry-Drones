@@ -36,7 +36,7 @@ export default function CommercialPage() {
       <HeightTower />
       <FeatureRows id="more" variant="solutions" startSide="left" items={items.slice(1)} />
       <SafetyBlock {...safety} />
-      <OnwardCards id="onward" tone="paper" headline={onwardHead.headline} intro={onwardHead.intro} items={onwardFor("commercial")} />
+      <OnwardCards id="onward" tone="paper" headline={onwardHead.headline} items={onwardFor("commercial")} />
       <FaqCentered items={faqFor("commercial")} spacing="page" />
       <AccentPanel id="closing" headline={close.headline} emphasis={close.emphasis} action={close.action} secondary={close.secondary} band="close" />
     </>

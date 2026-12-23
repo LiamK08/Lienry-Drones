@@ -1,0 +1,12 @@
+/* A system's still (SystemsBand.tsx): it sinks into the band at its foot, where the words begin. */
+.still {
+  position: relative;
+  aspect-ratio: 5 / 6;
+  mask-image: linear-gradient(to top, transparent 0, rgb(0 0 0 / 0.08) 7%, rgb(0 0 0 / 0.35) 15%, rgb(0 0 0 / 0.75) 25%, #000 36%);
+}
+@media (min-width: 40rem) {
+  .still { aspect-ratio: 16 / 10; }
+}
+@media (min-width: 64rem) {
+  .still { aspect-ratio: 588 / 500; }
+}

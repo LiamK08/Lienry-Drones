@@ -1,20 +1,21 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { DemoTag } from "@/components/ui/DemoTag";
 
 /**
  * A coded product screen: a white card with its title, a muted line and the Demo data tag on its own white
  * ground, then what it shows. One image to assistive technology, described by `label`.
  */
-export function Screen({ label, title, sub, className = "", headClassName = "", children }: { label: string; title: string; sub?: string; className?: string; headClassName?: string; children?: ReactNode }) {
+export function Screen({ label, title, sub, className = "", order = 0, children }: { label: string; title: string; sub?: string; className?: string; /** Its turn as the picture's cards arrive. */ order?: number; children?: ReactNode }) {
   return (
     <div
       data-ui=""
       data-demo=""
       role="img"
       aria-label={`${label} Demo data.`}
+      style={{ "--i": order } as CSSProperties}
       className={`flex flex-col rounded-card bg-white text-ink shadow-float forced-colors:outline forced-colors:outline-1 forced-colors:outline-[CanvasText] ${className}`}
     >
-      <div className={`flex items-start justify-between gap-3 ${headClassName}`}>
+      <div className="flex items-start justify-between gap-3">
         <span className="min-w-0">
           <span className="block text-small font-semibold leading-[1.2] tracking-[-0.02em]">{title}</span>
           {sub ? <span className="mt-1 block text-caption leading-[1.2] text-muted">{sub}</span> : null}

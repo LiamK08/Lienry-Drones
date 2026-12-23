@@ -22,6 +22,8 @@ type Plan = {
   drone: { x: number; y: number; scale: number };
   /** The numbered markers, in the list's order. */
   marks: readonly [XY, XY, XY, XY, XY, XY];
+  /** The small sheet: no furniture, and the stair, the balcony, the rope and the notice drawn to its width. */
+  small?: boolean;
 };
 
 const WIDE: Plan = {
@@ -40,9 +42,31 @@ const WIDE: Plan = {
     [112, 330],
     [292, 214],
     [456, 92],
-    [596, 408],
-    [70, 500],
+    [566, 408],
+    [72, 500],
   ],
+};
+
+const PHONE: Plan = {
+  id: "phone",
+  w: 350,
+  h: 336,
+  l: 134,
+  r: 262,
+  roof: 98,
+  floors: [158, 214, 254, 304],
+  cut: 228,
+  dock: { x: 194, scale: 0.66 },
+  drone: { x: 88, y: 136, scale: 0.21 },
+  marks: [
+    [26, 90],
+    [58, 184],
+    [192, 128],
+    [266, 34],
+    [295, 220],
+    [35, 234],
+  ],
+  small: true,
 };
 
 const n = (v: number) => +v.toFixed(1);
@@ -55,12 +79,15 @@ function Building({ p }: { p: Plan }) {
   const { l, r, roof, floors, cut, w } = p;
   const [f3, f2, f1, g] = floors;
   const m = (l + r) / 2;
-  const gap = 18;
-  const core = r - 86;
+  const { small } = p;
+  const gap = small ? 13 : 18;
+  const slab = small ? 5 : 8;
+  const run = small ? 3.6 : 6;
+  const core = r - (small ? 48 : 86);
   const rooms: XY[] = [
-    [roof + 10, f3],
-    [f3 + 8, f2],
-    [f1 + 8, g],
+    [roof + slab + 2, f3],
+    [f3 + slab, f2],
+    [f1 + slab, g],
   ];
   return (
     <g data-part="building">
@@ -70,8 +97,12 @@ function Building({ p }: { p: Plan }) {
       <g stroke="var(--d-soft)" strokeWidth="1">
         <path d={`M${core} ${roof + 10}V${cut}M${core} ${cut + gap}V${g}`} />
         {rooms.map(([top, foot], i) => (
-          <Stair key={i} x={core + 6} top={top} foot={foot} />
+          <Stair key={i} x={core + (small ? 4 : 6)} top={top} foot={foot} run={run} />
         ))}
+        {small ? (
+          <path d={`M${l + 28} ${f2 - 17}h34M${l + 32} ${f2 - 17}v17M${l + 58} ${f2 - 17}v17M${l + 30} ${g}v-19h32v19`} />
+        ) : (
+          <g>
         {/* Top floor */}
         <Lamp x={l + 104} y={roof + 10} drop={16} />
         <Lamp x={l + 164} y={roof + 10} drop={16} />
@@ -88,40 +119,49 @@ function Building({ p }: { p: Plan }) {
         <path d={`M${l + 92} ${g}v-36h64v36M${l + 88} ${g - 36}h72`} />
         <Lamp x={l + 124} y={f1 + 8} drop={20} />
         <Plant x={l + 60} y={g} />
+          </g>
+        )}
       </g>
       {/* The glass walls, a pane and a rail to each half storey. */}
       {[l, r - 5].map((x) => (
         <g key={x} stroke="var(--d-line)" strokeWidth="1">
           <path d={`M${x} ${roof}h5V${cut}h-5zM${x} ${cut + gap}h5V${g}h-5z`} fill="var(--d-dull)" />
-          <path d={`M${x} ${roof + 10 + 52}h5M${x} ${f3 + 8 + 52}h5M${x} ${f1 + 8 + 52}h5`} />
+          <path d={`M${x} ${(roof + 10 + f3) / 2}h5M${x} ${(f3 + 8 + f2) / 2}h5M${x} ${(f1 + 8 + g) / 2}h5`} />
         </g>
       ))}
       {/* What the cut passes through is solid: the slabs, the parapets, the ground slab and its footings. */}
       <g fill="var(--d-line)" stroke="none">
-        <path d={`M${l + 8} ${roof}H${r - 8}v10H${l + 8}zM${l + 8} ${f3}H${r - 8}v8H${l + 8}zM${l + 8} ${f2}H${r - 8}v8H${l + 8}zM${l + 8} ${f1}H${r - 8}v8H${l + 8}z`} />
-        <path d={`M${l - 3} ${roof - 22}h14v22h-14zM${r - 11} ${roof - 22}h14v22h-14z`} />
-        <path d={`M${l - 8} ${g}H${r + 8}v9H${l - 8}z`} />
-        <path d={`M${l - 2} ${g + 9}h16v14h8v9h-32v-9h8zM${r - 14} ${g + 9}h16v14h8v9h-32v-9h8z`} />
+        <path d={`M${l + 6} ${roof}H${r - 6}v${slab + 2}H${l + 6}zM${l + 6} ${f3}H${r - 6}v${slab}H${l + 6}zM${l + 6} ${f2}H${r - 6}v${slab}H${l + 6}zM${l + 6} ${f1}H${r - 6}v${slab}H${l + 6}z`} />
+        {small ? (
+          <path d={`M${l - 2} ${roof - 13}h9v13h-9zM${r - 7} ${roof - 13}h9v13h-9zM${l - 6} ${g}H${r + 6}v6H${l - 6}zM${l - 2} ${g + 6}h10v8h5v6h-20v-6h5zM${r - 8} ${g + 6}h10v8h5v6h-20v-6h5z`} />
+        ) : (
+          <>
+            <path d={`M${l - 3} ${roof - 22}h14v22h-14zM${r - 11} ${roof - 22}h14v22h-14z`} />
+            <path d={`M${l - 8} ${g}H${r + 8}v9H${l - 8}z`} />
+            <path d={`M${l - 2} ${g + 9}h16v14h8v9h-32v-9h8zM${r - 14} ${g + 9}h16v14h8v9h-32v-9h8z`} />
+          </>
+        )}
       </g>
       {/* The break: the building goes on between these two lines. */}
       <path d={`M${l - 16} ${cut}${kink(m)}H${r + 16}M${l - 16} ${cut + gap}${kink(m)}H${r + 16}`} stroke="var(--d-line)" />
       {/* The ground and the earth under it. */}
-      <path d={`M0 ${g + 9}H${l - 8}M${r + 8} ${g + 9}H${w}`} stroke="var(--d-line)" strokeWidth="2" />
-      <path d={`M0 ${g + 10}H${w}V${g + 34}H0z`} fill={`url(#safety-earth-${p.id})`} />
+      <path d={`M0 ${g + (small ? 6 : 9)}H${l - 8}M${r + 8} ${g + (small ? 6 : 9)}H${w}`} stroke="var(--d-line)" strokeWidth="2" />
+      <path d={`M0 ${g + (small ? 7 : 10)}H${w}v${small ? 16 : 24}H0z`} fill={`url(#safety-earth-${p.id})`} />
     </g>
   );
 }
 
-function Stair({ x, top, foot }: { x: number; top: number; foot: number }) {
+function Stair({ x, top, foot, run }: { x: number; top: number; foot: number; run: number }) {
   const rise = (foot - top) / 2 / 8;
-  const run = 6;
+  const across = run * 8;
+  const rail = run * 4.3;
   const flight = Array.from({ length: 8 }, () => `v${n(-rise)}h${run}`).join("");
   const mid = (foot + top) / 2;
   return (
     <>
-      <path d={`M${x} ${foot}${flight}h22`} />
-      <path d={`M${x + 48} ${n(mid)}${Array.from({ length: 8 }, () => `v${n(-rise)}h${-run}`).join("")}`} strokeOpacity=".55" />
-      <path d={`M${x + 4} ${foot - 26}l44 ${n(mid - foot)}M${x + 4} ${foot - 26}v22M${x + 48} ${n(mid - 26)}v22`} strokeOpacity=".7" />
+      <path d={`M${x} ${foot}${flight}h${n(run * 3.6)}`} />
+      <path d={`M${n(x + across)} ${n(mid)}${Array.from({ length: 8 }, () => `v${n(-rise)}h${-run}`).join("")}`} strokeOpacity=".55" />
+      <path d={`M${x + 4} ${n(foot - rail)}l${n(across - 4)} ${n(mid - foot)}M${x + 4} ${n(foot - rail)}v${n(rail - 4)}M${n(x + across)} ${n(mid - rail)}v${n(rail - 4)}`} strokeOpacity=".7" />
     </>
   );
 }
@@ -133,88 +173,118 @@ const Chair = ({ x, y, flip = false }: { x: number; y: number; flip?: boolean })
 };
 const Plant = ({ x, y }: { x: number; y: number }) => <path d={`M${x - 8} ${y - 16}h16l-3 16h-10zM${x} ${y - 16}c0-16-2-22-12-30M${x} ${y - 16}c0-18 3-24 13-28M${x} ${y - 16}v-34`} />;
 
-/** The sheet's one drawing, cut through a building with the system on it. */
-export function SafetyDrawing() {
-  return <Sheet p={WIDE} />;
+/**
+ * The sheet's drawing, cut through a building with the system on it: `wide` beside the list, `phone` its own small
+ * plan. `open` is the point being read (its marker is filled) and `onPick` makes the markers choose a point; what a
+ * choice lights and moves is CSS on the sheet (`data-on`, SafetyPanel.module.css).
+ */
+export function SafetyDrawing({ open, onPick }: { open?: number; onPick?: (i: number) => void }) {
+  return (
+    <>
+      <Sheet p={WIDE} open={open} onPick={onPick} />
+      <Sheet p={PHONE} open={open} onPick={onPick} />
+    </>
+  );
 }
 
-function Sheet({ p }: { p: Plan }) {
-  const { l, r, roof, floors, drone, dock } = p;
+function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: number) => void }) {
+  const { w, h, l, r, roof, floors, cut, drone, dock, small } = p;
   const [f3, f2, , g] = floors;
   const [hx, hy] = hoseAt({ ...drone, facing: "right" });
-  const dockL = dock.x - 60 * dock.scale;
-  const hose = `M${n(dockL)} ${roof - 14}C${n(dockL - 16)} ${roof - 14} ${l + 34} ${roof - 4} ${l + 24} ${roof - 14}S${l + 16} ${roof - 28} ${l + 2} ${roof - 28}C${l - 74} ${roof - 28} ${l - 154} ${roof + 6} ${l - 154} ${roof + 62}C${l - 154} ${roof + 126} ${n(hx - 4)} ${roof + 128} ${n(hx)} ${n(hy)}`;
+  const dockL = n(dock.x - 60 * dock.scale);
+  const hose = small
+    ? `M${dockL} ${roof - 9}C${dockL - 7} ${roof - 9} ${l + 12} ${roof - 9} ${l + 8} ${roof - 14}S${l + 5} ${roof - 18} ${l} ${roof - 18}C${l - 42} ${roof - 18} ${l - 98} ${roof - 8} ${l - 98} ${roof + 28}C${l - 98} ${roof + 66} ${n(hx - 2)} ${roof + 82} ${n(hx)} ${n(hy)}`
+    : `M${dockL} ${roof - 14}C${n(dockL - 16)} ${roof - 14} ${l + 34} ${roof - 4} ${l + 24} ${roof - 14}S${l + 16} ${roof - 28} ${l + 2} ${roof - 28}C${l - 74} ${roof - 28} ${l - 154} ${roof + 6} ${l - 154} ${roof + 62}C${l - 154} ${roof + 126} ${n(hx - 4)} ${roof + 128} ${n(hx)} ${n(hy)}`;
   const eye: XY = [n(drone.x + 44 * drone.scale), n(drone.y + 3 * drone.scale)];
-  const ropeX = r + 40;
+  // The balcony: how far it stands out, its rail's height and how far apart the posts are.
+  const [out, rail, post] = small ? [44, 18, 7] : [66, 30, 10];
+  // The rope nobody needs: where it hangs, half its width, where its platform stops and how deep that is.
+  const rope = small ? { x: r + 27, half: 13, top: roof - 28, foot: f3 + 14, deep: 16, arm: 16 } : { x: r + 40, half: 22, top: roof - 46, foot: f3 + 34, deep: 26, arm: 26 };
+  const limit = small ? w - 14 : w - 30;
+  const crown = roof - (small ? 13 : 22);
+  const ground = g + (small ? 6 : 9);
+  const pane = small ? 46 : 66;
+  const tick: XY = small ? [l + 20, f3 - 20] : [l + 30, f3 - 30];
+  const place = ([x, y]: XY) => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` }) as CSSProperties;
   return (
-    <div className={styles.drawing} style={{ aspectRatio: `${p.w} / ${p.h}` } as CSSProperties}>
+    <div className={styles.drawing} data-plan={p.id} style={{ aspectRatio: `${w} / ${h}` } as CSSProperties}>
       <div role="img" aria-label={safety.drawing.alt}>
-        <Drawing ground="accent" viewBox={`0 0 ${p.w} ${p.h}`} className={styles.svg}>
+        <Drawing ground="accent" viewBox={`0 0 ${w} ${h}`} className={styles.svg}>
           <defs>
             <pattern id={`safety-earth-${p.id}`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <path d="M0 0v9" stroke="var(--d-soft)" strokeWidth="1" />
             </pattern>
             <linearGradient id={`safety-cone-${p.id}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--color-white)" stopOpacity=".5" />
+              <stop offset="0" stopColor="var(--color-white)" stopOpacity=".55" />
               <stop offset="1" stopColor="var(--color-white)" stopOpacity=".06" />
             </linearGradient>
           </defs>
           <Building p={p} />
 
-          {/* 5: the rope and its platform nobody needs, and the height beside the wall. */}
-          <g data-part="rope" stroke="var(--d-soft)" strokeDasharray="4 5">
-            <path d={`M${r - 26} ${roof}v-46H${ropeX}M${r - 26} ${roof - 20}l20-26`} />
-            <path d={`M${ropeX - 22} ${roof - 46}V${f3 + 34}M${ropeX + 22} ${roof - 46}V${f3 + 34}`} />
-            <path d={`M${ropeX - 28} ${f3 + 34}h56v26h-56zM${ropeX - 28} ${f3 + 46}h56`} />
+          {/* 5: the rope and its platform, crossed out because nobody hangs there, and the height beside the wall. */}
+          <g data-part="rope">
+            <g className={styles.rope} stroke="var(--d-soft)" strokeDasharray="4 5">
+              <path d={`M${r - rope.arm} ${roof}V${rope.top}H${rope.x + rope.half}M${r - rope.arm} ${n(roof - rope.arm * 0.77)}L${n(r - rope.arm * 0.23)} ${rope.top}`} />
+              <path d={`M${rope.x - rope.half} ${rope.top}V${rope.foot}M${rope.x + rope.half} ${rope.top}V${rope.foot}`} />
+              <path d={`M${rope.x - rope.half - 6} ${rope.foot}h${rope.half * 2 + 12}v${rope.deep}h${-(rope.half * 2 + 12)}zM${rope.x - rope.half - 6} ${rope.foot + rope.deep * 0.46}h${rope.half * 2 + 12}`} />
+            </g>
+            <path className={styles.cross} pathLength={1} d={`M${rope.x - rope.half - 2} ${rope.foot - 8}l${rope.half * 2 + 4} ${rope.deep + 16}`} stroke="var(--d-line)" strokeWidth="2.5" />
+            <path className={styles.cross} pathLength={1} d={`M${rope.x + rope.half + 2} ${rope.foot - 8}l${-(rope.half * 2 + 4)} ${rope.deep + 16}`} stroke="var(--d-line)" strokeWidth="2.5" />
           </g>
           <g data-part="limit" stroke="var(--d-line)" strokeWidth="1">
-            <path d={`M${r + 10} ${roof - 22}H${p.w - 18}`} strokeOpacity=".6" />
-            <path d={`M${p.w - 30} ${roof - 22}V${p.cut}l-7 5 14 8-7 5V${g + 9}`} />
-            <path d={`M${p.w - 35} ${roof - 17}l10-10M${p.w - 35} ${g + 14}l10-10`} strokeWidth="2" />
+            <path d={`M${r + 10} ${crown}H${limit + 10}`} strokeOpacity=".6" />
+            <path className={styles.height} pathLength={1} d={`M${limit} ${ground}V${cut + 18}l7-5-14-8 7-5V${crown}`} />
+            <path d={`M${limit - 5} ${crown + 5}l10-10M${limit - 5} ${ground + 5}l10-10`} strokeWidth="2" />
           </g>
 
           {/* 6: the notice at the edge of the site, still to be filled in. */}
-          <g data-part="site" stroke="var(--d-line)">
-            <path d={`M48 ${g + 8}V${g - 66}M96 ${g + 8}V${g - 66}`} strokeWidth="2" />
+          <g data-part="site" stroke="var(--d-line)" transform={small ? `translate(-12 ${n(g * 0.34)}) scale(.66)` : undefined}>
+            <path d={`M48 ${g + 8}V${g - 28}M96 ${g + 8}V${g - 28}`} strokeWidth="2" />
             <path d={`M38 ${g - 70}h68v42H38z`} fill="var(--d-face)" />
             <path d={`M47 ${g - 59}h32M47 ${g - 50}h48`} />
-            <path d={`M47 ${g - 41}h48`} strokeDasharray="3 5" />
+            <path className={styles.blank} d={`M47 ${g - 41}h48`} strokeDasharray="3 5" />
           </g>
 
           {/* 2: the camera's view, down to the balcony. */}
           <g data-part="camera">
-            <path className={styles.cone} style={{ transformOrigin: `${eye[0]}px ${eye[1]}px` }} d={`M${eye[0]} ${eye[1]}L${l - 70} ${f2 - 34}Q${l - 34} ${f2 - 22} ${l} ${f2 - 30}z`} fill={`url(#safety-cone-${p.id})`} />
-            <path d={`M${l + 8} ${f2}H${l - 66}v8H${l + 8}z`} fill="var(--d-line)" />
-            <path d={`M${l - 64} ${f2 - 30}H${l}M${Array.from({ length: 7 }, (_, i) => `${l - 64 + i * 10} ${f2 - 30}v30`).join("M")}`} stroke="var(--d-line)" />
+            <path className={styles.cone} style={{ transformOrigin: `${eye[0]}px ${eye[1]}px` }} d={`M${eye[0]} ${eye[1]}L${l - out - 3} ${f2 - rail - 4}Q${n(l - out / 2)} ${n(f2 - rail * 0.72)} ${l} ${f2 - rail}z`} fill={`url(#safety-cone-${p.id})`} />
+            <path d={`M${l + 6} ${f2}H${l - out}v${small ? 5 : 8}H${l + 6}z`} fill="var(--d-line)" />
+            <path d={`M${l - out + 2} ${f2 - rail}H${l}M${Array.from({ length: 7 }, (_, i) => `${l - out + 2 + i * post} ${f2 - rail}v${rail}`).join("M")}`} stroke="var(--d-line)" />
           </g>
 
           {/* 1 and 4: the dock. */}
           <g data-part="dock">
             <DockCut x={dock.x} y={roof} scale={dock.scale} drone={drone.scale / dock.scale} />
           </g>
-          {/* 3: the pane being checked. */}
+          {/* 3: the pane being checked, and its tick. */}
           <g data-part="pane">
-            <path d={`M${l + 6} ${f3 - 64}L${l + 6} ${f3 - 4}H${l + 104}z`} fill="var(--d-glow)" fillOpacity=".16" />
-            <path d={`M${l - 1} ${f3 - 66}h7v64h-7z`} fill="var(--d-glow)" stroke="var(--d-glow)" />
+            <path d={`M${l + 6} ${f3 - pane + 2}V${f3 - 4}H${l + (small ? 62 : 104)}z`} fill="var(--d-glow)" fillOpacity=".16" />
+            <path className={styles.pane} d={`M${l - 1} ${f3 - pane}h7v${pane - 2}h-7z`} fill="var(--d-glow)" stroke="var(--d-glow)" />
+            <g transform={`translate(${tick[0]} ${tick[1]}) scale(${small ? 0.8 : 1})`}>
+              <circle r="12" fill="var(--color-white)" stroke="none" />
+              <path className={styles.tick} pathLength={1} d="M-5.5.5-1.5 4.5 6-4.5" stroke="var(--color-accent)" strokeWidth="2.25" />
+            </g>
           </g>
           {/* 1: the tether, a hose with water in it. */}
           <g data-part="hose" stroke="var(--d-line)">
-            <path d={hose} strokeWidth="5" />
+            <path d={hose} strokeWidth={small ? 4 : 5} />
             <path d={hose} strokeWidth="2.4" stroke="var(--color-accent)" />
             <path d={hose} strokeWidth="2.4" stroke="var(--d-water)" className={styles.water} />
           </g>
           <g data-part="drone">
-            <H1 {...drone} facing="right" spray reach={42} />
+            <H1 {...drone} facing="right" spray reach={small ? 90 : 42} />
           </g>
         </Drawing>
       </div>
-      <div aria-hidden="true">
-        {p.marks.map(([x, y], i) => (
-          <span key={i} className={styles.mark} style={{ left: `${(x / p.w) * 100}%`, top: `${(y / p.h) * 100}%` }}>
-            {i + 1}
-          </span>
-        ))}
-      </div>
+      <span aria-hidden="true" className={styles.limit} style={place([limit - (small ? 11 : 13), small ? 262 : 312])}>
+        {safety.drawing.limit}
+      </span>
+      {/* The markers name the parts, and choose them for a pointer or a finger; the list says the same to a keyboard. */}
+      {p.marks.map((at, i) => (
+        <button key={i} type="button" tabIndex={-1} aria-hidden="true" data-on={i === open ? "" : undefined} onClick={onPick ? () => onPick(i) : undefined} className={styles.mark} style={place(at)}>
+          {i + 1}
+        </button>
+      ))}
     </div>
   );
 }

@@ -9,6 +9,7 @@
   --gap: 0.375rem;
   --pad: 1.25rem;
   --n: 1;
+  --story: 9s;
   container-type: inline-size;
   position: relative;
   display: flex;
@@ -62,6 +63,7 @@
   left: 0;
   width: var(--pw);
   height: 58%;
+  filter: brightness(var(--light, 1));
   translate: calc(var(--open-w) / 2 - var(--pw) * var(--x)) 0;
 }
 /* The picture runs out into the card's night, solid before the words begin. */
@@ -80,16 +82,12 @@
   position: absolute;
   left: var(--pad);
   top: var(--pad);
-}
-.icon::before {
-  content: "";
-  position: absolute;
-  inset: -3rem;
-  border-radius: var(--radius-pill);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-night) 52%, transparent), transparent);
-}
-.icon > svg {
-  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+  background-color: var(--color-night);
 }
 
 .copy {
@@ -104,6 +102,9 @@
 }
 .title {
   order: 1;
+  font-size: var(--text-card);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
 }
 .line {
   order: 2;
@@ -142,6 +143,12 @@
   animation: fill var(--story) linear var(--run, paused) both;
 }
 
+/* What slides when a card opens, as shares (0 to 1) rather than lengths, so a window being resized never plays
+   the slide and every part of a card moves in step. */
+@property --t-any { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --t-on { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --t-after { syntax: "<number>"; inherits: true; initial-value: 0; }
+
 /* ---- From 1200: the row ----
    A card opens without moving a box, so nothing in the page shifts (CLS 0). Each item only holds its
    resting place in the flex row and takes no pointer. Its card is drawn across the whole row and clipped
@@ -171,10 +178,13 @@
     --open-w: calc(var(--s) * 4.7 / 8.7);
     --pw: calc(var(--open-w) * var(--z));
     --eye: 11.875rem;
-    --one: calc((1 - var(--any)) * var(--rest) + var(--any) * var(--shut));
-    --w: calc(var(--one) + var(--on) * (var(--open-w) - var(--shut)));
-    --l: calc(var(--i) * (var(--one) + var(--gap)) + var(--after) * (var(--open-w) - var(--shut)));
-    --f: calc(0.5 + 0.2 * var(--on));
+    --t-any: var(--any);
+    --t-on: var(--on);
+    --t-after: var(--after);
+    --one: calc((1 - var(--t-any)) * var(--rest) + var(--t-any) * var(--shut));
+    --w: calc(var(--one) + var(--t-on) * (var(--open-w) - var(--shut)));
+    --l: calc(var(--i) * (var(--one) + var(--gap)) + var(--t-after) * (var(--open-w) - var(--shut)));
+    --f: calc(0.5 + 0.16 * var(--t-on));
     --r: 0.625rem;
     --move: calc(700ms * var(--settled)) var(--ease-instrument);
     flex: 1 1 0;
@@ -185,6 +195,7 @@
     border-radius: 0;
     background: none;
     pointer-events: none;
+    transition: --t-any var(--move), --t-on var(--move), --t-after var(--move);
   }
   .item:first-child { --r: var(--radius-card) 0.625rem 0.625rem var(--radius-card); }
   .item:last-child { --r: 0.625rem var(--radius-card) var(--radius-card) 0.625rem; }
@@ -199,12 +210,10 @@
     background-color: var(--color-night);
     pointer-events: auto;
     clip-path: inset(0 calc(100cqw - var(--l) - var(--w)) 0 var(--l) round var(--r));
-    transition: clip-path var(--move);
   }
   .pic {
     height: 100%;
     translate: calc(var(--l) + var(--w) * var(--f) - var(--pw) * var(--x)) 0;
-    transition: translate var(--move);
   }
   .veil {
     background: linear-gradient(
@@ -217,7 +226,6 @@
   }
   .icon {
     translate: var(--l) 0;
-    transition: translate var(--move);
   }
 
   /* The words keep the open card's width in every state, so nothing in them rewraps. The line stands in the
@@ -228,8 +236,7 @@
     right: auto;
     bottom: 2.25rem;
     width: calc(var(--open-w) - 2 * var(--pad));
-    translate: var(--l) calc((1 - var(--on)) * (100% + 1.5rem));
-    transition: translate var(--move);
+    translate: var(--l) calc((1 - var(--t-on)) * (100% + 1.5rem));
   }
   .head {
     display: block;
@@ -250,6 +257,9 @@
     --ts-rest: 0.86;
     --ts-shut: 0.47;
     --ts: calc((1 - var(--any)) * var(--ts-rest) + var(--any) * (var(--ts-shut) + var(--on) * (1 - var(--ts-shut))));
+    font-size: var(--text-h3);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
     padding-bottom: calc(1.1em + 0.5rem);
     transform-origin: 0 100%;
     scale: var(--ts);
@@ -267,7 +277,7 @@
     left: 0;
     width: 100%;
     white-space: nowrap;
-    translate: calc(var(--on) * (100% + 0.25em)) 0;
+    translate: calc(var(--on) * (100% + 0.24em)) 0;
     transition: translate calc(var(--settled) * 460ms) cubic-bezier(0.3, 0, 0.1, 1) calc(var(--settled) * (1 - var(--on)) * 180ms);
   }
   .second > span {
@@ -279,8 +289,9 @@
   /* The screen comes up over the picture in the second half of the move, and goes where it stands. */
   .screen {
     width: 18rem;
-    height: 16.75rem;
-    margin: 0 0 1.25rem;
+    height: 17.25rem;
+    /* Down into the title's second line, which has gone up beside the first once the screen shows. */
+    margin: 0 0 -0.625rem;
     transform-origin: 0 100%;
     opacity: var(--on);
     translate: 0 calc((1 - var(--on)) * 1.75rem);
@@ -294,7 +305,7 @@
   .time {
     bottom: 1.125rem;
     translate: var(--l) 0;
-    transition: translate var(--move), opacity 300ms var(--ease-instrument);
+    transition: opacity 300ms var(--ease-instrument);
   }
   .item:not([data-open]) .time {
     opacity: 0;
@@ -312,7 +323,6 @@
     translate: var(--l) 0;
     border-radius: var(--r);
     pointer-events: none;
-    transition: translate var(--move), width var(--move);
   }
   .item:focus-visible {
     outline: none;
@@ -329,7 +339,7 @@
     --ts-shut: 0.57;
   }
   .screen {
-    width: 20.5rem;
+    width: 21.5rem;
   }
 }
 @media (min-width: 75rem) and (forced-colors: active) {
@@ -359,7 +369,7 @@
 }
 
 /* ---- The coded screens ----
-   A story is one ten-second CSS timeline, with no clock in script: each part that moves says when (--at),
+   A story is one nine-second CSS timeline, with no clock in script: each part that moves says when (--at),
    for how long (--for) and, if it leaves again, when (--to), in the story's own time. Only the card that
    plays carries the animations (data-live), held or run together by --run, so a hold stops every part
    where it is. Any other screen stands still at one end of its story: --p is 0 before it (data-fresh) and
@@ -396,9 +406,83 @@
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes out {
+  from { opacity: 1; }
   to { opacity: 0; }
 }
 @keyframes fill {
   from { scale: 0 1; }
   to { scale: var(--of, 1) 1; }
+}
+
+.item[data-live] .steady {
+  animation-timing-function: linear;
+}
+.drop {
+  transform-origin: 50% 0;
+  scale: 1 var(--p);
+}
+.item[data-live] .drop {
+  animation: drop var(--for, 600ms) var(--ease-instrument) var(--at) var(--run, paused) both;
+}
+@keyframes drop {
+  from { scale: 1 0; }
+}
+/* A floor's windows: twelve panes cut from one bar. */
+.panes {
+  mask: repeating-linear-gradient(90deg, #000 0 calc(100% / 12 - 3px), transparent calc(100% / 12 - 3px) calc(100% / 12));
+}
+
+/* The pressure dial, in shares of 100 bar: 70, 45, 35 and 30, on CardStories' beats (TURN). */
+.level {
+  transform-origin: 0 50%;
+  scale: 0.3 1;
+}
+.thumb {
+  translate: 30% 0;
+}
+.item[data-fresh] .level { scale: 0.7 1; }
+.item[data-fresh] .thumb { translate: 70% 0; }
+.item[data-live] .level { animation: level var(--story) var(--ease-instrument) var(--run, paused) both; }
+.item[data-live] .thumb { animation: thumb var(--story) var(--ease-instrument) var(--run, paused) both; }
+@keyframes level {
+  0%, 27% { scale: 0.7 1; }
+  36%, 47% { scale: 0.45 1; }
+  55%, 67% { scale: 0.35 1; }
+  74%, 100% { scale: 0.3 1; }
+}
+@keyframes thumb {
+  0%, 27% { translate: 70% 0; }
+  36%, 47% { translate: 45% 0; }
+  55%, 67% { translate: 35% 0; }
+  74%, 100% { translate: 30% 0; }
+}
+
+/* The home app: a phone in the row, and the thumb that presses its button. */
+.item[data-live] .press {
+  animation: press var(--for) var(--ease-instrument) var(--at) var(--run, paused) both;
+}
+@keyframes press {
+  45% { scale: 0.96; }
+}
+.finger {
+  opacity: 0;
+}
+.item[data-live] .finger {
+  animation: finger 1.5s var(--ease-instrument) 2.1s var(--run, paused) both;
+}
+@keyframes finger {
+  0% { opacity: 0; translate: 40% 90%; }
+  55% { opacity: 1; translate: -50% 0; scale: 1; }
+  68% { opacity: 1; translate: -50% 0; scale: 0.82; }
+  100% { opacity: 0; translate: -50% 0; scale: 1.35; }
+}
+@media (min-width: 75rem) {
+  .item .phone {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 16rem;
+    height: 20.5rem;
+    border: 5px solid var(--color-night);
+  }
 }

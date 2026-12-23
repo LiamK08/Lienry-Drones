@@ -23,7 +23,7 @@ export function ScrollBox({ labelledBy, hint, children }: { labelledBy: string; 
       <div ref={ref} role={scrolls ? "region" : undefined} aria-labelledby={scrolls ? labelledBy : undefined} tabIndex={scrolls ? 0 : undefined} className="mt-3 overflow-x-auto rounded-card border border-line">
         {children}
       </div>
-      {scrolls ? <p className="mt-2 text-caption text-fg-muted">{hint}</p> : null}
+      {scrolls ? <p className="mt-2 text-small text-fg-muted">{hint}</p> : null}
     </>
   );
 }

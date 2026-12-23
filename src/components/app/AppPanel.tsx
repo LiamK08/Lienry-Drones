@@ -2,16 +2,25 @@
 
 import { useEffect, useId, useRef, useState, type Ref } from "react";
 import { appPanel } from "@/content/homes";
+import { AppMap } from "@/components/app/AppMap";
 import { Button } from "@/components/ui/Button";
+import { DemoTag } from "@/components/ui/DemoTag";
+import styles from "./AppPanel.module.css";
 
 export type AreaId = (typeof appPanel.areas)[number]["id"];
 export type CleanPhase = "choose" | "running" | "done";
+/** Where a running clean is: the start on its way to the house, the dock opening, then the washing. */
+export type CleanStep = "sending" | "opening" | "washing";
 
 /** The demo's state and its actions, shared by the panel and the picture beside it. */
 export type CleanDemo = {
   /** The areas the visitor ticked, in row order. */
   chosen: readonly AreaId[];
   phase: CleanPhase;
+  /** Running: its step. */
+  step: CleanStep;
+  /** Whether the visitor has pressed anything yet. */
+  touched: boolean;
   /** Running: the index in `chosen` of the area being washed (the ones before it are complete). */
   active: number;
   /** Running: the active area's progress, 0 to 100. */
@@ -26,7 +35,10 @@ export type CleanDemo = {
 };
 
 /** Each area's wash in the demo, one after another. Illustrative pacing, not a cleaning time. */
-const AREA_MS = 2500;
+const AREA_MS = 2600;
+/** Before the first area: the start crosses to the house, then the dock opens. */
+export const SEND_MS = 1000;
+const OPEN_MS = 1300;
 /** A gentle ease in and out (sine), so each bar starts and settles softly. */
 const ease = (t: number) => (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, t)))) / 2;
 
@@ -41,18 +53,21 @@ function areaList(ids: readonly AreaId[]): string {
 const fill = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
 const chosenLine = (ids: readonly AreaId[]) => (ids.length ? fill(appPanel.line.chosen, { areas: areaList(ids) }) : appPanel.line.none);
 const doneLine = (ids: readonly AreaId[]) => fill(appPanel.line.done, { areas: areaList(ids) });
+const REST = { step: "sending" as CleanStep, active: 0, progress: 0 };
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * The demo clean. Nothing is chosen at first. Start washes the chosen areas one after another, each
+ * The demo clean. All three areas are chosen at first, the story's own clean, so one press plays it; the
+ * visitor can untick any. Start is sent to the house, the dock opens, and the drone washes the chosen areas one after another, each
  * over AREA_MS on a gentle ease, driven by requestAnimationFrame from the start time (a hidden tab
  * catches up when it returns). Under reduced motion it jumps straight to complete. The live message
  * names the chosen areas, the start, each area as it completes and the end.
  */
 export function useCleanDemo(): CleanDemo {
-  const [chosen, setChosen] = useState<readonly AreaId[]>([]);
+  const [chosen, setChosen] = useState<readonly AreaId[]>(ORDER);
+  const [touched, setTouched] = useState(false);
   const [phase, setPhase] = useState<CleanPhase>("choose");
-  const [run, setRun] = useState({ active: 0, progress: 0 });
+  const [run, setRun] = useState<{ step: CleanStep; active: number; progress: number }>(REST);
   const [message, setMessage] = useState("");
   // What the visitor's own presses say: cleared, then set on the next frame, so the live region speaks
   // even when the words repeat (Clean again under reduced motion ends exactly where it started).
@@ -69,15 +84,17 @@ export function useCleanDemo(): CleanDemo {
     const n = chosen.length;
     let frame = 0;
     let t0 = -1;
-    let shown = { active: 0, progress: 0 };
+    let shown = REST;
     const tick = (now: number) => {
       if (t0 < 0) t0 = now;
-      const elapsed = now - t0;
+      const since = now - t0;
+      const step: CleanStep = since < SEND_MS ? "sending" : since < SEND_MS + OPEN_MS ? "opening" : "washing";
+      const elapsed = Math.max(0, since - SEND_MS - OPEN_MS);
       const active = Math.min(n, Math.floor(elapsed / AREA_MS));
       if (active > shown.active) {
         const finished = fill(appPanel.live.areaDone, { area: AREA[chosen[active - 1]].name });
         if (active === n) {
-          setRun({ active: n, progress: 100 });
+          setRun({ step, active: n, progress: 100 });
           setPhase("done");
           setMessage(`${finished} ${doneLine(chosen)}`);
           return;
@@ -85,8 +102,8 @@ export function useCleanDemo(): CleanDemo {
         setMessage(finished);
       }
       const progress = Math.floor(ease((elapsed - active * AREA_MS) / AREA_MS) * 100);
-      if (active !== shown.active || progress !== shown.progress) {
-        shown = { active, progress };
+      if (step !== shown.step || active !== shown.active || progress !== shown.progress) {
+        shown = { step, active, progress };
         setRun(shown);
       }
       frame = requestAnimationFrame(tick);
@@ -97,39 +114,42 @@ export function useCleanDemo(): CleanDemo {
 
   const toggle = (id: AreaId) => {
     if (phase === "running") return;
+    setTouched(true);
     const next = ORDER.filter((a) => (a === id) !== chosen.includes(a));
     setChosen(next);
     setPhase("choose");
-    setRun({ active: 0, progress: 0 });
+    setRun(REST);
     say(chosenLine(next));
   };
 
   const start = () => {
     if (phase === "running" || !chosen.length) return;
+    setTouched(true);
     const started = fill(appPanel.live.started, { areas: areaList(chosen) });
     if (reducedMotion()) {
-      setRun({ active: chosen.length, progress: 100 });
+      setRun({ step: "washing", active: chosen.length, progress: 100 });
       setPhase("done");
       say(`${started} ${doneLine(chosen)}`);
       return;
     }
-    setRun({ active: 0, progress: 0 });
+    setRun(REST);
     setPhase("running");
     say(started);
   };
 
   const chooseAgain = () => {
     setPhase("choose");
-    setRun({ active: 0, progress: 0 });
+    setRun(REST);
     say(chosenLine(chosen));
   };
 
-  return { chosen, phase, active: run.active, progress: run.progress, message, toggle, start, chooseAgain };
+  return { chosen, phase, touched, ...run, message, toggle, start, chooseAgain };
 }
 
 /** The line above the button: the hint, the choice, where the clean is, or the summary. */
 function statusLine(demo: CleanDemo): string {
   if (demo.phase === "done") return doneLine(demo.chosen);
+  if (demo.phase === "running" && demo.step !== "washing") return appPanel.line[demo.step];
   if (demo.phase === "running") {
     const id = demo.chosen[demo.active] ?? demo.chosen[demo.chosen.length - 1];
     return fill(appPanel.line.running, { area: AREA[id].phrase, i: Math.min(demo.active + 1, demo.chosen.length), n: demo.chosen.length });
@@ -194,7 +214,7 @@ function Row({ area, demo, uid, inputRef }: { area: (typeof appPanel.areas)[numb
   const dim = state.kind === "skipped";
   return (
     <li className="border-b border-hairline">
-      <label className="-mx-2 flex h-11 items-center gap-3 rounded-hard px-2 transition-[background-color,border-color,color] duration-200 ease-instrument has-[input:enabled]:cursor-pointer has-[input:enabled]:hover:bg-ink/[0.04] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-2 has-[input:focus-visible]:outline-focus motion-reduce:transition-none">
+      <label className="-mx-2 flex h-11 items-center lg:h-12 gap-3 rounded-hard px-2 transition-[background-color,border-color,color] duration-200 ease-instrument has-[input:enabled]:cursor-pointer has-[input:enabled]:hover:bg-ink/[0.04] has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-2 has-[input:focus-visible]:outline-focus motion-reduce:transition-none">
         <span className="relative flex size-4 shrink-0">
           <input
             ref={inputRef}
@@ -218,27 +238,35 @@ function Row({ area, demo, uid, inputRef }: { area: (typeof appPanel.areas)[numb
   );
 }
 
-function Header({ pad }: { pad: string }) {
+/** The drone's own line under the areas: in the dock, leaving it, washing, and back in it. */
+function DroneRow({ demo }: { demo: CleanDemo }) {
+  const { drone } = appPanel;
+  const out = demo.phase === "running" && demo.step !== "sending";
+  const text = demo.phase === "done" ? drone.done : !out ? drone.resting : demo.step === "opening" ? drone.opening : drone.washing;
   return (
-    <div className={`flex items-center justify-between gap-4 border-b border-hairline ${pad}`}>
-      <span className="text-small font-medium">Your property</span>
-      <span className="label text-muted">Demo data</span>
-    </div>
+    <p className="flex h-11 items-center justify-between lg:h-12 text-small text-muted">
+      {drone.name}
+      <span className={`flex items-center gap-1.5 text-caption font-medium ${out || demo.phase === "done" ? "text-accent" : "text-ink"}`}>
+        <span aria-hidden="true" className={`size-1.5 rounded-pill ${out || demo.phase === "done" ? "bg-accent" : "bg-border-strong"}`} />
+        {text}
+      </span>
+    </p>
   );
 }
 
 /**
- * The illustrative phone app, drawn flat: a raised panel with a hairline border, 4px corners and 20px
- * padding (16 below 1280). The visitor chooses the areas (native checkboxes, nothing ticked at first),
- * then starts the clean; Start stays aria-disabled, described by the hint above it, until one area is
- * chosen. While it runs the checkboxes are locked (the fieldset is disabled) and each chosen area shows
- * its bar and percentage; the others say "Not in this clean". At the end every chosen area says
- * "Complete", the line above the button sums it up, and the visitor can clean again or choose again
- * (which returns focus to the first area). Every height is fixed (44px rows, a two-line status line, a
- * 44px action row), so the panel never changes size between states. A polite live region, empty on the
- * first render, announces each step.
+ * The illustrative phone app: what a phone's screen holds (its frame is the page's: a drawn phone from 1024, a
+ * white card below). The visitor starts the clean, or unticks an area first (native checkboxes); with none
+ * chosen Start is aria-disabled, described by the hint above it. While it runs the checkboxes are locked (the
+ * fieldset is disabled) and each chosen area shows its bar and percentage; the others say "Not in this
+ * clean". At the end every chosen area says "Complete", the drone is back in its dock, and the visitor can
+ * clean again or choose again (which returns focus to the first area). Every height is fixed (44px rows, a
+ * two-line status line, a 44px action row), so the panel never changes size between states. A polite live
+ * region, empty on the first render, announces each step.
+ *
+ * `nudge` rings the Start button once, to say it can be pressed.
  */
-export function AppPanel({ demo }: { demo: CleanDemo }) {
+export function AppPanel({ demo, nudge = false, className = "" }: { demo: CleanDemo; nudge?: boolean; className?: string }) {
   const uid = useId();
   const firstBox = useRef<HTMLInputElement>(null);
   const lineId = `${uid}-line`;
@@ -253,38 +281,44 @@ export function AppPanel({ demo }: { demo: CleanDemo }) {
   };
 
   return (
-    <div role="group" aria-label="Illustrative mobile app, demo data" data-ui="" data-demo="" className="on-light relative flex flex-col rounded-hard border border-hairline bg-raised p-4 text-ink xl:p-5">
-      <Header pad="pb-3" />
-      <p className="mt-4 text-lead font-medium">{appPanel.property}</p>
-      <fieldset disabled={running} className="mt-1 min-w-0">
+    <div role="group" aria-label="Illustrative mobile app, demo data" data-ui="" data-demo="" className={`on-light relative flex flex-col bg-white text-ink ${className}`}>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-lead font-medium tracking-tight">{appPanel.property}</span>
+        <DemoTag />
+      </div>
+      <AppMap demo={demo} className="mt-3 max-md:hidden" />
+      <fieldset disabled={running} className="mt-3 min-w-0">
         <legend className="text-caption text-muted">{appPanel.prompt}</legend>
-        <ul className="mt-3 border-t border-hairline">
+        <ul className="mt-2 border-t border-hairline">
           {appPanel.areas.map((area, i) => (
             <Row key={area.id} area={area} demo={demo} uid={uid} inputRef={i === 0 ? firstBox : undefined} />
           ))}
         </ul>
       </fieldset>
-      <p id={lineId} className="mt-2 flex min-h-[2lh] items-center text-caption text-muted">
+      <DroneRow demo={demo} />
+      <p id={lineId} className="mt-auto flex min-h-[2lh] items-center text-caption text-muted">
         {statusLine(demo)}
       </p>
       <div className="mt-2 flex min-h-11 items-center gap-3">
-        <Button
-          onClick={() => {
-            if (!unavailable) demo.start();
-          }}
-          aria-disabled={unavailable || undefined}
-          aria-describedby={lineId}
-          className="min-w-0 flex-1"
-        >
-          {label}
-        </Button>
+        <span className={`relative flex min-w-0 flex-1 ${nudge ? styles.nudge : ""}`}>
+          <Button
+            onClick={() => {
+              if (!unavailable) demo.start();
+            }}
+            aria-disabled={unavailable || undefined}
+            aria-describedby={lineId}
+            className="min-w-0 flex-1"
+          >
+            {label}
+          </Button>
+        </span>
         {demo.phase === "done" ? (
           <Button variant="tertiary" onClick={chooseAgain} className="shrink-0">
             {appPanel.buttons.choose}
           </Button>
         ) : null}
       </div>
-      <p className="mt-2 text-caption text-muted">{appPanel.note}</p>
+      <p className="mt-3 text-center text-caption text-muted">{appPanel.note}</p>
       <p role="status" aria-live="polite" className="sr-only">
         {demo.message}
       </p>

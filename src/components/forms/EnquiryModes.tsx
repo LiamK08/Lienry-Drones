@@ -1,11 +1,11 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { registerPage } from "@/content/register";
 import { BookingCard } from "@/components/forms/BookingCard";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { useIndicator } from "@/components/home/useIndicator";
+import { useEnquiry } from "@/components/forms/EnquiryTypeTabs";
+import s from "./EnquiryScene.module.css";
 
 type Mode = "write" | "call";
 const MODES: readonly Mode[] = ["write", "call"];
@@ -21,29 +21,25 @@ const readHash = () => window.location.hash;
 /**
  * The form card's switch on /register-interest: "Write to us" (the enquiry form) or "Book a call" (the
  * booking card, with its next open time). Two tabs in a pill track, the chosen one on a white pill that
- * glides to the next choice (useIndicator, 250ms, none under reduced motion); until it has measured, the
- * chosen tab draws its own, so the choice shows from the first paint. Arrow keys, Home and End move along
- * the pair, and focus selects.
+ * glides across (250ms, none under reduced motion). Arrow keys, Home and End move along the pair, and focus
+ * selects.
  *
- * ?mode=call opens it on the call, and so does the close's "#book" (the card's own anchor); either wins
- * until someone picks, and a pick is kept while the address stays as it was. The booking card mounts when
- * first opened and then stays, hidden while the form shows, so a picked day and anything typed survive a
- * switch. Both panels read the enquirer type the page's tabs share (?type= and its labels unchanged).
- * data-sweep="form": the switch changes the card's height, so the band's height follows it (check 3).
+ * Both sides are in the served page, so the form is there at the first paint, and from 1024 they share one
+ * cell, so the card keeps one height whichever shows and what was picked or typed in either stays. ?mode=call
+ * opens it on the call, and so does the close's "#book"; either wins until someone picks, and a pick is kept
+ * while the address stays as it was. Which side shows is written once, as `data-mode`, so the page's own
+ * script can set it before the first paint (OpenFromAddress); hence suppressHydrationWarning.
+ * `sent` is drawn under the confirmation once an enquiry has gone.
+ * data-sweep="form": below 1024 the switch changes the card's height, so the band's follows it (check 3).
  */
-export function EnquiryModes() {
+export function EnquiryModes({ sent }: { sent?: ReactNode }) {
   const m = registerPage.modes;
-  const fromUrl = useSearchParams().get("mode") === "call";
+  const { call: fromUrl } = useEnquiry();
   const hash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const key = `${fromUrl ? "call" : ""}|${hash}`;
   const wanted: Mode = fromUrl || hash === "#book" ? "call" : "write";
   const [picked, setPicked] = useState<{ mode: Mode; key: string } | null>(null);
   const mode = picked && picked.key === key ? picked.mode : wanted;
-  // Whether the booking card has been opened (it then stays mounted).
-  const [opened, setOpened] = useState(false);
-  if (mode === "call" && !opened) setOpened(true);
-  const rowRef = useRef<HTMLDivElement>(null);
-  useIndicator(rowRef, MODES.indexOf(mode));
 
   const pick = (to: Mode) => {
     // A pick clears the close's "#book", so following it again opens the call again.
@@ -65,42 +61,25 @@ export function EnquiryModes() {
   }
 
   return (
-    <div data-sweep="form">
-      <div ref={rowRef} role="tablist" aria-label={m.label} className="group/ind relative grid grid-cols-2 rounded-pill bg-paper p-1">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 h-(--ih) w-(--iw) translate-x-(--ix) translate-y-(--iy) rounded-pill bg-white opacity-0 shadow-[0_1px_3px_rgb(17_26_34/0.12)] group-data-[indicator-ready]/ind:opacity-100 group-data-[indicator-ready]/ind:transition-[translate,width] group-data-[indicator-ready]/ind:duration-[250ms] group-data-[indicator-ready]/ind:ease-instrument motion-reduce:transition-none! forced-colors:border forced-colors:border-[Highlight]"
-        />
+    <div id="enquiry" data-sweep="form" data-mode={mode} suppressHydrationWarning className={s.modes}>
+      <div role="tablist" aria-label={m.label} className={s.switch}>
+        <span aria-hidden="true" className={s.pill} />
         {MODES.map((k, i) => {
           const on = k === mode;
           return (
-            <button
-              key={k}
-              id={`${ID}-tab-${k}`}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              aria-controls={`${ID}-panel-${k}`}
-              tabIndex={on ? 0 : -1}
-              data-indicator-item=""
-              onClick={() => pick(k)}
-              onKeyDown={(e) => onKeyDown(e, i)}
-              className={`relative z-10 flex h-10 cursor-pointer items-center justify-center rounded-pill text-small font-medium transition-[color] duration-200 ease-instrument motion-reduce:transition-none ${
-                on ? "text-ink" : "text-fg-muted hover:text-ink"
-              }`}
-            >
-              {/* The chosen tab's own pill, until the gliding one has measured. */}
-              <span aria-hidden="true" className={`absolute inset-0 -z-10 rounded-pill bg-white shadow-[0_1px_3px_rgb(17_26_34/0.12)] ${on ? "group-data-[indicator-ready]/ind:invisible" : "invisible"}`} />
+            <button key={k} id={`${ID}-tab-${k}`} data-side={k} type="button" role="tab" aria-selected={on} aria-controls={`${ID}-panel-${k}`} tabIndex={on ? 0 : -1} onClick={() => pick(k)} onKeyDown={(e) => onKeyDown(e, i)} className={s.tab}>
               {m[k]}
             </button>
           );
         })}
       </div>
-      <div id={`${ID}-panel-write`} role="tabpanel" aria-labelledby={`${ID}-tab-write`} hidden={mode !== "write"} className="mt-6 md:mt-8">
-        <EnquiryForm />
-      </div>
-      <div id={`${ID}-panel-call`} role="tabpanel" aria-labelledby={`${ID}-tab-call`} hidden={mode !== "call"} className="mt-6 md:mt-8">
-        {opened ? <BookingCard showNext /> : null}
+      <div className={s.sides}>
+        <div id={`${ID}-panel-write`} data-side="write" role="tabpanel" aria-labelledby={`${ID}-tab-write`} className={s.side}>
+          <EnquiryForm art={sent} />
+        </div>
+        <div id={`${ID}-panel-call`} data-side="call" role="tabpanel" aria-labelledby={`${ID}-tab-call`} className={s.side}>
+          <BookingCard showNext />
+        </div>
       </div>
     </div>
   );

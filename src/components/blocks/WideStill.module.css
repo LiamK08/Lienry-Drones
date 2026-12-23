@@ -1,0 +1,15 @@
+/* The picture arrives a little close and settles as it crosses the screen (WideStill.tsx). Its box
+   clips rather than hides: overflow hidden would make a scroller of it, and the timeline would follow that. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .settle {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 62%;
+    }
+  }
+}
+@keyframes settle {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}

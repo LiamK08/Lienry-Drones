@@ -14,9 +14,9 @@ export const metadata: Metadata = pageMetadata("/fit-check", "Seven questions fr
 
 /**
  * /fit-check: the tool is the first screen. The tool hero (the centred h1 and its lead on the pale
- * accent tint), then the check as one raised card with no title of its own (the h1 is the page's one
- * title): one statement at a time, beside the live result sheet from 1024 and under a one-line readout
- * below it. Under it, three sections in place of the old why-cards (r2, 9 December 2026): what the result
+ * accent tint), then the check as one console across the rail with no title of its own (the h1 is the
+ * page's one title): one statement at a time beside the visitor's building, which draws itself as they
+ * answer. Under it, three sections in place of the old why-cards (r2, 9 December 2026): what the result
  * gives you (five rows beside two tilted example sheets) on white, what each question checks (seven rows)
  * on mist, and what each result means (a card per zone) on white, each with a way back up to the check.
  * Then the questions about the check on paper, and the closing panel, on to a conversation or the
@@ -26,7 +26,7 @@ export default function FitCheckPage() {
   const { hero, back, gives, checks, means, faq, close } = fitCheckPage;
   return (
     <>
-      <ToolHero headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} phoneLines={{ 398: 3, 768: 2 }} leadLines={{ 347: 4, 486: 3, 768: 2 }}>
+      <ToolHero wide headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} phoneLines={{ 398: 3, 768: 2 }} leadLines={{ 347: 4, 486: 3, 768: 2 }}>
         {/* The anchor the "Start the check" links return to: the card lands 16px under the bar (the root's
             scroll padding is the bar's height). */}
         <div id={back.to} className="scroll-mt-4">

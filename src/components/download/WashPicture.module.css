@@ -1,0 +1,106 @@
+/* Row 3's picture (WashPicture.tsx). One storey takes 8s: out (wet), back (clear), and the wall rises by one storey,
+   which looks exactly as it did 8s before, so the loop has no seam. The map in the card runs twelve of them.
+   The still picture is a moment of the loop, half way back along the storey: every delay starts it there. */
+@property --dl-floor {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 7;
+}
+.night {
+  background-color: var(--color-night);
+  background-image: radial-gradient(75% 85% at 78% 22%, var(--color-accent-hover) 0%, color-mix(in srgb, var(--color-accent-hover) 45%, var(--color-night)) 46%, var(--color-night) 100%);
+}
+.art {
+  position: absolute;
+  left: -34cqw;
+  top: 0;
+  width: 150cqw;
+  aspect-ratio: 200 / 156.5;
+}
+.layer { position: absolute; inset: 0; }
+.glow {
+  position: absolute;
+  left: 4%;
+  top: -8%;
+  width: 62%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(74 143 192 / 0.5), transparent);
+}
+.wet, .clean { clip-path: var(--mask); }
+.drone, .clean { transform: translate(calc(var(--rx) * -0.5), calc(var(--ry) * -0.5)); }
+.clean { transform: translate(calc(var(--rx) * 0.5), calc(var(--ry) * 0.5)); }
+.cleanHold { transform: translate(calc(var(--rx) * -0.5), calc(var(--ry) * -0.5)); }
+.hose { stroke-dasharray: 5 4; }
+
+.map { right: 1rem; bottom: 1rem; left: 1rem; }
+.floor { counter-reset: floor var(--dl-floor); }
+.floor::after { content: counter(floor); }
+.grid { position: relative; display: block; margin-top: 0.875rem; }
+/* Rows are 1/12 of the map and its last gap: 100% / 12 to within half a pixel. */
+.washed { clip-path: inset(0 0 58% 0); }
+.working { position: absolute; inset: 0; transform: translateY(42.2%); }
+.passTwo { clip-path: inset(0 0 0 50%); }
+
+.surface { left: 1.75rem; bottom: 1.75rem; width: 14rem; }
+
+@container pic (min-width: 30rem) {
+  .art { left: 0; width: 100cqw; }
+  .map { left: auto; right: 1.75rem; bottom: 1.75rem; width: 17.25rem; }
+}
+@container pic (min-width: 30rem) and (max-width: 38rem) {
+  .surface { display: none; }
+}
+
+:global([data-live]) .drone { animation: run 8s linear -5.6s infinite; }
+:global([data-live]) .wet { animation: wet 8s linear -5.6s infinite; }
+:global([data-live]) .wetHold { animation: wetHold 8s linear -5.6s infinite; }
+:global([data-live]) .clean { animation: clean 8s linear -5.6s infinite; }
+:global([data-live]) .cleanHold { animation: cleanHold 8s linear -5.6s infinite; }
+:global([data-live]) .camera { animation: camera 8s linear -5.6s infinite; }
+:global([data-live]) .hose { animation: water 700ms linear infinite; }
+:global([data-live]) .passOne { animation: one 8s linear -5.6s infinite; }
+:global([data-live]) .passTwo { animation: two 8s linear -5.6s infinite; }
+/* Floors 12 to 1, a storey a step; the still picture is the sixth. */
+:global([data-live]) .floor { animation: floor 96s steps(12, end) -45.6s infinite; }
+:global([data-live]) .washed { animation: washed 96s steps(12, end) -45.6s infinite; }
+:global([data-live]) .working { animation: working 96s steps(12, end) -45.6s infinite; }
+:global([data-live]) :is(.drone, .wet, .wetHold, .clean, .cleanHold, .camera, .hose, .passOne, .passTwo, .floor, .washed, .working) { animation-play-state: var(--run); }
+
+/* A pass eases in and out; the drone, the mask and what the mask holds still share every stop. */
+@keyframes run {
+  0% { transform: translate(calc(var(--rx) * -1), calc(var(--ry) * -1)); animation-timing-function: var(--ease-instrument); }
+  44%, 50% { transform: translate(0%, 0%); animation-timing-function: cubic-bezier(0.45, 0.2, 0.55, 0.8); }
+  90%, 100% { transform: translate(calc(var(--rx) * -1), calc(var(--ry) * -1)); }
+}
+@keyframes wet {
+  0% { transform: translate(calc(var(--rx) * -1), calc(var(--ry) * -1)); animation-timing-function: var(--ease-instrument); }
+  44%, 100% { transform: translate(0%, 0%); }
+}
+@keyframes wetHold {
+  0% { transform: translate(var(--rx), var(--ry)); animation-timing-function: var(--ease-instrument); }
+  44%, 100% { transform: translate(0%, 0%); }
+}
+@keyframes clean {
+  0%, 50% { transform: translate(var(--rx), var(--ry)); animation-timing-function: cubic-bezier(0.45, 0.2, 0.55, 0.8); }
+  90%, 100% { transform: translate(0%, 0%); }
+}
+@keyframes cleanHold {
+  0%, 50% { transform: translate(calc(var(--rx) * -1), calc(var(--ry) * -1)); animation-timing-function: cubic-bezier(0.45, 0.2, 0.55, 0.8); }
+  90%, 100% { transform: translate(0%, 0%); }
+}
+@keyframes camera {
+  0%, 90% { transform: translateY(0%); animation-timing-function: var(--ease-instrument); }
+  100% { transform: translateY(calc(var(--storey) * -1)); }
+}
+@keyframes water { to { stroke-dashoffset: -9; } }
+@keyframes one {
+  0% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(16, end); }
+  44%, 100% { clip-path: inset(0 0% 0 0); }
+}
+@keyframes two {
+  0%, 50% { clip-path: inset(0 0 0 100%); animation-timing-function: steps(16, end); }
+  90%, 100% { clip-path: inset(0 0 0 0%); }
+}
+@keyframes floor { from { --dl-floor: 12; } to { --dl-floor: 0; } }
+@keyframes washed { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -1.33% 0); } }
+@keyframes working { from { transform: translateY(0%); } to { transform: translateY(101.33%); } }

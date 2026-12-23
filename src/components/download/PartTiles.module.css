@@ -1,0 +1,52 @@
+/* The part tiles (PartTiles.tsx): four across from 1024, two by two on a tablet, and on a phone a wide tile each,
+   its words on the left and its drawing running off the right. */
+.grid { display: grid; gap: 0.75rem; }
+.tile {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  height: 10.5rem;
+  border-radius: var(--radius-card);
+  background-color: var(--color-tint);
+  color: var(--color-ink);
+}
+.tile[data-part="scan"] { background-image: linear-gradient(160deg, var(--color-sky), var(--color-tint) 70%); }
+.tile[data-part="dock"] { background-image: linear-gradient(20deg, var(--color-tint) 25%, var(--color-sky)); }
+.tile[data-part="automation"] { background-image: linear-gradient(250deg, var(--color-sky), var(--color-tint) 70%); }
+.tile[data-part="surfaces"] { background-image: linear-gradient(200deg, var(--color-mist), var(--color-sky)); }
+.copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 52%;
+  padding: 1.25rem 0 1.125rem 1.25rem;
+}
+.go { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--color-accent); transition: transform 300ms var(--ease-settle); }
+.art { position: absolute; right: -1.25rem; top: -0.75rem; width: 12rem; height: 12rem; }
+.svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* On a phone the drawing dissolves toward the words. */
+.art { mask-image: linear-gradient(90deg, transparent, black 16%); }
+.fly, .plate { transition: transform 600ms var(--ease-settle); }
+.water { stroke-dasharray: 5 5; }
+.hand { transform-origin: 136px 132px; transition: transform 900ms var(--ease-settle); }
+
+@media (min-width: 40rem) {
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .tile { height: 23.75rem; flex-direction: column; justify-content: flex-end; }
+  .copy { display: block; width: auto; padding: 0 1.25rem 1.375rem; }
+  .art { right: 0; left: 0; top: 0; width: auto; height: 17rem; mask-image: none; }
+  .tile[data-part="scan"] .art { mask-image: linear-gradient(black 70%, transparent 98%); }
+}
+@media (min-width: 64rem) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile:is(:hover, :focus-visible) .fly { transform: translateY(-7px); }
+  .tile:is(:hover, :focus-visible) .hand { transform-origin: 136px 132px; transition: transform 900ms var(--ease-settle); }
+  .tile:is(:hover, :focus-visible) .go { transform: translateX(3px); }
+  .tile:is(:hover, :focus-visible) .plate[data-n="3"] { transform: translateY(-15px); }
+  .tile:is(:hover, :focus-visible) .plate[data-n="2"] { transform: translateY(-9px); }
+  .tile:is(:hover, :focus-visible) .plate[data-n="1"] { transform: translateY(-4px); }
+}

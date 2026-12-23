@@ -80,17 +80,17 @@ export const platformPage = {
     columns: [
       {
         id: "commercial",
-        tag: "Commercial",
         lead: "A dock on the roof",
-        ticks: ["For buildings under 70 metres", "A weatherproof dock, the tether fed from above", "A re-scan every two days, adjustable", "Two passes per floor, down the facade"],
+        fact: "Under 70\u00a0metres",
+        ticks: ["A weatherproof dock", "The tether fed from above", "A re-scan every two days, adjustable", "Two passes a floor, down the facade"],
         action: { label: "See the commercial system", href: "/commercial" },
         image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck, the drone lifting off above it", position: "50% 40%" },
       },
       {
         id: "home",
-        tag: "Home",
         lead: "A dock beside the house",
-        ticks: ["Set near the garden tap", "Power and water on one tether", "The drone sheltered between cleans", "A clean you can start from anywhere"],
+        fact: "By the garden tap",
+        ticks: ["A waterproof dock", "Power and water on one tether", "The drone sheltered between cleans", "A clean you can start from anywhere"],
         action: { label: "See the home system", href: "/homes-and-rentals" },
         image: { id: "m3-pod-master", alt: "The Lienry dock open on a garden patio near the tap, the drone inside", position: "35% 50%" },
       },
@@ -105,21 +105,24 @@ export const platformPage = {
     provides: {
       title: "What the building provides",
       body: "Two supplies on site, and a screen to run it from.",
-      tiles: [
-        { icon: "tether", title: "Water", note: "The roof’s supply, or a garden tap at home" },
-        { icon: "dock", title: "Power", note: "For the dock, on the roof or beside the house" },
-        { icon: "layers", title: "Desktop", note: "macOS 13 or later, or 64-bit Windows 10 or 11" },
-        { icon: "phone", title: "Phone app", note: "Home system, release still being finalised" },
-      ],
+      pause: "Pause the turning rings",
+      play: "Turn the rings",
+      rows: [
+        { glyph: "water", title: "Water", note: "The roof’s supply, or a garden tap at home" },
+        { glyph: "power", title: "Power", note: "For the dock, on the roof or beside the house" },
+        { glyph: "desktop", title: "Desktop", note: "macOS 13 or later, or 64-bit Windows 10 or 11" },
+        { glyph: "phone", title: "Phone app", note: "Home system, release still being finalised" },
+      ] as const,
+      link: { label: "See the desktop software", href: "/download" },
     },
     safety: {
       title: "Built so nobody works at height",
-      body: "The tether, camera and surface checks are the design, not add-ons.",
-      tiles: [
-        { icon: "tether", title: "Tether", note: "Water and power, always connected" },
-        { icon: "camera", title: "Obstacle camera", note: "Avoidance built into the drone" },
-        { icon: "check", title: "Surface checks", note: "Onboard, on every pass" },
-        { icon: "person", title: "Nobody at height", note: "No rope access, no lift" },
+      body: "Tether, camera and surface checks are built\u00a0in.",
+      rows: [
+        { title: "Tether", note: "Water and power, always connected" },
+        { title: "Obstacle camera", note: "Avoidance built into the drone" },
+        { title: "Surface checks", note: "Onboard, on every pass" },
+        { title: "Nobody at height", note: "No rope access, no lift" },
       ],
       link: { label: "How it is kept safe", href: "#faq-safety" },
     },

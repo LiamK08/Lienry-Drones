@@ -1,0 +1,41 @@
+/* The example result beside its five rows (/fit-check). Pointing at a row leaves its own part of the
+   picture lit and fades the others, and its number fills; no part moves. */
+
+.part,
+.pin,
+.disc {
+  transition:
+    opacity 250ms var(--ease-instrument, ease),
+    background-color 250ms var(--ease-instrument, ease),
+    color 250ms var(--ease-instrument, ease);
+}
+
+/* A soft pool of light behind the card, so the night sheet lifts off the glass. */
+.glow {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(60% 50% at 78% 14%, rgb(255 255 255 / 0.4), transparent 70%);
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .split:has([data-row="zone"]:hover) .part:not([data-part="zone"]),
+  .split:has([data-row="score"]:hover) .part:not([data-part="score"]),
+  .split:has([data-row="points"]:hover) .part:not([data-part="points"]),
+  .split:has([data-row="answers"]:hover) .part:not([data-part="answers"]),
+  .split:has([data-row="next"]:hover) .part:not([data-part="next"]) {
+    opacity: 0.22;
+  }
+
+  [data-row]:hover .disc {
+    background-color: var(--color-accent);
+    color: var(--color-white);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part,
+  .pin,
+  .disc {
+    transition: none;
+  }
+}

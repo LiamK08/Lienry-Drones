@@ -1,0 +1,339 @@
+/* The enquiry page's first screen (page.tsx, EnquiryTypeTabs, EnquiryScene, EnquiryModes). */
+
+/* The board: the title, the choice and its picture on the left, the form card on the right. The picture runs
+   from the screen's own left edge to behind the card, which stands half on it. */
+.board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-top: 1.5rem;
+}
+.scene > fieldset {
+  position: relative;
+  z-index: 2;
+}
+
+/* The choices. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgb(17 26 34 / 0.05), 0 10px 24px -12px rgb(17 26 34 / 0.28);
+  cursor: pointer;
+  transition: background-color 250ms var(--ease-instrument), border-color 250ms var(--ease-instrument), color 250ms var(--ease-instrument);
+}
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tile:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.glyph {
+  display: none;
+  width: 3rem;
+  height: 2.25rem;
+  color: var(--color-accent);
+  transition: color 250ms var(--ease-instrument);
+}
+.glyph [data-pane] {
+  fill: var(--color-tint);
+  stroke-width: 1;
+  transition: fill 300ms var(--ease-instrument) calc(var(--n, 0) * 60ms);
+}
+.name {
+  font-size: var(--text-small);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--text-small--letter-spacing);
+}
+.dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-border-strong);
+  color: transparent;
+  transition: background-color 250ms var(--ease-instrument), border-color 250ms var(--ease-instrument);
+}
+.dot svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.dot path {
+  stroke-dasharray: 11;
+  stroke-dashoffset: 11;
+  transition: stroke-dashoffset 250ms var(--ease-instrument);
+}
+@media (hover: hover) {
+  .tile:hover { border-color: var(--color-accent); }
+  .tile:hover [data-pane] { fill: var(--color-accent-on-dark); }
+  .tile:hover .dot { border-color: var(--color-accent); }
+}
+.tile:has(:checked) {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-white);
+}
+.tile:has(:checked) .glyph { color: var(--color-white); }
+.tile:has(:checked) [data-pane] { fill: var(--color-accent-on-dark); }
+.tile:has(:checked) .dot {
+  background-color: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-accent);
+}
+.tile:has(:checked) .dot path { stroke-dashoffset: 0; }
+@media (forced-colors: active) {
+  .tile:has(:checked) { outline: 2px solid Highlight; }
+}
+
+/* The picture. Four stills on one spot: the chosen one lies on top and wipes in; the last one stays whole
+   under it until the wipe is done. */
+.frame {
+  position: relative;
+  z-index: 0;
+  height: 17rem;
+  margin: -1.25rem calc(-1 * var(--page-margin)) 0;
+  overflow: hidden;
+  background-color: var(--color-mist);
+}
+.still {
+  --slant: 14%;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  visibility: hidden;
+  clip-path: polygon(0 0, 0 0, calc(-1 * var(--slant)) 100%, calc(-1 * var(--slant)) 100%);
+  transition: clip-path 0s 650ms, visibility 0s 650ms;
+}
+.img {
+  transform: scale(calc(var(--z-sm) * 1.06));
+  transform-origin: var(--at-sm);
+  filter: brightness(var(--lift));
+  transition: transform 0s 650ms;
+}
+/* Until the page is idle the stills that are not showing are not fetched. */
+.board:not(:has([data-warm])) .still { display: none; }
+
+.board:has([value="homeowner"]:checked) [data-for="homeowner"],
+.board:has([value="landlord"]:checked) [data-for="landlord"],
+.board:has([value="commercial"]:checked) [data-for="commercial"],
+.board:has([value="investor"]:checked) [data-for="investor"] {
+  &.still {
+    display: block;
+    z-index: 1;
+    visibility: visible;
+    clip-path: polygon(0 0, calc(100% + var(--slant)) 0, 100% 100%, calc(-1 * var(--slant)) 100%);
+    transition: clip-path 650ms var(--ease-instrument), visibility 0s;
+  }
+  & .img {
+    transform: scale(var(--z-sm));
+    transition: transform 1100ms var(--ease-settle);
+  }
+  &.answer {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 260ms 120ms var(--ease-instrument), visibility 0s;
+  }
+}
+
+/* The line, on the picture's foot: the four share one cell, so the card never changes height. */
+.answers {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  margin: -3.5rem 0.75rem 0;
+  padding: 1.125rem 1.25rem 0.5rem;
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-float);
+}
+.answer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 150ms var(--ease-instrument), visibility 0s 150ms;
+}
+
+/* The form card. */
+.card {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-white);
+  scroll-margin-top: 5rem;
+}
+
+/* The card's switch: a white pill that glides under the chosen side. */
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-paper);
+}
+.pill {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc(50% - 0.25rem);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  box-shadow: 0 1px 3px rgb(17 26 34 / 0.14);
+  transition: translate 250ms var(--ease-instrument);
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: var(--text-small--letter-spacing);
+  cursor: pointer;
+  transition: color 200ms var(--ease-instrument);
+}
+.tab:hover { color: var(--color-ink); }
+.sides {
+  display: grid;
+  margin-top: 1.5rem;
+}
+.side {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms var(--ease-instrument), visibility 0s 200ms;
+}
+.modes[data-mode="write"] .side[data-side="write"],
+.modes[data-mode="call"] .side[data-side="call"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms var(--ease-instrument), visibility 0s;
+}
+.modes[data-mode="write"] .tab[data-side="write"],
+.modes[data-mode="call"] .tab[data-side="call"] { color: var(--color-ink); }
+.modes[data-mode="call"] .pill { translate: 100% 0; }
+@media (forced-colors: active) {
+  .pill { border: 2px solid Highlight; }
+}
+/* The booking card works only with script: without it the card is the form alone, which posts as it stands. */
+@media (scripting: none) {
+  .switch, .side[data-side="call"] { display: none; }
+  .sides { margin-top: 0; }
+}
+/* Below 1024 the card is as tall as the side it shows; from there one height holds both. */
+@media (width < 64rem) {
+  .modes[data-mode="write"] .side[data-side="call"],
+  .modes[data-mode="call"] .side[data-side="write"] { display: none; }
+}
+
+@media (width >= 40rem) {
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    min-height: 7.25rem;
+    padding: 0.875rem;
+  }
+  .glyph { display: block; }
+  .dot {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  .frame {
+    height: 24rem;
+    margin-top: -3.75rem;
+  }
+  .answers {
+    max-width: 30rem;
+    margin: -8rem 0 0 1.5rem;
+    padding: 1.25rem 1.5rem 0.625rem;
+  }
+  .card { padding: 2rem; margin-top: 2rem; }
+  .sides { margin-top: 1.75rem; }
+}
+
+@media (width >= 64rem) {
+  .board {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+  }
+  .intro { grid-area: 1 / 1 / 2 / 8; }
+  .scene {
+    grid-area: 2 / 1 / 3 / 8;
+    margin-top: 2rem;
+  }
+  .card {
+    grid-area: 1 / 8 / 3 / 13;
+    margin-top: 0.75rem;
+    border-color: transparent;
+    box-shadow: var(--shadow-float);
+  }
+  .frame {
+    position: absolute;
+    inset: 6.25rem -14rem -3rem calc(-1 * max(var(--page-margin), (100vw - var(--container-grid)) / 2));
+    height: auto;
+    margin: 0;
+    border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  }
+  .answers {
+    width: 27rem;
+    max-width: 100%;
+    margin: auto 0 0;
+   
+  }
+  .scene > fieldset { margin-bottom: 16rem; }
+  /* The booking card's own height with its longest zone lines, so its dates arriving move nothing. */
+  .sides { min-height: 43rem; }
+  .img {
+    transform: scale(calc(var(--z) * 1.05));
+    transform-origin: var(--at);
+  }
+  .board:has([value="homeowner"]:checked) [data-for="homeowner"] .img,
+  .board:has([value="landlord"]:checked) [data-for="landlord"] .img,
+  .board:has([value="commercial"]:checked) [data-for="commercial"] .img,
+  .board:has([value="investor"]:checked) [data-for="investor"] .img { transform: scale(var(--z)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .tile *, .still, .img, .answer, .side, .pill, .tab { transition: none !important; }
+}

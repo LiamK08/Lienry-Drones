@@ -1,27 +1,22 @@
-import { safety } from "@/content/home";
+import { SafetySheet } from "@/components/home/SafetySheet";
 import { Band, Container } from "@/components/ui/Band";
-import { Button } from "@/components/ui/Button";
-import { SafetyDrawing } from "@/components/home/SafetyDrawing";
-import styles from "./SafetyPanel.module.css";
+import { safety } from "@/content/home";
 
+/**
+ * Safety as a drafting sheet: one accent panel on the rail, ruled like a blueprint, with a building cut through and
+ * the system on it. Beside the drawing (above it on a phone) stand the six points an owner asks about; choosing one
+ * lights its part of the drawing (SafetySheet).
+ */
 export function SafetyPanel() {
   return (
     <Band id="safety" tone="plaster" pad="compact" labelledBy="safety-heading">
       <Container>
-        <div className={`on-dark on-accent ${styles.sheet} grid grid-cols-[27rem_minmax(0,1fr)] items-center gap-6 p-12 pr-5`}>
-          <div className={styles.ground} />
-          <div className={styles.grid} />
-          <div>
-            <h2 id="safety-heading" className="text-h2 text-white">
-              {safety.headline}
-            </h2>
-            <p className="mt-4 text-body text-white/85">{safety.body}</p>
-            <Button href={safety.link.href} variant="glass" arrow className="mt-8">
-              {safety.link.label}
-            </Button>
-          </div>
-          <SafetyDrawing />
-        </div>
+        <SafetySheet>
+          <h2 id="safety-heading" className="text-h2 text-balance text-white">
+            {safety.headline}
+          </h2>
+          <p className="mt-4 text-body text-white/85">{safety.body}</p>
+        </SafetySheet>
       </Container>
     </Band>
   );

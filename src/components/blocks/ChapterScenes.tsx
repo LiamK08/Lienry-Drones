@@ -308,7 +308,7 @@ export function RecordScene() {
         </svg>
         <span className="relative text-small leading-none text-fg-muted">Next clean</span>
         <span className="relative mt-2.5 whitespace-nowrap font-display text-[2rem] leading-none tracking-[-0.03em] text-white">{project.nextClean}</span>
-        <DemoTag on="dark" className="relative mt-3" />
+        <DemoTag on="dark" solid className="relative mt-3" />
       </Card>
       <Card order={2} label="The clean is complete, every planned panel done." className={s.notice}>
         <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-accent text-white">
@@ -316,7 +316,7 @@ export function RecordScene() {
             <path d="m3.75 8.5 2.75 2.75L12.25 5" />
           </svg>
         </span>
-        <span className="min-w-0 flex-1 text-caption leading-tight">
+        <span className="flex-1 text-caption leading-tight">
           <span className="block font-semibold">Clean complete</span>
           <span className="mt-1.5 flex items-center justify-between gap-3">
             <span className="whitespace-nowrap text-muted">

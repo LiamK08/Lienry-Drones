@@ -167,3 +167,56 @@ export const GROUND = [
 export const FOOTPRINT = poly([at(0, 0, 0), at(0, D, 0), at(W, D, 0), at(W, 0, 0)]);
 /** The shadow it throws, away from the light on the left. */
 export const SHADOW = poly([at(0, 0, 0), at(-9, 7, 0), at(-9, D + 7, 0), at(0, D, 0)]);
+
+/** The panes of one zone, to light it on its own: the roof's are the lantern's. */
+export const ZONE_PANES = {
+  north: CELLS.map((c) => (c.zone === "north" && c.face === "N" ? pane("N", c.floor, c.bay) : "")).join(""),
+  east: CELLS.map((c) => (c.face === "E" ? pane("E", c.floor, c.bay) : "")).join(""),
+  shopfront: CELLS.map((c) => (c.zone === "shopfront" && c.face === "N" ? pane("N", c.floor, c.bay) : "")).join(""),
+  roof: LANTERN_TOP + LANTERN_N + LANTERN_E,
+};
+
+/** Where each zone's number stands on the drawing, in percent of its box. */
+const pin = ([x, y]: Pt) => [r((x / TOWER.width) * 100), r((y / TOWER.height) * 100)] as const;
+export const ZONE_PINS = {
+  north: pin(at(W * 0.5, 0, H * 0.58)),
+  east: pin(at(0, D * 0.46, H * 0.72)),
+  roof: pin(at((L.u0 + L.u1) / 2, (L.v0 + L.v1) / 2, LH + 0.6)),
+  shopfront: pin(at(W * 0.5, 0, FLOOR_H * 0.58)),
+};
+
+/* The close-up of one wall (WashPicture). It is the same building in the same projection, cropped to a few
+   storeys of its north face, twelve bays wide, so the wall repeats from storey to storey and the picture can drop
+   by one storey for ever without a seam. Storey `WORK` is the one being washed. */
+const WORK = 4;
+const REACH = 12 * BAY_N;
+export const WALL = { x: -4, y: 235, width: 200, height: 156.5 } as const;
+export const WALL_BOX = `${WALL.x} ${WALL.y} ${WALL.width} ${WALL.height}`;
+const wallFloors = Array.from({ length: 11 }, (_, i) => i);
+const bays = (n: number) => Array.from({ length: n }, (_, i) => i);
+const wallPane = (f: number, b: number) => {
+  const lo = f * FLOOR_H + SLAB_H;
+  const hi = (f + 1) * FLOOR_H;
+  return poly([at((b + 1) * BAY_N, 0, lo), at(b * BAY_N, 0, lo), at(b * BAY_N, 0, hi), at((b + 1) * BAY_N, 0, hi)]);
+};
+const tall = wallFloors.length * FLOOR_H;
+export const WALL_FACE = poly([at(REACH, 0, 0), at(0, 0, 0), at(0, 0, tall), at(REACH, 0, tall)]);
+export const WALL_SIDE = poly([at(0, 0, 0), at(0, 6, 0), at(0, 6, tall), at(0, 0, tall)]);
+export const WALL_SLABS = wallFloors.map((f) => poly([at(REACH, 0, f * FLOOR_H), at(0, 0, f * FLOOR_H), at(0, 0, f * FLOOR_H + SLAB_H), at(REACH, 0, f * FLOOR_H + SLAB_H)])).join("");
+export const WALL_SIDE_SLABS = wallFloors.map((f) => poly([at(0, 0, f * FLOOR_H), at(0, 6, f * FLOOR_H), at(0, 6, f * FLOOR_H + SLAB_H), at(0, 0, f * FLOOR_H + SLAB_H)])).join("");
+export const WALL_MULLIONS = [...bays(13).map((b) => line([at(b * BAY_N, 0, 0), at(b * BAY_N, 0, tall)])), ...bays(4).map((b) => line([at(0, b * BAY_E, 0), at(0, b * BAY_E, tall)]))].join("");
+/** The storeys already washed, and the one the drone is on. */
+export const WALL_DONE = wallFloors.filter((f) => f > WORK).flatMap((f) => bays(12).map((b) => wallPane(f, b))).join("");
+export const WALL_WORK = bays(12).map((b) => wallPane(WORK, b)).join("");
+/** The same bays on every storey hold a little more of the sky, so the repeat stays exact. */
+export const WALL_BRIGHT = wallFloors.filter((f) => f > WORK).flatMap((f) => [1, 4, 5, 9].map((b) => wallPane(f, b))).join("");
+export const WALL_WORK_BRIGHT = [1, 4, 5, 9].map((b) => wallPane(WORK, b)).join("");
+
+const wx = (x: number) => `${r(((x - WALL.x) / WALL.width) * 1000) / 10}%`;
+const wy = (y: number) => `${r(((y - WALL.y) / WALL.height) * 1000) / 10}%`;
+const corners = [at(REACH, 0, WORK * FLOOR_H), at(0, 0, WORK * FLOOR_H), at(0, 0, (WORK + 1) * FLOOR_H), at(REACH, 0, (WORK + 1) * FLOOR_H)];
+/** The working storey as a mask, and how far it (and the drone) slides along the wall and the wall drops. */
+export const WALL_MASK = `polygon(${corners.map(([x, y]) => `${wx(x)} ${wy(y)}`).join(", ")})`;
+export const WALL_RUN = { x: `${r(((REACH * nx) / WALL.width) * 1000) / 10}%`, y: `${r(((REACH * ny) / WALL.height) * 1000) / 10}%`, storey: `${r((STOREY / WALL.height) * 10000) / 100}%` };
+/** The middle of the working storey at the corner, where the water lands at the end of a pass. */
+export const WALL_HIT = at(0, 0, (WORK + 0.52) * FLOOR_H);

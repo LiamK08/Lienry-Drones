@@ -132,29 +132,30 @@ function RescanWeek() {
 
 function HomeDock() {
   const p = rowPanels.homeDock;
-  const tether = "M172 78C200 78 196 44 233 41";
+  const tether = "M168 86C198 86 194 52 229 48";
   return (
     <Card {...p}>
       <span className="relative mt-4 block">
-        <Drawing viewBox="0 0 272 122" rest className="w-full">
-          <path d="M4 104h264" stroke="var(--d-soft)" strokeWidth="1" />
-          <Tap x={14} y={48} scale={1.05} />
-          <path d="M6 48h20" stroke="var(--d-soft)" strokeWidth="1" />
+        <Drawing viewBox="0 0 272 150" rest stroke="var(--d-line)" className="w-full">
+          <path d="M4 112h264" stroke="var(--d-soft)" strokeWidth="1" />
+          <Tap x={14} y={56} scale={1.05} />
+          <path d="M6 56h20" stroke="var(--d-soft)" strokeWidth="1" />
           {/* The two supplies into the dock, then one line out of it. */}
-          <path d="M20 24v8c0 6 4 8 10 8h38c22 0 18 34 40 34" stroke="var(--d-soft)" strokeWidth="5" />
-          <path d="M20 24v8c0 6 4 8 10 8h38c22 0 18 34 40 34" stroke="var(--color-white)" strokeWidth="2" />
-          <path d="M20 24v8c0 6 4 8 10 8h38c22 0 18 34 40 34" stroke="var(--d-water)" strokeWidth="2" className={styles.flow} />
-          <path d="M9 86h11m-11 7h11M20 82.5h7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7zM31 89.5h77" />
-          <Dock x={140} y={104} scale={0.56} open />
+          <path d="M20 32v8c0 6 4 8 10 8h36c22 0 18 34 40 34" stroke="var(--d-soft)" strokeWidth="5" />
+          <path d="M20 32v8c0 6 4 8 10 8h36c22 0 18 34 40 34" stroke="var(--color-white)" strokeWidth="2" />
+          <path d="M20 32v8c0 6 4 8 10 8h36c22 0 18 34 40 34" stroke="var(--d-water)" strokeWidth="2" className={styles.flow} />
+          <path d="M9 90h11m-11 7h11M20 86.5h7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7zM31 93.5h75" />
+          <Dock x={136} y={112} scale={0.56} open />
           <path d={tether} strokeWidth="9" />
           <path d={tether} stroke="var(--color-white)" strokeWidth="6.5" />
           <path d={tether} stroke="var(--d-line)" strokeWidth="1.5" transform="translate(0 1.7)" />
           <path d={tether} stroke="var(--d-water)" strokeWidth="2" transform="translate(0 -1.5)" className={styles.flow} />
-          <H1 x={222} y={32} scale={0.3} lance={false} />
+          <H1 x={218} y={39} scale={0.3} lance={false} />
         </Drawing>
-        <span className="absolute left-[14.5%] top-[14%] text-[0.75rem] leading-none text-muted">{p.water}</span>
-        <span className="absolute left-[14.5%] top-[80%] bg-white text-[0.75rem] leading-none text-muted">{p.power}</span>
-        <span className="absolute right-0 top-[66%]">
+        {/* Each word on clear ground: over its supply, under its supply, and under the one line that leaves. */}
+        <span className="absolute left-[14.5%] top-[16%] text-[0.75rem] leading-none text-muted">{p.water}</span>
+        <span className="absolute bottom-[0.5rem] left-[2%] text-[0.75rem] leading-none text-muted">{p.power}</span>
+        <span className="absolute bottom-0 right-0">
           <Chip>{p.line}</Chip>
         </span>
       </span>

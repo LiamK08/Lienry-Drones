@@ -1,0 +1,64 @@
+/* The round's drawings. The three stand edge to edge from 768, so the ground line under them is one line across
+   the rail. As the row arrives the first building's lower floors wash clean and the plan's flight draws itself,
+   once; the server's markup, and reduced motion, show both finished. */
+.scene {
+  position: relative;
+  border-bottom: 1.5px solid var(--color-accent);
+  /* The drawing's feet stand on the line. */
+  padding-bottom: 0;
+}
+
+.scene > svg {
+  margin-bottom: -2.6%;
+}
+
+@media (max-width: 47.99rem) {
+  .scene > svg {
+    max-width: 23rem;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flight {
+    stroke-dasharray: 100;
+  }
+  .row[data-arrive="hidden"] .flight {
+    stroke-dashoffset: 100;
+  }
+  .row[data-arrive="visible"] .flight {
+    animation: draw 2.4s var(--ease-instrument) 350ms backwards;
+  }
+  .row[data-arrive="hidden"] .wash rect[data-r] {
+    fill: var(--d-dull);
+  }
+  .row[data-arrive="visible"] .wash rect[data-r] {
+    animation: wash 700ms linear backwards;
+  }
+  .row[data-arrive="visible"] .wash rect[data-r="0"] { animation-delay: 300ms; }
+  .row[data-arrive="visible"] .wash rect[data-r="1"] { animation-delay: 620ms; }
+  .row[data-arrive="visible"] .wash rect[data-r="2"] { animation-delay: 940ms; }
+  .row[data-arrive="visible"] .wash rect[data-r="3"] { animation-delay: 1260ms; }
+  .row[data-arrive="visible"] .wash rect[data-r="4"] { animation-delay: 1580ms; }
+  .row[data-arrive="visible"] .wash rect[data-r="5"],
+  .row[data-arrive="visible"] .wash rect[data-r="6"],
+  .row[data-arrive="visible"] .wash rect[data-r="7"],
+  .row[data-arrive="visible"] .wash rect[data-r="8"] {
+    animation: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes wash {
+  from {
+    fill: var(--d-dull);
+  }
+  35% {
+    fill: var(--color-white);
+  }
+}

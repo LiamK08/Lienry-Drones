@@ -12,8 +12,9 @@
 //     [data-button] is a pill (each corner at least half its height); text fields (input but checkbox,
 //     radio, range and hidden; select; textarea) have 4px corners; body > header and --nav-h are 56px
 //     tall; no text-shadow and no background-clip:text; a blur() filter only on a decorative layer
-//     (aria-hidden, itself or above, with no text in it); backdrop-filter only in body > header and on
-//     [data-button="glass"]; a gradient layer (the background, ::before or ::after) never behind text:
+//     (aria-hidden, itself or above, with no text in it); backdrop-filter only in body > header, on
+//     [data-button="glass"] and on a plate of glass ([data-glass-plate], a decorative layer: aria-hidden,
+//     with no text in it) behind a coded card or the product heroes' window; a gradient layer (the background, ::before or ::after) never behind text:
 //     the pseudo's own, the element's own text runs, or any text a text-level element (a button, link,
 //     label, heading, paragraph, list item or inline run) holds; no text-shadow-*, bg-clip-text or
 //     text-transparent beside a gradient utility in a class list (any variant); no hover, focus, active
@@ -27,16 +28,18 @@
 //     textarea, option) with their labels and legends, .eyebrow, .label and [data-prose] paragraphs are
 //     never in the serif (display lines and the menus may be); the fonts loaded are
 //     files of src/fonts from the site's own origin (compared by content).
-//  7  Type: the tokens compute to CLAUDE.md's sizes (--text-h1 40/30, --text-h2 48/31, --text-h2s 36/30,
-//     --text-h3 32/26, --text-row 20/18, --text-label 12, --text-body 16 at 1440/390); every h1 in <main> is on the h1
-//     step but the home hero's and a [data-scatter] hero's; every h1-h3 is 16px or more with negative
+//  7  Type: the tokens compute to CLAUDE.md's sizes (--text-statement 104/46, --text-hero 77/40,
+//     --text-display 72/40, --text-h1 40/30, --text-h2 48/36, --text-h2s 36, --text-h3 32/30, --text-card
+//     26/24, --text-row 20/18, --text-label 12, --text-body 16 at 1440/390); every h1 in <main> is on the
+//     h1, h2 or display step but the home hero's and a [data-scatter] hero's; every h1-h3 is 16px or more with negative
 //     letter-spacing; no h4-h6 in <main>; no rendered text under 11px.
 //  8  Case and alignment: uppercase only at 12px or under, never in a heading or a [data-button]; no
 //     centred p, li or heading runs over 4 lines from 768 or 6 lines below it (a phone column holds about
 //     60% of a desktop lead's measure; failures at 1440 and 390, warnings at 1024 and 768); nothing
 //     centred in [data-prose] or in a form's labels and fields.
-//  9  Italics: an em or i never sits in an h3, a summary, a p, a button, .letter or .eyebrow, or outside
-//     a heading; it is its heading's trailing phrase, in the heading's colour or the surface's accent
+//  9  Italics: an em or i never sits in an h3 (but a home bento card's title, h3[data-card-title] in
+//     #one-system, counted apart from the band's one), a summary, a p, a button, .letter or .eyebrow, or
+//     outside a heading; it is its heading's trailing phrase, in the heading's colour or the surface's accent
 //     (--s-accent read on the heading's surface: its nearest band, tone, surface class, header or
 //     footer); at most one per [data-band], inside the heading that labels that band (its
 //     aria-labelledby target). The footer tagline is the only italic text outside an em or i.
@@ -420,8 +423,8 @@ const SPEC = {
   enquiryLabels: { "": "Register interest", homeowner: "Register interest", commercial: "Book a pilot conversation", investor: "Investor enquiries", landlord: "I own rentals" },
   // Check 7: CLAUDE.md's sizes, the tokens at each width.
   steps: {
-    1440: { h1: 40, h2: 48, h2s: 36, h3: 32, row: 20, label: 12, body: 16 },
-    390: { h1: 30, h2: 36, h2s: 36, h3: 30, row: 18, label: 12, body: 16 },
+    1440: { statement: 104, hero: 77.36, display: 71.6, h1: 40, h2: 48, h2s: 36, h3: 32, card: 26, row: 20, label: 12, body: 16 },
+    390: { statement: 46, hero: 40, display: 40, h1: 30, h2: 36, h2s: 36, h3: 30, card: 24.02, row: 18, label: 12, body: 16 },
   },
   // Check 7: the smallest rendered text and heading.
   minText: 11,
@@ -1154,7 +1157,7 @@ function pageLib() {
     const probe = document.createElement("span");
     probe.textContent = "x";
     document.body.appendChild(probe);
-    for (const t of ["h1", "h2", "h2s", "h3", "row", "label", "body"]) {
+    for (const t of ["statement", "hero", "display", "h1", "h2", "h2s", "h3", "card", "row", "label", "body"]) {
       probe.style.fontSize = `var(--text-${t})`;
       steps[t] = Math.round(parseFloat(getComputedStyle(probe).fontSize) * 100) / 100;
     }
@@ -1420,7 +1423,7 @@ function pageLib() {
         if (s.textShadow && s.textShadow !== "none") add(5, el, "text-shadow", `${p} ${s.textShadow}`.trim().slice(0, 70));
         if (s.backgroundClip === "text" || s.webkitBackgroundClip === "text") add(5, el, "background-clip: text (gradient text)", p);
         if (/blur\(/.test(s.filter) && !decorative(el)) add(5, el, "blur filter on a layer that is not decorative (aria-hidden, with no text)", `${p} ${s.filter}`.trim());
-        if (s.backdropFilter && s.backdropFilter !== "none" && !el.closest("body > header") && !el.matches("[data-button='glass']")) add(5, el, "backdrop-filter outside the header and the glass button", `${p} ${s.backdropFilter}`.trim());
+        if (s.backdropFilter && s.backdropFilter !== "none" && !el.closest("body > header") && !el.matches("[data-button='glass']") && !(el.matches("[data-glass-plate]") && decorative(el))) add(5, el, "backdrop-filter outside the header, the glass button and a decorative plate of glass ([data-glass-plate])", `${p} ${s.backdropFilter}`.trim());
         if (/gradient\(/.test(s.backgroundImage) && ((p && pseudoText) || textBehind(el))) add(5, el, "gradient background behind its own text", p);
         if (pseudoText) {
           const fs = parseFloat(s.fontSize);
@@ -1484,8 +1487,9 @@ function pageLib() {
       if (!fam.serifs.has(firstFamily(cs.fontFamily))) add(6, h, "heading not in PT Serif", firstFamily(cs.fontFamily));
       if (fs < R.cfg.minHeading - 0.05) add(7, h, `heading under ${R.cfg.minHeading}px`, `${round(fs)}px`);
       if (!(parseFloat(cs.letterSpacing) < 0)) add(7, h, "heading without negative letter-spacing (tight tracking)", `(${cs.letterSpacing})`);
-      // The display heroes (the home film, a [data-scatter] hero) set their own h1.
-      if (h.tagName === "H1" && h.closest("main") && !inHomeHero(h) && !h.closest("[data-scatter]") && Math.abs(fs - st.h1) > 0.1) add(7, h, `an h1 off the h1 step (${st.h1}px)`, `${round(fs)}px`);
+      // A page's title is on the page-title step, or, where its hero is built for it, on the section or the
+      // display step. The home film and a [data-scatter] hero set their own.
+      if (h.tagName === "H1" && h.closest("main") && !inHomeHero(h) && !h.closest("[data-scatter]") && ![st.h1, st.h2, st.display].some((px) => Math.abs(fs - px) <= 0.1)) add(7, h, `an h1 off the title steps (${st.h1}, ${st.h2} or ${st.display}px)`, `${round(fs)}px`);
     }
     for (const h of scope.querySelectorAll("h4, h5, h6")) if (h.closest("main")) add(7, h, "h4-h6 in <main>");
     // Check 10: a label never sits directly above an h1 or h2.
@@ -2583,6 +2587,8 @@ function pageLib() {
       return {
         text: clean(e.textContent),
         heading: heading ? heading.tagName.toLowerCase() : null,
+        // A home bento card's title (h3[data-card-title] in #one-system), which may end on an italic of its own.
+        cardTitle: !!e.closest("#one-system h3[data-card-title]"),
         headingText: heading ? clean(heading.textContent) : "",
         trailing: heading ? clean(heading.textContent).endsWith(clean(e.textContent)) : false,
         colourMatches: heading ? same(getComputedStyle(e).color, hcs.color) || same(getComputedStyle(e).color, resolveAt(surfaceOf(heading), "color", "var(--s-accent)")) : true,
@@ -3425,7 +3431,7 @@ async function load(page, route) {
 // Italics (check 9): the per-em rules, then at most one em per band, inside the heading that labels it.
 function judgeItalics(italics, add) {
   for (const e of italics) {
-    if (e.heading === "h3") add(9, e.where, "italic in an h3", e.sample);
+    if (e.heading === "h3" && !e.cardTitle) add(9, e.where, "italic in an h3 (only a home bento card's title may end on one)", e.sample);
     else if (e.inSummary) add(9, e.where, "italic in a summary", e.sample);
     else if (e.inButton) add(9, e.where, "italic in a button", e.sample);
     else if (e.inLetter) add(9, e.where, "italic in the letter (.letter)", e.sample);
@@ -3439,7 +3445,7 @@ function judgeItalics(italics, add) {
   }
   const byBand = new Map();
   for (const e of italics) {
-    if (!e.band) continue;
+    if (!e.band || e.cardTitle) continue;
     if (!byBand.has(e.band)) byBand.set(e.band, []);
     byBand.get(e.band).push(e);
   }

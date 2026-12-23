@@ -369,7 +369,7 @@ function Panel({ card, index, track }: { card: Card; index: number; track: boole
           <path d="M3.500 10h13M11.500 5l5 5-5 5" />
         </svg>
       </div>
-      <h3 data-part="title" className={`em-accent mt-5 self-start lg:mt-6 ${titles[wide ? "wide" : "card"]}`}>
+      <h3 data-part="title" data-card-title="" className={`em-accent mt-5 self-start lg:mt-6 ${titles[wide ? "wide" : "card"]}`}>
         <Link
           href={card.href}
           className="after:absolute after:inset-0 after:z-10 after:rounded-panel after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-3 focus-visible:after:outline-solid focus-visible:after:outline-focus"

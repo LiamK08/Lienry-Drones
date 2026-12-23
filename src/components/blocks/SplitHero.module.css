@@ -1,0 +1,107 @@
+/* The solution pages' first screen (SplitHero.tsx). Below 1024 the still follows the text at the window's full
+   width; from 1024 it runs from the middle of the window to its right edge, under the bar, so the two halves and
+   the note under them fill one screen. */
+.still {
+  --overhang: 4rem;
+  position: relative;
+  margin: 2rem calc(var(--page-margin) * -1) 0;
+}
+.frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-sunken);
+}
+.picture {
+  object-position: var(--at-sm);
+  transform-origin: var(--at-sm);
+  scale: var(--zoom-sm);
+}
+.card {
+  inset: auto 1.25rem calc(var(--overhang) * -1);
+}
+.note {
+  margin-top: calc(var(--overhang) + 1.25rem);
+  text-align: center;
+}
+
+/* On a phone the payoff keeps to a line of its own rather than starting at the end of the one before. */
+@media (width < 26.25rem) {
+  .text em {
+    display: inline-block;
+  }
+}
+
+@media (width >= 48rem) {
+  .frame {
+    aspect-ratio: 7 / 5;
+  }
+  .picture {
+    object-position: var(--at-md);
+    transform-origin: var(--at-md);
+    scale: var(--zoom);
+  }
+  .card {
+    inset: auto auto calc(var(--overhang) * -1) var(--page-margin);
+    width: 21.25rem;
+  }
+  .note {
+    margin: 1.25rem var(--page-margin) 0 calc(var(--page-margin) + 23rem);
+    text-align: left;
+  }
+}
+
+@media (width >= 64rem) {
+  .hero {
+    --still-h: clamp(35rem, 100svh - var(--nav-h) - 4.5rem, 52rem);
+    --shift: clamp(0rem, (100vw - 72rem) * 0.28, 5rem);  /* how far past the middle the still reaches */
+    --gap: 3rem;
+  }
+  .text {
+    width: calc(50% - var(--shift) - var(--gap));
+    min-height: var(--still-h);
+  }
+  .text em {
+    display: block;
+  }
+  .still {
+    position: absolute;
+    top: var(--nav-h);
+    right: 0;
+    left: calc(50% - var(--shift));
+    max-width: 68rem;
+    margin: 0;
+  }
+  .frame {
+    height: var(--still-h);
+    aspect-ratio: auto;
+    border-bottom-left-radius: 1.25rem;
+  }
+  .picture {
+    object-position: var(--at);
+    transform-origin: var(--at);
+  }
+  .card {
+    inset: var(--card-at);
+    width: 18.75rem;
+  }
+  .note {
+    margin: 1.25rem 0 0;
+  }
+}
+
+@media (width >= 80rem) {
+  .hero {
+    --gap: 6.5rem;
+  }
+  .card {
+    inset: var(--card-at-wide);
+    width: 21.25rem;
+  }
+}
+/* Past the still's full width the picture ends inside the window, so its other corner rounds too. */
+@media (width >= 126.5rem) {
+  .frame {
+    border-bottom-right-radius: 1.25rem;
+  }
+}

@@ -1,0 +1,289 @@
+/* The calculator's bars as ten small glass towers (Towers.tsx). A tower is a front, a side and a roof on one
+   mass as tall as the whole skyline; its height (--h, a share of it) only slides the mass up out of the ground,
+   so a change of figure is one transform and the panes rise with the building. */
+.sky {
+  --d: 10px;
+  --e: calc(var(--d) * 0.6);
+  --u: 14px;
+  --cols: 3;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: var(--gap, 26px);
+  padding-right: var(--d);
+  height: var(--sky-h);
+}
+.sky[data-size="small"] {
+  --d: 6px;
+  --u: 9px;
+  --gap: 10px;
+  --cols: 2;
+}
+.sky[data-size="mini"] {
+  --d: 4px;
+  --u: 7px;
+  --gap: 7px;
+  --cols: 2;
+}
+
+/* The grounds: --seam between panes, --edge for an outline, --lamp for a pane that holds the light. */
+.sky {
+  --glass: var(--color-accent-on-dark);
+  --shade: var(--color-night);
+  --shine: var(--color-white);
+  --edge: color-mix(in srgb, var(--color-accent-on-dark) 60%, transparent);
+  --mesh: color-mix(in srgb, var(--color-accent-on-dark) 20%, transparent);
+  --body: color-mix(in srgb, var(--color-accent-on-dark) 9%, transparent);
+}
+.sky[data-ground="light"] {
+  --glass: var(--color-accent-on-night);
+  --shade: var(--color-accent-hover);
+  --edge: color-mix(in srgb, var(--color-accent) 50%, transparent);
+  --mesh: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  --body: color-mix(in srgb, var(--color-white) 45%, transparent);
+}
+.sky[data-ground="accent"] {
+  --edge: color-mix(in srgb, var(--color-white) 48%, transparent);
+  --mesh: color-mix(in srgb, var(--color-white) 14%, transparent);
+  --body: color-mix(in srgb, var(--color-white) 5%, transparent);
+}
+.tower {
+  position: relative;
+  min-width: 0;
+}
+.tower[data-late] {
+  --glass: var(--color-water);
+}
+.tower[data-tone="white"] {
+  --glass: var(--color-white);
+  --shade: var(--color-accent);
+}
+.tower[data-tone="deep"] {
+  --glass: var(--color-accent-on-night);
+}
+
+/* The ground line: everything below it is cut, and the side's own foot runs back at the side's slant. */
+.lot {
+  --at: var(--h);
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(-2px -100px, calc(100% + var(--d) + 2px) -100px, calc(100% + var(--d) + 2px) calc(100% - var(--e)), 100% 100%, -2px 100%);
+}
+.mass {
+  position: absolute;
+  inset: 0;
+  translate: 0 calc((1 - var(--at)) * 100%);
+  transition: translate 450ms var(--ease-settle) calc(var(--i) * 32ms);
+}
+.sky[data-empty] .solid {
+  translate: 0 calc(100% + var(--e) + 2px);
+}
+.sky[data-live] .mass {
+  transition-duration: 130ms;
+  transition-delay: 0ms;
+  transition-timing-function: linear;
+}
+.base {
+  --glass: var(--color-water);
+  --shade: var(--color-night);
+  translate: 0 calc((1 - var(--b)) * 100%);
+}
+
+.front,
+.side,
+.roof {
+  position: absolute;
+}
+.front {
+  inset: 0;
+  overflow: hidden;
+}
+.side {
+  inset-block: 0;
+  left: 100%;
+  width: var(--d);
+  transform: skewY(-30.96deg);
+  transform-origin: 0 0;
+}
+.roof {
+  inset-inline: 0;
+  bottom: 100%;
+  height: var(--e);
+  transform: skewX(-59.04deg);
+  transform-origin: 0 100%;
+}
+
+/* Glass: seams, a few panes that hold the light (three columns of their own periods, so no two towers' worth
+   reads as a pattern), and the colour falling away towards the street. */
+.solid .front,
+.base .front {
+  --seam: color-mix(in srgb, var(--shade) 62%, var(--glass));
+  --lamp: color-mix(in srgb, var(--shine) 46%, transparent);
+  --soft: color-mix(in srgb, var(--shine) 20%, transparent);
+  --dark: color-mix(in srgb, var(--shade) 20%, transparent);
+  --w: calc(100% / var(--cols));
+  background:
+    linear-gradient(90deg, var(--seam) 1.5px, transparent 1.5px) 0 0 / var(--w) 100%,
+    linear-gradient(var(--seam) 1.5px, transparent 1.5px) 0 0 / 100% var(--u),
+    linear-gradient(transparent calc(var(--u) * 2), var(--lamp) 0 calc(var(--u) * 3), transparent 0) 0 calc(var(--i) * var(--u) * 3) / var(--w) calc(var(--u) * 7) repeat-y,
+    linear-gradient(transparent calc(var(--u) * 4), var(--dark) 0 calc(var(--u) * 6), transparent 0) 0 calc(var(--i) * var(--u) * 2) / var(--w) calc(var(--u) * 9) repeat-y,
+    linear-gradient(transparent var(--u), var(--soft) 0 calc(var(--u) * 3), transparent 0) 50% calc(var(--i) * var(--u) * 5) / var(--w) calc(var(--u) * 8) repeat-y,
+    linear-gradient(transparent calc(var(--u) * 3), var(--dark) 0 calc(var(--u) * 4), transparent 0) 100% calc(var(--i) * var(--u) * 4) / var(--w) calc(var(--u) * 5) repeat-y,
+    linear-gradient(transparent var(--u), var(--soft) 0 calc(var(--u) * 2), transparent 0) 100% calc(var(--i) * var(--u)) / var(--w) calc(var(--u) * 11) repeat-y,
+    linear-gradient(180deg, color-mix(in srgb, var(--glass) 90%, var(--shine)) 0%, var(--glass) 18%, color-mix(in srgb, var(--glass) 80%, var(--shade)) 100%);
+}
+.solid .side,
+.base .side {
+  background:
+    linear-gradient(color-mix(in srgb, var(--shade) 80%, var(--glass)) 1px, transparent 1px) 0 0 / 100% var(--u),
+    linear-gradient(180deg, color-mix(in srgb, var(--glass) 56%, var(--shade)), color-mix(in srgb, var(--glass) 34%, var(--shade)));
+}
+.solid .roof {
+  background: color-mix(in srgb, var(--glass) 45%, var(--shine));
+}
+
+/* An outline: the same building, before there is anything to build it with. */
+.frame .front {
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  background:
+    linear-gradient(90deg, var(--mesh) 1px, transparent 1px) -1px 0 / calc((100% + 1px) / var(--cols)) 100%,
+    linear-gradient(var(--mesh) 1px, transparent 1px) 0 -1px / 100% var(--u),
+    var(--body);
+}
+.frame .side {
+  border: 1px solid var(--edge);
+  border-left: 0;
+  border-bottom: 0;
+}
+.frame .roof {
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+}
+.frame[data-dashed] .front,
+.frame[data-dashed] .side,
+.frame[data-dashed] .roof {
+  border-color: color-mix(in srgb, var(--color-white) 72%, transparent);
+  border-style: dashed;
+  background: none;
+}
+
+/* What an increase would add, sketched over the outlines until there is one. */
+.ghost {
+  --at: var(--g);
+  opacity: 0;
+  transition:
+    translate 450ms var(--ease-settle),
+    opacity 300ms var(--ease-instrument);
+}
+.sky[data-ghost] .ghost {
+  opacity: 0.46;
+  animation: sketch 900ms var(--ease-settle) calc(var(--i) * 50ms + 500ms) backwards;
+}
+@keyframes sketch {
+  from {
+    opacity: 0;
+    translate: 0 calc((1 - var(--h)) * 100%);
+  }
+}
+.ghost .front {
+  -webkit-mask-image: linear-gradient(black, transparent 62%);
+  mask-image: linear-gradient(black, transparent 62%);
+}
+
+/* The year being read holds the light. */
+.tower[data-on] {
+  --glass: color-mix(in srgb, var(--color-accent-on-dark) 34%, var(--color-white));
+}
+
+/* A new spend washes every tower, foot to roof, from the left. Two names for one motion, so it starts again. */
+.wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--color-white) 72%, transparent) 46%, color-mix(in srgb, var(--color-white) 88%, transparent) 50%, transparent 56%);
+  opacity: 0;
+}
+.sky[data-beat="1"] .wash {
+  animation: wash-a 900ms var(--ease-instrument) calc(var(--i) * 45ms + 120ms) backwards;
+}
+.sky[data-beat="2"] .wash {
+  animation: wash-b 900ms var(--ease-instrument) calc(var(--i) * 45ms + 120ms) backwards;
+}
+@keyframes wash-a {
+  from {
+    opacity: 1;
+    translate: 0 70%;
+  }
+  to {
+    opacity: 1;
+    translate: 0 -70%;
+  }
+}
+@keyframes wash-b {
+  from {
+    opacity: 1;
+    translate: 0 70%;
+  }
+  to {
+    opacity: 1;
+    translate: 0 -70%;
+  }
+}
+
+/* The street takes a little of the glass's light. */
+.glow {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: calc(var(--d) * -0.5);
+  height: 26px;
+  background: linear-gradient(color-mix(in srgb, var(--glass) 34%, transparent), transparent);
+  transition: opacity 450ms var(--ease-instrument) calc(var(--i) * 32ms);
+}
+.sky[data-empty] .glow {
+  opacity: 0.18;
+}
+
+/* A small copy builds itself once, as its card arrives (RowLife). */
+[data-arrive="hidden"] .solid,
+[data-arrive="hidden"] .base {
+  translate: 0 calc(100% + var(--e) + 2px);
+}
+[data-arrive="visible"] .mass {
+  transition-duration: 700ms;
+  transition-delay: calc(var(--i) * 45ms + 160ms);
+}
+
+@media (max-width: 767px) {
+  .sky[data-size="large"] .lot {
+    --at: var(--hp);
+  }
+  .sky[data-size="large"] .ghost {
+    --at: var(--gp);
+  }
+  .sky[data-size="large"] {
+    --d: 5px;
+    --u: 9px;
+    --gap: 11px;
+    --cols: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky .mass,
+  .sky .ghost,
+  .sky .glow {
+    transition: none;
+  }
+  .sky .wash,
+  .sky .ghost {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .solid .front,
+  .base .front {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

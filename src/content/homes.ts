@@ -2,52 +2,38 @@
 // phrase of its `headline`; images are ImageRef-compatible `{ id, alt, position }` with manifest still
 // ids; links are Action-compatible `{ label, href }`. Facts come from docs/SITE-PLAN.md only.
 
-import type { HeroCard } from "@/components/blocks/HeroDemoCard";
 
 export const homesPage = {
   hero: {
     eyebrow: "Homes and rentals",
     headline: "Your property, cleaned from anywhere. Even from overseas.",
     emphasis: "Even from overseas.",
-    lead: "A waterproof dock that powers the drone and feeds it water, a drone that knows each material, and an app that starts the clean wherever you are. For houses, townhouses and rentals.",
+    lead: {
+      text: "A dock by the garden tap, a drone that knows each material, and an app that starts the clean wherever you\u00a0are.",
+      lines: { phone: { 355: 4, 543: 3, 768: 2 }, md: 2, lg: 3, xl: 3 },
+    },
     primary: { label: "Register interest", href: "/register-interest?type=homeowner" },
     secondary: { label: "Check your property", href: "/fit-check" },
-    // From 1024 (SplitHero): design facts the rows below state, the page's own hero still, and the
-    // three Demo data cards that take turns over it (the app's clean, from choosing to done; appPanel).
+    // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: three
+    // areas chosen, one press, and the drone washes them one by one and goes back to its dock.
     ticks: ["Waterproof dock", "Power and water through one tether", "Pressure you can adjust", "Started from the app"],
-    image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "50% 20%" },
-    place: { side: "start" as const, y: "bottom" as const },
-    cards: [
-      {
-        kind: "rows",
-        label: "The app on a rental in Sydney: the driveway, the solar panels and the windows chosen, ready to start the clean.",
-        title: "Choose what to clean",
-        sub: "Rental, Sydney",
-        rows: [{ text: "Driveway" }, { text: "Solar panels" }, { text: "Windows" }],
-        foot: { button: "Start clean" },
-      },
-      {
-        kind: "rows",
-        label: "The clean under way: the driveway complete, the solar panels being cleaned, the windows next.",
-        title: "Clean in progress",
-        sub: "Rental, Sydney",
-        rows: [{ text: "Driveway", note: "Complete" }, { text: "Solar panels", note: "Cleaning" }, { text: "Windows", note: "Next", waiting: true }],
-        foot: { label: "Cleaning the solar panels", value: "2 of 3" },
-      },
-      {
-        kind: "rows",
-        label: "The clean complete: all three areas done and the drone back in its dock.",
-        title: "Clean complete",
-        sub: "Rental, Sydney",
-        rows: [{ text: "Driveway", note: "Complete" }, { text: "Solar panels", note: "Complete" }, { text: "Windows", note: "Complete" }],
-        foot: { label: "Drone", value: "Back in the dock" },
-      },
-    ] as [HeroCard, HeroCard, HeroCard],
+    image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "44% 10%", zoom: 1.3, positionSm: "50% 14%", zoomSm: 1.6 },
+    place: { inset: "auto auto 1.5rem -1.5rem", wide: "auto auto 2.5rem -3rem", button: "end" as const },
+    cards: {
+      story: "home" as const,
+      label: "The app on a rental in Sydney: the solar panels, the windows and the driveway are chosen, the clean is started, and the drone washes them one by one. It ends with all three clean and the drone back in its dock.",
+      title: "Rental, Sydney",
+      sub: "Lienry app",
+      look: { text: "Choose the areas", note: "Panels, windows, driveway" },
+      found: { text: "3 areas chosen", note: "Ready when you are", button: "Start clean" },
+      wash: { text: "Cleaning, one area at a time", value: "3 areas" },
+      done: { text: "Clean complete", note: "Drone back in the dock" },
+    },
   },
   // The widest render, edge to edge under the hero (WideStill), closing on what the system is designed for.
   strip: {
-    label: "Designed for the exterior of a home",
-    items: ["Windows", "Solar panels", "Rendered walls", "Roofing", "Driveways", "Rentals"],
+    label: "Designed for houses, townhouses and rentals",
+    items: ["windows", "solar panels", "rendered walls", "roofing", "driveways"],
     image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "50% 50%" },
   },
   // Each row is a band of its own (FeatureRows). A picture is brought in on its subject by `position` and
@@ -83,11 +69,14 @@ export const homesPage = {
     emphasis: "nobody walking the roof",
     aside: "No ladders, no lifts, no crews to book.",
     action: { label: "How the dock works", href: "/platform#dock" },
-    tiles: [
-      { icon: "person", title: "Nobody at height", text: "No one climbs a ladder or walks the roof, and a camera on the drone watches the surface." },
-      { icon: "phone", title: "Started from the app", text: "Pick the areas and start the clean from wherever you are." },
-      { icon: "dock", title: "Dock", text: "It shelters the drone and feeds it power and water on one tether." },
-      { icon: "doc", title: "Site permissions", text: "We do not claim any approvals. What each site will need is still being finalised." },
+    scene: "house" as const,
+    alt: "A line drawing of a house at night: the drone washes the panels on its roof, fed by a tether from the open dock beside the garden tap. A ladder drawn in dashes at the far wall is crossed out.",
+    // In the order of the drawing's marks; the last has none.
+    facts: [
+      { title: "Nobody at height", text: "No one climbs a ladder or walks the roof, and a camera on the drone watches the surface." },
+      { title: "Started from the app", text: "Pick the areas and start the clean from wherever you are." },
+      { title: "Dock", text: "It shelters the drone and feeds it power and water on one tether." },
+      { title: "Site permissions", text: "We do not claim any approvals. What each site will need is still being finalised." },
     ],
   },
   close: {
@@ -98,8 +87,9 @@ export const homesPage = {
 };
 
 /**
- * The app row: the story's steps beside the interactive app panel, and the picture beside the panel.
- * The picture follows the demo: before a clean, each chosen area while the drone washes it, then after.
+ * The app story (AppAnywhere): the working app on a phone, the house that follows it, and a clock for each
+ * place. The picture follows the demo: before a clean, each chosen area while the drone washes it, then after.
+ * `opening` is the after still's chip while the dock lets the drone out.
  */
 export const landlordStory = {
   headline: "Your property, wherever you are",
@@ -112,6 +102,18 @@ export const landlordStory = {
     panels: { id: "y2-story-panels", alt: "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark", chip: "Washing the solar panels", position: "50% 50%" },
     windows: { id: "p3-house", alt: "The Lienry drone washing the bay window of a house", chip: "Washing the windows", position: "50% 50%" },
     after: { id: "y5-story-done", alt: "The house after its clean, the Lienry dock open on the patio, the drone back inside", chip: "After the clean", position: "50% 78%" },
+  },
+  opening: { chip: "The dock opens", alt: "The Lienry dock open on the patio beside the house, the drone inside about to leave" },
+  // `{here}` and `{there}` are the two times. `resting` is what the server draws, before there is a clock to read.
+  clocks: {
+    here: { label: "Where you are", example: "If you were in London", exampleShort: "In London" },
+    there: { label: "Sydney", zone: "Australia/Sydney" },
+    exampleZone: "Europe/London",
+    words: {
+      resting: "It can be night where you are and morning in Sydney.",
+      here: "It is {here} where you are and {there} in Sydney.",
+      example: "It is {here} in London and {there} in Sydney.",
+    },
   },
 };
 
@@ -132,9 +134,12 @@ export const appPanel = {
   line: {
     none: "Choose at least one area to start.",
     chosen: "Ready to clean {areas}.",
+    sending: "Start sent to Sydney.",
+    opening: "The dock is opening.",
     running: "Cleaning {area}, {i} of {n}.",
     done: "Clean complete for {areas}.",
   },
+  drone: { name: "Drone", resting: "In the dock", opening: "Leaving the dock", washing: "Washing", done: "Back in the dock" },
   live: { started: "Clean started for {areas}.", areaDone: "{area} complete." },
   note: "Illustrative app interface.",
 } as const;

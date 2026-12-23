@@ -145,9 +145,9 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         links: [
           { href: "/commercial", label: "Office buildings", note: "Glass and render under 70 metres", icon: "building" },
           { href: "/commercial", label: "Apartment blocks", note: "Facades and balcony glass", icon: "apartments" },
-          { href: "/homes-and-rentals", label: "Homes", note: "Windows, walls, roofing, driveways", icon: "home" },
-          { href: "/homes-and-rentals", label: "Rental properties", note: "Cleaned between tenants, from anywhere", icon: "key" },
-          { href: "/solar", label: "Solar", note: "Rooftop arrays and solar farm rows", icon: "sun" },
+          { href: "/homes-and-rentals", label: "Homes", note: "Windows, walls and driveways", icon: "home" },
+          { href: "/homes-and-rentals", label: "Rental properties", note: "Cleaned between tenants", icon: "key" },
+          { href: "/solar", label: "Solar", note: "Rooftops and solar farm rows", icon: "sun" },
         ],
       },
       {
@@ -171,7 +171,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
       title: "Where the platform is up to",
       items: [
         { href: "/company", tag: "Company", label: "Concept stage, raising pre-seed, with a pilot next" },
-        { href: "/platform", tag: "Platform", label: "Six parts that work as one, on a roof or beside a house" },
+        { href: "/platform", tag: "Platform", label: "Six parts that work as one, on a roof or beside\u00a0a\u00a0house" },
         { href: "/download", tag: "Software", label: "Lienry Desktop, for Mac and Windows" },
       ],
       action: { href: "/company", label: "About Lienry" },
@@ -184,7 +184,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         links: [
           { href: "/fit-check", label: "Fit check", note: "Seven questions from the design brief, scored as you go.", icon: "check" },
           { href: "/calculator", label: "Cost calculator", note: "What outsourced cleaning adds up to over 5 and 10 years.", icon: "calculator" },
-          { href: "/download", label: "Lienry Desktop", note: "The desktop software for Mac and Windows.", icon: "download" },
+          { href: "/download", label: "Lienry Desktop", note: "The desktop software for Mac\u00a0and\u00a0Windows.", icon: "download" },
         ],
       },
       {
@@ -193,10 +193,10 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         muted: true,
         links: [
           { href: "/platform#faq", label: "Questions", note: "Straight answers, including what is undecided.", icon: "question" },
-          { href: "/#how", label: "How a clean works", note: "Scan, plan, clean, check and report.", icon: "repeat" },
-          { href: "/#safety", label: "Safety by design", note: "The tether, camera, checks and dock.", icon: "shield" },
+          { href: "/#how", label: "How a clean works", note: "Scan, plan, clean, check and\u00a0report.", icon: "repeat" },
+          { href: "/#safety", label: "Safety by design", note: "The tether, camera, checks and\u00a0dock.", icon: "shield" },
           // Notes: the short explainers (src/content/notes.ts).
-          { href: "/notes", label: "Notes", note: "Short explainers, each figure cited.", icon: "layers" },
+          { href: "/notes", label: "Notes", note: "Short explainers, each figure\u00a0cited.", icon: "layers" },
         ],
       },
     ],

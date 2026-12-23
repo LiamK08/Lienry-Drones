@@ -15,8 +15,8 @@ const INTENT_MS = 120;
 
 /**
  * The plan as a ruler (/company's story): a stem per stage on a line of 1px ticks, each stem a tab. A stem
- * is a 2px line 96px tall under a 6px dot and a 12px ordinal, with its stage's name under the ruler; the
- * chosen one is the accent, 128px tall, its 10px dot in a white ring. Before the "now" stage the stems and
+ * is a 2px line (96px tall, 128 from 768) under a 6px dot and its ordinal, with its stage's name under the ruler;
+ * the chosen one is the accent, taller by a third, its 10px dot in a white ring. Before the "now" stage the stems and
  * the ticks are ink; after it, the accent's pale step. An "exploring" last stage stands off the main line:
  * the ticks stop short of it, a dashed line carries on to it, and its stem is dashed.
  *
@@ -71,7 +71,7 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
       {/* The ruler: a sideways track on phones (600px, so about 120px between stems), the column's width
           from 768. */}
       <div ref={scrollRef} className="no-scrollbar -mx-6 overflow-x-auto px-6 py-1 md:order-2 md:mx-0 md:mt-8 md:overflow-visible md:px-0 md:py-0">
-        <div role="tablist" aria-label={label} className="relative h-[13.5rem] w-[37.5rem] md:w-full">
+        <div role="tablist" aria-label={label} className="relative h-[13.5rem] w-[37.5rem] md:h-[17rem] md:w-full">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-10 h-7">
             <div className="absolute inset-y-0 left-0 forced-colors:border-b forced-colors:border-[CanvasText]" style={{ width: `${nowAt}%`, ...ticks(INK_30) }} />
             <div className="absolute inset-y-0 forced-colors:border-b forced-colors:border-[CanvasText]" style={{ left: `${nowAt}%`, width: `${lineEnd - nowAt}%`, ...ticks(ACCENT_40) }} />
@@ -110,12 +110,12 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
                   select(next, true);
                 }}
                 style={{ left: `${at(i)}%` }}
-                className="group/stem absolute inset-y-0 w-28 -translate-x-1/2 cursor-pointer rounded-card"
+                className="group/stem absolute inset-y-0 w-28 md:w-36 -translate-x-1/2 cursor-pointer rounded-card"
               >
                 {/* The stem stands on the ruler's foot, 40px up (over the stage's name); a dashed one
                     stands on the dashed line instead. */}
                 <span aria-hidden="true" className={`absolute left-1/2 flex -translate-x-1/2 flex-col items-center ${dashed ? "bottom-[3.375rem]" : "bottom-10"}`}>
-                  <span className={`text-[0.75rem] leading-none tabular-nums transition-colors duration-200 motion-reduce:transition-none ${on ? "font-medium text-accent" : "text-fg-muted group-hover/stem:text-ink"}`}>
+                  <span className={`text-small leading-none tabular-nums transition-colors duration-200 motion-reduce:transition-none ${on ? "font-medium text-accent" : "text-fg-muted group-hover/stem:text-ink"}`}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span
@@ -124,7 +124,7 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
                     }`}
                   />
                   <span
-                    className={`transition-[height,background-color,border-color] duration-[250ms] ease-instrument motion-reduce:transition-none ${on ? (dashed ? "h-[7.125rem]" : "h-32") : dashed ? "h-[5.125rem]" : "h-24"} ${
+                    className={`transition-[height,background-color,border-color] duration-[250ms] ease-instrument motion-reduce:transition-none ${on ? (dashed ? "h-[7.125rem] md:h-[10.125rem]" : "h-32 md:h-44") : dashed ? "h-[5.125rem] md:h-[7.125rem]" : "h-24 md:h-32"} ${
                       dashed
                         ? `w-0 border-l-2 border-dashed ${on ? "border-accent forced-colors:border-[Highlight]" : "border-accent/50 group-hover/stem:border-ink"}`
                         : `w-0.5 ${on ? "bg-accent forced-colors:bg-[Highlight]" : `${tone} not-forced-colors:group-hover/stem:bg-ink forced-colors:bg-[CanvasText]`}`
@@ -132,7 +132,7 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
                   />
                 </span>
                 <span
-                  className={`absolute inset-x-0 bottom-0 flex h-8 items-center justify-center text-center text-caption leading-[1.25] transition-colors duration-200 motion-reduce:transition-none ${
+                  className={`absolute inset-x-0 bottom-0 flex h-8 items-center justify-center text-center text-small leading-[1.25] transition-colors md:text-body duration-200 motion-reduce:transition-none ${
                     on ? "font-medium text-ink" : "text-fg-muted group-hover/stem:text-ink"
                   }`}
                 >
@@ -159,7 +159,7 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
       <div className="mt-6 md:order-1 md:mt-0">
         <div
           style={{ "--x": `${at(active)}%` } as CSSProperties}
-          className="relative w-full md:left-[clamp(0px,calc(var(--x)-2.5rem),calc(100%-20rem))] md:w-80 md:motion-safe:transition-[left] md:motion-safe:duration-[250ms] md:motion-safe:ease-instrument"
+          className="relative w-full md:left-[clamp(0px,calc(var(--x)-2.5rem),calc(100%-24rem))] md:w-96 md:motion-safe:transition-[left] md:motion-safe:duration-[250ms] md:motion-safe:ease-instrument"
         >
           <div className="grid">
             {stages.map((s, i) => (
@@ -169,14 +169,14 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
                 role="tabpanel"
                 aria-labelledby={`${id}-tab-${s.id}`}
                 tabIndex={i === active ? 0 : -1}
-                className={`rounded-card bg-white p-5 shadow-[0_24px_48px_-28px_rgb(17_26_34/0.3)] [grid-area:1/1] transition-[opacity,visibility] duration-[250ms] ease-instrument motion-reduce:transition-none ${
+                className={`rounded-card bg-white p-6 shadow-screen md:p-7 [grid-area:1/1] transition-[opacity,visibility] duration-[250ms] ease-instrument motion-reduce:transition-none ${
                   i === active ? "visible opacity-100" : "invisible opacity-0"
                 }`}
               >
                 <h3 className="text-h3">{keepWhole(s.title)}</h3>
                 <p className="mt-2 text-body leading-[1.6] text-fg-muted">{s.line}</p>
                 <p className="mt-3">
-                  <span className="inline-block rounded-hard bg-tint px-1.5 py-0.5 text-caption font-medium text-accent">{s.tag}</span>
+                  <span className="inline-block rounded-hard bg-tint px-2 py-1 text-small font-medium leading-none text-accent">{s.tag}</span>
                 </p>
               </div>
             ))}

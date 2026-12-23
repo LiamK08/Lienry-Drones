@@ -36,12 +36,16 @@ export type NoteBlock =
   | { kind: "quote"; stat: string }
   /** Key figures: each stat's value in the serif, its label and its source. */
   | { kind: "figures"; stats: readonly string[] }
-  | { kind: "table"; caption: string; head: readonly string[]; rows: readonly (readonly Text[])[]; source: Text };
+  /** The ten years of the calculator's sum, drawn as bars the reader can steepen (the method, never a figure). */
+  | { kind: "years" }
+  /** `as: "steps"`: a table of a step and what it does, set as drawn steps instead of rows. */
+  | { kind: "table"; as?: "steps"; caption: string; head: readonly string[]; rows: readonly (readonly Text[])[]; source: Text };
 
 export type NoteSection = { id: string; title: string; blocks: readonly NoteBlock[] };
 
-/** What stands in a note's card in place of a picture where no existing still truly fits. */
-export type NoteCard = { picture: { id: string; position?: string } } | { drawing: "years" };
+/** A note's one picture, on its card and at its head: a still, with its crop on a tall card, on the lead card
+ *  and in the head's square, or a coded drawing where no still truly fits. */
+export type NoteCard = { picture: { id: string; position?: string; lead?: string; square?: string } } | { drawing: "years" };
 
 export type Note = {
   slug: string;
@@ -66,6 +70,8 @@ export type Note = {
   onSite: readonly { href: string; label: string }[];
   /** The tool its ask row leads to. */
   ask: "fit-check" | "calculator";
+  /** The one page its small card under the contents leads to, where that is not the ask's own tool. */
+  aside?: "solar";
   card: NoteCard;
 };
 
@@ -208,7 +214,8 @@ export const notes: readonly Note[] = [
       { href: "/platform", label: "How the platform works" },
     ],
     ask: "calculator",
-    card: { picture: { id: "p5-solar-farm" } },
+    aside: "solar",
+    card: { picture: { id: "p5-solar-farm", position: "50% 72%", lead: "50% 69%", square: "50% 76%" } },
   },
   {
     slug: "rooftop-solar-and-rented-homes",
@@ -309,7 +316,7 @@ export const notes: readonly Note[] = [
       { href: "/platform#dock", label: "The dock" },
     ],
     ask: "fit-check",
-    card: { picture: { id: "p4-rental", position: "50% 12%" } },
+    card: { picture: { id: "p4-rental", position: "50% 6%", square: "50% 8%" } },
   },
   {
     slug: "cleaning-costs-over-ten-years",
@@ -357,6 +364,7 @@ export const notes: readonly Note[] = [
             kind: "p",
             text: "Because each year's increase applies to the year before, not to year one. The later years carry more of the total than the early ones, and the gap grows the longer the sum runs. The calculator starts the increase at zero and leaves the estimate to you.",
           },
+          { kind: "years" },
         ],
       },
       {
@@ -447,6 +455,7 @@ export const notes: readonly Note[] = [
           { kind: "p", text: "Five steps, in the same order every time, all planned on a model of the building. Each is design intent." },
           {
             kind: "table",
+            as: "steps",
             caption: "A Lienry clean, as designed",
             head: ["Step", "What it is designed to do"],
             rows: [
@@ -538,7 +547,7 @@ export const notes: readonly Note[] = [
       { href: "/platform", label: "How the platform works" },
     ],
     ask: "fit-check",
-    card: { picture: { id: "s4-scan", position: "50% 40%" } },
+    card: { picture: { id: "s2-tether", position: "72% 50%", square: "72% 50%", lead: "60% 50%" } },
   },
 ];
 

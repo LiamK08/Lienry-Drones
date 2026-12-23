@@ -29,13 +29,48 @@ export const downloadPage = {
     status: "Coming soon for Mac and Windows",
     register: { label: "Register interest", href: "/register-interest" },
   },
-  features: {
-    headline: "What the software does",
-    intro: "Every clean is planned on a model of your own building.",
+  /** The four things the software does, one big coded picture each. */
+  rows: {
+    model: {
+      id: "model",
+      title: "A model from the scan",
+      text: "The drone maps your building, and the software builds the model from that scan. Turn it and look over every\u00a0side.",
+      note: "Model is illustrative. The software will render each property from its scan.",
+    },
+    zones: {
+      id: "zones",
+      title: "Pressure, zone by zone",
+      emphasis: "zone by zone",
+      text: "Group the surfaces into zones and set the pressure for each: gentle for skylights, standard for facade\u00a0glass.",
+      note: "The panels are illustrative interfaces with demo data.",
+    },
+    live: {
+      id: "live",
+      title: "Watch the wash live",
+      text: "Follow the clean down the building from your desk, panel by panel, two passes on every\u00a0floor.",
+      note: "The panels are illustrative interfaces with demo data.",
+    },
+    record: {
+      id: "record",
+      title: "What was cleaned, and when",
+      text: "Scans and cleans sit on one calendar: the zones each clean covers, the debris each scan finds and the day the next one is\u00a0due.",
+      note: "The panels are illustrative interfaces with demo data.",
+    },
+  },
+  night: {
+    headline: "One clean, from plan to record",
+    emphasis: "from plan to record",
+    intro: "The plan before it starts, the wash as it runs, and what it leaves for next\u00a0time.",
+    note: "The cards are illustrative interfaces with demo data.",
+    image: { id: "h0-hero-still", alt: "The drone washing high on a glass tower, its reflection in the panes beside it" },
+  },
+  parts: {
+    headline: "Where the software gets to work",
     items: [
-      { term: "3D building view", text: "A model of your building from the drone's scan, to turn and look over from every side." },
-      { term: "Zones and pressure", text: "Group surfaces into zones and set the pressure for each, gentle for skylights and standard for glass." },
-      { term: "Live wash progress", text: "Watch the clean move across the building, panel by panel, with debris marked where it is found." },
+      { id: "scan", title: "The scan", text: "The drone maps the building before the first\u00a0clean.", href: "/platform#scan" },
+      { id: "dock", title: "The dock", text: "Powered and sheltered, on the roof or by the\u00a0house.", href: "/platform#dock" },
+      { id: "automation", title: "Automation", text: "Start a clean from anywhere, or let a scan\u00a0decide.", href: "/platform#automation" },
+      { id: "surfaces", title: "Surfaces", text: "Glass, solar panels, walls, roofing and\u00a0driveways.", href: "/platform#surfaces" },
     ],
   },
   faq: {
@@ -56,4 +91,4 @@ export const downloadPage = {
     action: { label: "Register interest", href: "/register-interest" },
     secondary: { label: "See the platform", href: "/platform" },
   },
-};
+} as const;

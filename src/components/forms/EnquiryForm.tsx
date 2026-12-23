@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { enquirySchema, enquiryTypes, enquiryTypeLabels, propertyCounts, propertyTypes } from "@/lib/enquiry-schema";
 import { registerPage } from "@/content/register";
 import { booking } from "@/content/home";
-import { useEnquiryType } from "@/components/forms/EnquiryTypeTabs";
+import { ENQUIRY_FORM, useEnquiry, useEnquiryType } from "@/components/forms/EnquiryTypeTabs";
 import { Button } from "@/components/ui/Button";
 import { Field, SelectField, checkInput, choiceBox, choiceInput, describedBy, fieldArea, fieldControl, radioCard } from "@/components/ui/Field";
 import { TextLink } from "@/components/ui/TextLink";
@@ -19,8 +19,9 @@ const typeCard = radioCard.replace("items-start gap-4", "items-center gap-3").re
 
 /**
  * The enquiry form on /register-interest and the home page. Every control is a Field (role tokens, so
- * it reads on plaster); the type comes from ?type= (or the page's enquirer tabs, see EnquiryTypeTabs)
- * and picks the organisation field's label. Errors sit under their control and focus moves to the
+ * it reads on plaster); the type comes from the page's own choice (EnquirerChoice, beside the form and part
+ * of it by `form=`) or ?type=, and picks the organisation field's label. On /register-interest it is a real
+ * form before script too: a plain post runs the same checks (sendEnquiry) and comes back with its answer. Errors sit under their control and focus moves to the
  * first; on success the form is replaced by a panel whose heading takes the focus.
  *
  * `variant="booking"` is the home booking card's short step: name and email, the type (a select) and
@@ -29,7 +30,7 @@ const typeCard = radioCard.replace("items-start gap-4", "items-center gap-3").re
  * the route says the time is no longer open, `onSlotRejected` hears why.
  *
  * The layout follows the form's own width (a container query), not the viewport: from 384px the
- * radios and the short fields pair up, which suits the 480px card on /register-interest, the home
+ * short fields pair up, which suits the 480px card on /register-interest, the home
  * card (390 wide at 1024, wider above) and a phone alike.
  */
 export type EnquiryFormProps = {
@@ -50,16 +51,22 @@ export type EnquiryFormProps = {
   submitLabel?: string;
   /** The confirmation that replaces the form. Default the register page's. */
   success?: { headline: string; body: string };
+  /** Drawn under the confirmation (/register-interest, whose card keeps its height). */
+  art?: ReactNode;
 };
 
-export function EnquiryForm({ variant = "full", call, callFields = false, onSlotRejected, onSent, onSending, submitLabel = "Register interest", success = registerPage.success }: EnquiryFormProps = {}) {
+export function EnquiryForm({ variant = "full", call, callFields = false, onSlotRejected, onSent, onSending, submitLabel = "Register interest", success = registerPage.success, art }: EnquiryFormProps = {}) {
   const [type, setType] = useEnquiryType();
-  const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const { posted: last, post } = useEnquiry();
+  const short = variant === "booking";
+  // What a plain post brought back (no script): its errors, and what had been typed.
+  const posted = short ? null : last;
+  const typed = posted?.values ?? {};
+  const [errors, setErrors] = useState<Errors>(posted?.errors ?? {});
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">(posted?.status ?? "idle");
   const [callBy, setCallBy] = useState<"video" | "phone">("video");
   const id = useId();
   const fid = (name: string) => `${id}-${name}`;
-  const short = variant === "booking";
   const withCall = !!call || callFields;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -103,11 +110,12 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
 
   if (status === "sent") {
     return (
-      <div data-form-success="" role="status" className="border-t border-rule pt-8">
+      <div data-form-success="" role="status" className={art ? "flex h-full flex-col" : "border-t border-rule pt-8"}>
         <h2 ref={focusOnMount} tabIndex={-1} className="text-h3 focus-visible:outline-none">
           {success.headline}
         </h2>
         <p className="mt-4 text-body text-fg-muted">{success.body}</p>
+        {art}
       </div>
     );
   }
@@ -116,28 +124,12 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
   const invalid = (name: string) => ({ "aria-invalid": errors[name] ? true : undefined, "aria-describedby": describedBy(fid(name), undefined, errors[name]) });
   const text = (name: string, label: string, props: React.ComponentPropsWithoutRef<"input"> = {}) => (
     <Field id={fid(name)} label={label} error={errors[name]}>
-      <input id={fid(name)} name={name} className={fieldControl} {...invalid(name)} {...props} />
+      <input id={fid(name)} name={name} className={fieldControl} defaultValue={typed[name]} {...invalid(name)} {...props} />
     </Field>
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="@container flex flex-col gap-6" aria-describedby={`${id}-note`}>
-      {short ? null : (
-      <fieldset>
-        <legend className="text-small font-medium text-fg">I am a</legend>
-        <div className="mt-4 grid gap-2 @[24rem]:grid-cols-2">
-          {enquiryTypes.map((t) => (
-            <label key={t} className={`${typeCard} text-small text-fg`}>
-              <span className={choiceBox}>
-                <input type="radio" name="type" value={t} checked={type === t} onChange={() => setType(t)} className={choiceInput} />
-              </span>
-              {enquiryTypeLabels[t]}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      )}
-
+    <form id={short ? undefined : ENQUIRY_FORM} action={short ? undefined : post} onSubmit={onSubmit} noValidate className={`@container flex flex-col ${short ? "gap-6" : "gap-5"}`} aria-describedby={`${id}-note`}>
       {short ? (
         <div className="grid gap-x-4 gap-y-5 @[24rem]:grid-cols-2">
           {text("name", "Name", { autoComplete: "name", required: true })}
@@ -174,7 +166,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
           </div>
         </div>
       ) : (
-        <div className="grid gap-x-4 gap-y-5 @[24rem]:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-4 @[24rem]:grid-cols-2">
           {text("name", "Name", { autoComplete: "name", required: true })}
           {text("email", "Email", { type: "email", autoComplete: "email", required: true })}
           {text("phone", "Phone (optional)", { type: "tel", autoComplete: "tel" })}
@@ -182,24 +174,25 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
           {/* The investor's count label wraps at 211px, so this pair aligns on its controls. */}
           <div className="self-end">
             <Field id={fid("propertyType")} label="Property type">
-              <SelectField id={fid("propertyType")} name="propertyType" options={propertyTypes} placeholder="Choose one" defaultValue="" />
+              <SelectField id={fid("propertyType")} name="propertyType" options={propertyTypes} placeholder="Choose one" defaultValue={typed.propertyType ?? ""} />
             </Field>
           </div>
           <div className="self-end">
             <Field id={fid("propertyCount")} label={type === "investor" ? "Properties you would like to see it on" : "How many properties"}>
-              <SelectField id={fid("propertyCount")} name="propertyCount" options={propertyCounts} placeholder="Choose one" defaultValue="" />
+              <SelectField id={fid("propertyCount")} name="propertyCount" options={propertyCounts} placeholder="Choose one" defaultValue={typed.propertyCount ?? ""} />
             </Field>
           </div>
-          {text("location", "Suburb or city", { autoComplete: "address-level2", placeholder: "Sydney" })}
+          <div className="@[24rem]:col-span-2">{text("location", "Suburb or city", { autoComplete: "address-level2", placeholder: "Sydney" })}</div>
           <div className="@[24rem]:col-span-2">
             <Field id={fid("message")} label="Anything else" error={errors.message}>
               <textarea
                 id={fid("message")}
                 name="message"
-                rows={4}
+                rows={3}
                 maxLength={2000}
+                defaultValue={typed.message}
                 {...invalid("message")}
-                className={fieldArea}
+                className={fieldArea.replace("min-h-32", "min-h-24")}
                 placeholder={type === "investor" ? "Fund, stage, and what you would like to see." : "How many buildings, which surfaces, and when."}
               />
             </Field>
@@ -214,7 +207,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
       {short ? null : (
       <label className="flex cursor-pointer items-start gap-4 text-small text-fg-muted transition-[color] duration-200 ease-instrument hover:text-fg motion-reduce:transition-none">
         <span className={choiceBox}>
-          <input type="checkbox" name="updates" className={checkInput} />
+          <input type="checkbox" name="updates" defaultChecked={typed.updates === "on"} className={checkInput} />
         </span>
         <span className="max-w-prose">Keep me posted as the pilot program takes shape. No marketing lists, and you can stop any time.</span>
       </label>

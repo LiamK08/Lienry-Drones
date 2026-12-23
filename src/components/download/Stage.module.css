@@ -1,0 +1,39 @@
+/* What every picture on /download shares: its clock (Stage.tsx), its frame and how its cards come in. */
+.stage {
+  --run: paused;
+  --wait: 900ms;          /* before the loop starts: longer when the picture assembles first */
+  container: pic / inline-size;
+  position: relative;
+}
+.stage[data-on] { --run: running; }
+.stage[data-settled]:hover,
+.stage:has(:focus-visible),
+.stage[data-paused] { --run: paused; }
+
+/* Drawn for 690 by 540; art inside it is placed in cqw, so it scales, and the cards in rem, so their type does not. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  height: 34rem;
+  border-radius: var(--radius-panel);
+}
+@container pic (min-width: 30rem) {
+  .frame { height: auto; aspect-ratio: 690 / 552; }
+}
+
+/* A card: it waits below the fold, then rises in its turn (--i). */
+.card { position: absolute; }
+.stage[data-phase="hidden"] .card { opacity: 0; }
+.stage[data-phase="visible"] .card {
+  animation: rise 640ms var(--ease-settle) calc(var(--first, 300ms) + var(--i, 0) * 160ms) both;
+  animation-play-state: running;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+/* Cards that only a wide picture has room for. */
+.wide { display: none; }
+@container pic (min-width: 30rem) {
+  .wide { display: flex; }
+}

@@ -506,7 +506,7 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
         }`}
       >
         {/* The glass: a layer of its own behind the title bar and round the app, with no text in it. */}
-        {glass ? <span aria-hidden="true" className={styles.glass} /> : null}
+        {glass ? <span aria-hidden="true" data-glass-plate="frame" className={styles.glass} /> : null}
         <TitleBar name={project.app} playing={showsPlaying} glass={glass} />
         <div className={glass ? "overflow-hidden rounded-[0.75rem] bg-plaster shadow-[0_0_0_1px_rgb(17_26_34/0.07)] md:rounded-[0.5rem]" : "contents"}>
           {live ? (
@@ -857,7 +857,14 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
           ) : (
             // The live timeline's row, held empty from 768 in recording mode (and the server render), so
             // a capable device's switch to live mode after hydration moves nothing below the window.
-            <div aria-hidden="true" className="hidden h-14 border-t border-hairline md:block" />
+            // It shows the recording's own progress, still and with nothing to press.
+            <div aria-hidden="true" className="hidden h-14 items-center gap-3 border-t border-hairline px-4 md:flex">
+              <span className="label text-muted">Wash</span>
+              <span className="relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-sunken">
+                <span className="absolute inset-y-0 left-0 rounded-full bg-glass" style={{ width: `${shownPct}%` }} />
+              </span>
+              <span className="readout w-11 shrink-0 text-right text-small text-ink">{shownPct}%</span>
+            </div>
           )}
         </div>
       </div>

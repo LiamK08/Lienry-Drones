@@ -3,52 +3,52 @@ import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Picture } from "@/components/ui/Picture";
 import { SectionHead } from "@/components/ui/SectionHead";
+import styles from "./SystemsBand.module.css";
 
 export type SystemColumn = {
   id: string;
-  /** The column's small tag ("Commercial"): a card label, never a label above the band's heading. */
-  tag: string;
-  /** The column's lead line, its h3. */
+  /** The column's title, its h3. */
   lead: string;
+  /** What sets this system apart, in the outlined tag beside the title ("Under 70 metres"). */
+  fact: string;
   ticks: readonly string[];
   action: Action;
   /** A still its own page already uses. */
   image: ImageRef;
 };
 
-/** A tick on night: a 20px square at 10% white with the 4px corners, the tick in the night's pale glass blue. */
 function Tick() {
   return (
-    <span aria-hidden="true" className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-hard bg-white/10 text-dot">
-      <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m4.25 8.25 2.5 2.5 5-5.5" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 16 16" className="mt-1 size-4 shrink-0 text-dot" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m2.75 8.5 3.5 3.5 7-8" />
+    </svg>
   );
 }
 
 /**
- * The two systems as a night band (the reference's two-audience band): a centred head, then the systems
- * side by side from 1024 (six columns each), stacked below it. Each column is a card one step lighter
- * than the night (white at 5%, a 10% white edge): its still in the image frame, a small tag, the lead in
- * the serif, four ticks and a pill to its page. Under both, ruled off, what the two share. The band keeps
- * the `id` the six parts' Dock link lands on (#systems).
+ * The two systems on night, side by side from 1024: each still stands straight on the band and sinks into it at
+ * its foot, where the system's title, what sets it apart, its ticks and its pill stand on the band itself (no box
+ * round either). Under both, ruled off, what the two share. The band keeps the `id` the Dock part's link lands on.
  */
 export function SystemsBand({ id, headline, intro, columns, shared }: { id: string; headline: string; intro?: string; columns: readonly SystemColumn[]; shared: { title: string; items: readonly string[] } }) {
   return (
     <Band id={id} tone="night" labelledBy={`${id}-heading`} className="scroll-mt-24">
       <Container>
-        <SectionHead id={`${id}-heading`} layout="center" size="h2s" headline={headline} intro={intro} />
-        <ul className="mt-(--head-gap) grid gap-4 md:gap-6 lg:grid-cols-2 lg:gap-x-(--gutter)">
+        <SectionHead id={`${id}-heading`} layout="center" size="h2" headline={headline} intro={intro} />
+        <ul className="mt-(--head-gap) grid gap-y-16 lg:grid-cols-2 lg:gap-x-(--gutter)">
           {columns.map((c) => (
-            <li key={c.id} className="flex flex-col overflow-hidden rounded-card border border-white/10 bg-white/5">
-              <Picture id={c.image.id} alt={c.image.alt} position={c.image.position} aspect="16/9" rounded="none" sizes="(min-width: 1248px) 588px, (min-width: 1024px) calc(50vw - 36px), (min-width: 768px) calc(100vw - 3rem), calc(100vw - 2.5rem)" />
-              <div className="flex flex-1 flex-col p-6 md:p-8">
-                <span className="self-start rounded-hard bg-white/10 px-2 py-1 text-small font-medium leading-none text-dot">{c.tag}</span>
-                <h3 className="mt-4 text-balance text-h3 text-fg">{c.lead}</h3>
-                <ul className="mt-6 space-y-3">
+            <li key={c.id} className="group flex flex-col">
+              <div className={styles.still}>
+                <Picture id={c.image.id} alt={c.image.alt} position={c.image.position} fit="fill" rounded="image" zoom sizes="(min-width: 1248px) 640px, (min-width: 1024px) 54vw, 100vw" className="absolute inset-0" />
+              </div>
+              <div className="relative -mt-10 flex flex-1 flex-col md:px-6 lg:px-0">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                  <h3 className="text-h3 text-fg">{c.lead}</h3>
+                  <p className="rounded-pill border border-white/45 px-3 py-1.5 text-small leading-none text-fg">{c.fact}</p>
+                </div>
+                <ul className="mt-6 grid gap-x-(--gutter) gap-y-3 sm:grid-cols-2 min-[75rem]:grid-cols-[max-content_minmax(0,1fr)]">
                   {c.ticks.map((t) => (
-                    <li key={t} className="flex gap-3 text-body leading-[1.5] text-fg">
+                    <li key={t} className="flex gap-2.5 text-[0.9375rem] leading-[1.45] text-fg-muted">
                       <Tick />
                       {t}
                     </li>
@@ -63,17 +63,15 @@ export function SystemsBand({ id, headline, intro, columns, shared }: { id: stri
             </li>
           ))}
         </ul>
-        {/* What both share, ruled off under the pair: the title, then its three facts in a row from 768. */}
-        <div className="mt-10 border-t border-white/10 pt-8 md:mt-12 lg:grid lg:grid-cols-12 lg:gap-x-(--gutter)">
-          <p className="text-body font-medium leading-[1.5] text-fg lg:col-span-3">{shared.title}</p>
-          <ul className="mt-4 grid gap-3 md:grid-cols-3 md:gap-x-(--gutter) lg:col-span-9 lg:mt-0">
-            {shared.items.map((t) => (
-              <li key={t} className="flex gap-3 text-body leading-[1.5] text-fg-muted">
-                <Tick />
-                {t}
-              </li>
-            ))}
-          </ul>
+        {/* What both share: one hairline row from 1024, a ruled list below it. */}
+        <div className="mt-16 border-y border-white/16 lg:mt-20 lg:grid lg:grid-cols-4 lg:divide-x lg:divide-white/16">
+          <p className="py-5 font-display text-row text-fg lg:py-7 lg:pr-6">{shared.title}</p>
+          {shared.items.map((t) => (
+            <p key={t} className="flex max-w-none gap-2.5 border-t border-white/16 py-4 text-body leading-[1.45] text-fg-muted lg:border-t-0 lg:px-6 lg:py-7">
+              <Tick />
+              {t}
+            </p>
+          ))}
         </div>
       </Container>
     </Band>

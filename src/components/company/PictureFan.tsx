@@ -7,9 +7,9 @@ import styles from "./PictureFan.module.css";
 // overlap: 2.5rem with the card before it. Below 768 the first card is left out and the other two lean -3
 // and 3 degrees at 11rem, so only the last overlaps there.
 const cards = [
-  { width: "w-44 md:w-[15rem] lg:w-[18rem] xl:w-[22rem]", rest: "-4deg", fan: "-5.5deg", sm: "", phone: false, overlap: "" },
-  { width: "w-44 max-[374px]:w-36 md:w-[14rem] lg:w-[16.5rem] xl:w-[20rem]", rest: "1deg", fan: "2.5deg", sm: "-3deg", phone: true, overlap: "md:-ml-10" },
-  { width: "w-44 max-[374px]:w-36 md:w-[15rem] lg:w-[18rem] xl:w-[22rem]", rest: "4deg", fan: "5.5deg", sm: "3deg", phone: true, overlap: "-ml-10" },
+  { width: "w-44 md:w-[15rem] lg:w-[20rem] xl:w-[25rem]", rest: "-4deg", fan: "-5.5deg", sm: "", phone: false, overlap: "" },
+  { width: "w-[11.5rem] max-[374px]:w-36 md:w-[14rem] lg:w-[18.5rem] xl:w-[23rem]", rest: "1deg", fan: "2.5deg", sm: "-3deg", phone: true, overlap: "md:-ml-10" },
+  { width: "w-[11.5rem] max-[374px]:w-36 md:w-[15rem] lg:w-[20rem] xl:w-[25rem]", rest: "4deg", fan: "5.5deg", sm: "3deg", phone: true, overlap: "-ml-10" },
 ] as const;
 
 /**
@@ -24,7 +24,7 @@ const cards = [
  *
  * The tilt is static (no scroll link). Each still is framed once on the page.
  */
-export function PictureFan({ pictures }: { pictures: readonly ImageRef[] }) {
+export function PictureFan({ pictures }: { pictures: readonly (ImageRef & { zoom?: number })[] }) {
   return (
     <div className={`${styles.fan} flex items-center justify-center`}>
       {pictures.slice(0, cards.length).map((p, i) => {
@@ -34,16 +34,20 @@ export function PictureFan({ pictures }: { pictures: readonly ImageRef[] }) {
           <div
             key={p.id}
             style={style}
-            className={`${styles.card} ${c.phone ? "" : "max-md:hidden"} ${c.width} ${c.overlap} relative shrink-0 rounded-card bg-white p-2 shadow-[0_24px_48px_-24px_rgb(17_26_34/0.35)] ${i === 1 ? "z-10" : ""}`}
+            className={`${styles.card} ${c.phone ? "" : "max-md:hidden"} ${c.width} ${c.overlap} relative shrink-0 rounded-card bg-white p-2 shadow-float ${i === 1 ? "z-10" : ""}`}
           >
-            <Picture
-              id={p.id}
-              alt={p.alt}
-              position={p.position}
-              aspect="3/4"
-              rounded="image"
-              sizes="(min-width: 1280px) 336px, (min-width: 1024px) 272px, (min-width: 768px) 224px, 160px"
-            />
+            <div className="overflow-hidden rounded-[0.75rem] lg:rounded-[0.5rem]">
+              <div style={p.zoom ? { scale: p.zoom, transformOrigin: p.position } : undefined}>
+                <Picture
+                  id={p.id}
+                  alt={p.alt}
+                  position={p.position}
+                  aspect="3/4"
+                  rounded="none"
+                  sizes="(min-width: 1280px) 384px, (min-width: 1024px) 304px, (min-width: 768px) 224px, 160px"
+                />
+              </div>
+            </div>
           </div>
         );
       })}

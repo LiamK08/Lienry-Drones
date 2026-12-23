@@ -46,7 +46,7 @@ export const companyPage = {
     where: "Everything on this site describes the design, and none of it is in service yet. The platform, both systems and the software are designed. We are raising a pre-seed round to build the system and run a pilot with a small number of commercial buildings under 70 metres in Sydney.",
     // Framed once each on the page (the bubble hero's are decorative). Below 768 the first is left out.
     pictures: [
-      { id: "s6-automation", alt: "The Lienry dock open beside a building, the drone rising above it on its tether", position: "50% 40%" },
+      { id: "p2-apartments", alt: "The Lienry drone washing the rendered front of a low apartment building", position: "50% 30%", zoom: 1.55 },
       { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "52% 50%" },
       { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall", position: "55% 50%" },
     ],
@@ -70,12 +70,17 @@ export const companyPage = {
   },
   // The three rules, as tilted cards after Liam's statement (ValuesCards), under the line that used to
   // close the story panel. Their words stay exactly as they are: scripts/check-rules.mjs reads them, and
-  // check 11 allows "approvals" inside Honest by default. Each glyph is one of the menus' tiles.
+  // check 11 allows "approvals" inside Honest by default.
   values: {
     headline: "How we work",
     // Cut to what Liam's statement just above does not already say (its closing sentence carries the rest).
     lead: "We design safety in rather than leaving it to supervision.",
-    glyphs: ["check", "shield", "key"] as const,
+    // Over each card's words, decorative: the picture fades into the card (ValuesCards).
+    pictures: [
+      { id: "s4-scan", alt: "", position: "34% 30%", zoom: 1.7 },
+      { id: "s2-tether", alt: "", position: "50% 50%" },
+      { id: "y2-story-panels", alt: "", position: "50% 50%" },
+    ],
     items: [
       { title: "Honest by default", body: "No invented customers, results or approvals, and every statistic is cited." },
       { title: "Safe by design", body: "The tether, camera and surface checks are the design, not add-ons." },
@@ -93,8 +98,8 @@ export const companyPage = {
     title: "Founder and CEO",
     image: { id: "h0-hero-still", alt: "", position: "62% 45%" },
   },
-  // The pre-seed round, as a night panel (RoundPanel): the heading and who replies, three facts from the
-  // round's own paragraph as tiles (what it funds, marked with the plan's own "Now"; who we want to hear
+  // The pre-seed round, as a light section (RoundPanel): the heading and who replies, three facts from the
+  // round's own paragraph, each under its part of one drawing (what it funds, marked with the plan's own "Now"; who we want to hear
   // from; what we share), then the media line and the investor action. No amounts, no backers.
   round: {
     // No italic payoff: the hero and the story carry /company's, about one heading in three.
@@ -102,11 +107,10 @@ export const companyPage = {
     // The investor tab's own line on /register-interest.
     line: "Liam, our founder, replies to investor enquiries himself.",
     tag: "Now",
-    // Each fact's glyph is one of the menus' tiles (MenuTile).
     facts: [
-      { glyph: "chart", title: "What the round funds", text: "Building the system and running the Sydney pilot." },
-      { glyph: "building", title: "Who we want to hear from", text: "Investors in hardware, property technology or automation." },
-      { glyph: "layers", title: "What we share", text: "A walkthrough of the platform and the pilot plan." },
+      { title: "What the round funds", text: "Building the system and running the Sydney pilot." },
+      { title: "Who we want to hear from", text: "Investors in hardware, property technology or automation." },
+      { title: "What we share", text: "A walkthrough of the platform and the pilot plan." },
     ] as const,
     action: { label: "Investor enquiries", href: "/register-interest?type=investor" },
   },
