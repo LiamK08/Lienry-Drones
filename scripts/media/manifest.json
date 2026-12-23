@@ -157,7 +157,8 @@
         1200
       ],
       "variants": {
-        "phone": { "frame": [4, 5], "at": [50, 14], "zoom": 1.6, "widths": [750] }
+        "phone": { "frame": [4, 5], "at": [50, 14], "zoom": 1.6, "widths": [750] },
+        "note": { "frame": [3, 2], "at": [50, 6], "widths": [800, 1200] }
       },
       "placement": "Places carousel: rental properties",
       "grade": false

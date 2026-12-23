@@ -139,7 +139,7 @@
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .life :is(.pulse, .hop, .flow, .spray, .look, .due svg) {
+  .life[data-live] :is(.pulse, .hop, .flow, .spray, .look, .due svg) {
     animation: none;
   }
 }

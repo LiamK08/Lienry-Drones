@@ -396,6 +396,10 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
+  /* A control the keyboard reaches from below stops clear of the bar, its focus ring too. */
+  :where(a, button, input, select, textarea, summary, [tabindex="0"]) {
+    scroll-margin-top: 1rem;
+  }
 
   body {
     background-color: var(--color-plaster);

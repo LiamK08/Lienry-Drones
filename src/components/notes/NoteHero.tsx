@@ -71,7 +71,7 @@ export function NoteHero({ note }: { note: Note }) {
         </div>
         <div className={`${s.plate} relative -mb-10 mt-10 lg:-mb-14 lg:mt-0 lg:self-end`}>
           {still ? (
-            <Picture id={still.id} alt="" priority rounded="none" aspect="1/1" aspectMd="3/2" aspectSm="3/2" position={still.square ?? still.position} positionMd={still.lead ?? still.position} sizes="(min-width: 1024px) 420px, 100vw" />
+            <Picture id={still.id} alt="" priority variant="note" rounded="none" aspect="1/1" aspectMd="3/2" aspectSm="3/2" position={still.square ?? still.position} positionMd={still.lead ?? still.position} sizes="(min-width: 1024px) 420px, 100vw" />
           ) : (
             <YearsPlate className="aspect-[3/2] lg:aspect-square" />
           )}

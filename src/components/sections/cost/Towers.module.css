@@ -277,7 +277,7 @@
   }
   .sky .wash,
   .sky .ghost {
-    animation: none;
+    animation: none !important;
   }
 }
 @media (forced-colors: active) {

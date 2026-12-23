@@ -212,11 +212,16 @@ export function ScanStory() {
       { rootMargin: "120% 0px" },
     );
     approach.observe(root);
-    const watch = new IntersectionObserver((entries) => {
-      on = entries[entries.length - 1].isIntersecting;
-      follow();
-      running();
-    });
+    // A tenth of the screen in: the band starts right where the first screen ends, and an edge that only touches
+    // the window counts as on screen, so without the margin the scene would draw under the film, unseen.
+    const watch = new IntersectionObserver(
+      (entries) => {
+        on = entries[entries.length - 1].isIntersecting;
+        follow();
+        running();
+      },
+      { rootMargin: "-10% 0px" },
+    );
     watch.observe(root);
     const sizes = new ResizeObserver(settle);
     sizes.observe(holder);

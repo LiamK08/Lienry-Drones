@@ -108,5 +108,7 @@ It now takes about two, with nothing on the pages changed:
 
 - A large drawing is sent once. Next sends what a server component draws twice, in the page and in the page's data.
 - The fonts are cut to what the site draws, about half their size before, and wait behind the styles and the first picture.
-- Each page asks for its first picture before anything else, and the three solution heroes send phones a crop of the same still.
+- Each page asks for its first picture before anything else, and the three solution heroes and the rentals note send phones a crop of the same still.
+- Home's scan scene waits until a tenth of the screen shows it. Its top edge touches the first screen's foot, which a browser counts
+  as on screen, so it drew for its first four seconds under the film, unseen; a link pressed in that time took over a second to answer.
 
