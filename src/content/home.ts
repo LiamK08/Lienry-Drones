@@ -176,8 +176,8 @@ export const how = {
   headline: "From scan to report, on its own",
   emphasis: "on its own",
   intro: "Every clean follows the same five steps, planned on a model of your building.",
-  // Under the stage: its panels are coded previews of the software's demo building.
-  note: "Demo data. The building is illustrative; the software will model each property from its scan.",
+  // Beside the stage's Demo data tag: the scene is a coded preview of the software's demo building.
+  note: "Model is illustrative. The software will render each property from its scan.",
   label: "Steps of a clean",
   steps: [
     { id: "scan", n: "01", short: "Scan", tab: "Scans it", title: "Maps the building first.", body: "Structure and dimensions, before the first clean.", image: { id: "s4-scan", alt: "The Lienry drone on its tether beside the glass face of an office tower, scanning it", position: "50% 40%" } },

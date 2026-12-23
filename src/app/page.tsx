@@ -5,7 +5,7 @@ import { Strip } from "@/components/home/Strip";
 import { WhyFit } from "@/components/home/WhyFit";
 import { ExpandCards } from "@/components/home/ExpandCards";
 import { PlatformBento } from "@/components/home/PlatformBento";
-import { StepTimer } from "@/components/home/StepTimer";
+import { ScanStory } from "@/components/home/ScanStory";
 import { FactRow } from "@/components/home/FactRow";
 import { SystemCards } from "@/components/home/SystemCards";
 import { Explore } from "@/components/home/Explore";
@@ -27,10 +27,10 @@ export default function HomePage() {
       <Intro />
       <Hero />
       <Strip />
+      <ScanStory />
       <WhyFit />
       <ExpandCards />
       <PlatformBento />
-      <StepTimer />
       <FactRow />
       <SystemCards />
       <Explore />
