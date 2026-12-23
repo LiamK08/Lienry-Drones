@@ -1,73 +1,118 @@
-/* The slow row. Two copies of the cards drift left as one track, the second aria-hidden and inert; at
-   -50% the first copy has moved exactly its own width, so the loop is seamless. --dur is set from the
-   measured width (about 40px a second). It plays only while the row is on screen and the tab visible
-   ([data-running]), stops while focus is inside it, and FactRow eases its rate to about 0.35 under the
-   pointer. */
-.viewport {
-  --fade: 2.5rem;
-  mask-image: linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
-  /* A card that takes keyboard focus is scrolled clear of the faded edges. */
-  scroll-padding-inline: var(--fade);
+/* The posters' row (FactRow.tsx, FactTrack.tsx). As the server sends it, one scroll-snap list from edge to edge,
+   its first card on the rail. */
+.view {
+  margin-inline: calc(-1 * var(--page-margin));
+  margin-top: var(--head-gap);
 }
+.list {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--bleed);
+  padding: 0.5rem var(--bleed) 1rem;
+  margin-block: -0.5rem -1rem;
+}
+.item {
+  width: 20rem;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+.poster {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 33.75rem;
+  flex-direction: column;
+  border-radius: var(--radius-panel);
+}
+.poster[data-ground="white"] {
+  box-shadow: 0 0 0 1px var(--color-line), var(--shadow-screen);
+}
+.picture {
+  position: relative;
+  height: 16.375rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+.words {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  padding: 1rem 1.25rem 1.25rem;
+}
+.figure {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-weight: 400;
+  font-variant-numeric: normal;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.source {
+  position: relative;
+  z-index: 1;
+}
+/* The way on: a round arrow whose link covers the whole poster. */
+.go {
+  --s-focus: var(--color-accent);
+  flex-shrink: 0;
+  outline: none;
+}
+.go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-panel);
+}
+.go:focus-visible::after {
+  outline: 2px solid var(--s-focus);
+  outline-offset: 3px;
+}
+.arrow {
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: var(--radius-pill);
+}
+
 @media (min-width: 48rem) {
-  .viewport {
-    --fade: 6rem;
+  .list {
+    gap: 1.5rem;
   }
-}
-.track {
-  animation: drift var(--dur, 60s) linear infinite;
-  animation-play-state: paused;
-}
-.track[data-running] {
-  animation-play-state: running;
-}
-.viewport:focus-within .track {
-  animation-play-state: paused;
-}
-/* Keyboard focus takes the drift out of play, so the track stands at its start, its ends clear of the
-   faded edges, and every card can be scrolled wholly into view; the loop starts again when focus leaves. */
-.viewport:has(:focus-visible) .track {
-  animation: none;
-  padding-inline: var(--fade);
-}
-@keyframes drift {
-  to {
-    translate: -50% 0;
+  .item {
+    width: 30rem;
   }
-}
+  .picture {
+    height: 17rem;
+  }
+  .words {
+    padding: 1rem 1.5rem 1.5rem;
+  }
+  .figure {
+    font-size: 5.75rem;
+  }
 
-/* Forced colours replace the cards' grounds, so each card keeps an edge. */
-@media (forced-colors: active) {
-  .card {
-    border: 1px solid CanvasText;
+  /* The drift: the row is clipped at the screen's edges and its track moves (FactTrack). */
+  .view[data-live] {
+    overflow-x: clip;
+    padding-inline-start: var(--bleed);
   }
-}
-
-/* Reduced motion, or no script to start the drift: no drift and no copy. The cards stand as a wrapping
-   list, centred on the rail, and the pause control goes. */
-@media (prefers-reduced-motion: reduce), (scripting: none) {
-  .viewport {
-    mask-image: none;
-    margin-inline: 0;
+  .view[data-live] .track {
+    position: relative;
+    width: max-content;
   }
-  .track {
-    animation: none;
-    width: auto;
-    max-width: var(--container-grid);
-    margin-inline: auto;
+  .view[data-live] .list {
+    overflow: visible;
+    padding: 0 1.5rem 0 0;
+    margin-block: 0;
   }
-  .set {
-    flex-shrink: 1;
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 1.5rem;
-    padding-right: 0;
-  }
-  .copy,
-  .pause {
-    display: none;
-  }
-  .viewport:has(:focus-visible) .track {
-    padding-inline: 0;
+  .view[data-live] .copy {
+    position: absolute;
+    top: 0;
   }
 }

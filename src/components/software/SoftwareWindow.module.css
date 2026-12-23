@@ -1,0 +1,23 @@
+/* The software window's glass frame (SoftwareWindow `frame="glass"`): one plate behind the title bar and
+   round the app, over whatever light the band puts behind it. A layer with no text in it. */
+
+.glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: var(--radius-panel);
+  background-color: rgb(255 255 255 / 0.35);
+  box-shadow:
+    0 0 0 1px rgb(31 93 140 / 0.1),
+    0 2px 6px rgb(22 69 105 / 0.1),
+    0 44px 80px -28px rgb(22 69 105 / 0.46);
+  backdrop-filter: blur(24px) saturate(1.25);
+}
+
+/* No backdrop blur: the plate stands on more white. */
+@supports not (backdrop-filter: blur(24px)) {
+  .glass {
+    background-color: rgb(255 255 255 / 0.45);
+  }
+}

@@ -1,0 +1,71 @@
+/* Row 1's picture (ScanPicture.tsx): the demo building between its scan and its model. The tower is drawn once
+   and never moves; what moves is the level of the scan, by transforms alone. Each mask below is a fixed shape
+   that slides down the tower while what is inside it slides back up by the same amount, so the drawing holds
+   still and only the shape's edge travels. */
+.scan {
+  --run: paused;
+}
+.scan[data-on] {
+  --run: running;
+}
+.scan[data-settled]:hover,
+.scan:has(:focus-visible),
+.scan[data-paused] {
+  --run: paused;
+}
+
+.tower {
+  position: absolute;
+  left: 4.75rem;
+  top: 1.75rem;
+  width: 18.75rem;
+  height: 26.875rem;
+}
+/* The light behind the building, up in the corner the drone comes from. */
+.light {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  width: 26rem;
+  height: 26rem;
+  border-radius: 9999px;
+  background: rgb(156 202 238 / 0.42);
+  filter: blur(70px);
+}
+.shadow {
+  opacity: 0.22;
+  filter: blur(7px);
+}
+
+.model,
+.glint,
+.hold,
+.level {
+  position: absolute;
+  inset: 0;
+}
+.glint {
+  clip-path: var(--mask-glint);
+  translate: 0 var(--rest);
+  opacity: 0.55;
+}
+.glint .hold {
+  translate: 0 calc(-1 * var(--rest));
+}
+.level {
+  translate: 0 var(--rest);
+}
+.drone {
+  position: absolute;
+  left: 1.25rem;
+  top: 24.5rem;
+  width: 7rem;
+  translate: 0 var(--rest);
+}
+
+.card {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  width: 17.25rem;
+}

@@ -1,0 +1,114 @@
+/* The fit check's drawing (Building.tsx): how each part looks for its answer, and its own small moment. */
+.part {
+  --amber: var(--color-fit-partly-edge);
+  --rose: var(--color-fit-no-edge);
+  stroke: var(--d-line);
+}
+/* Not answered yet: the plot, a faint outline. The part being asked about stands out of it. */
+.part[data-state="plot"] {
+  --d-line: rgb(255 255 255 / 0.38);
+  --d-soft: rgb(255 255 255 / 0.26);
+  --d-face: transparent;
+  --d-shade: transparent;
+  --d-glow: rgb(255 255 255 / 0.38);
+  --d-water: transparent;
+}
+.part[data-state="plot"][data-asking] {
+  --d-line: var(--color-white);
+  --d-soft: rgb(255 255 255 / 0.75);
+  --d-glow: var(--color-white);
+}
+/* The hardware answers solid: the white shell and dark limbs of the real thing. */
+.solid[data-state="yes"] {
+  --d-line: var(--color-night);
+  --d-soft: color-mix(in srgb, var(--color-night) 72%, var(--color-accent-on-dark));
+  --d-face: var(--color-white);
+  --d-shade: color-mix(in srgb, var(--color-accent-on-dark) 45%, var(--color-white));
+  --d-glow: var(--color-water);
+  --d-water: var(--color-white);
+}
+.part[data-state="partly"] {
+  --d-line: var(--amber);
+  --d-soft: color-mix(in srgb, var(--amber) 70%, transparent);
+  --d-face: color-mix(in srgb, var(--color-accent-hover) 85%, transparent);
+  --d-shade: transparent;
+  --d-glow: var(--amber);
+  --d-water: var(--amber);
+}
+.part[data-state="partly"] :where(path, rect, circle, line, ellipse) {
+  stroke-dasharray: 5 4;
+}
+.part[data-state="no"] {
+  --d-line: color-mix(in srgb, var(--rose) 85%, transparent);
+  --d-soft: color-mix(in srgb, var(--rose) 50%, transparent);
+  --d-face: transparent;
+  --d-shade: transparent;
+  --d-glow: transparent;
+  --d-water: transparent;
+}
+.part[data-state="no"] :where(path, rect, circle, line, ellipse) {
+  stroke-dasharray: 1.5 5;
+}
+
+/* The tower's faces. */
+.front {
+  fill: var(--front);
+}
+.side {
+  fill: var(--side);
+}
+.roof {
+  fill: var(--color-accent-on-night);
+}
+.hollow {
+  fill: rgb(17 26 34 / 0.1);
+}
+.empty {
+  fill: rgb(17 26 34 / 0.22);
+  stroke-width: 1;
+  stroke-opacity: 0.35;
+}
+.door {
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+}
+
+/* The glass: every pane reflects its own piece of one sky. */
+.panes rect {
+  fill: var(--glass);
+}
+.sidePanes rect {
+  fill: var(--glass-side);
+}
+
+.year circle {
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+}
+.year path {
+  stroke-width: 2.5;
+}
+
+.rope {
+  stroke-width: 2;
+}
+
+.foot {
+  fill: var(--color-night);
+  fill-opacity: 0.4;
+  stroke: none;
+}
+
+.hose path {
+  stroke: var(--d-line);
+  stroke-width: 5.5;
+}
+.hose .core {
+  stroke: var(--d-face);
+  stroke-width: 3;
+}
+.hose .water {
+  stroke: var(--d-glow);
+  stroke-width: 1.5;
+  stroke-dasharray: 10 12;
+}

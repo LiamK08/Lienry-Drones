@@ -10,6 +10,7 @@ import { layers as LAYERS, type LayerId, type StepId, type ZoneId } from "@/cont
 import { DEFAULT_LAYERS, createControl, type HoverInfo, type Layers, type SceneControl } from "@/components/three/software/control";
 import { MODELS, type Activity, type ModelId, type WindowModel } from "./models";
 import { LiveEventRing, LiveEventRow, useLiveEvent } from "./LiveEvent";
+import styles from "./SoftwareWindow.module.css";
 
 export type { StepId } from "@/content/software";
 
@@ -60,12 +61,16 @@ export type SoftwareWindowProps = {
   /** The window is in the first screen (/download): its stand-in frame is the page's LCP image, so it
    *  loads eagerly at high priority instead of lazily. */
   priority?: boolean;
-  /** "inset": the window sits in a frame of its own (/platform's closing band), so it takes the frame's inner corner and no shadow. */
-  frame?: "bare" | "inset";
+  /** "glass": the window stands in a frame of glass on a coloured ground (the product heroes), its title bar
+   *  part of the glass and the app inside it. "bare" (default): the window on its own, with a soft shadow. */
+  frame?: "bare" | "glass";
   /** Which model the window runs: the 12-storey building (default) or the four-row solar array. */
   model?: ModelId;
   /** /platform's hero: one Demo data event per view (LiveEvent.tsx), the building model only. Default off. */
   liveEvent?: boolean;
+  /** The live model opens part way through the clean, at the recording's own moment (the product heroes), so the
+   *  poster hands over to the same building, most of it washed. Default: from the clean's start. */
+  midway?: boolean;
 };
 
 /** Whether the window runs the live WebGL model: a capable device from 768px, and motion allowed. */
@@ -107,6 +112,32 @@ function LayerKey({ id }: { id: LayerId }) {
         <rect x="1" y="1" width="8" height="8" fill="none" stroke="var(--color-glass)" strokeWidth="1.5" strokeDasharray="2 1.5" />
       )}
     </svg>
+  );
+}
+
+/**
+ * The title bar: three dots, the app's name in the middle, then whether the preview plays and the Demo data
+ * tag. In the glass frame it is part of the glass and the tag stands on a white chip of its own; a bare
+ * window gives the bar a solid ground. A narrow window (a phone) leaves out the Preview light, and the
+ * narrowest the dots, so the name and the tag never meet.
+ */
+function TitleBar({ name, playing, glass }: { name: string; playing: boolean; glass: boolean }) {
+  return (
+    <div className={`relative flex h-11 items-center justify-between gap-3 ${glass ? "px-1 @min-[38rem]:px-2" : "border-b border-hairline bg-raised px-3 @min-[38rem]:px-4"}`}>
+      <span aria-hidden="true" className="hidden shrink-0 gap-2 @min-[20.5rem]:flex">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={`size-2.5 rounded-full ${glass ? "bg-white shadow-[0_0_0_1px_rgb(31_93_140/0.14)]" : "bg-hairline"}`} />
+        ))}
+      </span>
+      <span className="whitespace-nowrap text-small font-medium text-ink @min-[20.5rem]:absolute @min-[20.5rem]:left-1/2 @min-[20.5rem]:-translate-x-1/2">{name}</span>
+      <span className="flex shrink-0 items-center gap-3">
+        <span className="label hidden items-center gap-1.5 whitespace-nowrap text-ink @min-[34rem]:flex">
+          <span className={`size-1.5 rounded-full ${playing ? "bg-water" : "bg-border-strong"}`} aria-hidden="true" />
+          Preview
+        </span>
+        <span className={`label whitespace-nowrap rounded-hard border bg-white px-1.5 py-1 text-muted ${glass ? "border-white" : "border-hairline"}`}>Demo data</span>
+      </span>
+    </div>
   );
 }
 
@@ -156,8 +187,9 @@ function Fact({ label, value }: { label: string; value: string }) {
  * row underneath takes the band's colours. The recording has no poster attribute: a lazy `<img>`
  * under the video stands in until its first frame.
  */
-export function SoftwareWindow({ preset, priority = false, frame = "bare", model = "building", liveEvent = false }: SoftwareWindowProps) {
+export function SoftwareWindow({ preset, priority = false, frame = "bare", model = "building", liveEvent = false, midway = false }: SoftwareWindowProps) {
   const M = MODELS[model];
+  const glass = frame === "glass";
   const event = liveEvent && model === "building";
   const [eventRef, eventPhase] = useLiveEvent(event);
   const { sharesOf, demoShares } = SHARES[model];
@@ -176,13 +208,13 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
   const [layers, setLayers] = useState<Layers>(() => ({ ...PRESET_LAYERS[preset ?? "clean"] }));
   const [readoutsOpen, setReadoutsOpen] = useState(false);
   const [selected, setSelected] = useState<ZoneId | null>(null);
-  const [wash, setWash] = useState(0);
+  const [wash, setWash] = useState(midway ? M.demo.wash : 0);
   const [playing, setPlaying] = useState(true);
-  const [completed, setCompleted] = useState(0);
-  const [shares, setShares] = useState<number[]>(() => zones.map(() => 0));
+  const [completed, setCompleted] = useState(midway ? M.demo.completed : 0);
+  const [shares, setShares] = useState<number[]>(() => (midway ? demoShares : zones.map(() => 0)));
   const [mapVersion, setMapVersion] = useState(0);
   // The model's cells as the map last drew them: copied from the scene's each time they change.
-  const [liveCells] = useState(() => new Float32Array(M.cellCount));
+  const [liveCells] = useState(() => (midway ? new Float32Array(M.demo.cells) : new Float32Array(M.cellCount)));
   const [activity, setActivity] = useState<Activity | null>(null);
   const [spans, setSpans] = useState<SceneControl["spans"]>(null);
   const [hover, setHover] = useState<Hover | null>(null);
@@ -221,6 +253,11 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
   // poster covers it until its first frame.
   const nextPaint: Paint = !live ? "off" : paint === "off" ? (near ? "starting" : "off") : paint;
   if (nextPaint !== paint) setPaint(nextPaint);
+
+  // The opening moment, written before the scene mounts. A recording always runs the whole clean.
+  useEffect(() => {
+    if (midway && !isCapture()) controlRef.current.wash = M.demo.wash / 100;
+  }, [midway, M]);
 
   // Write the preset into the scene. The first one applied skips the flight: the camera already
   // starts on the overview, so a first paint on Clean is exactly the window's default.
@@ -433,6 +470,17 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
     </button>
   );
 
+  // What the window has open, in the middle of the layer bar under the app's name (a wide window only).
+  const crumbs = (
+    <span className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-2 whitespace-nowrap text-small text-muted @min-[60rem]:flex">
+      {project.name}
+      <svg width="6" height="10" viewBox="0 0 6 10" aria-hidden="true" className="shrink-0 text-border-strong">
+        <path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      </svg>
+      <span className="text-ink">{project.view}</span>
+    </span>
+  );
+
   return (
     <div
       ref={nearRef}
@@ -451,384 +499,367 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
         role="group"
         data-demo=""
         aria-label={`${project.app}, demo window`}
-        className={`on-light @container overflow-hidden border border-line bg-plaster text-fg ${frame === "inset" ? "rounded-[0.5rem]" : "rounded-[0.75rem] shadow-[0_1px_2px_rgb(17_26_34/0.05),0_28px_56px_-28px_rgb(17_26_34/0.22)]"}`}
+        className={`on-light @container text-fg ${
+          glass
+            ? "relative isolate rounded-panel px-2 pb-2 md:px-3 md:pb-3"
+            : "overflow-hidden rounded-[0.75rem] border border-line bg-plaster shadow-[0_1px_2px_rgb(17_26_34/0.05),0_28px_56px_-28px_rgb(17_26_34/0.22)]"
+        }`}
       >
-        <div className="flex h-11 items-center justify-between gap-3 border-b border-hairline bg-raised px-3 @min-[38rem]:px-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <span aria-hidden="true" className="hidden shrink-0 gap-1.5 @min-[30rem]:flex">
-              <span className="size-2.5 rounded-full bg-hairline" />
-              <span className="size-2.5 rounded-full bg-hairline" />
-              <span className="size-2.5 rounded-full bg-hairline" />
-            </span>
-            <span className="truncate whitespace-nowrap text-small font-medium text-ink">{project.app}</span>
-            <span className="hidden min-w-0 items-center gap-2 text-small text-muted @min-[38rem]:flex">
-              <svg width="6" height="10" viewBox="0 0 6 10" aria-hidden="true" className="shrink-0 text-border-strong">
-                <path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
-              <span className="truncate">{project.name}</span>
-              <svg width="6" height="10" viewBox="0 0 6 10" aria-hidden="true" className="hidden shrink-0 text-border-strong @min-[48rem]:block">
-                <path d="M1 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
-              <span className="hidden whitespace-nowrap text-ink @min-[48rem]:inline">{project.view}</span>
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <span className="label flex items-center gap-1.5 whitespace-nowrap text-ink">
-              <span className={`size-1.5 rounded-full ${showsPlaying ? "bg-water" : "bg-border-strong"}`} aria-hidden="true" />
-              Preview
-            </span>
-            <span className="label whitespace-nowrap rounded-hard border border-hairline bg-white px-1.5 py-1 text-muted">Demo data</span>
-          </div>
-        </div>
-
-        {live ? (
-          <div className="flex h-12 items-center justify-between gap-3 border-b border-hairline px-2 @min-[38rem]:px-3">
-            <div className="flex items-center gap-0.5 rounded-[0.5rem] border border-hairline bg-raised p-0.5" role="group" aria-label="Layers">
-              {LAYERS.map((l) => {
-                const on = layers[l.id];
-                return (
-                  <button
-                    key={l.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggle(l.id)}
-                    className={`flex h-8 items-center gap-1.5 rounded-hard px-2.5 text-small transition-[background-color,color,box-shadow] duration-200 ease-instrument ${
-                      on ? "bg-white text-ink shadow-[0_0_0_1px_var(--color-border-strong),0_1px_2px_rgb(17_26_34/0.1)]" : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    <span className={`transition-opacity duration-200 ${on ? "opacity-100" : "opacity-40"}`}>
-                      <LayerKey id={l.id} />
-                    </span>
-                    {l.label}
-                  </button>
-                );
-              })}
+        {/* The glass: a layer of its own behind the title bar and round the app, with no text in it. */}
+        {glass ? <span aria-hidden="true" className={styles.glass} /> : null}
+        <TitleBar name={project.app} playing={showsPlaying} glass={glass} />
+        <div className={glass ? "overflow-hidden rounded-[0.75rem] bg-plaster shadow-[0_0_0_1px_rgb(17_26_34/0.07)] md:rounded-[0.5rem]" : "contents"}>
+          {live ? (
+            <div className="relative flex h-12 items-center justify-between gap-3 border-b border-hairline px-2 @min-[38rem]:px-3">
+              <div className="flex items-center gap-0.5 rounded-[0.5rem] border border-hairline bg-raised p-0.5" role="group" aria-label="Layers">
+                {LAYERS.map((l) => {
+                  const on = layers[l.id];
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggle(l.id)}
+                      className={`flex h-8 items-center gap-1.5 rounded-hard px-2.5 text-small transition-[background-color,color,box-shadow] duration-200 ease-instrument ${
+                        on ? "bg-white text-ink shadow-[0_0_0_1px_var(--color-border-strong),0_1px_2px_rgb(17_26_34/0.1)]" : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      <span className={`transition-opacity duration-200 ${on ? "opacity-100" : "opacity-40"}`}>
+                        <LayerKey id={l.id} />
+                      </span>
+                      {l.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {crumbs}
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="hidden truncate text-caption text-muted @min-[46rem]:inline">{finePointer ? "Drag to orbit" : "Auto orbit"}</span>
+                <button
+                  type="button"
+                  onClick={() => fly(null)}
+                  className="flex h-8 shrink-0 items-center gap-1.5 rounded-hard border border-hairline bg-white px-2.5 text-small text-ink transition-[background-color,border-color] duration-200 ease-instrument hover:border-border-strong hover:bg-raised"
+                >
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="text-muted">
+                    <path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  </svg>
+                  Overview
+                </button>
+              </div>
             </div>
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="hidden truncate text-caption text-muted @min-[46rem]:inline">{finePointer ? "Drag to orbit" : "Auto orbit"}</span>
-              <button
-                type="button"
-                onClick={() => fly(null)}
-                className="flex h-8 shrink-0 items-center gap-1.5 rounded-hard border border-hairline bg-white px-2.5 text-small text-ink transition-[background-color,border-color] duration-200 ease-instrument hover:border-border-strong hover:bg-raised"
-              >
-                <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="text-muted">
-                  <path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                </svg>
-                Overview
-              </button>
+          ) : (
+            <div className="relative flex h-12 items-center justify-between gap-3 border-b border-hairline px-3 @min-[38rem]:px-4">
+              <span className="truncate text-caption text-muted">Recording of the model</span>
+              {crumbs}
+              {pause}
             </div>
-          </div>
-        ) : (
-          <div className="flex h-12 items-center justify-between gap-3 border-b border-hairline px-3 @min-[38rem]:px-4">
-            <span className="truncate text-caption text-muted">Recording of the model</span>
-            {pause}
-          </div>
-        )}
+          )}
 
-        <div className={tall ? "grid" : "grid @min-[38rem]:grid-cols-[minmax(0,1fr)_15rem] @min-[56rem]:grid-cols-[14rem_minmax(0,1fr)_16rem]"}>
-          <div
-            ref={viewRef}
-            data-model-view=""
-            className={`relative bg-raised ${tall ? "aspect-[4/5]" : "aspect-[4/5] @min-[26rem]:@max-[38rem]:aspect-square @min-[38rem]:col-start-1 @min-[38rem]:row-start-1 @min-[38rem]:aspect-auto @min-[38rem]:h-[28rem] @min-[56rem]:col-start-2 @min-[56rem]:h-[34rem]"}`}
-            onPointerLeave={() => setHover(null)}
-          >
-            {live ? (
-              <>
-                <div className="absolute inset-0" aria-hidden="true">
-                  {paint !== "off" ? <SoftwareScene model={model} controlRef={controlRef} onFirstFrame={onFirstFrame} /> : null}
-                </div>
-                {paint !== "settled" ? (
-                  // The recording's poster is 1020x756: contained, so the roof and the base stay in frame.
-                  // WebP first, the JPEG for a browser without it.
-                  <picture>
-                    <source srcSet={`/video/${M.video}-wide-poster.webp`} type="image/webp" />
+          <div className={tall ? "grid" : "grid @min-[38rem]:grid-cols-[minmax(0,1fr)_15rem] @min-[56rem]:grid-cols-[14rem_minmax(0,1fr)_16rem]"}>
+            <div
+              ref={viewRef}
+              data-model-view=""
+              className={`relative bg-raised ${tall ? "aspect-[4/5]" : "aspect-[4/5] @min-[26rem]:@max-[38rem]:aspect-square @min-[38rem]:col-start-1 @min-[38rem]:row-start-1 @min-[38rem]:aspect-auto @min-[38rem]:h-[28rem] @min-[56rem]:col-start-2 @min-[56rem]:h-[34rem]"}`}
+              onPointerLeave={() => setHover(null)}
+            >
+              {live ? (
+                <>
+                  <div className="absolute inset-0" aria-hidden="true">
+                    {paint !== "off" ? <SoftwareScene model={model} controlRef={controlRef} onFirstFrame={onFirstFrame} /> : null}
+                  </div>
+                  {paint !== "settled" ? (
+                    // The recording's poster is 1020x756: contained, so the roof and the base stay in frame.
+                    // WebP first, the JPEG for a browser without it.
+                    <picture>
+                      <source srcSet={`/video/${M.video}-wide-poster.webp`} type="image/webp" />
+                      <img
+                        src={`/video/${M.video}-wide-poster.jpg`}
+                        alt=""
+                        aria-hidden="true"
+                        decoding="async"
+                        fetchPriority={priority ? "high" : "low"}
+                        className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ease-instrument ${paint === "painted" ? "opacity-0" : "opacity-100"}`}
+                      />
+                    </picture>
+                  ) : null}
+                  {lines && !tall ? (
+                    <div className="pointer-events-none absolute left-3 top-3 max-w-[calc(100%-5rem)] rounded-[0.5rem] border border-hairline bg-white px-3 py-2 shadow-[0_8px_20px_-10px_rgb(17_26_34/0.3)]">
+                      <p className="flex items-center gap-2 text-caption font-medium text-ink">
+                        <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${complete ? "bg-glass" : showsPlaying ? "bg-water" : "bg-border-strong"}`} />
+                        <span className="truncate">{showsPlaying || complete ? lines[0] : `Paused · ${lines[0]}`}</span>
+                      </p>
+                      <p className="readout mt-0.5 truncate pl-3.5 text-[0.6875rem] text-muted">{lines[1]}</p>
+                    </div>
+                  ) : null}
+                  {tall ? null : (
+                    <div aria-hidden="true" className="pointer-events-none absolute right-3 top-3 size-11 rounded-full border border-hairline bg-white shadow-[0_8px_20px_-10px_rgb(17_26_34/0.3)]">
+                      <svg ref={needleRef} viewBox="0 0 44 44" className="absolute inset-0 size-full" style={{ transform: "rotate(220deg)" }}>
+                        <path d="M22 13l3 9h-6z" fill="var(--color-glass)" />
+                        <path d="M22 31l3-9h-6z" fill="var(--color-hairline)" />
+                      </svg>
+                      <span ref={northRef} className="absolute left-[calc(50%-0.5rem)] top-[calc(50%-0.5rem)] flex size-4 items-center justify-center text-[0.6875rem] font-semibold leading-none text-glass" style={{ transform: "translate(-10px, 11px)" }}>
+                        N
+                      </span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  {/* The recording's first frame until the video has one of its own: a lazy image, not a
+                      poster attribute, so it never competes with the page's first screen. WebP first (the
+                      phone LCP image on /platform and /download), the JPEG for a browser without it. */}
+                  <picture key={`${variant}-poster`}>
+                    <source srcSet={`/video/${M.video}-${variant}-poster.webp`} type="image/webp" />
                     <img
-                      src={`/video/${M.video}-wide-poster.jpg`}
+                      ref={posterRef}
+                      onLoad={() => setPosterShown(true)}
+                      src={`/video/${M.video}-${variant}-poster.jpg`}
                       alt=""
                       aria-hidden="true"
-                      decoding="async"
-                      fetchPriority={priority ? "high" : "low"}
-                      className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-200 ease-instrument ${paint === "painted" ? "opacity-0" : "opacity-100"}`}
+                      loading={priority ? "eager" : "lazy"}
+                      fetchPriority={priority ? "high" : "auto"}
+                      decoding={priority ? "sync" : "async"}
+                      className="pointer-events-none absolute inset-0 h-full w-full object-cover md:object-contain"
                     />
                   </picture>
-                ) : null}
-                {lines && !tall ? (
-                  <div className="pointer-events-none absolute left-3 top-3 max-w-[calc(100%-5rem)] rounded-[0.5rem] border border-hairline bg-white px-3 py-2 shadow-[0_8px_20px_-10px_rgb(17_26_34/0.3)]">
-                    <p className="flex items-center gap-2 text-caption font-medium text-ink">
-                      <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${complete ? "bg-glass" : showsPlaying ? "bg-water" : "bg-border-strong"}`} />
-                      <span className="truncate">{showsPlaying || complete ? lines[0] : `Paused · ${lines[0]}`}</span>
-                    </p>
-                    <p className="readout mt-0.5 truncate pl-3.5 text-[0.6875rem] text-muted">{lines[1]}</p>
-                  </div>
-                ) : null}
-                {tall ? null : (
-                  <div aria-hidden="true" className="pointer-events-none absolute right-3 top-3 size-11 rounded-full border border-hairline bg-white shadow-[0_8px_20px_-10px_rgb(17_26_34/0.3)]">
-                    <svg ref={needleRef} viewBox="0 0 44 44" className="absolute inset-0 size-full" style={{ transform: "rotate(220deg)" }}>
-                      <path d="M22 13l3 9h-6z" fill="var(--color-glass)" />
-                      <path d="M22 31l3-9h-6z" fill="var(--color-hairline)" />
-                    </svg>
-                    <span ref={northRef} className="absolute left-[calc(50%-0.5rem)] top-[calc(50%-0.5rem)] flex size-4 items-center justify-center text-[0.6875rem] font-semibold leading-none text-glass" style={{ transform: "translate(-10px, 11px)" }}>
-                      N
-                    </span>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                {/* The recording's first frame until the video has one of its own: a lazy image, not a
-                    poster attribute, so it never competes with the page's first screen. WebP first (the
-                    phone LCP image on /platform and /download), the JPEG for a browser without it. */}
-                <picture key={`${variant}-poster`}>
-                  <source srcSet={`/video/${M.video}-${variant}-poster.webp`} type="image/webp" />
-                  <img
-                    ref={posterRef}
-                    onLoad={() => setPosterShown(true)}
-                    src={`/video/${M.video}-${variant}-poster.jpg`}
-                    alt=""
-                    aria-hidden="true"
-                    loading={priority ? "eager" : "lazy"}
-                    fetchPriority={priority ? "high" : "auto"}
-                    decoding={priority ? "sync" : "async"}
-                    className="pointer-events-none absolute inset-0 h-full w-full object-cover md:object-contain"
-                  />
-                </picture>
-                {/* Strictly smaller than the image, so the recording never takes the page's largest paint from
-                    it (check 42): below 768 (the phone LCP on /platform and /download) 4px short at the top and
-                    at the foot, which outlasts Chrome's rounding and a pixel of late layout; the cover crop is
-                    width-led at 4:5 and wider, so the frame keeps the image's scale and centre and the strips
-                    show the image's own frame beneath. From 768 (contained) one pixel short at the top.
-                    Without script nothing could load or play it, so the poster stands alone. */}
-                <video
-                  key={variant}
-                  ref={videoRef}
-                  className="absolute inset-x-0 top-1 h-[calc(100%-0.5rem)] w-full object-cover md:top-px md:h-[calc(100%-1px)] md:object-contain [@media(scripting:none)]:hidden"
-                  muted
-                  loop
-                  playsInline
-                  preload={posterShown ? "metadata" : "none"}
-                  controls={reduce}
-                  aria-label={M.recordingLabel}
+                  {/* Strictly smaller than the image, so the recording never takes the page's largest paint from
+                      it (check 42): below 768 (the phone LCP on /platform and /download) 4px short at the top and
+                      at the foot, which outlasts Chrome's rounding and a pixel of late layout; the cover crop is
+                      width-led at 4:5 and wider, so the frame keeps the image's scale and centre and the strips
+                      show the image's own frame beneath. From 768 (contained) one pixel short at the top.
+                      Without script nothing could load or play it, so the poster stands alone. */}
+                  <video
+                    key={variant}
+                    ref={videoRef}
+                    className="absolute inset-x-0 top-1 h-[calc(100%-0.5rem)] w-full object-cover md:top-px md:h-[calc(100%-1px)] md:object-contain [@media(scripting:none)]:hidden"
+                    muted
+                    loop
+                    playsInline
+                    preload={posterShown ? "metadata" : "none"}
+                    controls={reduce}
+                    aria-label={M.recordingLabel}
+                  >
+                    <source src={`/video/${M.video}-${variant}.webm`} type="video/webm" />
+                    <source src={`/video/${M.video}-${variant}.mp4`} type="video/mp4" />
+                  </video>
+                </>
+              )}
+              {hover ? (
+                <div
+                  className="pointer-events-none absolute z-10 w-56 rounded-[0.5rem] border border-hairline bg-white px-3 py-2.5 text-caption shadow-[0_12px_28px_-12px_rgb(17_26_34/0.35)]"
+                  style={{ left: hover.x, top: hover.y }}
+                  aria-hidden="true"
                 >
-                  <source src={`/video/${M.video}-${variant}.webm`} type="video/webm" />
-                  <source src={`/video/${M.video}-${variant}.mp4`} type="video/mp4" />
-                </video>
-              </>
-            )}
-            {hover ? (
-              <div
-                className="pointer-events-none absolute z-10 w-56 rounded-[0.5rem] border border-hairline bg-white px-3 py-2.5 text-caption shadow-[0_12px_28px_-12px_rgb(17_26_34/0.35)]"
-                style={{ left: hover.x, top: hover.y }}
-                aria-hidden="true"
-              >
-                <span className="block font-medium text-ink">{hover.info.zone}</span>
-                <span className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t border-hairline pt-1.5">
-                  <span className="text-muted">Surface</span>
-                  <span className="text-right text-ink">{hover.info.surface}</span>
-                  <span className="text-muted">Pressure</span>
-                  <span className="readout text-right text-ink">{hover.info.pressure}</span>
-                  <span className="text-muted">Last washed</span>
-                  <span className="text-right text-ink">{hover.info.lastWashed}</span>
-                  {hover.info.debris > 0.2 ? (
-                    <>
-                      <span className="text-muted">{M.debrisHover}</span>
-                      <span className="readout text-right text-debris-text">{Math.round(hover.info.debris * 100)}%</span>
-                    </>
-                  ) : null}
-                </span>
+                  <span className="block font-medium text-ink">{hover.info.zone}</span>
+                  <span className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 border-t border-hairline pt-1.5">
+                    <span className="text-muted">Surface</span>
+                    <span className="text-right text-ink">{hover.info.surface}</span>
+                    <span className="text-muted">Pressure</span>
+                    <span className="readout text-right text-ink">{hover.info.pressure}</span>
+                    <span className="text-muted">Last washed</span>
+                    <span className="text-right text-ink">{hover.info.lastWashed}</span>
+                    {hover.info.debris > 0.2 ? (
+                      <>
+                        <span className="text-muted">{M.debrisHover}</span>
+                        <span className="readout text-right text-debris-text">{Math.round(hover.info.debris * 100)}%</span>
+                      </>
+                    ) : null}
+                  </span>
+                </div>
+              ) : null}
+            </div>
+
+            {tall ? null : (
+              <div className="flex flex-col border-t border-hairline @min-[38rem]:col-start-1 @min-[38rem]:row-start-2 @min-[56rem]:row-start-1 @min-[56rem]:border-r @min-[56rem]:border-t-0">
+                <div className="hidden items-baseline justify-between px-4 pb-3 pt-4 @min-[56rem]:flex">
+                  <p className="label text-muted">Wash route</p>
+                  <span className="text-caption text-muted">
+                    {zones.length} {M.zoneNoun.many}
+                  </span>
+                </div>
+                <ol className="grid grid-cols-2 gap-px bg-hairline @min-[26rem]:@max-[38rem]:grid-cols-4 @min-[38rem]:grid-cols-4 @min-[56rem]:grid-cols-1 @min-[56rem]:border-y @min-[56rem]:border-hairline">
+                  {zones.map((z, i) => {
+                    const share = zoneShares[i];
+                    const isDone = share >= 100;
+                    const active = activeZone === z.id;
+                    const chosen = selected === z.id;
+                    const statusText = isDone ? "Done" : share > 0 || active ? `${share}%` : "Queued";
+                    const rowStatus = active && !isDone ? "Washing" : statusText;
+                    // From 56rem a list: the order, the name and the status on one line, the zone's surface
+                    // under it, then its bar. Below, a row of four (or two by two): the name, the bar, the status.
+                    const body = (
+                      <>
+                        <span className="flex flex-1 items-start gap-2.5 @min-[56rem]:flex-none @min-[56rem]:items-center">
+                          <span
+                            aria-hidden="true"
+                            className={`readout hidden size-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] leading-none @min-[56rem]:flex ${
+                              isDone ? "border-glass bg-glass text-white" : active ? "border-glass text-glass" : "border-hairline text-muted"
+                            }`}
+                          >
+                            {isDone ? (
+                              <svg width="10" height="10" viewBox="0 0 10 10">
+                                <path d="M2 5.2l2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                              </svg>
+                            ) : (
+                              z.order
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1 text-caption font-medium leading-snug text-ink @min-[56rem]:text-small">{z.name}</span>
+                          <span className={`readout hidden shrink-0 text-caption @min-[56rem]:inline ${active ? "text-glass" : "text-muted"}`}>{statusText}</span>
+                        </span>
+                        <span className="mt-1 hidden pl-7.5 text-caption text-muted @min-[56rem]:block">
+                          {z.surface} · {z.preset} · {z.pressure}
+                        </span>
+                        <span aria-hidden="true" className="mt-2.5 block h-1 overflow-hidden rounded-full bg-sunken @min-[56rem]:ml-7.5">
+                          <span className="block h-full bg-glass" style={{ width: `${share}%` }} />
+                        </span>
+                        <span className={`readout mt-1.5 flex items-center gap-1.5 text-[0.6875rem] @min-[56rem]:hidden ${active ? "text-glass" : "text-muted"}`}>
+                          {isDone || active ? <span aria-hidden="true" className={`size-1.5 rounded-full ${isDone ? "bg-glass" : "bg-water"}`} /> : null}
+                          {rowStatus}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={z.id} className="bg-plaster">
+                        {live ? (
+                          <button
+                            type="button"
+                            onClick={() => fly(z.id)}
+                            aria-pressed={chosen}
+                            className={`relative flex h-full w-full flex-col px-4 py-3 text-left transition-[background-color] duration-200 ease-instrument focus-visible:-outline-offset-2 ${
+                              chosen
+                                ? "bg-tint before:absolute before:bg-glass @max-[56rem]:before:inset-x-0 @max-[56rem]:before:bottom-0 @max-[56rem]:before:h-0.5 @min-[56rem]:before:inset-y-0 @min-[56rem]:before:left-0 @min-[56rem]:before:w-0.5"
+                                : "hover:bg-raised"
+                            }`}
+                          >
+                            {body}
+                          </button>
+                        ) : (
+                          <div className="flex h-full flex-col px-4 py-3">{body}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="mt-auto hidden px-4 py-3 text-caption text-muted @min-[56rem]:block">
+                  {M.routeNote}
+                  {live ? ` Select a ${M.zoneNoun.one} to fly to it.` : ""}
+                </p>
               </div>
-            ) : null}
+            )}
+
+            {tall ? null : (
+              <div className="flex flex-col border-t border-hairline @min-[26rem]:@max-[38rem]:grid @min-[26rem]:@max-[38rem]:grid-cols-2 @min-[38rem]:col-start-2 @min-[38rem]:row-span-2 @min-[38rem]:row-start-1 @min-[38rem]:border-l @min-[38rem]:border-t-0 @min-[56rem]:col-start-3 @min-[56rem]:row-span-1">
+                {/* Progress and figures: one column beside the map from 26rem to 38rem, else (contents) items of the inspector's own column. */}
+                <div className="contents @min-[26rem]:@max-[38rem]:col-start-1 @min-[26rem]:@max-[38rem]:row-start-1 @min-[26rem]:@max-[38rem]:flex @min-[26rem]:@max-[38rem]:flex-col">
+                  <div className="order-1 px-4 pb-4 pt-4">
+                    <div className="flex h-5 items-center justify-between gap-3">
+                      <p className="label text-muted">This clean</p>
+                      {status ? (
+                        <span className="flex items-center gap-1.5 text-caption text-muted">
+                          <span aria-hidden="true" className={`size-1.5 rounded-full ${status === "In progress" ? "bg-water" : status === "Complete" ? "bg-glass" : "bg-border-strong"}`} />
+                          {status}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="readout mt-3 flex items-baseline gap-0.5 text-ink">
+                      <span className="text-[2.5rem] font-light leading-none tracking-[-0.04em]">{shownPct}</span>
+                      <span className="text-small text-muted">%</span>
+                      <span className="sr-only"> of the route</span>
+                    </p>
+                    <span aria-hidden="true" className="mt-3 block h-1 overflow-hidden rounded-full bg-sunken">
+                      <span className="block h-full bg-glass" style={{ width: `${pct}%` }} />
+                    </span>
+                    <p className="mt-2 text-caption text-muted">
+                      <span className="readout text-ink">{done}</span> of {M.cellCount} panels washed
+                    </p>
+                  </div>
+
+                  <dl className="order-3 mt-auto border-t border-hairline px-4 py-1.5">
+                    {event ? <LiveEventRow /> : null}
+                    <Fact label="Scan age" value={project.scanAge} />
+                    <Fact label={M.debrisFact} value={String(project.debrisZones)} />
+                    <Fact label="Next scheduled clean" value={project.nextClean} />
+                  </dl>
+                </div>
+
+                <div className="order-2 border-t border-hairline px-4 py-4 @min-[26rem]:@max-[38rem]:col-start-2 @min-[26rem]:@max-[38rem]:row-start-1 @min-[26rem]:@max-[38rem]:border-l @min-[26rem]:@max-[38rem]:border-t-0">
+                  <p className="label text-muted">{M.mapLabel}</p>
+                  <div className={event ? "relative mt-3" : "mt-3"}>
+                    {event ? <LiveEventRing /> : null}
+                    <M.Map cells={cells} version={live ? mapVersion : -1} wash={live ? layers.wash : true} debris={live ? layers.debris : true} selected={live ? selected : null} />
+                  </div>
+                  {M.mapAxis ? (
+                    <div aria-hidden="true" className="mt-1.5 grid text-[0.6875rem] text-muted" style={{ gridTemplateColumns: M.mapAxis.columns }}>
+                      {M.mapAxis.labels.map((l, i) => (
+                        <span key={i} className="whitespace-nowrap">
+                          {l}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                  <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.6875rem] text-muted @max-[26rem]:grid-cols-4">
+                    {M.legend.map((l) => (
+                      <Swatch key={l.label} colour={l.colour}>
+                        {l.label}
+                      </Swatch>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
           </div>
 
-          {tall ? null : (
-            <div className="flex flex-col border-t border-hairline @min-[38rem]:col-start-1 @min-[38rem]:row-start-2 @min-[56rem]:row-start-1 @min-[56rem]:border-r @min-[56rem]:border-t-0">
-              <div className="hidden items-baseline justify-between px-4 pb-3 pt-4 @min-[56rem]:flex">
-                <p className="label text-muted">Wash route</p>
-                <span className="text-caption text-muted">
-                  {zones.length} {M.zoneNoun.many}
-                </span>
-              </div>
-              <ol className="grid grid-cols-2 gap-px bg-hairline @min-[26rem]:@max-[38rem]:grid-cols-4 @min-[38rem]:grid-cols-4 @min-[56rem]:grid-cols-1 @min-[56rem]:border-y @min-[56rem]:border-hairline">
-                {zones.map((z, i) => {
-                  const share = zoneShares[i];
-                  const isDone = share >= 100;
-                  const active = activeZone === z.id;
-                  const chosen = selected === z.id;
-                  const statusText = isDone ? "Done" : share > 0 || active ? `${share}%` : "Queued";
-                  const rowStatus = active && !isDone ? "Washing" : statusText;
-                  // From 56rem a list: the order, the name and the status on one line, the zone's surface
-                  // under it, then its bar. Below, a row of four (or two by two): the name, the bar, the status.
-                  const body = (
-                    <>
-                      <span className="flex flex-1 items-start gap-2.5 @min-[56rem]:flex-none @min-[56rem]:items-center">
-                        <span
-                          aria-hidden="true"
-                          className={`readout hidden size-5 shrink-0 items-center justify-center rounded-full border text-[0.6875rem] leading-none @min-[56rem]:flex ${
-                            isDone ? "border-glass bg-glass text-white" : active ? "border-glass text-glass" : "border-hairline text-muted"
-                          }`}
-                        >
-                          {isDone ? (
-                            <svg width="10" height="10" viewBox="0 0 10 10">
-                              <path d="M2 5.2l2 2 4-4.4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                            </svg>
-                          ) : (
-                            z.order
-                          )}
-                        </span>
-                        <span className="min-w-0 flex-1 text-caption font-medium leading-snug text-ink @min-[56rem]:text-small">{z.name}</span>
-                        <span className={`readout hidden shrink-0 text-caption @min-[56rem]:inline ${active ? "text-glass" : "text-muted"}`}>{statusText}</span>
+          {live ? (
+            <div className="flex h-14 items-center gap-3 border-t border-hairline px-3 @min-[38rem]:px-4">
+              {pause}
+              <span className="label hidden text-muted @min-[38rem]:inline">Wash</span>
+              <div className="relative h-8 min-w-0 flex-1">
+                <div aria-hidden="true" className="pointer-events-none absolute top-[calc(50%-3px)] h-1.5" style={{ left: THUMB / 2, right: THUMB / 2 }}>
+                  <span className="absolute inset-x-0 top-[calc(50%-0.5px)] border-t border-dashed border-border-strong/50" />
+                  {segments.map((s) => {
+                    const fill = Math.min(1, Math.max(0, (pct / 100 - s.from) / Math.max(1e-6, s.to - s.from)));
+                    return (
+                      <span
+                        key={s.id}
+                        className={`absolute inset-y-0 overflow-hidden rounded-full ${selected && s.id !== selected ? "bg-sunken/60" : "bg-sunken"}`}
+                        style={{ left: `${s.from * 100}%`, width: `calc(${(s.to - s.from) * 100}% - 2px)` }}
+                      >
+                        <span className="block h-full bg-glass" style={{ width: `${fill * 100}%` }} />
                       </span>
-                      <span className="mt-1 hidden pl-7.5 text-caption text-muted @min-[56rem]:block">
-                        {z.surface} · {z.preset} · {z.pressure}
-                      </span>
-                      <span aria-hidden="true" className="mt-2.5 block h-1 overflow-hidden rounded-full bg-sunken @min-[56rem]:ml-7.5">
-                        <span className="block h-full bg-glass" style={{ width: `${share}%` }} />
-                      </span>
-                      <span className={`readout mt-1.5 flex items-center gap-1.5 text-[0.6875rem] @min-[56rem]:hidden ${active ? "text-glass" : "text-muted"}`}>
-                        {isDone || active ? <span aria-hidden="true" className={`size-1.5 rounded-full ${isDone ? "bg-glass" : "bg-water"}`} /> : null}
-                        {rowStatus}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={z.id} className="bg-plaster">
-                      {live ? (
-                        <button
-                          type="button"
-                          onClick={() => fly(z.id)}
-                          aria-pressed={chosen}
-                          className={`relative flex h-full w-full flex-col px-4 py-3 text-left transition-[background-color] duration-200 ease-instrument focus-visible:-outline-offset-2 ${
-                            chosen
-                              ? "bg-tint before:absolute before:bg-glass @max-[56rem]:before:inset-x-0 @max-[56rem]:before:bottom-0 @max-[56rem]:before:h-0.5 @min-[56rem]:before:inset-y-0 @min-[56rem]:before:left-0 @min-[56rem]:before:w-0.5"
-                              : "hover:bg-raised"
-                          }`}
-                        >
-                          {body}
-                        </button>
-                      ) : (
-                        <div className="flex h-full flex-col px-4 py-3">{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-              <p className="mt-auto hidden px-4 py-3 text-caption text-muted @min-[56rem]:block">
-                {M.routeNote}
-                {live ? ` Select a ${M.zoneNoun.one} to fly to it.` : ""}
-              </p>
-            </div>
-          )}
-
-          {tall ? null : (
-            <div className="flex flex-col border-t border-hairline @min-[26rem]:@max-[38rem]:grid @min-[26rem]:@max-[38rem]:grid-cols-2 @min-[38rem]:col-start-2 @min-[38rem]:row-span-2 @min-[38rem]:row-start-1 @min-[38rem]:border-l @min-[38rem]:border-t-0 @min-[56rem]:col-start-3 @min-[56rem]:row-span-1">
-              {/* Progress and figures: one column beside the map from 26rem to 38rem, else (contents) items of the inspector's own column. */}
-              <div className="contents @min-[26rem]:@max-[38rem]:col-start-1 @min-[26rem]:@max-[38rem]:row-start-1 @min-[26rem]:@max-[38rem]:flex @min-[26rem]:@max-[38rem]:flex-col">
-                <div className="order-1 px-4 pb-4 pt-4">
-                  <div className="flex h-5 items-center justify-between gap-3">
-                    <p className="label text-muted">This clean</p>
-                    {status ? (
-                      <span className="flex items-center gap-1.5 text-caption text-muted">
-                        <span aria-hidden="true" className={`size-1.5 rounded-full ${status === "In progress" ? "bg-water" : status === "Complete" ? "bg-glass" : "bg-border-strong"}`} />
-                        {status}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="readout mt-3 flex items-baseline gap-0.5 text-ink">
-                    <span className="text-[2.5rem] font-light leading-none tracking-[-0.04em]">{shownPct}</span>
-                    <span className="text-small text-muted">%</span>
-                    <span className="sr-only"> of the route</span>
-                  </p>
-                  <span aria-hidden="true" className="mt-3 block h-1 overflow-hidden rounded-full bg-sunken">
-                    <span className="block h-full bg-glass" style={{ width: `${pct}%` }} />
-                  </span>
-                  <p className="mt-2 text-caption text-muted">
-                    <span className="readout text-ink">{done}</span> of {M.cellCount} panels washed
-                  </p>
+                    );
+                  })}
                 </div>
-
-                <dl className="order-3 mt-auto border-t border-hairline px-4 py-1.5">
-                  {event ? <LiveEventRow /> : null}
-                  <Fact label="Scan age" value={project.scanAge} />
-                  <Fact label={M.debrisFact} value={String(project.debrisZones)} />
-                  <Fact label="Next scheduled clean" value={project.nextClean} />
-                </dl>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={0.5}
+                  value={pct}
+                  onChange={(e) => scrub(Number(e.target.value))}
+                  onPointerDown={() => {
+                    dragging.current = true;
+                  }}
+                  onPointerUp={() => {
+                    dragging.current = false;
+                  }}
+                  onBlur={() => {
+                    dragging.current = false;
+                  }}
+                  aria-label="Wash progress"
+                  aria-valuetext={lines ? `${shownPct}%, ${lines[0]}, ${lines[1]}` : `${shownPct}%`}
+                  className="timeline timeline-bare absolute inset-0 h-full w-full"
+                  style={{ "--fill": `${pct}%` } as CSSProperties}
+                />
               </div>
-
-              <div className="order-2 border-t border-hairline px-4 py-4 @min-[26rem]:@max-[38rem]:col-start-2 @min-[26rem]:@max-[38rem]:row-start-1 @min-[26rem]:@max-[38rem]:border-l @min-[26rem]:@max-[38rem]:border-t-0">
-                <p className="label text-muted">{M.mapLabel}</p>
-                <div className={event ? "relative mt-3" : "mt-3"}>
-                  {event ? <LiveEventRing /> : null}
-                  <M.Map cells={cells} version={live ? mapVersion : -1} wash={live ? layers.wash : true} debris={live ? layers.debris : true} selected={live ? selected : null} />
-                </div>
-                {M.mapAxis ? (
-                  <div aria-hidden="true" className="mt-1.5 grid text-[0.6875rem] text-muted" style={{ gridTemplateColumns: M.mapAxis.columns }}>
-                    {M.mapAxis.labels.map((l, i) => (
-                      <span key={i} className="whitespace-nowrap">
-                        {l}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.6875rem] text-muted @max-[26rem]:grid-cols-4">
-                  {M.legend.map((l) => (
-                    <Swatch key={l.label} colour={l.colour}>
-                      {l.label}
-                    </Swatch>
-                  ))}
-                </ul>
-              </div>
+              <span className="readout w-11 shrink-0 text-right text-small text-ink">{shownPct}%</span>
             </div>
+          ) : (
+            // The live timeline's row, held empty from 768 in recording mode (and the server render), so
+            // a capable device's switch to live mode after hydration moves nothing below the window.
+            <div aria-hidden="true" className="hidden h-14 border-t border-hairline md:block" />
           )}
         </div>
-
-        {live ? (
-          <div className="flex h-14 items-center gap-3 border-t border-hairline px-3 @min-[38rem]:px-4">
-            {pause}
-            <span className="label hidden text-muted @min-[38rem]:inline">Wash</span>
-            <div className="relative h-8 min-w-0 flex-1">
-              <div aria-hidden="true" className="pointer-events-none absolute top-[calc(50%-3px)] h-1.5" style={{ left: THUMB / 2, right: THUMB / 2 }}>
-                <span className="absolute inset-x-0 top-[calc(50%-0.5px)] border-t border-dashed border-border-strong/50" />
-                {segments.map((s) => {
-                  const fill = Math.min(1, Math.max(0, (pct / 100 - s.from) / Math.max(1e-6, s.to - s.from)));
-                  return (
-                    <span
-                      key={s.id}
-                      className={`absolute inset-y-0 overflow-hidden rounded-full ${selected && s.id !== selected ? "bg-sunken/60" : "bg-sunken"}`}
-                      style={{ left: `${s.from * 100}%`, width: `calc(${(s.to - s.from) * 100}% - 2px)` }}
-                    >
-                      <span className="block h-full bg-glass" style={{ width: `${fill * 100}%` }} />
-                    </span>
-                  );
-                })}
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={0.5}
-                value={pct}
-                onChange={(e) => scrub(Number(e.target.value))}
-                onPointerDown={() => {
-                  dragging.current = true;
-                }}
-                onPointerUp={() => {
-                  dragging.current = false;
-                }}
-                onBlur={() => {
-                  dragging.current = false;
-                }}
-                aria-label="Wash progress"
-                aria-valuetext={lines ? `${shownPct}%, ${lines[0]}, ${lines[1]}` : `${shownPct}%`}
-                className="timeline timeline-bare absolute inset-0 h-full w-full"
-                style={{ "--fill": `${pct}%` } as CSSProperties}
-              />
-            </div>
-            <span className="readout w-11 shrink-0 text-right text-small text-ink">{shownPct}%</span>
-          </div>
-        ) : (
-          // The live timeline's row, held empty from 768 in recording mode (and the server render), so
-          // a capable device's switch to live mode after hydration moves nothing below the window.
-          <div aria-hidden="true" className="hidden h-14 border-t border-hairline md:block" />
-        )}
       </div>
 
       <div className="mt-4 flex flex-col gap-4 md:flex-row md:justify-between">

@@ -1,0 +1,380 @@
+/* The explore spread (Explore.tsx): one lead card and five round it, on night. */
+
+/* The band's own light, spilling from the lead picture: blurred, with no edge and nothing on it. */
+.glow {
+  position: absolute;
+  inset: 24% 14% 22% -8%;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent);
+  opacity: 0.42;
+  filter: blur(110px);
+}
+
+/* ── The layout ─────────────────────────────────────────────────────────────────────────────────────
+   Below 1024: the lead, then a row that swipes, then its pager. `pair` gives its second card the row's
+   and the pager's room, so every filter keeps the band's height. */
+.spread {
+  --lead: min(125vw - 50px, 30rem);
+  --row: 23.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--lead) var(--row) 2.75rem;
+  gap: 1rem;
+}
+.track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-inline: calc(var(--page-margin) * -1);
+  padding-inline: var(--page-margin);
+  scroll-padding-inline: var(--page-margin);
+}
+.track > * {
+  flex: none;
+  width: min(18.75rem, 84vw);
+  scroll-snap-align: start;
+}
+.spread[data-view="pair"] .track {
+  grid-row: 2 / 4;
+}
+.spread[data-view="pair"] .track > * {
+  width: 100%;
+}
+.cell {
+  position: relative;
+  min-width: 0;
+}
+/* The pager's dots on night: the current one white, not the accent. */
+.pager {
+  --color-accent: var(--color-white);
+}
+@media (min-width: 48rem) {
+  .spread {
+    --lead: 28.75rem;
+  }
+}
+
+/* From 1024: the lead takes nine columns; the last four are a column of three cards of their own, hung
+   lower, whose first two stand over the lead's sky; two more fill the foot. 1016px in all, which the
+   filtered views' even rows share. */
+@media (min-width: 64rem) {
+  .spread {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    row-gap: 0;
+    grid-template-rows: 56px 304px 24px 248px 24px 32px 24px 304px;
+  }
+  .track,
+  .spread[data-view="pair"] .track {
+    display: contents;
+  }
+  .spread .track > * {
+    width: auto;
+  }
+  .spread[data-view="all"] {
+    & [data-slot="lead"] { grid-area: 1 / 1 / 5 / 10; }
+    & [data-slot="side-1"] { grid-area: 2 / 9 / 3 / 13; }
+    & [data-slot="side-2"] { grid-area: 4 / 9 / 7 / 13; }
+    & [data-slot="foot-1"] { grid-area: 6 / 1 / 9 / 5; }
+    & [data-slot="foot-2"] { grid-area: 6 / 5 / 9 / 9; }
+    & [data-slot="side-3"] { grid-area: 8 / 9 / 9 / 13; }
+  }
+  .spread:is([data-view="quad"], [data-view="pair"]) {
+    grid-template-rows: 496px 496px;
+    row-gap: 1.5rem;
+  }
+  .spread[data-view="quad"] .cell {
+    grid-column: span 6;
+  }
+  .spread[data-view="pair"] .cell {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── A card ─────────────────────────────────────────────────────────────────────────────────────────
+   One link. Its picture (or drawing) runs from the top edge and dissolves into the card's own ground,
+   where the words stand, so no word ever crosses a picture. */
+.card {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: var(--radius-card);
+}
+.card[data-kind] {
+  --card-bg: var(--color-ink-raised);
+  --card-bg-lit: color-mix(in srgb, var(--color-ink-hover) 60%, var(--color-ink-raised));
+  --tag: var(--color-muted-on-dark);
+  --disc: var(--color-accent-on-night);
+  --disc-ink: var(--color-white);
+  --disc-lit: var(--color-white);
+  --disc-ink-lit: var(--color-accent);
+  color: var(--color-white);
+}
+.card[data-kind="tool"] {
+  --card-bg: var(--color-accent);
+  --card-bg-lit: var(--color-accent-on-night);
+  --tag: var(--color-white);
+  --disc: var(--color-white);
+  --disc-ink: var(--color-accent);
+  --disc-lit: var(--color-ink);
+  --disc-ink-lit: var(--color-white);
+}
+.card[data-kind="note"] {
+  --card-bg: var(--color-sky);
+  --card-bg-lit: var(--color-white);
+  --tag: var(--color-muted);
+  --disc: var(--color-accent);
+  --disc-lit: var(--color-ink);
+  --disc-ink-lit: var(--color-white);
+  color: var(--color-ink);
+}
+.face {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.card[data-kind="render"] .face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  pointer-events: none;
+}
+.art {
+  --fade: 4.5rem;
+  container-type: size;
+  position: relative;
+  display: block;
+  margin-bottom: -1.75rem;
+  mask-image: linear-gradient(to top, transparent 0, rgb(0 0 0 / 0.05) calc(var(--fade) * 0.18), rgb(0 0 0 / 0.2) calc(var(--fade) * 0.36), rgb(0 0 0 / 0.5) calc(var(--fade) * 0.56), rgb(0 0 0 / 0.8) calc(var(--fade) * 0.76), rgb(0 0 0 / 0.95) calc(var(--fade) * 0.9), #000 var(--fade));
+}
+/* A render's foot turns blue before it goes, so bright glass sinks into the night and not into grey. */
+.card[data-kind="render"] .art::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--fade) * 1.35);
+  background-image: linear-gradient(to top, var(--color-accent-hover) 15%, color-mix(in srgb, var(--color-accent-hover) 50%, transparent) 55%, transparent);
+  mix-blend-mode: multiply;
+}
+/* A still framed by its subject: its box covers the frame at --zoom, slid so the subject (--fx, --fy) stands
+   at --tx, --ty of the frame, and never so far that an edge shows. An overlay in the box shares the slide. */
+.crop {
+  --tall: calc(max(100cqh, 100cqw / var(--ratio)) * var(--zoom));
+  --broad: calc(var(--tall) * var(--ratio));
+  position: absolute;
+  width: var(--broad);
+  height: var(--tall);
+  left: clamp(100cqw - var(--broad), var(--tx, 0.5) * 100cqw - var(--fx) * var(--broad), 0px);
+  top: clamp(100cqh - var(--tall), var(--ty, 0.42) * 100cqh - var(--fy) * var(--tall), 0px);
+}
+.copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.5rem 1.375rem;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.875rem;
+}
+.tag {
+  color: var(--tag);
+}
+
+/* The round badge of the site's pills, on its own: under the pointer or focus its arrow leaves as a second
+   one follows it in, and the disc turns. */
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 500;
+}
+.disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background-color: var(--disc);
+  color: var(--disc-ink);
+  transition: background-color 300ms var(--ease-settle), color 300ms var(--ease-settle);
+}
+.disc svg {
+  grid-area: 1 / 1;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  transition: translate 350ms var(--ease-instrument);
+}
+.disc svg + svg {
+  translate: -200% 0;
+}
+
+/* ── The lead ───────────────────────────────────────────────────────────────────────────────────── */
+.cell[data-lead] {
+  --fade: 9rem;
+}
+@media (min-width: 64rem) {
+  .cell[data-slot="lead"] {
+    /* The side cards stand over the lead's last column. */
+    & .art { --fade: 9.5rem; --tx: 0.36; }
+    & .copy { padding: 1.25rem calc(100% / 9 + 1.5rem) 2rem 2rem; }
+  }
+  .cell:is([data-slot="side-1"], [data-slot="side-2"]) .card {
+    box-shadow: var(--shadow-float);
+  }
+}
+
+/* ── Notes: a page of type ──────────────────────────────────────────────────────────────────────────
+   The title at the top, large; its still a round window in the far corner, cut by the card's edges. */
+.card[data-kind="note"] .face {
+  grid-template-rows: minmax(0, 1fr);
+}
+.card[data-kind="note"] .copy {
+  grid-area: 1 / 1;
+  justify-content: space-between;
+  padding-top: 1.5rem;
+}
+.card[data-kind="note"] .foot {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+.card[data-kind="note"] .art {
+  position: absolute;
+  right: -2.75rem;
+  bottom: -3rem;
+  width: 11.25rem;
+  height: 11.25rem;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  mask-image: none;
+}
+
+@media (min-width: 64rem) {
+  .card[data-kind="note"] .art {
+    right: -2rem;
+    bottom: -4rem;
+    width: 13rem;
+    height: 13rem;
+  }
+}
+
+/* ── A filter of two: broad cards, the words beside the picture ─────────────────────────────────────── */
+@media (min-width: 64rem) {
+  .spread[data-view="pair"] .face {
+    grid-template-columns: 5fr 7fr;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .spread[data-view="pair"] .copy {
+    grid-area: 1 / 1;
+    justify-content: space-between;
+    padding: 2.25rem 0 2.25rem 2.5rem;
+  }
+  .spread[data-view="pair"] .foot {
+    justify-content: flex-start;
+  }
+  .spread[data-view="pair"] .card:not([data-kind="note"]) .art {
+    grid-area: 1 / 1 / 2 / 3;
+    margin: 0 0 0 34%;
+    mask-image: linear-gradient(to right, transparent 4%, rgb(0 0 0 / 0.5) 22%, #000 42%);
+  }
+  .spread[data-view="pair"] .card[data-kind="render"] .art::after {
+    display: none;
+  }
+  .spread[data-view="pair"] .card[data-kind="note"] .art {
+    right: -3.5rem;
+    top: -2.5rem;
+    bottom: auto;
+    width: 36rem;
+    height: 36rem;
+  }
+}
+
+/* ── The panes ──────────────────────────────────────────────────────────────────────────────────── */
+.wash {
+  position: absolute;
+  inset: 0;
+}
+.washMark {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 1px;
+  height: 1px;
+}
+.dust,
+.water {
+  clip-path: inset(100% 0 0 0);
+}
+.wash[data-arrive="hidden"] .dust {
+  clip-path: inset(0 0 0 0);
+}
+.wash[data-arrive="visible"] .dust {
+  transition: clip-path 620ms cubic-bezier(0.45, 0.05, 0.35, 1) calc(250ms + var(--far) * 230ms);
+}
+.wash[data-arrive="visible"] .water {
+  animation: run 760ms cubic-bezier(0.45, 0.05, 0.35, 1) calc(200ms + var(--far) * 230ms) both;
+}
+@keyframes run {
+  from { clip-path: inset(0 0 100% 0); }
+  45% { clip-path: inset(18% 0 40% 0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+
+/* ── The drawings ───────────────────────────────────────────────────────────────────────────────── */
+.mini {
+  position: absolute;
+  inset: 0;
+}
+.answer {
+  stroke: var(--color-accent-on-dark);
+}
+.answer[data-answer="partly"] {
+  stroke: var(--color-debris-on-dark);
+}
+.answer[data-answer="open"] {
+  stroke: color-mix(in srgb, var(--color-white) 22%, var(--color-accent));
+}
+.year {
+  fill: var(--color-accent-on-dark);
+}
+.year[data-late] {
+  fill: var(--color-white);
+}
+
+@media (hover: hover) {
+  .card:hover .disc {
+    background-color: var(--disc-lit);
+    color: var(--disc-ink-lit);
+  }
+  .card:hover .disc svg {
+    translate: 200% 0;
+  }
+  .card:hover .disc svg + svg {
+    translate: 0 0;
+  }
+}
+.card:focus-visible .disc {
+  background-color: var(--disc-lit);
+  color: var(--disc-ink-lit);
+}
+.card:focus-visible .disc svg {
+  translate: 200% 0;
+}
+.card:focus-visible .disc svg + svg {
+  translate: 0 0;
+}

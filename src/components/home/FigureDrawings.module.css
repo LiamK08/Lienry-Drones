@@ -1,0 +1,42 @@
+/* The figures' drawings (FigureDrawings.tsx). */
+.city {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(75% 90% at 50% 100%, color-mix(in srgb, var(--color-accent) 70%, transparent), transparent);
+}
+.wall { fill: #17222d; }
+.roof { fill: #17222d; stroke: #17222d; stroke-width: 2; }
+.edge { stroke: #33475a; stroke-width: 2; }
+.dark { stroke: #26384a; }
+.lit { stroke: var(--color-accent-on-dark); }
+.lit[data-tint="1"] { stroke: var(--color-sky); }
+.lit[data-tint="2"] { stroke: var(--color-white); }
+
+.day {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to bottom, var(--color-sky), var(--color-tint));
+}
+.sun { fill: var(--color-white); }
+.bare path[data-r] { display: none; }
+.solar { --d-glass: var(--color-accent); }
+
+.panel { fill: color-mix(in srgb, var(--color-accent-hover) 60%, var(--color-night)); }
+.cells { stroke: rgb(255 255 255 / 0.13); }
+.glint { fill: rgb(255 255 255 / 0.1); }
+.dust { fill: var(--color-debris-on-dark); }
+.dust[data-light] { fill: var(--color-debris); }
+.part { stroke: var(--color-debris-on-dark); stroke-width: 2.5; }
+.part[data-light] { stroke: var(--color-debris); stroke-width: 2; }
+
+.noon {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
+  background-image: linear-gradient(to bottom, var(--color-sky), var(--color-white));
+}
+.row { fill: color-mix(in srgb, var(--color-accent) calc(100% - var(--far) * 9%), var(--color-sky)); }
+
+.track { fill: var(--color-tint); }
+.stretch { fill: var(--color-accent); }
+.axis { stroke: var(--color-ink); stroke-width: 1.5; }

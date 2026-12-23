@@ -48,33 +48,44 @@ export const commercialPage = {
       },
     ] as [HeroCard, HeroCard, HeroCard],
   },
-  strip: { label: "Designed for buildings under 70 metres", items: ["Office towers", "Apartment blocks", "Mixed use", "Strata", "Glass facades", "Rendered walls"] },
-  // Each row is a chapter band (tint, white, tint). A row's `panel` is a still Demo-data card over its
-  // picture, on the side away from the subject.
+  // The widest render, edge to edge under the hero (WideStill), closing on what the system is designed for.
+  strip: {
+    label: "Designed for buildings under 70 metres",
+    items: ["Office towers", "Apartment blocks", "Mixed use", "Strata", "Glass facades", "Rendered walls"],
+    image: { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "50% 40%" },
+  },
+  // The page's own section (HeightTower): a tower the visitor sets to the height of their building.
+  height: {
+    headline: "How tall is your building?",
+    emphasis: "your building?",
+    intro: "Set the height and see how the drone would work its way down the glass.",
+  },
+  // Each row is a band of its own (FeatureRows). A picture is brought in on its subject by `position` and
+  // `zoom` (GlassScene), with a coded Demo data card on the glass, on the side away from the drone.
   rows: [
     {
       id: "capsule",
-      title: "A dock on the roof that keeps the drone ready between cleans",
-      paragraphs: [["The drone lives in a ", { text: "weatherproof dock", href: "/platform#dock" }, " on the roof. Its water tether is fed from above, so the drone never carries water and never runs out\u00a0mid-clean."]],
-      checks: ["Weatherproof roof dock", "Tether fed from above", "No water carried by the drone", "Back to the dock after every clean"],
-      image: { id: "m2-capsule-master", alt: "The Lienry dock open on a roof deck, the drone parked on its landing pad", position: "0% 50%" },
-      panel: { id: "between-cleans" as const, corner: "end" as const },
+      title: "The drone waits on your roof",
+      paragraphs: [["It lives in a ", { text: "weatherproof dock", href: "/platform#dock" }, " between cleans, powered and sheltered. Water reaches it down its tether for the whole clean, so it never carries any and never runs out\u00a0mid-clean."]],
+      checks: ["No tank to carry or refill", "Back in the dock after every clean"],
+      image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "53% 49%", zoom: 1.48, positionSm: "36% 50%", zoomSm: 1.3 },
+      panel: { id: "between-cleans" as const, side: "end" as const },
     },
     {
       id: "scan",
-      title: "The building is scanned before the first clean, and re-scanned every two days",
-      paragraphs: [["The drone ", { text: "maps the building's structure and dimensions", href: "/platform#mapped" }, ", and the scan becomes a model in the desktop software. Every clean is planned on that model."]],
-      checks: ["Structure and dimensions mapped first", "Re-scan every two days, adjustable", "Debris shaded where it has built up", "The re-scan decides when to clean"],
-      image: { id: "s4-scan", alt: "The Lienry drone on its tether beside the glass face of an office tower, scanning it", position: "50% 40%" },
-      panel: { id: "more-often" as const, corner: "end" as const },
+      title: "Scanned first, then every two days",
+      paragraphs: [["The drone ", { text: "maps the building's structure and dimensions", href: "/platform#mapped" }, " before it washes anything. Each re-scan then shades where debris has built up, so a clean runs when the building needs it, not when a crew is free."]],
+      checks: ["A 3D model built from the scan", "The re-scan decides when to clean"],
+      image: { id: "s4-scan", alt: "The Lienry drone on its tether beside the glass face of an office tower, scanning it", position: "45% 21%", zoom: 2.2, positionSm: "33% 20%", zoomSm: 1.5 },
+      panel: { id: "rescan-week" as const, side: "end" as const },
     },
     {
       id: "software",
-      title: "The whole building, run from the desktop software",
+      title: "The whole building on one screen",
       paragraphs: [
         ["The software ", { text: "sets the water pressure", href: "/platform#surfaces" }, " and where to wash, then follows the clean live on a 3D model of the building. This is a demo building with demo data."],
       ],
-      checks: ["A 3D model from the scan", "Pressure set for each surface", "Live wash progress", "What was cleaned, and when"],
+      checks: ["Live wash progress, panel by panel", "What was cleaned, and when"],
       link: { label: "Lienry Desktop", href: "/download" },
     },
   ],

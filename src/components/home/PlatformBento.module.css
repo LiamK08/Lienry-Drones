@@ -1,112 +1,231 @@
-/* The bento's panels. Linked like LinkCard: a card rises 3px on hover and keyboard focus (300ms), with a
-   soft slate shadow on the light grounds or a step lighter ground on night, and its arrow nudges 2px. */
-.card {
-  transition: translate 300ms var(--ease-settle), box-shadow 300ms var(--ease-settle), background-color 300ms var(--ease-settle);
+/* The bento's panels. Linked like LinkCard: a panel rises 3px on hover and keyboard focus (300ms) with a soft
+   slate shadow, its night glow or its sky comes up, and its arrow nudges 2px. */
+.panel {
+  transition: translate 300ms var(--ease-settle), box-shadow 300ms var(--ease-settle);
 }
 .arrow {
   transition: translate 300ms var(--ease-settle);
 }
 @media (hover: hover) {
-  .card:hover {
+  .panel:hover {
     translate: 0 -3px;
+    box-shadow: 0 18px 40px -8px rgb(17 26 34 / 0.2);
   }
-  .card:hover:not([data-ground="night"]) {
-    box-shadow: 0 12px 28px rgb(17 26 34 / 0.12);
-  }
-  .card[data-ground="night"]:hover {
-    background-color: var(--color-ink-raised);
-  }
-  .card:hover .arrow {
+  .panel:hover .arrow {
     translate: 2px 0;
   }
+  .panel:hover .ground {
+    opacity: 1;
+  }
 }
-.card:has(a:focus-visible) {
+.panel:has(a:focus-visible) {
   translate: 0 -3px;
+  box-shadow: 0 18px 40px -8px rgb(17 26 34 / 0.2);
 }
-.card:has(a:focus-visible):not([data-ground="night"]) {
-  box-shadow: 0 12px 28px rgb(17 26 34 / 0.12);
-}
-.card[data-ground="night"]:has(a:focus-visible) {
-  background-color: var(--color-ink-raised);
-}
-.card:has(a:focus-visible) .arrow {
+.panel:has(a:focus-visible) .arrow {
   translate: 2px 0;
 }
+.panel:has(a:focus-visible) .ground {
+  opacity: 1;
+}
 
-/* The screen assembles once as its card comes into view (data-phase from the reveal gate): the white
-   screen fades in and rises 24px, its bars grow, its chips and marks pop, the route draws down and the
-   rings turn into place. A panel on screen at load, or under reduced motion, stands finished ("shown").
-   --d staggers the cards of a row by 140ms; --i staggers the parts within a screen. */
-.card[data-phase="hidden"] .screen {
+/* The grounds' colour: a layer with nothing in it. The night over the wash plan is lit from the water, the
+   supply stands on water that deepens toward its foot. */
+.ground {
+  opacity: 0.86;
+  transition: opacity 500ms var(--ease-settle);
+}
+.panel[data-panel="route"] .ground {
+  background: radial-gradient(74% 62% at 56% 34%, color-mix(in srgb, var(--color-accent-on-night) 58%, transparent), transparent 100%);
+}
+.panel[data-panel="supply"] .ground {
+  opacity: 1;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-sky) 36%, var(--color-white)), var(--color-sky) 46%, color-mix(in srgb, var(--color-accent-on-dark) 66%, var(--color-white)));
+}
+
+/* A texture comes up once it is drawn (PanelTexture sets data-drawn), and after its panel's screen. */
+.texture {
   opacity: 0;
-  translate: 0 24px;
+  transition: opacity 700ms var(--ease-instrument);
 }
-.card[data-phase="hidden"] .grow {
-  scale: 0 1;
+.texture[data-drawn] {
+  opacity: 1;
 }
-.card[data-phase="hidden"] .pop {
+.panel[data-phase="hidden"] .texture {
   opacity: 0;
-  scale: 0.6;
 }
-.card[data-phase="hidden"] .draw {
-  scale: 1 0;
-}
-.card[data-phase="hidden"] .fill {
-  background-color: var(--color-white);
-}
-.card[data-phase="hidden"] .ringIn {
-  rotate: 40deg;
-}
-.card[data-phase="hidden"] .ringOut {
-  rotate: -30deg;
+.panel[data-phase="visible"] .texture {
+  transition-delay: calc(var(--d, 0ms) + 420ms);
 }
 
-.card[data-phase="visible"] .screen {
-  animation: rise 600ms var(--ease-settle) calc(var(--d, 0ms) + 170ms) both;
+/* The pictures that stand on a screen's top edge. */
+.picture {
+  margin-bottom: -1px;
 }
-.card[data-phase="visible"] .grow {
-  transform-origin: left;
-  animation: grow 700ms var(--ease-settle) calc(var(--d, 0ms) + 500ms + var(--i, 0) * 120ms) both;
-}
-.card[data-phase="visible"] .pop {
-  animation: pop 300ms var(--ease-settle) calc(var(--d, 0ms) + 1000ms + var(--i, 0) * 90ms) both;
-}
-.card[data-phase="visible"] .draw {
-  transform-origin: top;
-  animation: draw 900ms var(--ease-settle) calc(var(--d, 0ms) + 450ms) both;
-}
-.card[data-phase="visible"] .fill {
-  animation: fill 400ms var(--ease-instrument) calc(var(--d, 0ms) + 1300ms) both;
-}
-.card[data-phase="visible"] .ringIn {
-  animation: ringIn 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
-}
-.card[data-phase="visible"] .ringOut {
-  animation: ringOut 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
-}
-/* A ring's glyphs turn back as their ring turns, so they stay upright. */
-.card[data-phase="hidden"] .ringIn .upright {
-  rotate: -40deg;
-}
-.card[data-phase="hidden"] .ringOut .upright {
-  rotate: 30deg;
-}
-.card[data-phase="visible"] .ringIn .upright {
-  animation: uprightIn 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
-}
-.card[data-phase="visible"] .ringOut .upright {
-  animation: uprightOut 1600ms var(--ease-settle) calc(var(--d, 0ms) + 300ms) both;
+.hover {
+  overflow: visible;
 }
 
+/* The supply's rings, sized to the panel. */
+.supply {
+  --outer: 17.5rem;
+  --inner: 11rem;
+  --tile: 2.75rem;
+  --hub: 3.5rem;
+  height: calc(var(--outer) + 4.25rem);
+}
+@container (min-width: 24rem) {
+  .supply {
+    --outer: 20.625rem;
+    --inner: 13.125rem;
+    --tile: 3.25rem;
+    --hub: 4rem;
+  }
+}
+.centre {
+  position: absolute;
+  bottom: -1.25rem;
+  left: calc(50% - var(--outer) / 2);
+  width: var(--outer);
+  height: var(--outer);
+}
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.outer {
+  width: var(--outer);
+  height: var(--outer);
+  color: color-mix(in srgb, var(--color-accent) 62%, transparent);
+}
+.inner {
+  width: var(--inner);
+  height: var(--inner);
+}
+.tile {
+  width: var(--tile);
+  height: var(--tile);
+}
+.disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--hub);
+  height: var(--hub);
+  translate: -50% -50%;
+  box-shadow: 0 0 0 10px rgb(255 255 255 / 0.4), 0 16px 32px -8px rgb(17 26 34 / 0.4);
+}
+
+/* The loops, on only while the panel is on screen in a visible tab (data-live). The rings carry things to read,
+   so they hold still under the pointer and the keyboard. */
+.turn,
+.upright {
+  animation: turn 144s linear infinite paused reverse;
+}
+.upright {
+  animation-direction: normal;
+}
+.inner .turn,
+.inner .upright {
+  animation-duration: 90s;
+  animation-direction: normal;
+}
+.inner .upright {
+  animation-direction: reverse;
+}
+.panel[data-live] .turn,
+.panel[data-live] .upright {
+  animation-play-state: running;
+}
+@media (hover: hover) {
+  .panel:hover .turn,
+  .panel:hover .upright {
+    animation-play-state: paused;
+  }
+}
+.panel:has(a:focus-visible) .turn,
+.panel:has(a:focus-visible) .upright {
+  animation-play-state: paused;
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
+/* Water in a hose. */
+.flow {
+  stroke-dasharray: 9 13;
+  animation: flow 1.1s linear infinite paused;
+}
+.panel[data-live] .flow {
+  animation-play-state: running;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+/* Each scene assembles once as it arrives, all of it inside a second and a half: the screen rises with its
+   titles and its empty tracks in place, the bars run from about 400ms, the chips and tiles land after them and
+   the card that breaks the frame comes last. --d staggers the panels of a row, --i the parts of a screen. */
+.fill {
+  translate: var(--to) 0;
+}
+.panel[data-phase="hidden"] .fill {
+  translate: -100% 0;
+}
+.panel[data-phase="hidden"] .pop,
+.panel[data-phase="hidden"] .last {
+  opacity: 0;
+}
+@media (min-width: 48rem) {
+  .panel[data-phase="hidden"] .screen,
+  .panel[data-phase="hidden"] .picture,
+  .panel[data-phase="hidden"] .drone {
+    opacity: 0;
+  }
+}
+.panel[data-phase="visible"] .screen,
+.panel[data-phase="visible"] .picture {
+  animation: rise 640ms var(--ease-settle) var(--d, 0ms) both;
+}
+.panel[data-phase="visible"] .drone {
+  animation: arrive 1s var(--ease-settle) var(--d, 0ms) both;
+}
+.panel[data-phase="visible"] .fill {
+  animation: fill 700ms var(--ease-settle) calc(var(--d, 0ms) + 360ms + var(--i, 0) * 70ms) both;
+}
+.panel[data-phase="visible"] .pop {
+  animation: pop 320ms var(--ease-settle) calc(var(--d, 0ms) + 480ms + var(--i, 0) * 90ms) both;
+}
+.panel[data-phase="visible"] .last {
+  animation: last 480ms var(--ease-settle) calc(var(--d, 0ms) + 980ms) both;
+}
+.panel[data-phase="visible"] .outer {
+  animation: swing 1300ms var(--ease-settle) var(--d, 0ms) both;
+}
+.panel[data-phase="visible"] .inner {
+  --swing: -44deg;
+  animation: swing 1300ms var(--ease-settle) var(--d, 0ms) both;
+}
 @keyframes rise {
   from {
     opacity: 0;
     translate: 0 24px;
   }
 }
-@keyframes grow {
+@keyframes arrive {
   from {
-    scale: 0 1;
+    opacity: 0;
+    translate: 56px -20px;
+  }
+}
+@keyframes fill {
+  from {
+    translate: -100% 0;
   }
 }
 @keyframes pop {
@@ -115,69 +234,43 @@
     scale: 0.6;
   }
 }
-@keyframes draw {
+@keyframes last {
   from {
-    scale: 1 0;
+    opacity: 0;
+    translate: 0 24px;
   }
 }
-@keyframes fill {
+@keyframes swing {
   from {
-    background-color: var(--color-white);
-  }
-}
-@keyframes ringIn {
-  from {
-    rotate: 40deg;
-  }
-}
-@keyframes ringOut {
-  from {
-    rotate: -30deg;
-  }
-}
-@keyframes uprightIn {
-  from {
-    rotate: -40deg;
-  }
-}
-@keyframes uprightOut {
-  from {
-    rotate: 30deg;
+    opacity: 0;
+    rotate: var(--swing, 34deg);
   }
 }
 
-/* Reduced motion: every screen stands finished and nothing moves on hover. */
+/* Reduced motion: every scene stands finished, and nothing moves on hover. */
 @media (prefers-reduced-motion: reduce) {
-  .card,
-  .card:hover,
-  .card:has(a:focus-visible) {
+  .panel,
+  .panel:hover,
+  .panel:has(a:focus-visible),
+  .panel:hover .arrow,
+  .panel:has(a:focus-visible) .arrow {
     translate: none;
     transition: none;
   }
-  .card:hover .arrow,
-  .card:has(a:focus-visible) .arrow {
-    translate: none;
-  }
-  .card .screen,
-  .card .grow,
-  .card .pop,
-  .card .draw,
-  .card .fill,
-  .card .ringIn,
-  .card .ringOut,
-  .card .upright {
-    animation: none !important;
-    opacity: 1 !important;
-    translate: none !important;
-    scale: none !important;
-    rotate: none !important;
+  .panel .turn,
+  .panel .upright,
+  .panel .flow {
+    animation: none;
   }
 }
 
-/* Forced colours replace the panels' grounds and drop their shadows, so each panel keeps an edge (its
-   link's area); the bars keep their tracks and fills in PlatformBento.tsx. */
+/* Forced colours replace the grounds and drop the shadows, so each panel keeps an edge (its link's area) and
+   the textures step aside. */
 @media (forced-colors: active) {
-  .card {
+  .panel {
     border: 1px solid CanvasText;
+  }
+  .texture {
+    display: none;
   }
 }

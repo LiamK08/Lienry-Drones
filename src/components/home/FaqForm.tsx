@@ -1,42 +1,54 @@
 import { faq } from "@/content/home";
-import { faqFor } from "@/content/faq";
+import { faqFor, faqIntro } from "@/content/faq";
 import { FaqRows } from "@/components/blocks/FaqRows";
-import { BookingCard } from "@/components/forms/BookingCard";
+import { Dock, Drawing, H1, H1_AT } from "@/components/drawings/kit";
 import { Band, Container } from "@/components/ui/Band";
+import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
 import { Reveal } from "@/components/ui/Reveal";
 
+// The dock at the column's foot, twice the kit's size, and the drone at the size it parks in it.
+const DOCK = { viewBox: "-76 -114 152 116", className: "absolute bottom-0 left-0 hidden h-[232px] w-[304px] lg:block" } as const;
+const DRONE = 0.6;
+
 /**
- * The questions on paper, beside the ask, on the 12-column grid: the head (at the home section step)
- * and the rows in columns 1-6, and in columns 8-12 (7-12 below 1200, so its form keeps two columns)
- * one white card, sticky from 1024, that books a call:
- * its title and a line in the card's body, then a day, a time and the enquiry form (BookingCard). A
- * person confirms the time by email.
+ * The questions, alone and calm on paper: from 1024 the heading holds columns 1 to 4 and stays in view while the
+ * rows scroll past in 6 to 12. Under it hangs the drone on its hose, over the open dock at the column's foot: as
+ * the questions go by, the dock comes up to meet it, and it is home where the finale begins. No script: the drone
+ * is part of the heading's sticky block, and the column ends where it lands.
  */
 export function FaqForm() {
   return (
-    <Band id="faq" tone="paper" pad="compact" labelledBy="faq-heading">
-      <Container>
-        <div className="grid gap-12 lg:grid-12 lg:gap-y-0">
-          <div className="lg:col-span-6">
+    <Band id="faq" tone="paper" labelledBy="faq-heading">
+      <Container className="lg:grid-12">
+        <div className="relative lg:col-span-4 lg:overflow-clip lg:pb-[42px]">
+          <Drawing {...DOCK}>
+            <Dock open />
+          </Drawing>
+          <div className="lg:sticky lg:top-[calc(var(--nav-h)+2.5rem)]">
             <Reveal animate y={10}>
               <h2 id="faq-heading" className="em-accent text-h2">
                 <Headline text={faq.headline} emphasis={faq.emphasis} />
               </h2>
             </Reveal>
-            <div className="mt-8 lg:mt-12">
-              <FaqRows id="faq" items={faqFor("platform")} />
+            <p className="mt-5 max-w-[22rem] text-body text-fg-muted">{faqIntro}</p>
+            <Button variant="tertiary" href={faq.link.href} className="mt-3">
+              {faq.link.label}
+            </Button>
+            <div aria-hidden="true" className="relative mt-14 hidden h-[72px] w-[304px] lg:block">
+              <span className="absolute top-[46px] h-[200vh] w-[1.5px] bg-accent" style={{ left: 152 + H1_AT.hose[0] * DRONE }} />
+              <Drawing rest viewBox="-152 -35 304 72" className="absolute inset-0 size-full">
+                <H1 scale={DRONE} lance={false} />
+              </Drawing>
             </div>
           </div>
-          <div className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:col-span-6 lg:col-start-7 lg:self-start min-[75rem]:col-span-5 min-[75rem]:col-start-8">
-            <div className="rounded-card border border-line bg-white p-6 md:p-8">
-              <h3 className="text-h3">{faq.formTitle}</h3>
-              <p className="mt-2 text-small text-muted">{faq.formNote}</p>
-              <div className="mt-6">
-                <BookingCard />
-              </div>
-            </div>
-          </div>
+          {/* The dock's front again, over the hose and the drone's feet. */}
+          <Drawing {...DOCK} style={{ clipPath: "inset(79% 0 0)" }}>
+            <Dock open />
+          </Drawing>
+        </div>
+        <div className="mt-8 lg:col-span-7 lg:col-start-6 lg:mt-0">
+          <FaqRows id="faq" items={faqFor("platform")} />
         </div>
       </Container>
     </Band>

@@ -12,67 +12,64 @@ export const platformPage = {
     primary: { label: "Register interest", href: "/register-interest" },
     secondary: { label: "Check your building", href: "/fit-check" },
   },
-  // Each tab panel's id is its part id, so the footer's /platform#dock ... #automation links land on it.
+  // The hub's six parts (PartsHub), in the order they sit round the tether. Each panel's id is its part id, so
+  // the footer's /platform#dock ... #automation links land on it.
   parts: {
-    eyebrow: "How Lienry works",
     headline: "Six parts that work as one",
     emphasis: "as one",
+    pause: "Pause the six parts",
+    play: "Play the six parts",
     items: [
-      { id: "dock", tab: "Dock", title: "A home on the property", body: "On a commercial building the drone lives in a weatherproof dock on the roof. On a house its dock sits beside the house, near the garden tap. Either way it is powered, sheltered and ready.", link: { label: "Compare the systems", href: "#systems" }, image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "50% 55%" } },
-      { id: "tether", tab: "Tether", title: "Water and power, always connected", body: "A thin tether feeds the drone water for the whole clean. On the roof it is fed from above; from a dock beside a house it runs from the same line that powers the dock. Nothing is carried, so nothing runs out.", image: { id: "s2-tether", alt: "The drone's tether rising past a glass facade to the roof", position: "50% 60%" } },
-      { id: "drone", tab: "Drone", title: "Built to wash, not to fly far", body: "Short, planned routes across glass, solar panels, walls, roofing and driveways, keeping the tether clear and its sensors on the surface in front of it.", link: { label: "See the surfaces", href: "#surfaces" }, image: { id: "f3-surface", alt: "The Lienry drone washing a window in a rendered wall", position: "50% 50%" } },
-      { id: "scan", tab: "Scan", title: "It maps the building first", body: "Before the first clean the drone scans the property for its structure and dimensions. On commercial buildings it re-scans every two days and decides whether a clean is needed.", link: { label: "How the scan plans a clean", href: "#mapped" }, image: { id: "s4-scan", alt: "The drone holding off the corner of a glass building to scan it", position: "50% 40%" } },
-      { id: "software", tab: "Software", title: "Everything runs from one screen", body: "The scan uploads to desktop software that sets the pressure and where to wash, shows a 3D model of the building, tracks the wash live and shades built-up\u00a0debris.", link: { label: "Lienry Desktop", href: "/download" }, image: { id: "s5-software", alt: "A laptop on an office desk showing the desktop software's shaded 3D building, the drone washing the window outside", position: "50% 50%" } },
-      { id: "automation", tab: "Automation", title: "Nobody has to be there", body: "Once it is set up, the system runs itself. Start a clean from anywhere, or let the re-scan decide. No cleaners to book, no one on site.", link: { label: "Register interest", href: "/register-interest" }, image: { id: "s6-automation", alt: "The Lienry dock open beside a building, the drone rising above it on its tether", position: "50% 40%" } },
+      { id: "dock", tab: "Dock", title: "A home on the property", body: "On a commercial building the dock sits on the roof. At a house it stands near the garden tap. Either way the drone is powered, sheltered and\u00a0ready.", link: { label: "Compare the systems", href: "#systems" }, image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "50% 55%", positionSm: "50% 48%" } },
+      { id: "tether", tab: "Tether", title: "Water and power, always connected", body: "One thin line feeds the drone for the whole clean, from above on a roof or from the dock beside a house. Nothing is carried, so nothing runs\u00a0out.", link: { label: "What the building provides", href: "#on-site" }, image: { id: "s2-tether", alt: "The Lienry drone on its tether, washing one pane of a glass facade", position: "50% 60%", positionSm: "50% 50%" } },
+      { id: "drone", tab: "Drone", title: "Built to wash, not to fly far", body: "Short, planned routes across glass, solar panels, walls, roofing and driveways, with its sensors on the surface in front of\u00a0it.", link: { label: "See the surfaces", href: "#surfaces" }, image: { id: "f2-camera", alt: "The Lienry drone close up beside a glass facade, its lance held out level and its lit ring at the tip", position: "50% 18%" } },
+      { id: "scan", tab: "Scan", title: "It maps the building first", body: "Before the first clean the drone scans the property for its structure and dimensions. On commercial buildings it re-scans every two\u00a0days.", link: { label: "How the scan plans a clean", href: "#mapped" }, image: { id: "s4-scan", alt: "The drone holding off the corner of a glass building to scan it", position: "50% 40%", positionSm: "50% 22%" } },
+      { id: "software", tab: "Software", title: "Everything runs from one screen", body: "It sets the pressure and where to wash, shows a 3D model of the building, follows the clean live and shades built-up\u00a0debris.", link: { label: "Lienry Desktop", href: "/download" }, image: { id: "s5-software", alt: "A laptop on an office desk showing the desktop software's shaded 3D building, the drone washing the window outside", position: "50% 50%", positionSm: "50% 40%" } },
+      { id: "automation", tab: "Automation", title: "Nobody has to be there", body: "Once it is set up, the system runs itself. Start a clean from anywhere, or let the re-scan decide. No cleaners to book, no one on\u00a0site.", link: { label: "Register interest", href: "/register-interest" }, image: { id: "h0-hero-still", alt: "The drone washing high on a glass tower on its own, its reflection in the panes below it", position: "72% 30%" } },
     ],
   },
   // Three outcome chapters (OutcomeChapters), in the order the system works: it maps the building, cleans
   // each surface as its own material, and keeps the record. Each is its own white band with one h2; only
   // the first carries the italic payoff. Every tick is a fact already stated on this page (the six parts,
-  // the pair below, the FAQ); the visuals are stills of the owner's model or coded cards, all Demo data.
+  // the pair below, the FAQ); `scene` names the chapter's coded picture (ChapterScenes), all Demo data.
   chapters: [
     {
       id: "mapped",
       title: "Every clean starts from a scan",
       emphasis: "from a scan",
-      body: "Before the first clean the drone scans the property for its structure and dimensions, and the desktop software builds a 3D model from it. On commercial buildings it re-scans every two days, shades where debris has built up and decides whether a clean is needed.",
+      body: "Before the first clean the drone maps the property’s structure and dimensions. On commercial buildings it re-scans every two days, finds where debris has built up and decides whether a clean is needed.",
       ticks: [
-        "Structure and dimensions mapped before any clean",
-        "A re-scan every two days on commercial buildings, adjustable",
-        "Built-up debris shaded on the model",
         "A 3D model of the building in the desktop software",
+        "Built-up debris shaded on the model",
+        "A re-scan interval you can adjust",
       ],
       action: { label: "See the desktop software", href: "/download" },
-      // The coded facade map and the re-scan week on the glass-blue tint: no still shows the scan's result.
-      visual: { kind: "scan" } as const,
+      scene: "scan" as const,
     },
     {
       id: "surfaces",
       title: "Each surface cleaned as its own material",
-      body: "Glass, solar panels, render, roofing and paving all need different handling. The drone identifies each material as it cleans and sets the pressure to suit; you can change it in the software. The clean moves down the facade in planned passes, fed through its tether.",
+      body: "Glass, solar panels, render, roofing and paving all need different handling. The drone identifies each material as it cleans and sets the pressure to suit.",
       ticks: [
-        "Pressure set for each material, adjustable",
+        "Pressure set for each material, adjustable in the software",
         "Two passes per floor, down the facade",
         "Water and power on the tether, so nothing runs out",
-        "An obstacle camera, and nobody at height",
       ],
       action: { label: "How it cleans solar panels", href: "/solar" },
-      // The pressure card sits on the clear glass at the picture's foot, away from the drone.
-      visual: { kind: "picture", image: { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall, its spray lance aimed at the pane", position: "50% 50%" }, card: "pressure", corner: "end" } as const,
+      scene: "surface" as const,
     },
     {
       id: "record",
       title: "Cleaned when the building needs it",
-      body: "Booked cleans happen on a crew’s calendar. A resident drone works from the scan instead: it checks the building, finds where debris has built up, cleans there, and keeps a record of what was cleaned and when.",
+      body: "Booked cleans happen on a crew’s calendar. A resident drone works from the scan instead: it finds where debris has built up, cleans there, and keeps the record.",
       ticks: [
         "A record of what was cleaned and when",
         "A clean you can start from anywhere",
-        "A re-scan that decides when a clean is needed",
         "No cleaners to book, no one on site",
       ],
       action: { label: "Register interest", href: "/register-interest" },
       secondary: { label: "Check your building", href: "/fit-check" },
-      visual: { kind: "picture", image: { id: "m2-capsule-master", alt: "The Lienry dock open on a roof deck, the drone parked on its landing pad", position: "0% 50%" }, card: "history" } as const,
+      scene: "record" as const,
     },
   ],
   // The two systems as a night band (SystemsBand, #systems: the Dock tab's link lands here). Each column

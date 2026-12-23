@@ -1,0 +1,85 @@
+/* The three settings (SystemCards.tsx): posters thrown on a table of panes. */
+.row {
+  display: grid;
+}
+.item {
+  --lean: -1deg;
+  position: relative;
+  z-index: 1;
+}
+.card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: clip;
+  isolation: isolate;
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
+  rotate: var(--lean);
+}
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.words {
+  position: relative;
+  margin-top: auto;
+  padding: 9.75rem 1.5rem 1.5rem;
+}
+.notes {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* A scene is 384 by 700 units; --w is its width on the card, --x and --y where its corner falls. */
+.scene {
+  position: absolute;
+  top: var(--y, 0);
+  left: var(--x, 0);
+  width: var(--w, 100%);
+  height: auto;
+  max-width: none;
+  overflow: visible;
+}
+.trace {
+  mask-image: linear-gradient(to bottom, #000 0, #000 41%, rgb(0 0 0 / 0.07) 51%, rgb(0 0 0 / 0.07) 100%);
+}
+.payout {
+  visibility: hidden;
+}
+
+@media (min-width: 75rem) {
+  .row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+  .item {
+    --lean: -2.5deg;
+  }
+  .item:nth-child(2) {
+    --lean: 3.5deg;
+    z-index: 2;
+    margin-top: 3.75rem;
+    margin-bottom: -3.75rem;
+  }
+  .words {
+    padding: 21rem 1.75rem 2rem;
+  }
+  .notes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 2.5rem;
+    padding-inline: 1rem;
+  }
+  .notes > :last-child {
+    grid-column: 3;
+  }
+}

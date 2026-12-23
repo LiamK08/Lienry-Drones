@@ -1,0 +1,137 @@
+/* The mission panel's round window (MissionPanel.tsx): four stills taking turns on a 12s loop, 3s each.
+   The window is washed from one to the next: a slanted edge crosses it with the water's bright line on it,
+   and the next still is behind it. The first still never moves and lies at the bottom; the second, third
+   and fourth are uncovered in turn over it, and the fourth is wiped off again, so the first is back. Every
+   part runs on the same clock, so a hold stops them all in step. */
+.loop {
+  --turn: 12s;
+}
+.still {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.still img {
+  transform-origin: var(--pos);
+  scale: var(--zoom, 1);
+}
+.still:nth-child(2) {
+  animation: second var(--turn) infinite both;
+}
+.still:nth-child(3) {
+  animation: third var(--turn) infinite both;
+}
+.still:nth-child(4) {
+  animation: fourth var(--turn) infinite both;
+}
+
+/* The wash's edge leans 12% of the window either way; it takes 0.9s (7.5% of the loop). */
+@keyframes second {
+  0%,
+  25% {
+    clip-path: polygon(0% 0%, -10% 0%, -34% 100%, 0% 100%);
+    animation-timing-function: var(--ease-instrument);
+  }
+  32.5%,
+  70% {
+    clip-path: polygon(0% 0%, 134% 0%, 110% 100%, 0% 100%);
+  }
+  70.01%,
+  100% {
+    clip-path: polygon(0% 0%, -10% 0%, -34% 100%, 0% 100%);
+  }
+}
+@keyframes third {
+  0%,
+  50% {
+    clip-path: polygon(0% 0%, -10% 0%, -34% 100%, 0% 100%);
+    animation-timing-function: var(--ease-instrument);
+  }
+  57.5%,
+  90% {
+    clip-path: polygon(0% 0%, 134% 0%, 110% 100%, 0% 100%);
+  }
+  90.01%,
+  100% {
+    clip-path: polygon(0% 0%, -10% 0%, -34% 100%, 0% 100%);
+  }
+}
+/* The fourth covers from the left like the others, then uncovers from the left at the loop's turn. */
+@keyframes fourth {
+  0% {
+    clip-path: polygon(-10% 0%, 134% 0%, 134% 100%, -34% 100%);
+    animation-timing-function: var(--ease-instrument);
+  }
+  7.5%,
+  74.99% {
+    clip-path: polygon(134% 0%, 134% 0%, 134% 100%, 110% 100%);
+  }
+  75% {
+    clip-path: polygon(-34% 0%, -10% 0%, -34% 100%, -34% 100%);
+    animation-timing-function: var(--ease-instrument);
+  }
+  82.5%,
+  100% {
+    clip-path: polygon(-34% 0%, 134% 0%, 110% 100%, -34% 100%);
+  }
+}
+
+/* The water on the edge, four crossings a loop. */
+.edge {
+  position: absolute;
+  inset: 0;
+  animation: edge 3s infinite both;
+}
+@keyframes edge {
+  0% {
+    transform: translateX(-22%);
+    animation-timing-function: var(--ease-instrument);
+  }
+  30%,
+  100% {
+    transform: translateX(122%);
+  }
+}
+
+/* The ring round the window: a quarter for each still, filling as its time runs. */
+.time {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  animation: time var(--turn) linear infinite both;
+}
+@keyframes time {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  25%,
+  96% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  99.9%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.root[data-hold] :is(.still, .edge, .time),
+.root[data-paused] :is(.still, .edge, .time),
+.root:hover :is(.still, .edge, .time),
+.root:has(:focus-visible) :is(.still, .edge, .time) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .still,
+  .edge,
+  .time {
+    animation: none !important;
+  }
+  .still:not(:first-child),
+  .edge,
+  .pause {
+    display: none;
+  }
+}

@@ -1,0 +1,36 @@
+/* The wall is drawn in its own units (WashedWall.tsx) and sized by --u, one unit's width: the number and a
+   pane and a half either side fill a phone, and past 1880px the whole wall grows with the screen. */
+.wall {
+  --u: max(min(1px, 100vw / 820), 100vw / 1880);
+  position: relative;
+  height: calc(var(--u) * 578);
+  overflow: clip;
+  background: var(--color-accent-hover);
+}
+.wall svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--u) * 1922);
+  height: calc(var(--u) * 578);
+  max-width: none;
+  translate: -50% 0;
+}
+/* A dusty pane shows a little of the sky behind it. Where the pointer passes it is wiped, then dulls again. */
+.pane {
+  fill: var(--color-white);
+  fill-opacity: var(--dust, 0.1);
+  transition: fill-opacity 2.4s ease-in 0.5s;
+}
+@media (hover: hover) {
+  .pane:hover {
+    fill-opacity: 0.62;
+    transition: fill-opacity 90ms linear;
+  }
+}
+.clean {
+  fill: url(#wall-clean);
+}
+.rotor {
+  pointer-events: none;
+}

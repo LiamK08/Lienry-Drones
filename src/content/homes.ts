@@ -15,7 +15,7 @@ export const homesPage = {
     // From 1024 (SplitHero): design facts the rows below state, the page's own hero still, and the
     // three Demo data cards that take turns over it (the app's clean, from choosing to done; appPanel).
     ticks: ["Waterproof dock", "Power and water through one tether", "Pressure you can adjust", "Started from the app"],
-    image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "40% 50%" },
+    image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "50% 20%" },
     place: { side: "start" as const, y: "bottom" as const },
     cards: [
       {
@@ -44,28 +44,32 @@ export const homesPage = {
       },
     ] as [HeroCard, HeroCard, HeroCard],
   },
-  strip: { label: "Designed for the exterior of a home", items: ["Windows", "Solar panels", "Rendered walls", "Roofing", "Driveways", "Rentals"] },
-  // Each row is a chapter band (tint, white, then the app on tint and the figures on white). A row's
-  // `panel` is a still Demo-data card over its picture, on the side away from the subject. The portrait
-  // rental is framed 3:2 from 1024, with its own crop there that keeps the drone above the card.
+  // The widest render, edge to edge under the hero (WideStill), closing on what the system is designed for.
+  strip: {
+    label: "Designed for the exterior of a home",
+    items: ["Windows", "Solar panels", "Rendered walls", "Roofing", "Driveways", "Rentals"],
+    image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "50% 50%" },
+  },
+  // Each row is a band of its own (FeatureRows). A picture is brought in on its subject by `position` and
+  // `zoom` (GlassScene), with a coded Demo data card on the glass, on the side away from the drone.
   rows: [
     {
       id: "pod",
-      title: "A dock that powers the drone and feeds it water",
-      paragraphs: [["The dock sits beside the house, near the garden tap. It shelters the drone between cleans and runs power and water through the same ", { text: "tether", href: "/platform#tether" }, "."]],
-      checks: ["Waterproof dock", "Power and water through one tether", "Shelter between cleans"],
-      image: { id: "m3-pod-master", alt: "The Lienry dock open on a garden patio near the tap, the drone inside", position: "35% 50%" },
-      panel: { id: "ground-pod" as const, corner: "end" as const },
+      title: "Power and water, by the garden tap",
+      paragraphs: [["The dock sits beside the house and does the carrying. It feeds the drone through one ", { text: "tether", href: "/platform#tether" }, " for the whole clean, then takes it back in and shelters it until the next one."]],
+      checks: ["Nothing to fill, nothing to recharge", "Sheltered between cleans"],
+      image: { id: "m3-pod-master", alt: "The Lienry dock open on a garden patio near the tap, the drone inside", position: "91% 68%", zoom: 1.05, positionSm: "34% 70%", zoomSm: 1.12, lift: 1.12 },
+      panel: { id: "home-dock" as const, side: "end" as const },
     },
     {
       id: "materials",
-      title: "Each surface gets the pressure it needs",
+      title: "Soft on render, firm on paving",
       paragraphs: [
-        ["The property is mapped first, so the drone knows every surface it can reach. As it cleans it identifies each material and adjusts its pressure, and you can ", { text: "change it in the app", href: "#app" }, "."],
+        ["The drone maps the property first, so it knows every surface it can reach. As it cleans it identifies each material and sets its pressure to suit, and you can ", { text: "change it in the app", href: "#app" }, "."],
       ],
-      checks: ["A detailed scan of the property", "Glass, panels, render, roofing and paving", "Pressure you can adjust"],
-      image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "50% 28%", positionMd: "50% 10%" },
-      panel: { id: "right-pressure" as const, corner: "start" as const },
+      checks: ["Glass, panels, render, roofing and paving", "A scan of the property before the first clean"],
+      image: { id: "p2-apartments", alt: "The Lienry drone washing the rendered front of a low apartment building", position: "9% 31%", zoom: 1.36, positionSm: "52% 29%", zoomSm: 1.5 },
+      panel: { id: "home-surfaces" as const, side: "start" as const },
     },
   ],
   stats: {

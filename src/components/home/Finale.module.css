@@ -1,0 +1,187 @@
+/* One pixel of the 1920px render is --u across; --bay is where the top of the lit bay stands in the band. */
+.band {
+  --u: 0.42px;
+  --cx: 800;
+  --bay: 107px;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+}
+
+.frame {
+  position: absolute;
+  top: calc(var(--bay) - 517 * var(--u));
+  left: calc(50% - var(--cx) * var(--u));
+  width: calc(1920 * var(--u));
+  height: calc(1440 * var(--u));
+}
+
+/* The bay's light, as exposure over its part of the render: dodging by a soft pool lifts what is lit there and
+   leaves black black. Before the scene arrives the bay is unlit; the light comes up as it does, then breathes. */
+.light,
+.unlit {
+  position: absolute;
+  left: 19%;
+  top: 27%;
+  width: 40%;
+  height: 40%;
+}
+
+.light {
+  mix-blend-mode: color-dodge;
+}
+
+.unlit {
+  opacity: 0;
+  mix-blend-mode: multiply;
+  background: radial-gradient(closest-side, rgb(40 46 54) 0%, rgb(56 62 70) 62%, rgb(255 255 255) 100%);
+}
+
+.glow {
+  height: 100%;
+  background: radial-gradient(closest-side, rgb(104 118 128) 0%, rgb(80 92 102) 45%, rgb(30 36 42) 78%, rgb(0 0 0) 100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame {
+    transition: scale 2s var(--ease-settle);
+  }
+  .scene[data-away] .frame {
+    scale: 1.06;
+    transition: none;
+  }
+  .light,
+  .unlit {
+    transition: opacity 1.6s 300ms var(--ease-instrument);
+  }
+  .scene[data-away] .light {
+    opacity: 0;
+    transition: none;
+  }
+  .scene[data-away] .unlit {
+    opacity: 1;
+    transition: none;
+  }
+  .glow {
+    animation: breathe 6s ease-in-out infinite paused;
+  }
+  .scene[data-live] .glow {
+    animation-play-state: running;
+  }
+  .band:hover .glow,
+  .band:has(:focus-visible) .glow {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.foot {
+  position: absolute;
+  inset: 0;
+  top: 240px;
+  background: linear-gradient(to bottom, rgb(17 26 34 / 0) 0, rgb(17 26 34 / 0.86) 110px, rgb(17 26 34) 220px);
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(17 26 34 / 0) 66%, rgb(17 26 34 / 0.62) 82%);
+}
+
+.grid {
+  padding-top: 332px;
+  padding-bottom: 4rem;
+}
+
+.words {
+  margin-top: 1.25rem;
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+}
+
+.card {
+  margin-top: 2rem;
+  padding: 1.5rem 1rem;
+}
+
+@media (min-width: 48rem) {
+  .band {
+    --u: 0.85px;
+    --cx: 955;
+    --bay: 300px;
+  }
+  .foot {
+    top: 480px;
+    background: linear-gradient(to bottom, rgb(17 26 34 / 0) 0, rgb(17 26 34 / 0.8) 160px, rgb(17 26 34) 360px);
+  }
+  .grid {
+    padding-top: 72px;
+    padding-bottom: 5rem;
+  }
+  .words {
+    margin-top: 360px;
+    grid-template-columns: minmax(0, 17rem) minmax(0, 24rem);
+    grid-template-rows: auto auto;
+    column-gap: 2rem;
+    row-gap: 0;
+  }
+  .ticks {
+    grid-area: 1 / 2 / span 2;
+  }
+  .link {
+    grid-area: 2 / 1;
+  }
+  .card {
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 75rem) {
+  .band {
+    --u: 1px;
+    --cx: 960;
+    --bay: 360px;
+  }
+  .side {
+    background: linear-gradient(to right, rgb(17 26 34 / 0) calc(50% + 24px), rgb(17 26 34 / 0.66) calc(50% + 130px));
+  }
+  .foot {
+    top: 640px;
+    background: linear-gradient(to bottom, rgb(17 26 34 / 0) 0, rgb(17 26 34 / 0.72) 90px, rgb(17 26 34) 200px);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 29rem;
+    grid-template-rows: auto 1fr;
+    column-gap: 3rem;
+    padding-top: 64px;
+    padding-bottom: 56px;
+  }
+  .words {
+    margin-top: 420px;
+    align-self: start;
+  }
+  .card {
+    grid-area: 1 / 2 / span 2;
+    align-self: start;
+    margin-top: 20px;
+    padding: 2rem;
+  }
+}

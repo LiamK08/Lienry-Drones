@@ -17,13 +17,26 @@ export const companyPage = {
     headline: "Built in Sydney, for the buildings people own",
     emphasis: "for the buildings people own",
     lead: "A small team designing a cleaning drone that stays on the property, so the exterior stays clean and nobody climbs up to do it.",
+    // The round pictures, bright in a circle; `zoom` closes in on the drone about its `position`.
     images: [
-      { id: "p1-tower", alt: "", position: "50% 40%" },
-      { id: "s1-dock", alt: "", position: "50% 55%" },
-      { id: "p3-house", alt: "", position: "50% 45%" },
-      { id: "f2-camera", alt: "", position: "50% 45%" },
-      { id: "p5-solar-farm", alt: "", position: "50% 60%" },
-      { id: "m2-capsule-master", alt: "", position: "0% 50%" },
+      { id: "f1-tether", alt: "", position: "58% 66%", zoom: 1.6 },
+      { id: "p4-rental", alt: "", position: "78% 10%", zoom: 1.5 },
+      { id: "p1-tower", alt: "", position: "55% 22%", zoom: 1.35 },
+      { id: "y5-story-done", alt: "", position: "60% 70%" },
+      { id: "so1-solar-hero", alt: "", position: "47% 50%" },
+      { id: "y3-story-driveway", alt: "", position: "40% 42%", zoom: 1.4 },
+    ],
+  },
+  // The mission, on the accent panel over the hero's foot: the first half of Liam's own sentence (`vision`).
+  mission: {
+    line: "We are building Lienry so a property can look after its own exterior.",
+    action: { label: "See the platform", href: "/platform" },
+    // Four stills the page frames nowhere else, taking turns in one round window.
+    stills: [
+      { id: "c1-commercial-hero", alt: "The Lienry drone lifting off from its open dock on a roof", position: "52% 10%", zoom: 1.5 },
+      { id: "so2-solar-closeup", alt: "The drone's nozzle washing dust off a solar panel", position: "60% 50%" },
+      { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white weatherboard house", position: "46% 60%", zoom: 1.5 },
+      { id: "f4-dock", alt: "The Lienry dock, its bay lit blue behind the glass with the drone inside", position: "20% 40%", zoom: 1.4 },
     ],
   },
   // The story, as one pale panel: where the company stands, three framed pictures and the plan.
@@ -37,6 +50,12 @@ export const companyPage = {
       { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "52% 50%" },
       { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall", position: "55% 50%" },
     ],
+  },
+  // The statement band (PaneTowers): one line between two towers being washed, from the founder's own words below.
+  towers: {
+    headline: "Keep people off ropes",
+    emphasis: "off ropes",
+    line: "A property that looks after its own exterior.",
   },
   // The plan, as a ruler of stems (PlanTimeline). It opens on the stage marked "now".
   plan: {

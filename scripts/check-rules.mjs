@@ -150,15 +150,18 @@
 //     hover moves the label copies or arrows inside a pill or a link or button with an icon (each hovered
 //     where the pointer can reach it, its spans and svgs measured against its own box), and
 //     the window shows its recording with native controls; without it never two videos play at once,
-//     the live window stops drawing once off screen (judged no sooner than 2.5s after it leaves, then
-//     1.5s without a draw call within 8s), nothing is fixed but the header and the skip link, nothing
-//     is sticky but a column in <main> that sticks under the header (top at least --nav-h): a nav or a
-//     block holding a heading, a nav or a form, never a band (a [data-band], a section, a block of
-//     <main> or one holding a band) nor over two thirds of its band's width; nothing moves with the
-//     scroll (what an infinite animation moves, by transform, translate, offset, inset or margin, is
-//     not sampled; the one scroll-driven effect is a [data-scroll-lit] statement whose words light in
-//     place, their keyframes colour alone, 9 Dec 2026) and no figure counts up. The form clause is wider than the spec's "holds a heading
-//     or is a nav": the home FAQ's sticky block is its enquiry card (FaqForm.tsx), which has no heading.
+//     the live window, and the home page's scan story, stop drawing once off screen (judged no sooner than
+//     2.5s after they leave, then 1.5s without a draw call within 8s), nothing is fixed but the header and
+//     the skip link, nothing is sticky but a column in <main> that sticks under the header (top at least
+//     --nav-h): a nav or a block holding a heading, a nav or a form, never a band (a [data-band], a
+//     section, a block of <main> or one holding a band) nor over two thirds of its band's width, and the
+//     parts of the one pinned scene (23 Dec 2026): each [data-scan-stage] in the home page's one
+//     [data-scan-story], under the header too. Nothing moves with the scroll (what an infinite animation
+//     moves, by transform, translate, offset, inset or margin, is not sampled) but the three effects
+//     SPEC.scrollLinked names, each by the marker on what moves and only by the properties it lists: a
+//     statement's words lighting in place, the home hero as it leaves, a wide picture settling in its
+//     frame; and none of them moves anything under reduced motion. No figure counts up. The form clause is
+//     wider than the spec's "holds a heading or is a nav": an enquiry card that sticks may have no heading.
 //     Every pass sees a page as a visitor in a session that has already seen the first-visit intro
 //     (SPEC.introKey is seeded), so the intro's overlay never shows here; check 45 judges it.
 // 22  Titles and links: every route's <title> is its own, "What the page is | Lienry Drones", exactly as
@@ -797,6 +800,13 @@ const SPEC = {
     "/solar": { windows: 1, screens: 3 },
     "/download": { windows: 1, screens: 1 },
   },
+  // Check 21: the effects a scroll may drive, by the marker on what moves, what they may change, and the
+  // block they may sit in (the home hero's film band; anywhere else in <main>).
+  scrollLinked: [
+    { on: "[data-scroll-lit]", inside: true, props: ["color"] },
+    { on: "[data-hero-exit]", band: "[data-tone='film']", props: ["transform", "translate", "scale", "opacity"] },
+    { on: "[data-scroll-settle]", props: ["transform", "translate", "scale"], picture: true },
+  ],
   // Check 45 (CLAUDE.md "Intro"): the intro's session key (INTRO_SEEN_KEY in src/lib/intro.ts), its
   // overlay, and how long after the navigation it may still be playing by itself (WCAG 2.2.2's five
   // seconds; it is built to end at about 4.2s from the first paint).
@@ -2612,17 +2622,26 @@ function pageLib() {
     // beside the content that sticks under the header (its top at least --nav-h): a nav, or a block
     // holding a heading, a nav or a form (the home FAQ's enquiry card, which holds no heading), never a
     // band (a [data-band], a section, a block of <main> or one holding a band) and at most two thirds
-    // of its band's width.
+    // of its band's width. The scan story's stage, its readout and its words are the one pinned scene.
     const header = document.querySelector("body > header, header.nav-bar") || document.querySelector("header");
-    // The one scroll-driven effect CLAUDE.md allows (9 Dec 2026): the words of a [data-scroll-lit]
-    // statement lighting in place, their keyframes colour alone (the view timeline on the statement).
-    const litInPlace = (el) => !!el.closest("[data-scroll-lit]") && el.getAnimations().every((a) => (a.effect?.getKeyframes?.() ?? []).every((k) => Object.keys(k).every((p) => ["offset", "computedOffset", "easing", "composite", "color"].includes(p))));
+    const keyframes = (el) => el.getAnimations().flatMap((a) => a.effect?.getKeyframes?.() ?? []);
+    const linked = (el) =>
+      R.cfg.scrollLinked.some(
+        (rule) =>
+          (rule.inside ? el.closest(rule.on) : el.matches(rule.on)) &&
+          (!rule.band || el.closest(rule.band)) &&
+          (!rule.picture || (!!el.querySelector("img, video") && !clean(el.innerText || ""))) &&
+          keyframes(el).every((k) => Object.keys(k).every((p) => ["offset", "computedOffset", "easing", "composite", ...rule.props].includes(p))),
+      );
+    const stories = document.querySelectorAll("[data-scan-story]");
+    if (stories.length > 1) add(21, stories[1], "a second pinned scene on one page", "([data-scan-story])");
     const mainBlocks = new Set(R.state.items.map((it) => it.el));
     for (const el of document.body.querySelectorAll("*")) {
       const cs = getComputedStyle(el);
       if ((cs.position === "sticky" || cs.position === "fixed") && !rendered(el)) continue;
       if (cs.position === "sticky" && !(header && header.contains(el))) {
         const below = parseFloat(cs.top) >= navH - 0.5;
+        if (below && el.matches("main [data-scan-story] [data-scan-stage]") && !el.querySelector("[data-band], section")) continue;
         const holds = el.matches("nav") || !!el.querySelector("h1, h2, h3, h4, h5, h6, nav, form");
         const isBand = el.matches("[data-band], section, main") || mainBlocks.has(el) || !!el.querySelector("[data-band], section");
         const band = el.parentElement?.closest("[data-band], main") || document.body;
@@ -2631,7 +2650,7 @@ function pageLib() {
         if (why.length) add(21, el, "sticky element other than a nav or a heading, nav or form column in <main> that sticks under the header", `(top ${cs.top}: ${why.join(", ")})`);
       }
       if (cs.position === "fixed" && !(header && header.contains(el)) && !el.matches('a[href="#main"]')) add(21, el, "fixed element other than the header");
-      if (((cs.animationTimeline && !/^(auto|none)$/.test(cs.animationTimeline)) || (cs.viewTimelineName && cs.viewTimelineName !== "none") || (cs.scrollTimelineName && cs.scrollTimelineName !== "none")) && !litInPlace(el)) add(21, el, "scroll-driven animation");
+      if (((cs.animationTimeline && !/^(auto|none)$/.test(cs.animationTimeline)) || (cs.viewTimelineName && cs.viewTimelineName !== "none") || (cs.scrollTimelineName && cs.scrollTimelineName !== "none")) && !linked(el)) add(21, el, "scroll-driven animation outside SPEC.scrollLinked");
     }
 
     // Check 23: placeholders.
@@ -2823,6 +2842,12 @@ function pageLib() {
       const r = w.getBoundingClientRect();
       return { i, where: where(w), canvas: !!wrap.querySelector("canvas"), recording: !!rec && present(rec), controls: !!rec?.controls, top: r.top + scrollY, bottom: r.bottom + scrollY };
     });
+  R.story = () => {
+    const el = document.querySelector("[data-scan-story]");
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { where: where(el), canvas: !!el.querySelector("canvas[data-ready]"), top: r.top + scrollY, bottom: r.bottom + scrollY };
+  };
   R.draws = () => window.__p7draws || 0;
 
   // Reveals under reduced motion: the opacity and transform of each element the moment it first comes
@@ -2989,6 +3014,7 @@ function pageLib() {
     }
   };
   R.positions = () => {
+    const linkedBoxes = R.cfg.scrollLinked.map((rule) => rule.on).join(", ");
     R.posEls = [];
     const pos = [];
     const drifting = document
@@ -2999,7 +3025,7 @@ function pageLib() {
     for (const el of document.querySelectorAll("main *")) {
       const r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 40) continue;
-      if (awaitingReveal(el) || drifting.some((t) => t.contains(el))) continue;
+      if (awaitingReveal(el) || el.closest(linkedBoxes) || drifting.some((t) => t.contains(el))) continue;
       let fixed = false;
       for (let e = el; e && e !== document.body; e = e.parentElement) {
         const p = getComputedStyle(e).position;
@@ -3024,6 +3050,13 @@ function pageLib() {
     });
     return moved.slice(0, 5).map((m) => ({ where: where(m.el), sample: `${R.describe(m.el)} moved ${m.delta}px` }));
   };
+
+  // What the scroll still moves (a scroll or view timeline whose keyframes move their target).
+  R.scrollMoves = () =>
+    document
+      .getAnimations()
+      .filter((a) => a.timeline && a.timeline !== document.timeline && moves(a) && a.effect?.target)
+      .map((a) => ({ where: where(a.effect.target), sample: R.describe(a.effect.target) }));
 
   // Checks 8 and 26: the rendered lines of an element, each with its words. Words are whitespace-separated runs of the
   // element's text (a run that crosses an inline element, "pre-<em>launch</em>", stays one word while
@@ -3292,6 +3325,7 @@ const cfg = {
   windowNote: SPEC.windowNote,
   demoNotes: SPEC.demoNotes,
   windowRecordings: SPEC.windowRecordings,
+  scrollLinked: SPEC.scrollLinked,
   readoutsNote: SPEC.readoutsNote,
   appPanelLabel: SPEC.appPanelLabel,
   appNote: content.appNote ?? null,
@@ -3991,21 +4025,13 @@ for (const route of opts.routes) {
         notes.push(`videos: at most ${peak.count} playing at once while scrolling to y ${fmt(end)}`);
       }
 
-      // The live window stops drawing once it leaves the screen. Its scene mounts near the viewport,
-      // so each window is brought on screen first.
-      const windows = await R(page, "windows");
-      for (let i = 0; i < windows.length; i++) {
-        await call(page, (y) => window.scrollTo(0, Math.max(0, y - 80)), windows[i].top);
-        await page.waitForTimeout(2000);
-        const w = (await R(page, "windows"))[i];
-        if (!w?.canvas) {
-          notes.push(`window in block ${windows[i].where}: not live here (no WebGL canvas), so off-screen drawing was not checked`);
-          continue;
-        }
+      // The live window, and the scan story, stop drawing once they leave the screen. Each scene mounts
+      // near the viewport, so it is brought on screen first.
+      const stopsOffScreen = async (name, w) => {
         const a = await R(page, "draws");
         await page.waitForTimeout(800);
         const b = await R(page, "draws");
-        // Scroll the window fully off screen: two screens past it when the page is long enough, otherwise
+        // Scroll it fully off screen: two screens past it when the page is long enough, otherwise
         // two screens before it (a window near the end of the page would stay partly visible at the
         // clamped bottom). On a short page with the window near its top (/download) neither fits, so
         // scroll to the page's end, which still clears the window.
@@ -4015,12 +4041,12 @@ for (const route of opts.routes) {
         const above = w.top - vp.height * 2;
         const target = below <= maxScroll ? below : above >= 0 ? above : maxScroll >= w.bottom ? maxScroll : null;
         if (target === null) {
-          notes.push(`window in block ${w.where}: the page is too short to scroll it off screen, so off-screen drawing was not checked`);
-          continue;
+          notes.push(`${name} in block ${w.where}: the page is too short to scroll it off screen, so off-screen drawing was not checked`);
+          return;
         }
         // Off screen, drawing must stop. The observer that stops it can fire late while a software
         // renderer keeps the main thread busy, so nothing is judged in the first 2.5s. After that the
-        // draw count is sampled every 300ms: the window passes once the count has not changed for 1.5s
+        // draw count is sampled every 300ms: it passes once the count has not changed for 1.5s
         // of wall time (a read the busy page delays still counts as quiet if nothing was drawn), and
         // fails if that has not happened within 5.5s of sampling (8s after it left, unless the page
         // held up the reads).
@@ -4042,8 +4068,28 @@ for (const route of opts.routes) {
           if (now.t - samples[0].t >= 5500) break;
         }
         const drawsSince = samples[samples.length - 1].n - samples[0].n;
-        if (stoppedAfter === null) add(21, w.where, "the live window keeps drawing off screen", `still drawing 8s after it left the screen (${drawsSince} draw calls after the first 2.5s)`);
-        notes.push(`window in block ${w.where}: ${b - a} draw calls in 0.8s on screen; ${stoppedAfter === null ? "never stopped off screen" : `quiet off screen by ${stoppedAfter.toFixed(1)}s after leaving`}`);
+        if (stoppedAfter === null) add(21, w.where, `the live ${name} keeps drawing off screen`, `still drawing 8s after it left the screen (${drawsSince} draw calls after the first 2.5s)`);
+        notes.push(`${name} in block ${w.where}: ${b - a} draw calls in 0.8s on screen; ${stoppedAfter === null ? "never stopped off screen" : `quiet off screen by ${stoppedAfter.toFixed(1)}s after leaving`}`);
+      };
+      const windows = await R(page, "windows");
+      for (let i = 0; i < windows.length; i++) {
+        await call(page, (y) => window.scrollTo(0, Math.max(0, y - 80)), windows[i].top);
+        await page.waitForTimeout(2000);
+        const w = (await R(page, "windows"))[i];
+        if (w?.canvas) await stopsOffScreen("window", w);
+        else notes.push(`window in block ${windows[i].where}: not live here (no WebGL canvas), so off-screen drawing was not checked`);
+      }
+      const story = await R(page, "story");
+      if (story) {
+        // Part way through the scan, moving while it is watched, so there is drawing to stop.
+        const at = story.top + (story.bottom - story.top) * 0.2;
+        await call(page, (y) => window.scrollTo(0, y), at);
+        let s = null;
+        for (let t = 0; t < 40 && !(s = await R(page, "story"))?.canvas; t++) await page.waitForTimeout(250);
+        await call(page, (y) => window.scrollTo(0, y), at + 120);
+        await page.waitForTimeout(100);
+        if (s?.canvas) await stopsOffScreen("scan story", s);
+        else notes.push(`scan story in block ${story.where}: not live here (no WebGL canvas), so off-screen drawing was not checked`);
       }
       mark("pinning, videos and window");
     }
@@ -4068,6 +4114,7 @@ for (const route of opts.routes) {
         await p.waitForTimeout(1000);
         for (const m of await R(p, "firstSeenChanges")) add(21, m.where, "a reveal animates under reduced motion (seen on arrival, changed after)", m.sample);
         for (const v of (await R(p, "videos")).filter((x) => x.playing || x.autoplay)) add(21, v.where, "a video plays under reduced motion", v.id);
+        for (const m of await R(p, "scrollMoves")) add(21, m.where, "the scroll moves something under reduced motion", m.sample);
         const windows = await R(p, "windows");
         for (let i = 0; i < windows.length; i++) {
           await call(p, (y) => window.scrollTo(0, Math.max(0, y - 80)), windows[i].top);

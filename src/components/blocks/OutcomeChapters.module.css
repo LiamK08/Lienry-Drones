@@ -1,0 +1,344 @@
+/* The outcome chapters' scenes (ChapterScenes.tsx): a field of colour drawn as a wall of glass, with coded cards
+   standing off it. Every rule outside the motion blocks is the finished picture, so the server's HTML, a visitor
+   without JavaScript and one who asks for less motion all see it whole. */
+.scene {
+  position: relative;
+  isolation: isolate;
+  height: 30rem;
+}
+.ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  --bars: 0.16;
+}
+.card {
+  position: absolute;
+  border-radius: var(--radius-card);
+}
+.notice {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+}
+
+/* ---- Mapped ---- */
+.flight {
+  position: absolute;
+  top: 1.125rem;
+  left: 1.625rem;
+  right: 1.625rem;
+}
+.scout {
+  position: absolute;
+  left: 50%;
+  width: 8.5rem;
+  max-width: none;
+  margin-left: -4.25rem;
+  overflow: visible;
+}
+.map {
+  z-index: 1;
+  top: 5.5rem;
+  left: 0.625rem;
+  right: 0.625rem;
+  padding: 1rem 1rem 2.25rem;
+}
+.week {
+  z-index: 2;
+  right: 0.625rem;
+  bottom: 4.5rem;
+  width: 14.5rem;
+  padding: 1rem;
+}
+.scan .notice {
+  left: -0.5rem;
+  bottom: 1rem;
+  width: 16.75rem;
+}
+.mark {
+  position: absolute;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin: -0.8125rem 0 0 -0.8125rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-debris-text);
+  background: rgb(255 255 255 / 0.35);
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 0.4375rem;
+  border-radius: 9999px;
+  background: var(--color-debris-text);
+}
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-debris);
+  opacity: 0;
+}
+.sweep {
+  position: absolute;
+  inset: -0.375rem 0;
+  pointer-events: none;
+}
+.line {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 4.25rem;
+  margin-left: -2.125rem;
+  background: linear-gradient(to right, transparent, rgb(74 143 192 / 0.28) 49%, var(--color-accent) 49%, var(--color-accent) 52%, rgb(74 143 192 / 0.28) 52%, transparent);
+}
+
+/* ---- Surfaces ---- */
+.surface {
+  --floor: 8.4375rem;
+}
+.glass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgb(31 93 140 / 0.1) 0%, rgb(31 93 140 / 0.55) 14%, rgb(74 143 192 / 0.6) 22%, rgb(31 93 140 / 0.4) 23%, rgb(22 69 105 / 0.35) 40%, rgb(44 113 165 / 0.75) 56%, rgb(156 202 238 / 0.7) 64%, rgb(44 113 165 / 0.62) 65%, rgb(31 93 140 / 0.5) 84%, rgb(74 143 192 / 0.8) 100%);
+}
+.tower {
+  position: absolute;
+  inset: 0 0 calc(var(--floor) * -1);
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, var(--color-night) 0 3px, transparent 3px var(--floor)),
+    linear-gradient(to right, var(--color-night) 3px, transparent 3px) -1.5px 0 / calc(100% / 6) 100%;
+}
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--floor);
+}
+.dust,
+.film {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.dust {
+  background: rgb(29 40 52 / 0.72);
+}
+.film {
+  background: rgb(29 40 52 / 0.66);
+}
+.sheen {
+  position: absolute;
+  inset-block: 0;
+  width: 100%;
+  opacity: 0;
+}
+.washer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+}
+.drone {
+  position: absolute;
+  bottom: 0;
+  width: 15rem;
+  max-width: none;
+  overflow: visible;
+}
+.first .drone {
+  left: 0;
+}
+.second .drone {
+  right: 0;
+}
+.first {
+  opacity: 0;
+}
+.bars {
+  z-index: 1;
+  top: 1.5rem;
+  left: 0.625rem;
+  width: 18rem;
+  padding: 1.25rem;
+}
+.material {
+  z-index: 2;
+  top: 12rem;
+  right: -0.5rem;
+  width: 15rem;
+  padding: 0.75rem 0.75rem 1rem;
+}
+.passes {
+  z-index: 3;
+  left: 1rem;
+  bottom: 6rem;
+  width: 14rem;
+  padding: 0.75rem 0.875rem 0.875rem;
+}
+
+/* ---- Record ---- */
+.sky {
+  --bars: 0.7;
+  background-color: var(--color-sky);
+  background-image: linear-gradient(160deg, var(--color-tint), var(--color-sky) 46%, color-mix(in srgb, var(--color-accent-on-dark) 78%, var(--color-white)));
+}
+.record {
+  --dial: 13rem;
+  --dial-right: 0.5rem;
+  --dial-bottom: 1rem;
+}
+.rings {
+  position: absolute;
+  right: calc(var(--dial-right) + var(--dial) / 2);
+  bottom: calc(var(--dial-bottom) + var(--dial) / 2);
+  width: 37.5rem;
+  height: 37.5rem;
+  translate: 50% 50%;
+}
+.home {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36.75rem;
+  max-width: none;
+  overflow: visible;
+}
+.history {
+  z-index: 1;
+  top: 1.5rem;
+  left: 0.625rem;
+  right: 0.625rem;
+  padding: 1.25rem;
+}
+.dial {
+  z-index: 2;
+  right: var(--dial-right);
+  bottom: var(--dial-bottom);
+  display: flex;
+  width: var(--dial);
+  height: var(--dial);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.record .notice {
+  left: -0.5rem;
+  bottom: 12rem;
+  width: 15.5rem;
+}
+
+@media (min-width: 64rem) {
+  .scene {
+    height: 33.75rem;
+  }
+  .flight {
+    top: 0.75rem;
+    left: calc(16% + 1.25rem);
+    right: calc(11% + 1.25rem);
+  }
+  .scout {
+    width: 12.5rem;
+    margin-left: -6.25rem;
+  }
+  .map {
+    top: 6.75rem;
+    left: 16%;
+    right: 11%;
+    padding: 1.25rem 1.25rem 2.75rem;
+  }
+  .week {
+    right: 1.5rem;
+    bottom: 1.5rem;
+    width: 14.75rem;
+  }
+  .scan .notice {
+    left: -3.25rem;
+    bottom: 4.5rem;
+    width: 17rem;
+  }
+  .bars {
+    top: 2rem;
+    left: 2rem;
+    width: 21rem;
+    padding: 1.375rem 1.5rem 1.625rem;
+  }
+  .material {
+    top: 8.75rem;
+    right: -3rem;
+    width: 17.25rem;
+  }
+  .passes {
+    left: 5rem;
+    top: 18.25rem;
+    bottom: auto;
+    width: 16rem;
+  }
+  .history {
+    top: 2.25rem;
+    left: 14%;
+    right: 14%;
+    padding: 1.5rem;
+  }
+  .record {
+    --dial: 15.5rem;
+    --dial-right: 1.5rem;
+    --dial-bottom: 1.5rem;
+  }
+  .record .notice {
+    left: -3.25rem;
+    bottom: 15rem;
+    width: 16.5rem;
+  }
+}
+
+/* ---- Arrival: the cards rise in 90ms apart, then the bars grow and the panes pop, all within 1.5s ---- */
+.scene[data-phase="hidden"] .card {
+  opacity: 0;
+  translate: 0 1rem;
+}
+.scene[data-phase="hidden"] :is(.pop, .mark) {
+  opacity: 0;
+}
+.scene[data-phase="hidden"] .grow {
+  scale: 0 1;
+}
+.scene[data-phase="hidden"] .wipe {
+  clip-path: inset(0 100% 0 0);
+}
+.scene[data-phase="visible"] .card {
+  animation: rise 600ms var(--ease-settle) calc(80ms + var(--i) * 90ms) both;
+}
+.scene[data-phase="visible"] .pop {
+  animation: pop 320ms var(--ease-settle) calc(420ms + var(--i) * 70ms) both;
+}
+.grow {
+  transform-origin: left;
+}
+.scene[data-phase="visible"] .grow {
+  animation: grow 700ms var(--ease-settle) calc(380ms + var(--i) * 90ms) both;
+}
+.scene[data-phase="visible"] .wipe {
+  animation: wipe 900ms var(--ease-instrument) 260ms both;
+}
+@keyframes rise {
+  from { opacity: 0; translate: 0 1rem; }
+}
+@keyframes pop {
+  from { opacity: 0; }
+}
+@keyframes grow {
+  from { scale: 0 1; }
+}
+@keyframes wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}

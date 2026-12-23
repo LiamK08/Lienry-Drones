@@ -113,23 +113,87 @@ export const solarProject: Project = {
 };
 
 /**
- * The still Demo-data cards over the solution pages' row pictures (RowPanel). Illustrative, like
- * everything here: no real building, home or array. The re-scan week and the pressure by surface are
- * the home page's own panels (MoreOften and RightPressure in DemoPanels.tsx), standing still.
+ * The Demo-data cards on the glass over the solution pages' row pictures (RowPanel). Illustrative, like
+ * everything here: no real building, home or array. Presets, pressures and times are the ones above.
+ * `betweenCleans`, `groundPod` and `rowSchedule` also dress the home page's one-system panels (PlatformBento).
  */
 export const rowPanels = {
   betweenCleans: {
-    label: "The drone in its dock on the roof between cleans, its tether reeled in and the next clean due.",
+    label: "The drone in its dock on the roof between cleans: parked, its tether reeled in, the lids closed, the next clean due on Thursday at 07:00.",
     title: "Between cleans",
     sub: "Roof dock",
     rows: ["In the dock", "Tether reeled in"],
     next: "Next clean",
+    stations: ["Last clean", "Now", "Next clean"],
+    facts: [
+      { term: "Drone", value: "Parked" },
+      { term: "Tether", value: "Reeled in" },
+      { term: "Lids", value: "Closed" },
+    ],
+    status: "Sheltered and ready",
+  },
+  /** A week of re-scans, two days apart (0 is Monday): one finds debris, and the clean follows it. */
+  rescanWeek: {
+    label: "A week on the demo building: a re-scan every two days, debris shaded on Wednesday and a clean booked for the next morning.",
+    title: "Re-scan schedule",
+    sub: "Every two days",
+    days: ["M", "T", "W", "T", "F", "S", "S"],
+    scans: [0, 2, 4, 6],
+    debris: 2,
+    clean: 3,
+    found: { term: "Debris shaded", value: `${project.debrisZones} zones` },
+    next: "Next clean",
+    status: "Next re-scan Friday",
   },
   groundPod: {
     label: "The dock fed from the garden tap, with power and water on one tether and the drone sheltered inside.",
     title: "Dock",
     sub: "Home system",
     rows: ["Fed from the garden tap", "Power and water on one tether", "Drone sheltered"],
+  },
+  homeDock: {
+    label: "Water from the garden tap and power for the dock leave it as one tether, which feeds the drone.",
+    title: "One tether",
+    sub: "Dock beside the house",
+    water: "Garden tap",
+    power: "Power",
+    line: "Water and power",
+    status: "Connected",
+  },
+  /** The home system's five surfaces, each with one of the software's own presets. The render is being washed. */
+  homeSurfaces: {
+    label: "The home wash plan: windows, solar panels, rendered walls, roofing and the driveway, each with its own pressure preset. The rendered walls are being washed on a low, wide fan.",
+    title: "Pressure by surface",
+    sub: "Home wash plan",
+    rows: [
+      { id: "windows", name: "Windows", preset: zones[0].preset },
+      { id: "panels", name: "Solar panels", preset: solarZones[0].preset },
+      { id: "render", name: "Rendered walls", preset: zones[3].preset },
+      { id: "roofing", name: "Roofing", preset: zones[2].preset },
+      { id: "driveway", name: "Driveway", preset: zones[0].preset },
+    ],
+    active: "render",
+    status: "Washing the render",
+  },
+  solarGlass: {
+    label: "The drone's view of a panel, identified as solar glass, and the water pressure set to the solar preset, the gentlest of the four.",
+    title: "Material identified",
+    sub: solarZones[0].surface,
+    /** The software's four presets, gentlest first; the first is the one set. */
+    presets: [solarZones[0], zones[3], zones[2], zones[0]].map((z) => ({ name: z.preset.split(",")[0], pressure: z.pressure })),
+    status: "Set before it washes",
+  },
+  /** Four weeks of the demo array, seven days across: Saturdays washed on the interval that is set. */
+  rowInterval: {
+    label: "The demo array's cleaning interval set to every week, with a clean on each Saturday of the month.",
+    title: "Cleaning interval",
+    sub: solarProject.name,
+    options: ["Every two weeks", "Every week"],
+    days: ["M", "T", "W", "T", "F", "S", "S"],
+    weeks: 4,
+    day: 5,
+    next: "Next clean",
+    status: "Changed in the app",
   },
   rowSchedule: {
     label: "The demo array's four rows on their interval: rows A and B washed, rows C and D queued.",

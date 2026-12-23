@@ -3,6 +3,8 @@ import { companyPage } from "@/content/company";
 import { pageMetadata } from "@/lib/site";
 import { AccentPanel } from "@/components/blocks/AccentPanel";
 import { BubbleHero } from "@/components/blocks/BubbleHero";
+import { MissionPanel } from "@/components/company/MissionPanel";
+import { PaneTowers } from "@/components/company/PaneTowers";
 import { PictureFan } from "@/components/company/PictureFan";
 import { PlanTimeline } from "@/components/company/PlanTimeline";
 import { RoundPanel } from "@/components/company/RoundPanel";
@@ -25,10 +27,11 @@ export const metadata: Metadata = pageMetadata(
  * beside the investor action); then the closing panel with its two steps.
  */
 export default function CompanyPage() {
-  const { hero, story, plan, vision, values, round, close, media } = companyPage;
+  const { hero, mission, story, plan, vision, values, round, close, media } = companyPage;
   return (
     <>
       <BubbleHero phoneLines={{ 325: 4, 440: 3, 768: 2 }} leadLines={{ 374: 4, 581: 3, 624: 2, 768: 3 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} images={hero.images} />
+      <MissionPanel {...mission} />
       <Band id="story" tone="plaster" labelledBy="story-heading">
         <Container>
           <div className="rounded-panel bg-tint px-6 py-12 md:px-10 lg:px-[4.5rem] lg:pt-16 lg:pb-24">
@@ -47,8 +50,9 @@ export default function CompanyPage() {
           </div>
         </Container>
       </Band>
-      <VisionBand id="vision" {...vision} />
+      <PaneTowers />
       <ValuesCards id="values" headline={values.headline} lead={values.lead} glyphs={values.glyphs} items={values.items} />
+      <VisionBand id="vision" {...vision} />
       <RoundPanel id="round" {...round} facts={round.facts} media={media} />
       <AccentPanel id="closing" headline={close.headline} action={close.action} secondary={close.secondary} />
     </>

@@ -1,0 +1,59 @@
+/* The product hero's light (ProductHero.tsx): decoration behind the window, with no text in it. Its box starts
+   a fixed step above the window's head, so nothing in it moves when the window settles its height. */
+
+.light {
+  --head: 36rem; /* from the box's top to the window's */
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--head) * -1) calc(50% - 50vw) calc(var(--section-y) * -1);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Pale glass blue behind the window: over its right shoulder, along its left foot, and a thinner one behind
+   its title bar, which the glass picks up. None of it reaches the head's text. */
+.glow {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(58rem 24rem at 62% calc(var(--head) + 9rem), color-mix(in srgb, var(--color-accent-on-dark) 58%, transparent), transparent),
+    radial-gradient(40rem 34rem at 100% calc(var(--head) + 20rem), color-mix(in srgb, var(--color-accent-on-dark) 80%, transparent), transparent),
+    radial-gradient(46rem 34rem at 2% calc(var(--head) + 42rem), color-mix(in srgb, var(--color-accent-on-dark) 80%, transparent), transparent);
+}
+
+/* The light a clean facade throws: a grid of soft panes laid on a slant, white, on both flanks and behind the
+   window, and gone before the column of the head's text. */
+.panes {
+  position: absolute;
+  inset: 0;
+  mask-image:
+    radial-gradient(38rem 40rem at -2% calc(var(--head) + 4rem), black 35%, transparent),
+    radial-gradient(38rem 40rem at 102% calc(var(--head) + 4rem), black 35%, transparent),
+    linear-gradient(transparent calc(var(--head) - 9rem), black calc(var(--head) + 2rem));
+}
+
+.panes::before {
+  content: "";
+  position: absolute;
+  inset: -30% -20%;
+  background-color: white;
+  transform: rotate(-17deg) skewX(-24deg);
+  mask-image:
+    repeating-linear-gradient(90deg, transparent 0 9px, black 16px 118px, transparent 125px 134px),
+    repeating-linear-gradient(0deg, transparent 0 11px, black 20px 186px, transparent 195px 206px);
+  mask-composite: intersect;
+  opacity: 0.62;
+}
+
+/* The window rises into place as the page opens: a transform alone, so its poster paints at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .window {
+    animation: rise 1100ms var(--ease-settle) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(2.5rem);
+  }
+}

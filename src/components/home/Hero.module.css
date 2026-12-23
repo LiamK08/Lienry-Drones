@@ -1,0 +1,124 @@
+/* The home hero (Hero.tsx). From 768 the film fills the first screen but for the strip's 74px, so the strip
+   closes it. On a phone the film stands at the top, cropped so the whole drone shows, and goes down into the
+   night the words are set on. */
+.hero {
+  --strip: 4.625rem;
+  min-height: calc(100svh - var(--strip));
+  padding-top: calc(var(--nav-h) + 1.5rem);
+}
+.frame {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58svh;
+  overflow: clip;
+}
+.film {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+/* A light veil over the picture, then a ramp of night at its foot: the sky and the drone keep their light. */
+.veil {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to top, rgb(17 26 34) 0%, rgb(17 26 34 / 0.9) 9%, rgb(17 26 34 / 0.62) 21%, rgb(17 26 34 / 0.26) 33%, rgb(17 26 34 / 0.06) 42%, transparent 48%),
+    linear-gradient(rgb(20 30 40 / 0.1), rgb(20 30 40 / 0.1));
+}
+/* On a short phone the words reach up over the film's foot, so they bring their own ground. */
+.copy {
+  isolation: isolate;
+}
+.copy::before {
+  content: "";
+  position: absolute;
+  inset: -4rem 50% 0;
+  z-index: -1;
+  width: 100vw;
+  translate: -50%;
+  background: linear-gradient(to top, rgb(17 26 34) calc(100% - 5rem), transparent);
+}
+.head {
+  font-size: clamp(2.5rem, 12.3vw, 3rem);
+}
+@media (width >= 768px) {
+  .hero {
+    height: clamp(40rem, 100svh - var(--strip), 60rem);
+    min-height: 0;
+  }
+  .frame {
+    height: 100%;
+  }
+  .veil {
+    background-image:
+      linear-gradient(to top, rgb(17 26 34 / 0.9) 0%, rgb(17 26 34 / 0.72) 18%, rgb(17 26 34 / 0.45) 34%, rgb(17 26 34 / 0.16) 46%, transparent 56%),
+      linear-gradient(rgb(20 30 40 / 0.1), rgb(20 30 40 / 0.1));
+  }
+  .copy::before {
+    content: none;
+  }
+  .head {
+    font-size: var(--text-hero);
+  }
+}
+/* A phone on its side: the film, its words and the strip still make one screen. */
+@media (width >= 768px) and (height < 30rem) {
+  .hero {
+    height: max(19rem, 100svh - var(--strip));
+  }
+  .veil {
+    background-image:
+      linear-gradient(to top, rgb(17 26 34 / 0.9) 0%, rgb(17 26 34 / 0.76) 44%, rgb(17 26 34 / 0.5) 62%, rgb(17 26 34 / 0.14) 86%, transparent 100%),
+      linear-gradient(rgb(20 30 40 / 0.1), rgb(20 30 40 / 0.1));
+  }
+  .copy {
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* Leaving, on the page's own scroll: the words drift up and are gone 40px before the bar would cross them,
+   and the film eases closer. */
+@supports (animation-timeline: view()) {
+  .copy {
+    animation: leave linear both;
+    animation-timeline: view(block calc(var(--nav-h) + 2.5rem) 0px);
+    animation-range: exit -8.75rem exit 0%;
+  }
+  /* On a short or zoomed screen the words start close to the bar, so they leave by the page's first few
+     pixels instead: at rest they are always whole. */
+  @media (height < 35rem) {
+    .copy {
+      animation-timeline: scroll(root);
+      animation-range: 1rem 6rem;
+    }
+  }
+  .film {
+    animation: near linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .copy {
+      animation-name: fade;
+    }
+    .film {
+      animation-name: none;
+    }
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes near {
+  to {
+    scale: 1.06;
+  }
+}

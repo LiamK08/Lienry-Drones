@@ -34,9 +34,19 @@ export const strip = {
 };
 
 export const why = {
-  headline: "Clean glass shouldn't need someone on a rope",
+  headline: "Clean glass shouldn’t need someone on a rope",
   emphasis: "someone on a rope",
   intro: "Lienry is a drone that lives on the property and cleans its exterior on a schedule, with nobody working at height.",
+};
+
+/** The framed film after the scan story: the still beside `why`'s words, and the hero's film played clear of its veil. */
+export const film = {
+  videoId: "h1-hero-film" as const,
+  still: { id: "h0-hero-still", alt: "The drone washing the glass face of a tower on its tether, with its reflection in the panes beside it." },
+  play: "Play the film",
+  /** The film's own name, for the dialog it plays in. */
+  title: "The film: the drone washing a window from outside",
+  close: "Close the film",
 };
 
 /**
@@ -54,18 +64,60 @@ export const fitCheck = {
     {
       label: "The building",
       questions: [
-        { id: "height", weight: 20, text: "It is under 70 metres tall", gap: "Taller than 70 metres, or not sure" },
-        { id: "dock", weight: 20, text: "There is room on the roof or the ground for a dock", gap: "No clear spot for a dock yet" },
-        { id: "supply", weight: 20, text: "Water and power are close to that spot", gap: "Water or power away from the dock" },
+        {
+          id: "height",
+          weight: 20,
+          text: "It is under 70 metres tall",
+          gap: "Taller than 70 metres, or not sure",
+          replies: { yes: "Yes, under 70 metres", partly: "Close to it, or not sure", no: "No, it is taller" },
+        },
+        {
+          id: "dock",
+          weight: 20,
+          text: "There is room on the roof or the ground for a dock",
+          gap: "No clear spot for a dock yet",
+          replies: { yes: "Yes, there is a clear spot", partly: "Maybe, it would be tight", no: "No, there is no room" },
+        },
+        {
+          id: "supply",
+          weight: 20,
+          text: "Water and power are close to that spot",
+          gap: "Water or power away from the dock",
+          replies: { yes: "Yes, both are close by", partly: "Only one, or not sure", no: "No, neither is close" },
+        },
       ],
     },
     {
       label: "The clean",
       questions: [
-        { id: "surfaces", weight: 10, text: "Most of the exterior is glass, panels, render, roofing or paving", gap: "Surfaces beyond glass, panels, render, roofing or paving" },
-        { id: "regular", weight: 10, text: "You pay for exterior cleaning at least once a year", gap: "Exterior cleaned less than once a year" },
-        { id: "height-work", weight: 10, text: "You would rather nobody worked at height", gap: "Rope or lift access suits you for now" },
-        { id: "remote", weight: 10, text: "You want to start a clean without booking anyone", gap: "Booking a crew suits you for now" },
+        {
+          id: "surfaces",
+          weight: 10,
+          text: "Most of the exterior is glass, panels, render, roofing or paving",
+          gap: "Surfaces beyond glass, panels, render, roofing or paving",
+          replies: { yes: "Yes, nearly all of it", partly: "About half of it", no: "No, mostly something else" },
+        },
+        {
+          id: "regular",
+          weight: 10,
+          text: "You pay for exterior cleaning at least once a year",
+          gap: "Exterior cleaned less than once a year",
+          replies: { yes: "Yes, every year", partly: "Less often than that", no: "No, hardly ever" },
+        },
+        {
+          id: "height-work",
+          weight: 10,
+          text: "You would rather nobody worked at height",
+          gap: "Rope or lift access suits you for now",
+          replies: { yes: "Yes, nobody up there", partly: "Where it can be avoided", no: "No, ropes or lifts are fine" },
+        },
+        {
+          id: "remote",
+          weight: 10,
+          text: "You want to start a clean without booking anyone",
+          gap: "Booking a crew suits you for now",
+          replies: { yes: "Yes, whenever it needs one", partly: "Sometimes, not always", no: "No, I would rather book a crew" },
+        },
       ],
     },
   ],
@@ -189,110 +241,97 @@ export const how = {
 };
 
 /**
- * The bento between the reasons and the steps: five linked panels on night, tint and white grounds.
- * Each has a title, one line of design intent the site already states, and a small coded screen drawn
- * from the software's demo model (src/content/software.ts) in a view neither the reasons nor the steps
- * show. Every screen carries the Demo data tag and the band closes on the illustrative note.
+ * The bento after the reasons: five linked panels, each a title over two lines (`first`, then `rest` closing on
+ * the italic `em`), its own picture drawn in code (the drone at work, the supply's rings, the dock, the garden
+ * tap, a solar field) and a small coded screen from the software's demo model (src/content/software.ts), in a
+ * view neither the reasons nor the scan story shows. `icon` names the panel's tile (site/menuGlyphs.ts). Every
+ * screen carries the Demo data tag and the band closes on the illustrative note.
  */
 export const bento = {
   headline: "One system, from the dock to the desk",
-  intro: "The drone, its dock, the tether and the software are designed to work as one. Each panel opens the part it shows.",
+  emphasis: "from the dock to the desk",
+  intro: "The drone, its dock, the tether and the software are designed to work as one.",
   note: "The panels are illustrative interfaces with demo data.",
+  track: "The parts of the system. Use the left and right arrow keys to browse.",
   cards: [
-    { id: "route", ground: "night", icon: "layers", title: "A plan for every zone", line: "Surface, pressure and route for each part of the building.", href: "/platform#software" },
-    { id: "supply", ground: "tint", icon: "tether", title: "One tether, water and power", line: "Fed from the dock for the whole clean, so nothing is carried and nothing runs out.", href: "/platform#tether" },
-    { id: "between", ground: "white", icon: "dock", title: "Home between cleans", line: "A weatherproof dock on the roof shelters the drone.", href: "/commercial" },
-    { id: "rows", ground: "night", icon: "sun", title: "Rows on your interval", line: "Panels washed at the pressure set for solar glass.", href: "/solar" },
-    { id: "tap", ground: "tint", icon: "home", title: "Fed from the garden tap", line: "Beside a house, power and water run on one tether.", href: "/homes-and-rentals" },
+    { id: "route", ground: "night", icon: "layers", first: "A wash plan", rest: "for ", em: "every zone", href: "/platform#software" },
+    { id: "supply", ground: "sky", icon: "tether", first: "Water and power", rest: "on ", em: "one tether", href: "/platform#tether" },
+    { id: "between", ground: "white", icon: "dock", first: "Home on the roof,", rest: "", em: "between cleans", href: "/commercial" },
+    { id: "tap", ground: "tint", icon: "home", first: "At a house, fed", rest: "from ", em: "the garden tap", href: "/homes-and-rentals" },
+    { id: "rows", ground: "night", icon: "sun", first: "Solar rows, washed", rest: "", em: "on your interval", href: "/solar" },
   ],
 } as const;
 
 /**
- * The slow row between the steps and the settings, in place of the reference's row of quotes (Lienry
- * has none): three looks in turn. A night card states a design fact the site already makes, marked
- * Design intent; a mist card sets one figure from src/content/stats.ts, quoted exactly, with its label,
- * a Cited figure line and its linked source; a picture card sets a design fact over a render of the
- * H1 the home page shows nowhere else (check 14), under a night scrim. Each opens the page that explains
- * it. The cited note (StatBand's CITED_NOTE) sits under the row: check 11 looks for it in the band.
+ * The five cited figures as a row of posters, each drawn exactly (FigureDrawings.tsx) on a ground of its own. A
+ * card names its figure by id: the value, the label and the source are read from src/content/stats.ts and never
+ * retyped here. `link` opens the page of ours the figure bears on. The cited note (StatBand's CITED_NOTE) sits
+ * under the row: check 11 looks for it in the band.
  */
 export const factRow = {
-  label: "Design facts and industry figures",
-  intent: "Design intent",
-  industry: "Cited figure",
+  headline: "The figures behind the design",
+  intro: "Five of them, each drawn exactly and linked to its source.",
+  marker: "Cited figure",
   pause: "Pause the moving row",
   play: "Play the moving row",
   cards: [
-    { id: "height", look: "night", text: "The drone works on a tether from its dock, so nobody goes up on a rope or a lift.", link: { label: "Read about the tether", href: "/platform#tether" } },
-    { id: "abs-renting", look: "figure", stat: "abs-renting", link: { label: "See the home system", href: "/homes-and-rentals" } },
-    { id: "rescan", look: "picture", text: "On commercial buildings it re-scans every two days and cleans when the scan says so.", image: { id: "h0-hero-still", alt: "", position: "62% 45%" }, link: { label: "See the commercial system", href: "/commercial" } },
-    { id: "record", look: "night", text: "The desktop software shows what was cleaned, when, and what is due next.", link: { label: "See the software", href: "/platform#software" } },
-    { id: "joule-soiling", look: "figure", stat: "joule-soiling", link: { label: "See what dust costs", href: "/solar#soiling" } },
-    { id: "pressure", look: "picture", text: "Glass, panels, render, roofing and paving each get the pressure they need.", image: { id: "y3-story-driveway", alt: "", position: "50% 50%" }, link: { label: "See the drone", href: "/platform#drone" } },
+    { stat: "abs-renting", ground: "night", link: { label: "See the home system", href: "/homes-and-rentals" } },
+    { stat: "cer-rooftop", ground: "tint", link: { label: "Read the note on rooftop solar and rented homes", href: "/notes/rooftop-solar-and-rented-homes" } },
+    { stat: "iea-soiling", ground: "accent", link: { label: "Read the note on what dust costs a solar farm", href: "/notes/what-dust-costs-solar" } },
+    { stat: "unsw-soiling", ground: "sky", link: { label: "See the system for solar", href: "/solar" } },
+    { stat: "joule-soiling", ground: "white", link: { label: "See what dust costs", href: "/solar#soiling" } },
   ],
 } as const;
 
 /**
- * Three settings, as even white cards in the shape of a story card: the setting's icon and name, a
- * meta line, a statement in the serif (Lienry's own design intent from the brief, never a customer's
- * words), the part that does the work, three figures ruled off at the foot, one note and a link.
- * Commercial and home figures are design intent; solar's are cited in src/content/stats.ts.
+ * Three settings, as three posters: a drawing of the drone at work there (SettingDrawings), the setting's name,
+ * a statement (Lienry's own design intent from the brief, never a customer's words), three figures ruled off at
+ * the foot and one link. Commercial and home figures are design intent; solar's are cited in
+ * src/content/stats.ts. Each kind of figure has its note, said once under the row.
  */
-// The design-intent figures' note: commercial.ts designFacts holds the same note and figures for check 11.
-const designNote = "Design intent. Concept stage.";
-
 export const systems = {
   headline: "Built for the buildings you own",
-  intro: "One platform on a roof, beside a house or along a solar row. Figures are design intent at concept stage, not results.",
+  intro: "One platform on a roof, beside a house or along a solar row.",
   action: { label: "See the platform", href: "/platform" },
   cards: [
     {
       id: "commercial",
-      icon: "building",
       name: "Commercial",
-      meta: ["Office and apartment buildings", "Pilot in preparation"],
-      statement: "A dock on the roof feeds the drone from above, and the desktop software runs the whole building.",
-      part: { icon: "dock", name: "Roof dock", line: "Shelters, powers and feeds the drone" },
+      statement: "A dock on the roof, and desktop software that runs the whole building.",
       figures: [
         { value: "<70", unit: "m", label: "Building height" },
         { value: "2", unit: "days", label: "Re-scan interval" },
         { value: "0", label: "People at height" },
       ],
-      note: designNote,
       link: { label: "See the commercial system", href: "/commercial" },
     },
     {
       id: "homes",
-      icon: "home",
       name: "Homes and rentals",
-      meta: ["Houses and rentals", "Home system"],
-      statement: "A dock beside the house powers the drone and feeds it water. You start the clean from your phone.",
-      part: { icon: "phone", name: "Phone app", line: "Pick the areas, then start the clean" },
+      statement: "A dock beside the house, and a clean you start from your phone.",
       figures: [
         { value: "5", label: "Surface types" },
         { value: "1", label: "Dock" },
         { value: "0", label: "Crews to book" },
       ],
-      note: designNote,
       link: { label: "See the home system", href: "/homes-and-rentals" },
     },
     {
       id: "solar",
-      icon: "sun",
       name: "Solar",
-      meta: ["Rooftop arrays", "Solar farm rows"],
-      statement: "Panels are washed at the pressure set for solar glass, on the interval you choose.",
-      part: { icon: "sliders", name: "Solar glass setting", line: "Pressure and passes set for panels" },
+      statement: "Panels washed at the pressure set for solar glass, on the interval you choose.",
       // Cited figures from src/content/stats.ts, by id, each with a short label and source name for the card.
       cited: [
         { id: "unsw-soiling", label: "Lost to dust, Australian farms", source: "Prasad et al." },
         { id: "iea-soiling", label: "Global output lost to soiling", source: "IEA PVPS" },
         { id: "cer-rooftop", label: "Suitable homes with solar", source: "CER" },
       ],
-      // The cited note, word for word (check 11 looks for it beside every cited figure).
-      note: "These figures come from the sources cited, not from Lienry's results. Lienry Drones is pre-launch and has no customer results to report.",
       link: { label: "See solar", href: "/solar" },
     },
   ],
+  // Under the row: the commercial and home cards' note opens on commercial.ts designFacts' own, word for word
+  // (check 11 looks for it beside each figure); solar's is the cited note (StatBand's CITED_NOTE).
+  designNote: "Design intent. Concept stage. The commercial and home figures are what the system is designed for, not results.",
 };
 
 /**
@@ -305,6 +344,11 @@ export const systems = {
  * own, six at most. Notes are two of the short explainers (src/content/notes.ts), each on a still of the
  * owner's model that no other card or band of the home page shows.
  */
+/** A still set in a card's frame by its subject: `focus` is the subject's place in it (shares of its width
+ *  and height), `zoom` how far in it stands from a plain cover. */
+export type ExploreStill = { id: string; focus: [number, number]; zoom: number };
+export type ExploreCard = { id: string; kind: string; tag: string; action?: string; title: string; href: string; image?: ExploreStill };
+
 export const explore = {
   headline: "Inside the platform",
   link: { label: "See the six parts", href: "/platform#parts" },
@@ -318,50 +362,68 @@ export const explore = {
   ],
   // What a card of each kind leads to, said on its pill.
   actions: { Solutions: "See the system", Platform: "Open the part", Tools: "Try the tool", Notes: "Read the note", Company: "Read our story" } as Record<string, string>,
-  all: ["commercial", "homes", "platform", "fit-check", "note-costs", "company"],
+  all: ["company", "note-costs", "platform", "commercial", "fit-check", "homes"],
   cards: [
-    { id: "commercial", kind: "Solutions", tag: "Commercial", title: "A dock on the roof, and nobody on a rope", href: "/commercial", image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck, the drone lifting off above it", position: "50% 40%" } },
-    { id: "homes", kind: "Solutions", tag: "Homes", title: "Homes and rentals, cleaned from your phone", href: "/homes-and-rentals", image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white house", position: "45% 50%" } },
-    { id: "solar", kind: "Solutions", tag: "Solar", action: "See solar", title: "Solar panels at the right pressure", href: "/solar", image: { id: "so2-solar-closeup", alt: "The drone's nozzle washing a dusty solar panel, close up", position: "50% 15%" } },
-    { id: "soiling", kind: "Solutions", tag: "Soiling", action: "See the figures", title: "What dust costs a solar array", href: "/solar#soiling", image: { id: "so1-solar-hero", alt: "The Lienry drone washing a row of ground-mounted solar panels", position: "60% 55%" } },
-    { id: "platform", kind: "Platform", tag: "Six parts", action: "See the platform", title: "Six parts of one platform", href: "/platform", image: { id: "m2-capsule-master", alt: "The Lienry dock open on a roof deck, the drone parked inside", position: "50% 50%" } },
-    { id: "dock", kind: "Platform", tag: "Dock", title: "A home on the property", href: "/platform#dock", image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "50% 55%" } },
-    { id: "tether", kind: "Platform", tag: "Tether", title: "Water and power, always connected", href: "/platform#tether", image: { id: "s2-tether", alt: "The drone's tether rising past a glass facade to the roof", position: "50% 60%" } },
-    { id: "drone", kind: "Platform", tag: "Drone", title: "Built to wash, not to fly far", href: "/platform#drone", image: { id: "f3-surface", alt: "The Lienry drone washing a window in a rendered wall", position: "50% 50%" } },
-    { id: "fit-check", kind: "Tools", tag: "Fit check", title: "Seven questions: is your building a fit?", href: "/fit-check", image: { id: "p5-solar-farm", alt: "The drone low over a solar farm row", position: "50% 60%" } },
-    { id: "calculator", kind: "Tools", tag: "Calculator", title: "What outsourced cleaning adds up to", href: "/calculator", image: { id: "f4-dock", alt: "The Lienry dock closed on a wet roof, the drone inside", position: "50% 50%" } },
-    { id: "note-costs", kind: "Notes", tag: "Costs", title: "What exterior cleaning adds up to over ten years", href: "/notes/cleaning-costs-over-ten-years", image: { id: "y1-story-before", alt: "A house before its clean, the Lienry dock on the patio near the garden tap, its lids closed over the drone", position: "50% 50%" } },
-    { id: "note-clean", kind: "Notes", tag: "Platform", title: "How a Lienry clean is meant to run", href: "/notes/how-a-lienry-clean-runs", image: { id: "m3-pod-master", alt: "The Lienry dock open on a garden patio near the tap, the drone inside", position: "35% 50%" } },
-    { id: "company", kind: "Company", tag: "Our story", title: "Why we are building Lienry", href: "/company", image: { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "50% 50%" } },
-    { id: "round", kind: "Company", tag: "Pre-seed", action: "See the round", title: "Concept stage, raising pre-seed, with a pilot next", href: "/company#round", image: { id: "f1-tether", alt: "The drone on its tether at the corner of a glass tower", position: "43% 45%" } },
-  ],
+    { id: "commercial", kind: "Solutions", tag: "Commercial", title: "A dock on the roof, and nobody on a rope", href: "/commercial", image: { id: "c1-commercial-hero", focus: [0.48, 0.42], zoom: 1 } },
+    { id: "homes", kind: "Solutions", tag: "Homes", title: "Homes and rentals, cleaned from your phone", href: "/homes-and-rentals", image: { id: "ho1-homes-hero", focus: [0.475, 0.55], zoom: 1.75 } },
+    { id: "solar", kind: "Solutions", tag: "Solar", action: "See solar", title: "Solar panels at the right pressure", href: "/solar", image: { id: "so2-solar-closeup", focus: [0.55, 0.42], zoom: 1 } },
+    { id: "soiling", kind: "Solutions", tag: "Soiling", action: "See the figures", title: "What dust costs a solar array", href: "/solar#soiling", image: { id: "so1-solar-hero", focus: [0.48, 0.45], zoom: 1.35 } },
+    { id: "platform", kind: "Platform", tag: "Six parts", action: "See the platform", title: "Six parts of one platform", href: "/platform", image: { id: "f2-camera", focus: [0.54, 0.3], zoom: 1 } },
+    { id: "dock", kind: "Platform", tag: "Dock", title: "A home on the property", href: "/platform#dock", image: { id: "m3-pod-master", focus: [0.38, 0.6], zoom: 1.3 } },
+    { id: "tether", kind: "Platform", tag: "Tether", title: "Water and power, always connected", href: "/platform#tether", image: { id: "s2-tether", focus: [0.6, 0.52], zoom: 1.15 } },
+    { id: "drone", kind: "Platform", tag: "Drone", title: "Built to wash, not to fly far", href: "/platform#drone", image: { id: "f3-surface", focus: [0.55, 0.42], zoom: 1.1 } },
+    { id: "fit-check", kind: "Tools", tag: "Fit check", title: "Seven questions: is your building a fit?", href: "/fit-check" },
+    { id: "calculator", kind: "Tools", tag: "Calculator", title: "What outsourced cleaning adds up to", href: "/calculator" },
+    { id: "note-costs", kind: "Notes", tag: "Costs", title: "What exterior cleaning adds up to over ten years", href: "/notes/cleaning-costs-over-ten-years", image: { id: "p5-solar-farm", focus: [0.68, 0.47], zoom: 1.7 } },
+    { id: "note-clean", kind: "Notes", tag: "Platform", title: "How a Lienry clean is meant to run", href: "/notes/how-a-lienry-clean-runs", image: { id: "s6-automation", focus: [0.5, 0.42], zoom: 1.2 } },
+    { id: "company", kind: "Company", tag: "Our story", title: "Why we are building Lienry", href: "/company", image: { id: "co1-company", focus: [0.527, 0.29], zoom: 1.12 } },
+    { id: "round", kind: "Company", tag: "Pre-seed", action: "See the round", title: "Concept stage, raising pre-seed, with a pilot next", href: "/company#round", image: { id: "m1-drone-master", focus: [0.5, 0.3], zoom: 1 } },
+  ] as ExploreCard[],
 };
 
-/** The black panel: what a safety or facilities team asks first. */
+/** The safety sheet: what a safety or facilities team asks first, each answer lit on one drawing (SafetyDrawing). */
 export const safety = {
   headline: "Built so nobody works at height",
-  body: "The safety questions owners and facilities managers raise, answered up front.",
+  body: "What owners and facilities managers ask first. Choose a point to see it on the drawing.",
   link: { label: "Read about the tether", href: "/platform#tether" },
-  tiles: [
-    { icon: "tether", title: "Tether", note: "Water and power, always connected" },
-    { icon: "camera", title: "Obstacle camera", note: "Avoidance built into the drone" },
-    { icon: "check", title: "Surface checks", note: "Onboard, on every pass" },
-    { icon: "dock", title: "Weatherproof dock", note: "Shelter between cleans" },
-    { icon: "person", title: "Nobody at height", note: "No rope access, no lift" },
-    { icon: "doc", title: "Site permissions", note: "Still being finalised" },
+  points: [
+    { id: "tether", title: "Tether", answer: "Water and power run through one line from the dock, so nothing is carried and nothing runs out." },
+    { id: "camera", title: "Obstacle camera", answer: "A camera on the drone watches the surface and what is around it. Avoidance is built in." },
+    { id: "surface", title: "Surface checks", answer: "The drone checks the surface onboard, on every pass, and sets its pressure to suit the material." },
+    { id: "dock", title: "Weatherproof dock", answer: "Between cleans the drone shelters in its dock. Its weather limits are still being finalised." },
+    { id: "height", title: "Nobody at height", answer: "No rope access and no lift. The drone does the work at the glass, on buildings under 70 metres." },
+    { id: "site", title: "Site permissions", answer: "We do not claim any approvals. What each site will need is still being finalised." },
   ],
+  drawing: {
+    alt: "A building drawn in section, like a blueprint. A dock on the roof feeds a hose over the parapet to a drone washing the glass. Its camera looks down at a balcony. Beside the far wall an empty rope platform is crossed out.",
+    limit: "Under 70 metres",
+    scale: "Section, not to scale",
+  },
 };
 
 export const faq = {
-  headline: "Frequently asked questions",
+  headline: "Frequently asked\u00a0questions",
   emphasis: "questions",
-  formTitle: "Book a call",
-  formNote: "Lienry is pre-launch. We reply personally.",
+  link: { label: "Ask us on a call", href: "#book-a-call" },
 };
 
 /**
- * The booking card beside the questions: pick a weekday and a time for a 20 minute call, then leave
- * your details. Lienry has no booking service, so nothing is booked on the spot: the day and time travel
+ * The page's last band: the drone home in its dock for the night, with the booking card standing in the
+ * scene. The ticks say what the card does, so they change only with it.
+ */
+export const finale = {
+  headline: "Clean glass. Drone home.",
+  emphasis: "Drone home.",
+  lead: "Tell us about your building on a short\u00a0call.",
+  ticks: ["20 minutes, video or phone", "Sydney time, with yours beside it", "Nothing is booked until we confirm it by\u00a0email"],
+  link: { label: "Check your building", href: "/fit-check" },
+  image: { id: "s1-dock", alt: "The Lienry dock shut for the night on a wet roof terrace, the drone parked inside behind its lit front" },
+  card: { title: "Book a call", note: "Lienry is pre-launch. We reply personally." },
+};
+
+/**
+ * The booking card in the finale and on /register-interest: pick a weekday and a time for a 20 minute call,
+ * then leave your details. Lienry has no booking service, so nothing is booked on the spot: the day and time travel
  * with the enquiry and a person confirms them by email. Times are Sydney time; a visitor elsewhere also
  * sees each in their own.
  */
@@ -380,6 +442,8 @@ export const booking = {
   daysAhead: 28,
   yours: "your time",
   skip: "Rather not pick a time? Register interest instead.",
+  // Before the calendar has its days (no script yet, or none at all), in the same place, with the same way on.
+  slow: "Calendar not loading?",
   change: "Change",
   callBy: { legend: "Call me by", video: "Video call", phone: "Phone" },
   cover: { label: "What should we cover?", placeholder: "Your building, which surfaces, and when." },

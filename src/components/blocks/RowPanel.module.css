@@ -1,0 +1,145 @@
+/* The coded cards on the glass (RowPanel.tsx). RowLife writes two attributes on .life: data-arrive ("shown" from
+   the server, "hidden" while it waits below the fold, "visible" once it has come in) and data-live (on screen, in
+   a visible tab). Everything below stands finished unless one of them says otherwise. */
+.life {
+  position: relative;
+  width: 100%;
+}
+.status {
+  box-shadow: 0 0 0 1px rgb(17 26 34 / 0.05), 0 6px 18px -4px rgb(17 26 34 / 0.28);
+}
+.dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: var(--color-water);
+}
+
+/* Arriving, once: the card rises, its drawing is drawn and its bars grow, then the status lands on its foot. */
+.life[data-arrive="hidden"] :is(.card, .status) {
+  opacity: 0;
+}
+.life[data-arrive="visible"] .card {
+  animation: rise 560ms var(--ease-settle) both;
+}
+.life[data-arrive="visible"] .status {
+  animation: land 420ms var(--ease-settle) 620ms both;
+}
+.draw {
+  stroke-dasharray: 1;
+}
+.life[data-arrive="visible"] .draw {
+  animation: draw 700ms var(--ease-settle) calc(260ms + var(--i, 0) * 160ms) both;
+}
+.bar {
+  transform-origin: bottom;
+}
+.life[data-arrive="visible"] .bar {
+  animation: grow 640ms var(--ease-settle) calc(280ms + var(--i, 0) * 80ms) both;
+}
+.life[data-arrive="visible"] .row {
+  animation: slide 460ms var(--ease-settle) calc(200ms + var(--i, 0) * 70ms) both;
+}
+.life[data-arrive="visible"] .thumb {
+  animation: thumb 420ms var(--ease-instrument) 900ms both;
+}
+.life[data-arrive="visible"] .added {
+  animation: land 360ms var(--ease-settle) calc(1200ms + var(--i, 0) * 60ms) both;
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes land {
+  from { opacity: 0; transform: translateY(6px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes grow {
+  from { transform: scaleY(0.08); }
+  to { transform: none; }
+}
+@keyframes thumb {
+  from { transform: translateX(calc(-100% + 0.25rem)); }
+  to { transform: none; }
+}
+
+/* Living, on screen only: one small thing in each card. */
+.pulse {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.life[data-live] .pulse {
+  animation: pulse 2.8s var(--ease-settle) 1.2s infinite;
+}
+@keyframes pulse {
+  from { opacity: 0.55; transform: scale(0.8); }
+  70%, to { opacity: 0; transform: scale(2.1); }
+}
+/* A re-scan hopping from one day to the next. */
+.hop {
+  stroke-dasharray: 7 200;
+  stroke-dashoffset: 8;
+}
+.life[data-live] .hop {
+  animation: hop 4.2s var(--ease-instrument) 1.4s infinite;
+}
+@keyframes hop {
+  from { stroke-dashoffset: 8; }
+  72%, to { stroke-dashoffset: -101; }
+}
+.flow {
+  stroke-dasharray: 5 6;
+}
+.life[data-live] .flow {
+  animation: flow 900ms linear infinite;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -11; }
+}
+.life[data-live] .spray {
+  animation: spray 480ms linear infinite;
+}
+@keyframes spray {
+  to { stroke-dashoffset: -8; }
+}
+/* The camera's look passing down the panel. */
+.look {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image: linear-gradient(180deg, transparent 0%, rgb(255 255 255 / 0.5) 48.5%, var(--color-white) 49.5%, transparent 50.5%);
+}
+.life[data-live] .look {
+  animation: look 3.6s var(--ease-instrument) 1.2s infinite;
+}
+@keyframes look {
+  0% { opacity: 0; transform: translateY(-46%); }
+  12% { opacity: 1; }
+  52% { opacity: 1; }
+  62%, 100% { opacity: 0; transform: translateY(46%); }
+}
+.life[data-live] .due svg {
+  animation: due 2.6s var(--ease-settle) 1.8s infinite;
+}
+@keyframes due {
+  0%, 60%, 100% { transform: none; }
+  20% { transform: translateY(-2px); }
+}
+.life:hover :is(.pulse, .hop, .flow, .spray, .look, .due svg) {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .life :is(.pulse, .hop, .flow, .spray, .look, .due svg) {
+    animation: none;
+  }
+}

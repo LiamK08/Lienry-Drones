@@ -1,0 +1,178 @@
+/* The framed film (FilmFrame.tsx): one night frame on white, the still on its left going into the night the
+   words stand on, and the dialog the film plays in (FilmPlayer.tsx). */
+.window {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: clip;
+  border-radius: 0.75rem 0.75rem 0 0;
+  isolation: isolate;
+}
+.near,
+.breath {
+  position: absolute;
+  inset: 0;
+  transform-origin: 52% 42%;
+}
+/* The still is drawn larger than its window, so the drone and its reflection fill the part that shows. */
+.still {
+  position: absolute;
+  top: -9%;
+  left: -106%;
+  width: 256%;
+  aspect-ratio: 2560 / 1430;
+}
+/* Dusk: the glass goes blue, then into the night. From 768 it is night well before the words begin. */
+.dusk {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to top, rgb(17 26 34) 0%, rgb(18 30 41 / 0.86) 7%, rgb(22 50 74 / 0.5) 17%, rgb(27 72 108 / 0.16) 28%, transparent 38%);
+}
+.words {
+  position: relative;
+  padding: 1.25rem 0.75rem 0.75rem;
+}
+@media (width >= 768px) {
+  .frame {
+    --split: 53%;
+    display: grid;
+    min-height: 28rem;
+  }
+  .window,
+  .words {
+    grid-area: 1 / 1;
+  }
+  .window {
+    aspect-ratio: auto;
+    border-radius: 0.75rem;
+  }
+  .near,
+  .breath {
+    transform-origin: 26% 42%;
+  }
+  /* Nothing bright lies under the night, or its far corners would show it. */
+  .near {
+    clip-path: inset(0 calc(100% - var(--split)) 0 0);
+  }
+  .still {
+    top: -10%;
+    left: -92%;
+    width: 196%;
+  }
+  .dusk {
+    background-image:
+      radial-gradient(70% 110% at 104% 112%, rgb(31 93 140 / 0.7), rgb(31 93 140 / 0.28) 42%, transparent 74%),
+      linear-gradient(to right, transparent 20%, rgb(28 78 116 / 0.06) 25%, rgb(27 72 108 / 0.2) 30%, rgb(25 62 93 / 0.42) 35%, rgb(22 50 74 / 0.64) 40%, rgb(20 38 54 / 0.84) 45%, rgb(18 30 41 / 0.96) 49.5%, rgb(17 26 34) 52.5%);
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-left: var(--split);
+    padding: 2rem 1.5rem 2rem 0.5rem;
+  }
+}
+@media (width >= 1024px) {
+  .frame {
+    --split: 58%;
+    min-height: 30rem;
+  }
+  .still {
+    top: -15%;
+    left: -84%;
+    width: 178%;
+  }
+  .dusk {
+    background-image:
+      radial-gradient(60% 110% at 104% 112%, rgb(31 93 140 / 0.7), rgb(31 93 140 / 0.28) 42%, transparent 74%),
+      linear-gradient(to right, transparent 25%, rgb(28 78 116 / 0.06) 30%, rgb(27 72 108 / 0.2) 35%, rgb(25 62 93 / 0.42) 40%, rgb(22 50 74 / 0.64) 45%, rgb(20 38 54 / 0.84) 50%, rgb(18 30 41 / 0.96) 54.5%, rgb(17 26 34) 57.5%);
+  }
+  .words {
+    padding: 2.5rem 2.25rem 2.5rem 0;
+  }
+}
+
+/* The picture grows under the pointer, and pushes in once, very slowly, when the frame arrives
+   (FilmPlayer.tsx marks it seen). */
+.near {
+  transition: scale 600ms var(--ease-settle);
+}
+@media (hover: hover) {
+  .frame:hover .near {
+    scale: 1.03;
+  }
+}
+.frame:has(:focus-visible) .near {
+  scale: 1.03;
+}
+.frame[data-seen] .breath {
+  animation: breathe 12s cubic-bezier(0.3, 0.1, 0.4, 1) both;
+}
+@keyframes breathe {
+  to {
+    scale: 1.05;
+  }
+}
+
+/* The film's own room: night over the whole page, the film in the middle at 16:9, as large as the window
+   gives it up to 1120px. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  background: rgb(17 26 34 / 0.88);
+  touch-action: pinch-zoom;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-instrument),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+.dialog::backdrop {
+  background: transparent;
+}
+.dialog[open] {
+  display: grid;
+  place-content: center;
+  opacity: 1;
+}
+.screen {
+  position: relative;
+  width: min(70rem, 100vw - 2 * var(--page-margin), (100dvh - 9rem) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  scale: 0.96;
+  transition: scale 300ms var(--ease-settle);
+}
+.dialog[open] .screen {
+  scale: 1;
+}
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+  }
+  .dialog[open] .screen {
+    scale: 0.96;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .near,
+  .dialog,
+  .screen {
+    transition: none;
+  }
+  .near,
+  .screen,
+  .frame:hover .near,
+  .frame:has(:focus-visible) .near {
+    scale: none;
+  }
+  .frame[data-seen] .breath {
+    animation: none;
+  }
+}

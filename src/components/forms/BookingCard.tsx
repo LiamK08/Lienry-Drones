@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { booking } from "@/content/home";
 import { registerPage } from "@/content/register";
@@ -48,12 +49,11 @@ function readingIn(zone: string, d: DayKey, slot: string, full = false) {
 const focusOnMount = (el: HTMLElement | null) => el?.focus();
 
 /**
- * The booking card beside the questions, in steps like a scheduler's (its title sits in the card's body,
- * FaqForm): the call's facts over a calendar of the coming five weeks, Monday first, running on into the
- * next month (weekdays from tomorrow to four weeks out are open, in Sydney; where a month turns, its short
- * name stands as muted text over the first day's column), then the day's times (shown muted under "Pick a
- * day" until one is picked, so the card holds no blank), then the short enquiry step with the chosen time
- * over it, in three lines. One selection state throughout: the accent edge on the pale tint, for the day
+ * The booking card, in steps like a scheduler's (its title sits in the card's body, Finale): the call's facts
+ * over a calendar of the coming five weeks, Monday first, running on into the next month (weekdays from
+ * tomorrow to four weeks out are open, in Sydney; where a month turns, its short name stands as muted text
+ * over the first day's column), then the day's times (shown muted under "Pick a day" until one is picked, so
+ * the card holds no blank), then the short enquiry step with the chosen time over it, in three lines. One selection state throughout: the accent edge on the pale tint, for the day
  * and for the chosen call method; fields are white with the control edge. Times are Sydney time;
  * where the visitor's clock reads them differently, each also reads in theirs, with their own day when it
  * falls on another (a Monday evening in London for a Tuesday morning in Sydney). On a phone, picking a
@@ -68,10 +68,16 @@ const focusOnMount = (el: HTMLElement | null) => el?.focus();
  * today while the card was open), the card goes back to the calendar with the route's line over it.
  * "Register interest instead" skips the time.
  *
+ * Until script runs the card is its own frame: the weekdays over blank day discs, the times muted, and a line
+ * that leads to the enquiry form instead. The real days then fill that frame in place, so nothing moves.
+ *
  * With `showNext` (/register-interest), a status line under the facts names the first open time, worked
- * out from the card's own calendar in the visitor's clock (NextOpen).
+ * out from the card's own calendar in the visitor's clock (NextOpen). With `scene` (the home finale, whose
+ * ticks stand beside the card and say its facts) the card is the compact one: the zone is named over the
+ * times instead, a new month inside its first day, and in a card wide enough (a tablet's) the times stand
+ * beside the days.
  */
-export function BookingCard({ showNext = false }: { showNext?: boolean } = {}) {
+export function BookingCard({ showNext = false, scene = false }: { showNext?: boolean; scene?: boolean } = {}) {
   const today = useSyncExternalStore(noop, todayKey, () => "");
   const zone = useSyncExternalStore(noop, zoneKey, () => BOOKING_ZONE);
   const phone = useMediaQuery("(max-width: 47.99rem)");
@@ -138,30 +144,37 @@ export function BookingCard({ showNext = false }: { showNext?: boolean } = {}) {
       {/* The calendar, with the picked day's times under it (on a phone, their own step, and while they
           show the calendar leaves the flow, so the card ends under the six times). */}
       <Step on={step === "calendar"} collapse={phone && step === "times"}>
-        <Facts elsewhere={elsewhere} zone={zone} />
+        {scene ? null : <Facts elsewhere={elsewhere} zone={zone} />}
         {showNext ? <NextOpen today={today} zone={zone} /> : null}
         {rejected ? (
-          <p ref={rejectedRef} tabIndex={-1} className="mt-5 text-small font-medium text-error focus-visible:outline-none">
+          <p ref={rejectedRef} tabIndex={-1} className={`text-small font-medium text-error focus-visible:outline-none ${scene ? "mb-4" : "mt-5"}`}>
             {rejected}
           </p>
         ) : null}
-        <Calendar today={today} day={day} onPick={pickDay} monthRef={monthRef} />
-        {phone ? null : (
-          // Before a day is picked the times show muted (inert and hidden from assistive technology, which
-          // hears one line instead) under "Pick a day", so the card keeps its height with nothing blank in it.
-          <div className="mt-6">
-            {day ? null : <p className="sr-only">{booking.previewNote}</p>}
-            <Times day={day} local={local} onPick={pickTime} preview={!day} />
+        <div className={`contents ${scene ? "@[40rem]:grid @[40rem]:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] @[40rem]:gap-x-10" : ""}`}>
+          <Calendar today={today} day={day} onPick={pickDay} monthRef={monthRef} scene={scene} />
+          <div className={`contents ${scene ? "@[40rem]:flex @[40rem]:flex-col" : ""}`}>
+            {phone ? null : (
+              // Before a day is picked the times show muted (inert and hidden from assistive technology, which
+              // hears one line instead) under "Pick a day", so the card keeps its height with nothing blank in
+              // it. The server cannot know a phone, so there the styles leave them out until script does.
+              <div className={`max-md:hidden ${scene ? "mt-5 @[40rem]:mt-0" : "mt-6"}`}>
+                {day ? null : <p className="sr-only">{booking.previewNote}</p>}
+                <Times day={day} local={local} onPick={pickTime} preview={!day} zoneLine={scene ? zoneLine(elsewhere, zone) : undefined} />
+              </div>
+            )}
+            <Skip
+              live={!!today}
+              className={scene ? "mt-5 @[40rem]:mt-auto" : "mt-6"}
+              onSkip={() => {
+                setRejected(null);
+                setReached(true);
+                setSkip(true);
+                setFocusTo("form");
+              }}
+            />
           </div>
-        )}
-        <Skip
-          onSkip={() => {
-            setRejected(null);
-            setReached(true);
-            setSkip(true);
-            setFocusTo("form");
-          }}
-        />
+        </div>
       </Step>
 
       {/* A phone's times step: the day's times under a way back to every day. */}
@@ -254,7 +267,7 @@ export function BookingCard({ showNext = false }: { showNext?: boolean } = {}) {
             success={call ? booking.success(when) : undefined}
           />
         </Suspense>
-        {call && !sent ? <p className="mt-4 text-caption text-muted">{booking.note}</p> : null}
+        {call && !sent ? <p className="mt-4 text-small text-muted">{booking.note}</p> : null}
       </Step>
       )}
     </div>
@@ -274,8 +287,10 @@ function Step({ on, collapse = false, children }: { on: boolean; collapse?: bool
 }
 
 
+const SYDNEY = booking.facts.find((f) => f.icon === "globe")?.text;
 /** The zone line where the visitor's clock differs: "Sydney time, shown in London time too". */
-const shownIn = (zone: string) => `${booking.facts.find((f) => f.icon === "globe")?.text}, shown in ${placeOf(zone)} time too`;
+const shownIn = (zone: string) => `${SYDNEY}, shown in ${placeOf(zone)} time too`;
+const zoneLine = (elsewhere: boolean, zone: string) => (elsewhere ? shownIn(zone) : SYDNEY);
 
 /** The call's facts under the card's title: how long, how, and the zone the times are in (and that they show in yours too). */
 function Facts({ elsewhere, zone }: { elsewhere: boolean; zone: string }) {
@@ -284,7 +299,7 @@ function Facts({ elsewhere, zone }: { elsewhere: boolean; zone: string }) {
       {booking.facts.map((f) => (
         <li key={f.text} className="flex items-center gap-2 text-small text-muted">
           <Icon name={f.icon} className="size-4 text-ink" />
-          {f.icon === "globe" && elsewhere ? shownIn(zone) : f.text}
+          {f.icon === "globe" ? zoneLine(elsewhere, zone) : f.text}
         </li>
       ))}
     </ul>
@@ -332,9 +347,10 @@ const dayCell = "relative mx-auto flex aspect-square w-full max-w-11 items-cente
  * The five weeks from this week's Monday, with the open days as buttons: a filled paper circle with an
  * ink numeral at rest (its edge turning ink on hover), the accent edge on the tint once picked; closed
  * days are plain muted numerals. Where a month turns after the first cell, a short row over that
- * week names the new month, in muted text over its first day's column.
+ * week names the new month, in muted text over its first day's column (in the `scene` card, the first day
+ * itself reads "1 Jan"). Without its dates (before script) it is the same frame with blank discs.
  */
-function Calendar({ today, day, onPick, monthRef }: { today: DayKey; day: DayKey | null; onPick: (d: DayKey) => void; monthRef: RefObject<HTMLParagraphElement | null> }) {
+function Calendar({ today, day, onPick, monthRef, scene }: { today: DayKey; day: DayKey | null; onPick: (d: DayKey) => void; monthRef: RefObject<HTMLParagraphElement | null>; scene: boolean }) {
   const start = today ? addDays(today, -((weekday(today) + 6) % 7)) : null;
   const cells = start ? Array.from({ length: WEEKS * 7 }, (_, i) => addDays(start, i)) : Array.from({ length: WEEKS * 7 }, () => null);
   const end = start ? addDays(start, WEEKS * 7 - 1) : null;
@@ -347,16 +363,21 @@ function Calendar({ today, day, onPick, monthRef }: { today: DayKey; day: DayKey
         : partsOf(start)[0] === partsOf(end)[0]
           ? `${monthName(start)} – ${monthName(end)} ${partsOf(end)[0]}`
           : `${monthName(start)} ${partsOf(start)[0]} – ${monthName(end)} ${partsOf(end)[0]}`
-      : booking.pick;
+      : null;
   const weeks = Array.from({ length: WEEKS }, (_, w) => cells.slice(w * 7, w * 7 + 7));
   return (
-    <div className="mt-5 border-t border-line pt-5">
+    <div className={scene ? undefined : "mt-5 border-t border-line pt-5"}>
       <p ref={monthRef} id="booking-month" tabIndex={-1} className="text-body font-semibold text-ink focus-visible:outline-none">
-        {span}
+        {span ?? (
+          <>
+            <span className="sr-only">{booking.pick}</span>
+            <span aria-hidden="true" className="inline-block h-3 w-44 rounded-pill bg-mist" />
+          </>
+        )}
       </p>
       <div role="group" aria-labelledby="booking-month" className="mt-3 grid grid-cols-7 gap-x-1 gap-y-1.5 text-center">
         {WEEKDAYS.map((w) => (
-          <span key={w} aria-hidden="true" className="pb-1 text-caption text-muted">
+          <span key={w} aria-hidden="true" className="pb-1 text-small text-muted">
             {w}
           </span>
         ))}
@@ -365,23 +386,27 @@ function Calendar({ today, day, onPick, monthRef }: { today: DayKey; day: DayKey
           const turnDay = turn >= 0 ? week[turn] : null;
           return (
             <Fragment key={wi}>
-              {turnDay ? (
+              {scene ? null : turnDay ? (
                 <span aria-hidden="true" className="col-span-7 grid grid-cols-7 gap-x-1">
-                  <span style={{ gridColumnStart: turn + 1 }} className="text-caption font-medium leading-none text-muted">
+                  <span style={{ gridColumnStart: turn + 1 }} className="text-small font-medium leading-none text-muted">
                     {monthName(turnDay, "short")}
                   </span>
                 </span>
+              ) : !start && wi === 1 ? (
+                // Five weeks always hold a turn: its row, held until the dates are known.
+                <span aria-hidden="true" className="col-span-7 h-3.5" />
               ) : null}
               {week.map((d, di) => {
                 const i = wi * 7 + di;
-                if (!d) return <span key={i} aria-hidden="true" className={dayCell} />;
+                if (!d) return <span key={i} aria-hidden="true" className={`${dayCell} ${di < 5 ? "bg-paper" : ""}`} />;
                 const can = !!today && isOpenDay(d, today, booking.daysAhead);
                 const on = day === d;
                 const isToday = d === today;
+                const label = scene && turn === di ? `${partsOf(d)[2]} ${monthName(d, "short")}` : partsOf(d)[2];
                 if (!can) {
                   return (
-                    <span key={i} aria-hidden="true" className={`${dayCell} text-muted`}>
-                      {partsOf(d)[2]}
+                    <span key={i} aria-hidden="true" className={`${dayCell} whitespace-nowrap text-muted`}>
+                      {label}
                       {isToday ? <span className="absolute bottom-1 size-1 rounded-pill bg-accent" /> : null}
                     </span>
                   );
@@ -393,11 +418,11 @@ function Calendar({ today, day, onPick, monthRef }: { today: DayKey; day: DayKey
                     aria-pressed={on}
                     aria-label={longDay(d)}
                     onClick={() => onPick(d)}
-                    className={`${dayCell} border transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none forced-colors:border-[ButtonBorder] ${
+                    className={`${dayCell} whitespace-nowrap border transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none forced-colors:border-[ButtonBorder] ${
                       on ? "border-accent bg-tint font-semibold text-accent ring-1 ring-inset ring-accent forced-colors:border-[Highlight] forced-colors:ring-0" : "border-transparent bg-paper font-medium text-ink hover:border-ink"
                     }`}
                   >
-                    {partsOf(d)[2]}
+                    {label}
                   </button>
                 );
               })}
@@ -413,13 +438,24 @@ function Calendar({ today, day, onPick, monthRef }: { today: DayKey; day: DayKey
  * A day's six times, each with the visitor's own reading under it where it differs (the zone line above
  * says whose). Its name reads in full: "9:30 am Sydney time, 3:30 pm Mon your time". As a preview (no
  * day picked yet) the six show muted with a dashed edge under "Pick a day", inert and hidden from
- * assistive technology, so the card shows what comes next instead of holding a blank.
+ * assistive technology, so the card shows what comes next instead of holding a blank. `zoneLine` names the
+ * zone under the heading, where nothing else in the card does.
  */
-function Times({ day, local, onPick, preview = false, heading = true }: { day: DayKey | null; local: (d: DayKey, slot: string) => string | null; onPick: (t: string) => void; preview?: boolean; heading?: boolean }) {
+function Times({ day, local, onPick, preview = false, heading = true, zoneLine }: { day: DayKey | null; local: (d: DayKey, slot: string) => string | null; onPick: (t: string) => void; preview?: boolean; heading?: boolean; zoneLine?: string }) {
   return (
-    <div aria-hidden={preview || undefined} inert={preview}>
-      {heading ? <p className="text-small font-medium text-ink">{day ? longDay(day) : booking.pick}</p> : null}
-      <ul aria-label={day ? `Times on ${longDay(day)}` : booking.pick} className={`${heading ? "mt-3" : ""} grid grid-cols-2 gap-2 @[22rem]:grid-cols-3`}>
+    <div>
+      {heading ? (
+        <p aria-hidden={preview || undefined} className="text-small font-medium text-ink">
+          {day ? longDay(day) : booking.pick}
+        </p>
+      ) : null}
+      {zoneLine ? <p className="text-small text-muted">{zoneLine}</p> : null}
+      <ul
+        aria-label={day ? `Times on ${longDay(day)}` : booking.pick}
+        aria-hidden={preview || undefined}
+        inert={preview}
+        className={`${heading ? "mt-3" : ""} grid grid-cols-2 gap-2 @[22rem]:grid-cols-3 ${zoneLine ? "@[40rem]:grid-cols-2" : ""}`}
+      >
         {booking.times.map((t) => {
           const yours = day ? local(day, t) : null;
           return (
@@ -435,7 +471,7 @@ function Times({ day, local, onPick, preview = false, heading = true }: { day: D
                 {yours ? (
                   <>
                     <span className="sr-only"> Sydney time, </span>
-                    <span className="text-caption text-muted">
+                    <span className="text-small leading-tight text-muted">
                       {yours}
                       <span className="sr-only"> {booking.yours}</span>
                     </span>
@@ -450,10 +486,20 @@ function Times({ day, local, onPick, preview = false, heading = true }: { day: D
   );
 }
 
-function Skip({ onSkip }: { onSkip: () => void }) {
-  return (
-    <button type="button" onClick={onSkip} className="mt-6 min-h-6 self-start text-left text-small font-medium text-accent hover:underline hover:underline-offset-4">
+/** The way past the calendar. Until script runs (`live`) it is a link to the enquiry form's own page. */
+function Skip({ live, onSkip, className }: { live: boolean; onSkip: () => void; className: string }) {
+  const look = `min-h-6 self-start text-left text-small font-medium text-accent ${className}`;
+  return live ? (
+    <button type="button" onClick={onSkip} className={`${look} hover:underline hover:underline-offset-4`}>
       {booking.skip}
     </button>
+  ) : (
+    <p className={look}>
+      {booking.slow}{" "}
+      <Link href="/register-interest" className="underline underline-offset-4">
+        Register interest
+      </Link>{" "}
+      instead.
+    </p>
   );
 }
