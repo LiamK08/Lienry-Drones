@@ -380,7 +380,10 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
     then down again), as many of this round's drawings run on a clock of their own. `SPEC.demos` may count a route's
     coded screens on phones by a number of its own (`phone`).
   - Under reduced motion `globals.css` drops every animation's delay too, so nothing arrives late.
-  - Gates on the final build: GATES_LINE
+  - Gates on the final build: typecheck, lint and build pass; `check:layout`, `check:rules` (in full, with motion) and
+    `check:a11y` pass on all 17 routes at 1440 and 390; `perf:vitals` passes on 16 pages (median largest paint 1.9 to 2.1 s on a
+    slow phone, nothing shifts); the header over the film passes `npm run contrast` on five of its frames.
+    Pictures: every page in `docs/screenshots`, the scan story in `home-scan-story.jpg`, the best scenes in `highlights-*.jpg`.
   - Left for later: the "count the climbs" tool, a second 3D stage on /platform, a two-tone treatment of the renders (the
     owner should see a sample first), relighting the darker stills. `p4-rental` and `p1-tower` are soft on dense screens.
 

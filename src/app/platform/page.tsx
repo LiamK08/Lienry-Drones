@@ -39,11 +39,11 @@ export default function PlatformPage() {
         emphasis={hero.emphasis}
         lead={hero.lead}
         actions={
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center">
-            <Button href={hero.primary.href} arrow className="max-sm:w-full">
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+            <Button href={hero.primary.href} arrow>
               {hero.primary.label}
             </Button>
-            <Button href={hero.secondary.href} variant="secondary" arrow className="max-sm:w-full">
+            <Button href={hero.secondary.href} variant="secondary" arrow>
               {hero.secondary.label}
             </Button>
           </div>
