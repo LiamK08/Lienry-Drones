@@ -2,9 +2,6 @@
 // its `headline`; images are ImageRef-compatible `{ id, alt, position }` with manifest still ids; links
 // are Action-compatible `{ label, href }`. Facts come from docs/SITE-PLAN.md only.
 
-/** A founder on /company. Only `published` entries render, and `photo` renders only when the owner supplies a real photograph. */
-export type FounderEntry = { name: string; title: string; bio: string; photo: null | { src: string; alt: string; width: number; height: number }; published: boolean };
-
 /** Where a stage of the plan stands. */
 export type PlanPhase = "done" | "now" | "next" | "planned";
 
@@ -27,7 +24,7 @@ export const companyPage = {
       { id: "y3-story-driveway", alt: "", position: "40% 42%", zoom: 1.4 },
     ],
   },
-  // The mission, on the accent panel over the hero's foot: the first half of Liam's own sentence (`vision`).
+  // The mission, on the accent panel over the hero's foot: the first half of the founder's own sentence (`vision`).
   mission: {
     line: "We are building Lienry so a property can look after its own exterior.",
     action: { label: "See the platform", href: "/platform" },
@@ -68,12 +65,12 @@ export const companyPage = {
       { id: "pilot", title: "Sydney pilot", line: "A small number of commercial buildings under 70 metres.", phase: "planned", tag: "Planned" },
     ] satisfies PlanStage[],
   },
-  // The three rules, as tilted cards after Liam's statement (ValuesCards), under the line that used to
+  // The three rules, as tilted cards after the founder's statement (ValuesCards), under the line that used to
   // close the story panel. Their words stay exactly as they are: scripts/check-rules.mjs reads them, and
   // check 11 allows "approvals" inside Honest by default.
   values: {
     headline: "How we work",
-    // Cut to what Liam's statement just above does not already say (its closing sentence carries the rest).
+    // Cut to what the founder's statement just above does not already say (its closing sentence carries the rest).
     lead: "We design safety in rather than leaving it to supervision.",
     // Over each card's words, decorative: the picture fades into the card (ValuesCards).
     pictures: [
@@ -88,13 +85,13 @@ export const companyPage = {
     ],
   },
   // The founder's vision statement, in the words approved on 7 November 2026: the first two sentences as the
-  // display line, the third under it, then the name and title. Over the home hero's still, darkened.
+  // display line, the third under it, then the title, with no name (the owner's
+  // call, 24 December 2026). Over the home hero's still, darkened.
   vision: {
     label: "A note from our founder",
     lead: "Exterior cleaning still means a crew, a rope and a date weeks away.",
     line: "We are building Lienry so a property can look after its own exterior: a drone that lives on site, cleans from a model of the building, and keeps people off ropes.",
     close: "We say only what we can stand behind, and every decision is measured against one question: does this make a property easier to own?",
-    name: "Liam Kennedy",
     title: "Founder and CEO",
     image: { id: "h0-hero-still", alt: "", position: "62% 45%" },
   },
@@ -105,7 +102,7 @@ export const companyPage = {
     // No italic payoff: the hero and the story carry /company's, about one heading in three.
     headline: "Raising our pre-seed round",
     // The investor tab's own line on /register-interest.
-    line: "Liam, our founder, personally replies to investor enquiries.",
+    line: "Our founder personally replies to investor enquiries.",
     tag: "Now",
     facts: [
       { title: "What the round funds", text: "Building the system and running the Sydney pilot." },
@@ -113,13 +110,6 @@ export const companyPage = {
       { title: "What we share", text: "A walkthrough of the platform and the pilot plan." },
     ] as const,
     action: { label: "Investor enquiries", href: "/register-interest?type=investor" },
-  },
-  founders: {
-    // The co-founder stays unpublished, with no name or title, until the owner supplies them.
-    people: [
-      { name: "Liam Kennedy", title: "Founder and CEO", bio: "", photo: null, published: true },
-      { name: "Co-founder", title: "", bio: "", photo: null, published: false },
-    ] satisfies FounderEntry[],
   },
   close: {
     headline: "Own a building that could use this? We would like to hear about it.",

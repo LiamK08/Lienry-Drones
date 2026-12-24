@@ -534,8 +534,8 @@ What each file does is in its own comment; this is the map (23 December 2026).
 4. No announcement strip until there is a true, dated message (a Desktop release, a pilot opening day).
 5. The vision statement: the owner approved the draft on 7 November ("approve the vision statement and
    add it to company"). It is on /company between the story and the round (`company/VisionBand.tsx`,
-   words in `companyPage.vision`), signed Liam Kennedy, Founder and CEO, on a night panel over the
-   darkened `h0-hero-still`. It is Liam's own statement: change its words only with his approval.
+   words in `companyPage.vision`), signed Founder and CEO with no name (the owner's call, 24 December), on a night panel over
+   the darkened `h0-hero-still`. It is the founder's own statement: change its words only with their approval.
 6. Menu group headings stay in Inter: they are navigation labels, and the feature cards carry the colour.
 7. /privacy keeps the enquiry form as its contact route; the "reviewed by a legal adviser" line is off the
    live page (see Waiting on the owner, 4).
