@@ -9,7 +9,7 @@
 export const hero = {
   headline: "Clean exteriors. Nobody up a ladder.",
   emphasis: "Nobody up a ladder.",
-  support: "A drone that lives on a tower’s roof, or comes to your home on our trailer. It washes glass, panels, walls, roofing and driveways.",
+  support: "A drone that lives on a tower’s roof, or comes to you on our trailer. It washes glass, panels, walls, roofing and driveways.",
   videoId: "h1-hero-film" as const,
   posterId: "h2-hero-frame" as const,
   /** Below 768 the hero plays the portrait cut of the same film, over its own first frame. */
@@ -36,7 +36,7 @@ export const strip = {
 export const why = {
   headline: "Clean glass shouldn’t need someone on a rope",
   emphasis: "someone on a rope",
-  intro: "Lienry is a cleaning drone. It lives on a tower’s roof, or comes to your home on our trailer, and washes the outside with nobody working at\u00a0height.",
+  intro: "Lienry is a cleaning drone. It lives on a tower’s roof, or comes to you on our trailer, and washes the outside with nobody working at\u00a0height.",
 };
 
 /** The framed film after the scan story: the still beside `why`'s words, and the hero's film played clear of its veil. */
@@ -75,7 +75,7 @@ export const fitCheck = {
         {
           id: "dock",
           weight: 20,
-          text: "There is room for a dock on the roof, or for our trailer near the house",
+          text: "There is room for a dock on the roof, or for our trailer close by",
           gap: "No clear spot for a dock or a trailer yet",
           replies: { yes: "Yes, there is a clear spot", partly: "Maybe, it would be tight", no: "No, there is no room" },
         },
@@ -277,7 +277,7 @@ export const bento = {
     { id: "supply", ground: "sky", icon: "tether", first: "Water and power", rest: "on ", em: "one tether", href: "/platform#tether" },
     { id: "between", ground: "white", icon: "dock", first: "Home on the roof,", rest: "", em: "between cleans", href: "/commercial" },
     { id: "house", ground: "tint", icon: "home", first: "At a house, just", rest: "", em: "tell us where", href: "/homes-and-rentals" },
-    { id: "rows", ground: "night", icon: "sun", first: "Solar rows, washed", rest: "", em: "on your interval", href: "/solar" },
+    { id: "rows", ground: "night", icon: "sun", first: "Solar rows, washed", rest: "", em: "once or regularly", href: "/solar" },
   ],
 } as const;
 
@@ -297,7 +297,7 @@ export const factRow = {
     { stat: "abs-renting", ground: "night", link: { label: "See cleaning for homes and rentals", href: "/homes-and-rentals" } },
     { stat: "cer-rooftop", ground: "tint", link: { label: "Read the note on rooftop solar and rented homes", href: "/notes/rooftop-solar-and-rented-homes" } },
     { stat: "iea-soiling", ground: "accent", link: { label: "Read the note on what dust costs a solar farm", href: "/notes/what-dust-costs-solar" } },
-    { stat: "unsw-soiling", ground: "sky", link: { label: "See the system for solar", href: "/solar" } },
+    { stat: "unsw-soiling", ground: "sky", link: { label: "See cleaning for solar", href: "/solar" } },
     { stat: "joule-soiling", ground: "white", link: { label: "See what dust costs", href: "/solar#soiling" } },
   ],
 } as const;
@@ -338,7 +338,7 @@ export const systems = {
     {
       id: "solar",
       name: "Solar",
-      statement: "Panels washed at the pressure set for solar glass, on the interval you choose.",
+      statement: "Panels washed at the pressure set for solar glass, once or on regular visits.",
       // Two cited figures from src/content/stats.ts, by id, each with its whole scope in a short label, and its source's name.
       cited: [
         { id: "unsw-soiling", label: "Energy lost to dust between rain at most Australian solar farms studied", source: "Prasad et al." },

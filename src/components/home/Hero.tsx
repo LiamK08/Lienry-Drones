@@ -12,7 +12,7 @@ import styles from "./Hero.module.css";
 // The headline and the support line hold their line counts on phones, measured in the web fonts and in the
 // fallbacks a phone shows first (holdLines), so the font arriving never moves the bottom-anchored copy.
 const headHold = holdLines({ 468: 3, 768: 2 });
-const supportHold = holdLines({ 370: 4, 520: 3, 768: 2 });
+const supportHold = holdLines({ 365: 4, 491: 3, 768: 2 });
 
 // The landscape film on a phone: this crop keeps the whole drone in the picture. The portrait cut, once the
 // index has it, is composed for the screen and stands centred.

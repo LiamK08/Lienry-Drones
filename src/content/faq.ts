@@ -62,7 +62,7 @@ export const faqItems: readonly FaqEntry[] = [
     ],
     after: "Fail-safes are still being finalised.",
   },
-  // At homes and rentals we bring everything and fly the clean (24 December 2026).
+  // At homes, rentals and solar sites we bring everything and fly the clean (24 December 2026).
   {
     id: "home-safety",
     q: "How is it kept safe?",
@@ -77,8 +77,8 @@ export const faqItems: readonly FaqEntry[] = [
   },
   {
     id: "bring",
-    q: "What do you bring to a house?",
-    a: "Everything the clean needs, on one trailer:",
+    q: "What do you bring with you?",
+    a: "At a house or a solar site, everything the clean needs, on one trailer:",
     points: [
       { label: "The drone", text: "flown by us" },
       { label: "The hose", text: "on a reel, for water only" },
@@ -95,12 +95,12 @@ export const faqItems: readonly FaqEntry[] = [
   {
     id: "after",
     q: "What do I get after a clean?",
-    a: "At a house, photos and a video of the clean, with a record of what we washed and when. There is nothing for you to install.",
+    a: "At a house or a solar site, photos and a video of the clean, with a record of what we washed and when. There is nothing for you to install.",
   },
-  { id: "site", q: "What do you need at the house?", a: "Room to park a trailer near it, and a way to reach the areas you want cleaned. The water and power we need on site are still being finalised, and so is how much water a clean uses." },
+  { id: "site", q: "What do you need on the day?", a: "Room to park a trailer nearby, and a way to reach the areas you want cleaned. The water and power we need on site are still being finalised, and so is how much water a clean uses." },
   { id: "weather", q: "What happens in bad weather?", a: "Between cleans it shelters in its weatherproof dock. Its weather limits are still being finalised." },
   { id: "weather-visit", q: "What happens in bad weather?", a: "We pick another day. The drone's weather limits are still being finalised." },
-  { id: "weather-both", q: "What happens in bad weather?", a: "On a tower the drone waits in its weatherproof dock. At a house we pick another day. Its weather limits are still being finalised." },
+  { id: "weather-both", q: "What happens in bad weather?", a: "On a tower the drone waits in its weatherproof dock. At a house or a solar site we pick another day. Its weather limits are still being finalised." },
   { id: "water", q: "How much water does it use?", a: "On the roof system the tether is fed from above. Water use per clean is still being finalised." },
   { id: "roof", q: "Does it need rooftop access?", a: "On commercial buildings it lives in a dock on the roof. What the roof needs is still being finalised." },
   { id: "approvals", q: "What permissions will it need?", a: "We do not claim any approvals. Lienry is at concept stage, and what each site will need is still being finalised." },
@@ -185,7 +185,7 @@ export const faqItems: readonly FaqEntry[] = [
     a: "If you know them, three things help us say more about your property:",
     points: [
       { label: "Height", text: "whether it is under 70 metres tall" },
-      { label: "A place to work from", text: "room for a dock on the roof, or a trailer near the house" },
+      { label: "A place to work from", text: "room for a dock on the roof, or a trailer close by" },
       { label: "Water and power", text: "whether they are close to that spot" },
     ],
     after: "The fit check asks them too, among its seven questions from the design brief.",
@@ -216,7 +216,7 @@ export const faqSets = {
   platform: ["surfaces", "height", "safety", "weather-both", "water", "roof", "bring", "home", "after", "site", "approvals", "pilot", "cost"],
   commercial: ["roof", "safety", "weather", "water", "approvals", "pilot", "cost"],
   homes: ["bring", "home", "weather-visit", "after", "site", "home-safety", "approvals", "cost"],
-  solar: ["surfaces", "weather-both", "water", "approvals"],
+  solar: ["surfaces", "bring", "weather-visit", "site", "approvals"],
   fitCheck: ["score", "questions", "change", "result", "height", "roof", "surfaces", "pilot"],
   calculator: ["calc-how", "calc-data", "cost", "pilot"],
   // r2-company: /register-interest.

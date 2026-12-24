@@ -8,7 +8,7 @@ export const platformPage = {
   hero: {
     headline: "One drone platform for every exterior you own",
     emphasis: "every exterior you own",
-    lead: "On a tower, the drone lives in a dock on the roof. At a house, we bring it on a trailer. Either way it maps the property, then washes glass, panels, walls, roofing and driveways.",
+    lead: "On a tower, the drone lives in a dock on the roof. For homes and solar, we bring it on a trailer. Either way it maps the property, then washes glass, panels, walls, roofing and driveways.",
     primary: { label: "Register interest", href: "/register-interest" },
     secondary: { label: "Check your building", href: "/fit-check" },
   },
@@ -20,12 +20,12 @@ export const platformPage = {
     pause: "Pause the six parts",
     play: "Play the six parts",
     items: [
-      { id: "dock", tab: "Dock", title: "A home on the roof", body: "On a tower the dock sits on the roof, and keeps the drone powered, sheltered and ready. A house needs no dock: we bring everything on a\u00a0trailer.", link: { label: "Compare the two", href: "#systems" }, image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "50% 55%", positionSm: "50% 48%" } },
-      { id: "tether", tab: "Tether", title: "Water and power, always connected", body: "On a tower, one thin line feeds the drone from the dock for the whole clean. At a house, a hose brings the water and the drone runs on\u00a0batteries.", link: { label: "What the building provides", href: "#on-site" }, image: { id: "s2-tether", alt: "The Lienry drone on its tether, washing one pane of a glass facade", position: "50% 60%", positionSm: "50% 50%" } },
+      { id: "dock", tab: "Dock", title: "A home on the roof", body: "On a tower the dock sits on the roof, and keeps the drone powered, sheltered and ready. Homes and solar need no dock: we bring everything on a\u00a0trailer.", link: { label: "Compare the two", href: "#systems" }, image: { id: "s1-dock", alt: "The Lienry dock shut on a wet roof terrace, the drone parked inside behind its lit front", position: "50% 55%", positionSm: "50% 48%" } },
+      { id: "tether", tab: "Tether", title: "Water and power, always connected", body: "On a tower, one thin line feeds the drone from the dock for the whole clean. For homes and solar, a hose brings the water and the drone runs on\u00a0batteries.", link: { label: "What the building provides", href: "#on-site" }, image: { id: "s2-tether", alt: "The Lienry drone on its tether, washing one pane of a glass facade", position: "50% 60%", positionSm: "50% 50%" } },
       { id: "drone", tab: "Drone", title: "Built to wash, not to fly far", body: "Short, planned routes across glass, solar panels, walls, roofing and driveways, with its sensors on the surface in front of\u00a0it.", link: { label: "See the surfaces", href: "#surfaces" }, image: { id: "f2-camera", alt: "The Lienry drone close up beside a glass facade, its lance held out level and its lit ring at the tip", position: "50% 18%" } },
       { id: "scan", tab: "Scan", title: "It maps the building first", body: "Before the first clean the drone scans the property for its structure and dimensions. On commercial buildings it re-scans every two\u00a0days.", link: { label: "How the scan plans a clean", href: "#mapped" }, image: { id: "s4-scan", alt: "The drone holding off the corner of a glass building to scan it", position: "50% 40%", positionSm: "50% 22%" } },
       { id: "software", tab: "Software", title: "Everything runs from one screen", body: "It sets the pressure and where to wash, shows a 3D model of the building, follows the clean live and shades built-up\u00a0debris.", link: { label: "Lienry Desktop", href: "/download" }, image: { id: "s5-software", alt: "A laptop on an office desk showing the desktop software's shaded 3D building, the drone washing the window outside", position: "50% 50%", positionSm: "50% 40%" } },
-      { id: "automation", tab: "Automation", title: "It knows when to clean", body: "On a tower, the re-scan finds the debris and decides when a clean is due. At a house you book a clean, and we come and fly\u00a0it.", link: { label: "Register interest", href: "/register-interest" }, image: { id: "h0-hero-still", alt: "The drone washing high on a glass tower on its own, its reflection in the panes below it", position: "72% 30%" } },
+      { id: "automation", tab: "Automation", title: "It knows when to clean", body: "On a tower, the re-scan finds the debris and decides when a clean is due. For a home or an array you book a clean, and we come and fly\u00a0it.", link: { label: "Register interest", href: "/register-interest" }, image: { id: "h0-hero-still", alt: "The drone washing high on a glass tower on its own, its reflection in the panes below it", position: "72% 30%" } },
     ],
   },
   // Three outcome chapters (OutcomeChapters), in the order the system works: it maps the building, cleans
@@ -88,7 +88,7 @@ export const platformPage = {
       },
       {
         id: "home",
-        lead: "A trailer at the house",
+        lead: "A trailer for homes and solar",
         fact: "Nothing to install",
         ticks: ["We bring the drone, hose and pump", "We fly the clean and stay on site", "Water up the hose, power from batteries", "Photos and a video after"],
         action: { label: "See home cleaning", href: "/homes-and-rentals" },
@@ -104,14 +104,14 @@ export const platformPage = {
     label: "What it needs, and how it keeps people safe",
     provides: {
       title: "What the building provides",
-      body: "On a tower, two supplies on the roof and a screen to run it from. At a house, our trailer.",
+      body: "On a tower, two supplies on the roof and a screen to run it from. For homes and solar, our trailer.",
       pause: "Pause the turning rings",
       play: "Turn the rings",
       rows: [
         { glyph: "water", title: "Water", note: "From the roof’s supply" },
         { glyph: "power", title: "Power", note: "For the dock on the roof" },
         { glyph: "desktop", title: "Desktop", note: "macOS 13 or later, or 64-bit Windows 10 or 11" },
-        { glyph: "trailer", title: "Trailer", note: "At a house. The water and power we need there are still being finalised" },
+        { glyph: "trailer", title: "Trailer", note: "For homes and solar. The water and power we need there are still being finalised" },
       ] as const,
       link: { label: "See the desktop software", href: "/download" },
     },
