@@ -4,8 +4,8 @@
 
 export const fitCheckPage = {
   hero: {
-    headline: "See whether your building suits a resident drone",
-    emphasis: "a resident drone",
+    headline: "See whether your building suits a drone clean",
+    emphasis: "a drone clean",
     /** Under the h1, over the check (the card has no title of its own): where the questions come from,
      *  how long they take, and that nothing leaves the page unless asked. */
     lead: "Seven questions from the design brief, for one building. It takes a minute, and nothing is sent unless you ask.",
@@ -28,15 +28,15 @@ export const fitCheckPage = {
       { id: "next", title: "A next step", body: "Book a pilot conversation, or send us your result. We read every one and reply personally." },
     ],
     // A made-up set of answers, scored by the check's own sums (74, "A likely fit", two points).
-    example: { tag: "Example", answers: { height: "yes", dock: "partly", supply: "yes", surfaces: "yes", regular: "no", "height-work": "yes", remote: "yes" } },
+    example: { tag: "Example", answers: { height: "yes", dock: "partly", supply: "yes", surfaces: "yes", regular: "no", "height-work": "yes", photos: "yes" } },
   },
   /** What each question checks: the seven statements one by one, each with what a Yes means and a tag
    *  for the design need it tests (the building's three) or the point it raises when it is not a Yes. */
   checks: {
     headline: "What each question checks",
-    body: "Each question is one of the seven things the Lienry design brief rests on. The first three are what the building needs, so they count most. The other four are about how you clean it now.",
+    body: "Each question is one of the seven things the Lienry design brief rests on. The first three are what the building needs, so they count most. The other four are about the clean.",
     links: [
-      { label: "See the roof and home systems", href: "/platform#systems" },
+      { label: "See how it works on a roof and at a house", href: "/platform#systems" },
       { label: "Read how the roof system works", href: "/commercial" },
       { label: "See how nobody works at height", href: "/commercial#safety" },
     ],
@@ -47,12 +47,12 @@ export const fitCheckPage = {
     /** One per question id, in the check's order. `need` is set for the building's three. */
     rows: [
       { id: "height", title: "Height", yes: "Yes if the building is under 70 metres tall.", need: "Under 70 metres tall" },
-      { id: "dock", title: "A place for the dock", yes: "Yes if there is room on the roof or the ground for a dock.", need: "Room for a dock, on the roof or the ground" },
-      { id: "supply", title: "Water and power", yes: "Yes if water and power are close to that spot.", need: "Water and power close to the dock" },
+      { id: "dock", title: "A place to work from", yes: "Yes if there is room for a dock on the roof, or for our trailer near the house.", need: "Room for a dock on the roof, or a trailer near the house" },
+      { id: "supply", title: "Water and power", yes: "Yes if water and power are close to that spot.", need: "Water and power close to that spot" },
       { id: "surfaces", title: "The exterior", yes: "Yes if most of it is glass, panels, render, roofing or paving." },
       { id: "regular", title: "How often it is cleaned", yes: "Yes if you pay for exterior cleaning at least once a year." },
       { id: "height-work", title: "Work at height", yes: "Yes if you would rather nobody worked at height." },
-      { id: "remote", title: "Starting a clean", yes: "Yes if you want to start a clean without booking anyone." },
+      { id: "photos", title: "Photos and a video", yes: "Yes if you want photos and a video of every clean." },
     ],
   },
   /** What each result means, before anyone answers: one card per zone of the check (its thresholds at 40
@@ -60,7 +60,7 @@ export const fitCheckPage = {
    *  home.ts, the middle one without the sheet's "below". The strong fit links on with check 24's label. */
   means: {
     headline: "What each result means",
-    lead: "The score sets the result. A No on height, the dock or water and power keeps it under 40, and a Partly there keeps it under 75, because the design needs all three.",
+    lead: "The score sets the result. A No on height, a place to work from, or water and power keeps it under 40, and a Partly there keeps it under 75, because the design needs all three.",
     next: "What to do next",
     cards: [
       {

@@ -3,13 +3,13 @@
 import type { CSSProperties, ReactNode } from "react";
 import { project, zones } from "@/content/software";
 import { ChapterScene } from "@/components/blocks/ChapterScene";
-import { Dock, Drawing, H1, H1_AT } from "@/components/drawings/kit";
+import { Dock, Drawing, Drone, DRONE_AT } from "@/components/drawings/kit";
 import { FACADE_MAP_SIZE, FacadeMap, FacadeMapAxis } from "@/components/software/FacadeMap";
 import { BLOBS, CELLS, D, FLOOR_H, FLOORS, MAP, W } from "@/components/three/software/dims";
 import { DemoTag } from "@/components/ui/DemoTag";
 import s from "./OutcomeChapters.module.css";
 
-// The three chapters' pictures (OutcomeChapters): each is a colour field drawn as a wall of glass, the H1's day
+// The three chapters' pictures (OutcomeChapters): each is a colour field drawn as a wall of glass, the drone's day
 // told in the kit's line across the three (it scans, it washes, it waits in its dock), and three coded cards from
 // the software's demo model standing off it at different depths. The grounds and the drawings are decoration;
 // each card is one image to assistive technology and carries its own Demo data tag.
@@ -50,7 +50,7 @@ function Glazing({ cols, rows, lit, className = "" }: { cols: number; rows: numb
   );
 }
 
-/* ---- Mapped: the H1 crosses above the facade map and reads it ---------------------------------------- */
+/* ---- Mapped: the drone crosses above the facade map and reads it ---------------------------------------- */
 
 /** No pass washed yet: the map shows the scan's result, every planned panel pending, the debris shaded. */
 const SCANNED = new Float32Array(CELLS.length);
@@ -90,7 +90,7 @@ export function ScanScene() {
           <Drawing ground="accent" viewBox="-90 -26 180 110" className={s.scout}>
             <path d="M-3 24-34 84H34L3 24Z" fill="#fff" fillOpacity=".22" className={s.beam} />
             <path d="M0 24V84" stroke="#fff" strokeOpacity=".9" className={s.beam} />
-            <H1 scale={0.56} lance={false} />
+            <Drone scale={0.56} lance={false} />
           </Drawing>
         </div>
       </div>
@@ -148,13 +148,13 @@ export function ScanScene() {
 
 const strongest = Math.max(...zones.map((z) => parseInt(z.pressure, 10)));
 
-/** The H1 at work, the water running ahead of it. Its box is as wide as the wall and the water lands on the
+/** The drone at work, the water running ahead of it. Its box is as wide as the wall and the water lands on the
  *  box's leading edge, so sliding the box slides the drone and the water's edge as one. */
 function Washer({ facing, className }: { facing: "left" | "right"; className: string }) {
   const k = 0.7;
   const reach = 84;
   const right = facing === "right";
-  const [nx, ny] = [H1_AT.nozzle[0] * k, H1_AT.nozzle[1] * k];
+  const [nx, ny] = [DRONE_AT.nozzle[0] * k, DRONE_AT.nozzle[1] * k];
   const front = nx - reach * k;
   const flip = right ? -1 : 1;
   return (
@@ -162,7 +162,7 @@ function Washer({ facing, className }: { facing: "left" | "right"; className: st
       <Drawing ground="night" viewBox={`${right ? -front - 240 : front} -300 240 360`} className={s.drone}>
         <path d={`M${27 * flip} 14C${27 * flip} -60 ${70 * flip} -120 ${70 * flip} -300`} stroke="var(--d-line)" strokeWidth="2" />
         <path d={`M${(nx - 4) * flip} ${ny}L${front * flip} ${ny - 34}V${ny + 30}Z`} fill="var(--d-water)" fillOpacity=".2" />
-        <H1 scale={k} facing={facing} spray reach={reach} />
+        <Drone scale={k} facing={facing} spray reach={reach} />
       </Drawing>
     </span>
   );
@@ -304,7 +304,7 @@ export function RecordScene() {
           <path d={`M${hourAt(0, DIAL_R)}A${DIAL_R} ${DIAL_R} 0 1 1 ${hourAt(HOUR, DIAL_R)}`} stroke="var(--color-accent-on-dark)" strokeWidth="4" pathLength="1" className={s.arc} />
           <circle cx={hx} cy={hy} r="7" fill="var(--color-accent-on-dark)" className={s.due} />
           <circle cx={hx} cy={hy} r="7" fill="var(--color-night)" stroke="var(--color-accent-on-dark)" strokeWidth="3" />
-          <g className={s.hand}>
+          <g className={s.hand} style={{ "--turn": `${HOUR * 30}deg` } as CSSProperties}>
             <circle cx="120" cy={120 - DIAL_R} r="4.5" fill="#fff" />
           </g>
         </svg>

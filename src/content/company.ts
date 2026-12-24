@@ -5,8 +5,8 @@
 /** A founder on /company. Only `published` entries render, and `photo` renders only when the owner supplies a real photograph. */
 export type FounderEntry = { name: string; title: string; bio: string; photo: null | { src: string; alt: string; width: number; height: number }; published: boolean };
 
-/** Where a stage of the plan stands. "exploring" is an idea off the main line, never part of the plan's sequence. */
-export type PlanPhase = "done" | "now" | "next" | "planned" | "exploring";
+/** Where a stage of the plan stands. */
+export type PlanPhase = "done" | "now" | "next" | "planned";
 
 /** A stage of the plan: no dates and no amounts, and every line is already said elsewhere on the site. */
 export type PlanStage = { id: string; title: string; line: string; phase: PlanPhase; tag: string };
@@ -16,13 +16,13 @@ export const companyPage = {
     // A no-break space keeps "people own" together, so the italic line never ends on one word.
     headline: "From Sydney, for the buildings people own",
     emphasis: "for the buildings people own",
-    lead: "A small team designing a cleaning drone that stays on the property, so the exterior stays clean and nobody climbs up to do it.",
+    lead: "A small team designing a cleaning drone. It lives on a tower’s roof, or comes to your home on our trailer, so nobody climbs up to clean.",
     // The round pictures, bright in a circle; `zoom` closes in on the drone about its `position`.
     images: [
       { id: "f1-tether", alt: "", position: "58% 66%", zoom: 1.6 },
       { id: "p4-rental", alt: "", position: "78% 10%", zoom: 1.5 },
       { id: "p1-tower", alt: "", position: "55% 22%", zoom: 1.35 },
-      { id: "y5-story-done", alt: "", position: "60% 70%" },
+      { id: "p3-house", alt: "", position: "48% 62%", zoom: 1.3 },
       { id: "so1-solar-hero", alt: "", position: "47% 50%" },
       { id: "y3-story-driveway", alt: "", position: "40% 42%", zoom: 1.4 },
     ],
@@ -43,7 +43,7 @@ export const companyPage = {
   story: {
     headline: "From the drawing board to a Sydney roof",
     emphasis: "to a Sydney roof",
-    where: "Everything on this site describes the design, and none of it is in service yet. The platform, both systems and the software are designed. We are raising a pre-seed round to build the system and run a pilot with a small number of commercial buildings under 70 metres in Sydney.",
+    where: "Everything on this site describes the design, and none of it is in service yet. The platform, both systems and the software are designed, and we are getting ready for our first cleans in Sydney. We are raising a pre-seed round to build the system and run a pilot with a small number of commercial buildings under 70 metres in Sydney.",
     // Framed once each on the page (the bubble hero's are decorative). Below 768 the first is left out.
     pictures: [
       { id: "p2-apartments", alt: "The Lienry drone washing the rendered front of a low apartment building", position: "50% 34%", zoom: 1.2 },
@@ -64,9 +64,8 @@ export const companyPage = {
     stages: [
       { id: "designed", title: "Designed", line: "The platform, both systems and the software are designed.", phase: "done", tag: "Done" },
       { id: "pre-seed", title: "Pre-seed", line: "We are raising a pre-seed round to build the system.", phase: "now", tag: "Now" },
-      { id: "build", title: "Build", line: "The system itself: the drone, its dock, the tether and the software.", phase: "next", tag: "Next" },
+      { id: "build", title: "Build", line: "The system itself: the drone, its dock, our trailer and the software.", phase: "next", tag: "Next" },
       { id: "pilot", title: "Sydney pilot", line: "A small number of commercial buildings under 70 metres.", phase: "planned", tag: "Planned" },
-      { id: "hose-free", title: "Hose-free model", line: "An idea in development for some sites, not part of the pilot.", phase: "exploring", tag: "Exploring" },
     ] satisfies PlanStage[],
   },
   // The three rules, as tilted cards after Liam's statement (ValuesCards), under the line that used to

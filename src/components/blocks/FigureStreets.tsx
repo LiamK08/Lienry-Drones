@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Dock, Drawing, H1, Tap, hoseAt, hosePath } from "@/components/drawings/kit";
+import { Drawing, Drone, Trailer, hoseAt, hosePath, reelAt } from "@/components/drawings/kit";
 
 // 36 homes, 11 of them lit: the census share to its own decimal place. Scattered, as rented homes are.
 const LIT = new Set([1, 4, 8, 11, 14, 18, 21, 23, 26, 30, 33]);
@@ -38,16 +38,15 @@ function RentedStreet() {
   );
 }
 
-/** The dock at the left of the horizon, its lids open, and the drone on its hose on the way to the street. */
+/** The trailer parked at the left of the street, and the drone on its hose on the way to the homes. */
 export function StreetDrone({ className = "" }: { className?: string }) {
   const at = { x: 262, y: 44, scale: 0.62, facing: "right" as const };
+  const parked = { x: 108, y: 200, scale: 1.04, facing: "left" as const };
   return (
     <Drawing viewBox="0 0 384 200" className={className}>
-      <path d={hosePath([84, 158], hoseAt(at), -40)} stroke="var(--d-water)" strokeWidth="2" />
-      <Tap x={8} y={200} scale={1.1} />
-      <path d="M24 176c6 16 0 23 12 23" stroke="var(--d-water)" strokeWidth="2" />
-      <Dock x={92} y={200} scale={0.92} open />
-      <H1 {...at} lance />
+      <Trailer {...parked} load="out" />
+      <path d={hosePath(reelAt(parked), hoseAt(at), -12)} stroke="var(--d-water)" strokeWidth="2" />
+      <Drone {...at} lance />
     </Drawing>
   );
 }

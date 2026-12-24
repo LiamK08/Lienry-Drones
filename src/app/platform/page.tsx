@@ -34,7 +34,7 @@ export default function PlatformPage() {
       <ProductHero
         liveEvent
         phoneLines={{ 356: 3, 742: 2, 768: 1 }}
-        leadLines={{ phone: { 379: 5, 521: 4, 768: 3 }, wide: 3 }}
+        leadLines={{ phone: { 331: 6, 397: 5, 525: 4, 768: 3 }, wide: 3 }}
         headline={hero.headline}
         emphasis={hero.emphasis}
         lead={hero.lead}

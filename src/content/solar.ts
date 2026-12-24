@@ -16,7 +16,7 @@ export const solarPage = {
     secondary: { label: "Check your site", href: "/fit-check" },
     // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: a check
     // along the array finds the soiling left on its last two rows, one press, and the drone washes each until it is clear.
-    ticks: ["Material identified during the clean", "Pressure set for solar glass", "Rooftops and ground-mounted rows", "Nobody on site during a clean"],
+    ticks: ["Material identified during the clean", "Pressure set for solar glass", "Rooftops and ground-mounted rows", "Nobody on the roof during a clean"],
     image: { id: "so2-solar-closeup", alt: "The drone's nozzle spraying a solar panel, a clean dark band behind the water", position: "22% 50%" },
     place: { inset: "auto auto 1.5rem -1.5rem", wide: "auto auto 2.5rem -3rem", button: "end" as const },
     cards: {
@@ -59,7 +59,7 @@ export const solarPage = {
       id: "panels",
       title: "It knows a panel is a panel",
       paragraphs: [["Glass that makes power is not washed like a window. The drone identifies the panel, drops to its solar preset and works along the array, with water coming up the ", { text: "tether", href: "/platform#tether" }, " the whole way."]],
-      checks: ["The gentlest of its four presets", "Adjustable in the app"],
+      checks: ["The gentlest of its four presets", "Adjustable in the software"],
       image: { id: "y2-story-panels", alt: "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark", position: "86% 37%", zoom: 1.5, positionSm: "46% 33%", zoomSm: 1.3 },
       panel: { id: "solar-glass" as const, side: "end" as const },
     },
@@ -77,7 +77,7 @@ export const solarPage = {
       title: "Rooftops and rows, on your interval",
       emphasis: "on your interval",
       paragraphs: [
-        ["Set how often the drone should check and clean, from ", { text: "a home's roof", href: "/homes-and-rentals" }, " to a row of ground-mounted panels. Change it in the app after a dusty week or a run of rain."],
+        ["Set how often the drone should check and clean each row, and change it after a dusty week or a run of rain. For panels on ", { text: "a home's roof", href: "/homes-and-rentals" }, ", we come to you with the drone."],
       ],
       checks: ["A shorter interval in dusty months", "A record of each clean"],
       image: { id: "p5-solar-farm", alt: "The drone washing a row of solar panels, its tether dropping into the aisle", position: "53% 58%", zoom: 1.4, positionSm: "62% 52%", zoomSm: 1.3 },

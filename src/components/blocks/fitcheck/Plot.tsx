@@ -19,7 +19,7 @@ const views: Record<string, readonly [x: number, y: number, zoom: number]> = {
   surfaces: [320, 330, 1.55],
   regular: [440, 150, 1.9],
   "height-work": [235, 285, 1.7],
-  remote: [320, 325, 1.12],
+  photos: [320, 325, 1.12],
 };
 const whole = [295, 318, 1.04] as const;
 
@@ -37,7 +37,7 @@ export function Plot({ answers, asking, lit, done, work, shown, pct, verdict, cl
   const [paused, setPaused] = useState(false);
   const answered = all.some((q) => answers[q.id]);
   const [fx, fy, z] = (asking && views[asking]) || whole;
-  const flies = work && !reduce && answers.remote !== "no";
+  const flies = work && !reduce && answers.dock !== "no";
 
   return (
     <div ref={ref} data-tall={work ? "" : undefined} className={`${styles.strip} ground-glass relative overflow-hidden ${className}`}>

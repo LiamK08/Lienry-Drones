@@ -147,6 +147,12 @@
   width: 100%;
   opacity: 0;
 }
+.sheenOne {
+  background: linear-gradient(to right, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 42%);
+}
+.sheenTwo {
+  background: linear-gradient(to left, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 42%);
+}
 .washer {
   position: absolute;
   inset: auto 0 0;
@@ -351,4 +357,135 @@
 @keyframes wipe {
   from { clip-path: inset(0 100% 0 0); }
   to { clip-path: inset(0 0 0 0); }
+}
+
+/* ---- The loops: one quiet motion a scene, three turns on screen and then the finished picture again ----
+   Each starts and ends on the picture as it was sent, so it can be held anywhere and never jumps. ---- */
+.scene[data-live] :is(.flight, .sweep) {
+  animation: cross 12s linear 1.6s 3;
+}
+.scene[data-live] .mark::after {
+  animation: ping 12s linear calc(1.6s + 3s + (0.96 - var(--x)) / 0.92 * 6s) 3;
+}
+/* A share of the map's own width: out to the right, across to the left, and home. */
+@keyframes cross {
+  0%, 100% { translate: 0; }
+  25% { translate: 46%; }
+  75% { translate: -46%; }
+}
+@keyframes ping {
+  0% { opacity: 0.9; scale: 1; }
+  9%, 100% { opacity: 0; scale: 2.1; }
+}
+
+/* One floor of the wash: the drone slips off the wall, the building climbs a floor, and the new floor's dust goes in
+   two passes, across and back. The wall's own bars repeat every floor, so the climb ends where it began. */
+.scene[data-live] :is(.tower, .dust, .film, .first, .second, .sheenOne, .sheenTwo, .fillOne, .fillTwo) {
+  animation-duration: 14s;
+  animation-timing-function: linear;
+  animation-delay: 1.4s;
+  animation-iteration-count: 3;
+}
+.scene[data-live] .tower { animation-name: climb; }
+.scene[data-live] .dust { animation-name: dust; }
+.scene[data-live] .film { animation-name: film; }
+.scene[data-live] .first { animation-name: first; }
+.scene[data-live] .second { animation-name: second; }
+.scene[data-live] .sheenOne { animation-name: sheen-one; }
+.scene[data-live] .sheenTwo { animation-name: sheen-two; }
+.scene[data-live] .fillOne { animation-name: fill-one; }
+.scene[data-live] .fillTwo { animation-name: fill-two; }
+.fillOne,
+.fillTwo { transform-origin: left; }
+@keyframes climb {
+  0%, 6% { translate: 0 0; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  19%, 100% { translate: 0 calc(var(--floor) * -1); }
+}
+@keyframes dust {
+  0%, 24% { opacity: 1; clip-path: inset(0 0 0 0); }
+  52% { opacity: 1; clip-path: inset(0 100% 0 0); }
+  52.01%, 100% { opacity: 0; clip-path: inset(0 100% 0 0); }
+}
+@keyframes film {
+  0%, 24% { opacity: 1; clip-path: inset(0 0 0 100%); }
+  52%, 60% { opacity: 1; clip-path: inset(0 0 0 0); }
+  90% { opacity: 1; clip-path: inset(0 0 0 100%); }
+  90.01%, 100% { opacity: 0; clip-path: inset(0 0 0 100%); }
+}
+@keyframes first {
+  0%, 20% { opacity: 1; translate: 100% 0; }
+  24% { opacity: 1; translate: 100% 0; }
+  52% { opacity: 1; translate: 0 0; animation-timing-function: ease-in; }
+  57% { opacity: 1; translate: -16rem 0; }
+  57.01%, 100% { opacity: 0; translate: -16rem 0; }
+}
+@keyframes second {
+  0% { opacity: 1; translate: 0 0; animation-timing-function: ease-in; }
+  8% { opacity: 1; translate: 16rem 0; }
+  8.01%, 57% { opacity: 0; translate: -100% 0; }
+  60% { opacity: 1; translate: -100% 0; }
+  90%, 100% { opacity: 1; translate: 0 0; }
+}
+@keyframes sheen-one {
+  0%, 24% { opacity: 0; translate: 100% 0; }
+  28% { opacity: 1; }
+  48% { opacity: 1; }
+  52%, 100% { opacity: 0; translate: 0 0; }
+}
+@keyframes sheen-two {
+  0%, 60% { opacity: 0; translate: -100% 0; }
+  64% { opacity: 1; }
+  86% { opacity: 1; }
+  92%, 100% { opacity: 0; translate: 0 0; }
+}
+@keyframes fill-one {
+  0% { scale: 1; }
+  6%, 24% { scale: 0 1; }
+  52%, 100% { scale: 1; }
+}
+@keyframes fill-two {
+  0% { scale: 1; }
+  6%, 60% { scale: 0 1; }
+  90%, 100% { scale: 1; }
+}
+
+/* The clock's run to the next clean: a white mark goes round to it, and it answers with one ring. */
+.arc { stroke-dasharray: 1; }
+.scene[data-phase="hidden"] .arc { stroke-dashoffset: 1; }
+.scene[data-phase="visible"] .arc { animation: draw 1200ms var(--ease-instrument) 500ms both; }
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+.hand,
+.due { transform-origin: 120px 120px; }
+.due {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.scene[data-live] .hand { animation: turn 6s linear 2s 6; }
+.scene[data-live] .due { animation: due 6s linear 2s 6; }
+@keyframes turn {
+  0%, 8% { rotate: 0deg; opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  58% { rotate: var(--turn); opacity: 1; }
+  66%, 88% { rotate: var(--turn); opacity: 0; }
+  88.01% { rotate: 0deg; opacity: 0; }
+  100% { rotate: 0deg; opacity: 1; }
+}
+@keyframes due {
+  0%, 57% { opacity: 0; scale: 1; }
+  58% { opacity: 0.85; scale: 1; }
+  78%, 100% { opacity: 0; scale: 2.6; }
+}
+
+/* Held under a pointer or keyboard focus, and off screen. */
+.scene:hover :is(.flight, .sweep, .mark, .tower, .tower *, .first, .second, .fillOne, .fillTwo, .hand, .due),
+.scene:hover .mark::after {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene :is(.flight, .sweep, .tower, .dust, .film, .first, .second, .sheenOne, .sheenTwo, .fillOne, .fillTwo, .hand, .due, .arc),
+  .scene .mark::after {
+    animation: none !important;
+  }
 }

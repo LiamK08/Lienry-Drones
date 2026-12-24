@@ -15,7 +15,7 @@ import { Headline } from "@/components/ui/SectionHead";
 
 export const metadata: Metadata = pageMetadata(
   "/company",
-  "Lienry Drones is a Sydney company at concept stage, building a resident cleaning drone and raising a pre-seed round.",
+  "Lienry Drones is a pre-launch company in Sydney, building a drone cleaning service and raising a pre-seed round.",
 );
 
 /**
@@ -29,7 +29,7 @@ export default function CompanyPage() {
   const { hero, mission, story, plan, vision, values, round, close, media } = companyPage;
   return (
     <>
-      <BubbleHero phoneLines={{ 339: 4, 434: 3, 768: 2 }} leadLines={{ 375: 4, 583: 3, 768: 2 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} images={hero.images} />
+      <BubbleHero phoneLines={{ 339: 4, 434: 3, 768: 2 }} leadLines={{ 404: 4, 587: 3, 768: 2 }} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} images={hero.images} />
       <MissionPanel {...mission} />
       <Band id="story" tone="plaster" labelledBy="story-heading">
         <div data-rail="wide" className="mx-auto w-full max-w-wide">

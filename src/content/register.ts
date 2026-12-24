@@ -11,12 +11,12 @@ export const registerPage = {
    *  stands clear of the cards over the picture); `lift` brightens a dim one. */
   types: {
     homeowner: {
-      line: "Tell us about your house. We reply ourselves with what the home system is designed to clean, and keep you posted as it takes shape.",
-      link: { label: "The home system", href: "/homes-and-rentals" },
-      image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its tether trailing to the terrace", position: "20% 100%", zoom: 1.25, positionSm: "46% 100%", zoomSm: 1.4, lift: 1.25 },
+      line: "Tell us about your house. We reply ourselves with what the drone is designed to clean, and keep you posted as we get ready for our first cleans.",
+      link: { label: "Cleaning for homes", href: "/homes-and-rentals" },
+      image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its hose trailing along the terrace", position: "20% 100%", zoom: 1.25, positionSm: "46% 100%", zoomSm: 1.4, lift: 1.25 },
     },
     landlord: {
-      line: "Own rentals, nearby or from overseas? We explain how the dock and the app are designed to clean a property between tenants with nobody on site.",
+      line: "Own rentals, nearby or from overseas? Tell us which areas need a wash between tenants. We bring everything, and send you the photos and video after.",
       link: { label: "Homes and rentals", href: "/homes-and-rentals" },
       image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace", position: "0% 13%", zoom: 1.15, positionSm: "54% 7%", zoomSm: 1.3, lift: 1.08 },
     },
@@ -49,8 +49,8 @@ export const registerPage = {
   // stage and the story's "none of it is in service yet"); the last card is what happens next.
   expect: {
     headline: "What to expect when you get in touch",
-    building: { title: "About your building", line: "Its height, a spot for the dock, and water and power close to it: the fit check's first questions.", link: { label: "Check your building", href: "/fit-check" } },
-    system: { title: "See the system", line: "The drone, its dock, the tether and the software, as designed. None of it is in service yet.", link: { label: "See the platform", href: "/platform" } },
+    building: { title: "About your building", line: "Its height, a spot for a dock or our trailer, and water and power close to it: the fit check's first questions.", link: { label: "Check your building", href: "/fit-check" } },
+    system: { title: "See the system", line: "The drone, its dock, our trailer and the software, as designed. None of it is in service yet.", link: { label: "See the platform", href: "/platform" } },
   },
   // The enquiry questions on the night band (faq.ts, set "enquiry"); the payoff in the night's pale glass blue.
   faq: { headline: "Questions before you get in touch", emphasis: "before you get in touch" },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, type CSSProperties, type ReactNode } from "react";
-import { Dock, Drawing, Facade, H1, type Pane } from "@/components/drawings/kit";
+import { Dock, Drawing, Facade, Drone, type Pane } from "@/components/drawings/kit";
 import { type Answer, type Answers } from "./model";
 import { useFlight } from "./useFlight";
 import { BAY, DOCK, DRONE, F, FLOORS, G, GAP, LOBBY, ROW, S, SUN, VIEW, X, hoseTo, panesPath } from "./plan";
@@ -78,7 +78,7 @@ const paneStep = (r: number, c: number) => ({ "--r": r, "--c": c }) as CSSProper
  * The visitor's building, drawing itself as they answer. It stands from the first paint as a faint plot, with
  * the part being asked about brighter; each answer then draws its own part (400 to 700ms, Building.module.css):
  * the tower and its height line, the dock on the roof, the hose and the water in it, the glass, the year round
- * the sun, the rope and seat that go, and the phone that sends the drone up. A Yes is solid, a Partly dashed in
+ * the sun, the rope and seat that go, and the photos and film the drone goes up for. A Yes is solid, a Partly dashed in
  * the fit check's amber, a No leaves a soft outline. On the result (`work`) the drone washes the building from
  * the roof down, over and over, while `run` holds (useFlight). Decoration: the answers and the score are in the
  * console beside it, so assistive technology is not told twice.
@@ -90,7 +90,9 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
   const at = (id: string) => ({ id, state: st(id), asking: asking === id || lit === id });
   const height = st("height");
   const surfaces = st("surfaces");
-  const remote = st("remote");
+  // It goes up for the photos; on the result it washes, wherever the dock has a spot.
+  const flies = work && st("dock") !== "no";
+  const up = flies || st("photos") === "yes" || st("photos") === "partly";
   const stands = height !== "plot";
   const base = height === "partly" || height === "no" ? SPLIT : F.y;
   // The floors in glass: from the 70 metre mark down when the building is taller, the upper half on a Partly.
@@ -101,12 +103,12 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
   const hose = hoseTo(DRONE);
 
   const svg = useRef<SVGSVGElement>(null);
-  useFlight(svg, { up: remote === "yes" || remote === "partly", work: work && remote !== "no", run });
+  useFlight(svg, { up, work: flies, run });
 
   return (
     <Drawing
       ground="accent"
-      rest={!run || remote === "plot" || remote === "no"}
+      rest={!run || !up}
       viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
       preserveAspectRatio="xMidYMax meet"
       className={`${s.scene} absolute inset-0 h-full w-full overflow-visible`}
@@ -177,7 +179,7 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
 
       <Part {...at("dock")} solid className={s.dock}>
         <path className={s.foot} d={`M${DOCK.x - 62} ${DOCK.y + 5}h124l16-7h-124z`} />
-        <Dock {...DOCK} open parked={st("dock") === "yes" && (remote === "plot" || remote === "no")} />
+        <Dock {...DOCK} open parked={st("dock") === "yes" && !up} />
       </Part>
 
       <Part {...at("supply")} solid className={s.hose}>
@@ -186,21 +188,26 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
         <path data-hose="" className={s.water} d={hose} />
       </Part>
 
-      <Part {...at("remote")} solid className={s.drone}>
+      <Part {...at("photos")} id="drone" state={flies ? "yes" : st("photos")} solid className={s.drone}>
         <g data-drone="" transform={`translate(${DRONE.x} ${DRONE.y}) scale(${DRONE.scale})`}>
           <g data-spray="" className={s.spray} transform="translate(-112 31)">
             <path d="M0-3-96-34V30L0 3z" fill={url("spray")} stroke="none" fillOpacity=".5" />
             <path className={s.jet} d="M0-2-92-26M-1 0-96-7M-1 1-96 13M0 2-90 28" />
           </g>
-          <H1 />
+          <Drone />
         </g>
       </Part>
-      <Part {...at("remote")} solid className={s.phone}>
-        <rect x="22" y="448" width="46" height="90" rx="9" fill="var(--d-face)" />
-        <rect x="27" y="457" width="36" height="72" rx="4" fill="var(--d-shade)" strokeOpacity=".5" />
-        <path d="M33 468h24M33 475h15" strokeOpacity=".6" />
-        <circle cx="45" cy="506" r="10" fill="var(--d-glow)" />
-        <path d="M42.5 502l6.5 4-6.5 4z" fill="var(--d-face)" stroke="none" />
+      {/* The photos of the clean, and the film. */}
+      <Part {...at("photos")} solid className={s.photos}>
+        <path d="M20 436l45-7 6 41-45 7z" fill="var(--d-shade)" />
+        <path d="M10 434h48v44H10z" fill="var(--d-face)" />
+        <path d="M15 439h38v28H15z" fill="var(--d-shade)" strokeOpacity=".6" />
+        <path d="M22 467v-18h11v18M33 467v-12h12v12M22 454.5h11M22 460h11" strokeOpacity=".75" />
+        <circle cx="46" cy="446" r="2.6" fill="var(--d-glow)" stroke="none" />
+        <path d="M8 490h62v44H8z" fill="var(--d-face)" />
+        <path d="M8 498.5h62M8 525.5h62" strokeOpacity=".6" />
+        <path d="M14 494.3h5M25 494.3h5M36 494.3h5M47 494.3h5M58 494.3h5M14 529.8h5M25 529.8h5M36 529.8h5M47 529.8h5M58 529.8h5" strokeWidth="2.5" />
+        <path d="M34.5 505.5l11 6.5-11 6.5z" fill="var(--d-glow)" />
       </Part>
 
       <Part {...at("height")} className={s.measure}>

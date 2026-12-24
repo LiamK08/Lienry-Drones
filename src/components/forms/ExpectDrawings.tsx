@@ -1,6 +1,6 @@
 "use client";
 
-import { Dock, Drawing, Facade, H1, Tap, hoseAt, hosePath, nozzleAt } from "@/components/drawings/kit";
+import { Dock, Drawing, Facade, Drone, Tap, hoseAt, hosePath, nozzleAt } from "@/components/drawings/kit";
 import s from "./ExpectCards.module.css";
 
 // Client drawings, like every large one: their lines are sent once, in the HTML.
@@ -23,13 +23,13 @@ export function BuildingDrawing() {
       <Dock x={168} y={85} scale={0.54} open />
       <Tap x={222} y={85} scale={0.82} />
       <path d={hosePath([168, 60], hoseAt(drone), 34)} strokeWidth="2" stroke="var(--d-line)" />
-      <H1 {...drone} spray reach={34} />
+      <Drone {...drone} spray reach={34} />
       <path d="M0 256h384" stroke="var(--d-soft)" strokeWidth="2" />
     </Drawing>
   );
 }
 
-/** The system at work, close up: the H1 on its hose from the dock, its water on a wall of glass. */
+/** The system at work, close up: the drone on its hose from the dock, its water on a wall of glass. */
 export function SystemDrawing() {
   const drone = { x: 232, y: 104, scale: 0.86 };
   const [nx, ny] = nozzleAt(drone);
@@ -40,7 +40,7 @@ export function SystemDrawing() {
       <path d={hosePath([316, 222], hoseAt(drone), 26)} strokeWidth="3.5" stroke="var(--d-line)" />
       <path d={hosePath([316, 222], hoseAt(drone), 26)} strokeWidth="1.5" stroke="var(--d-water)" className={s.flow} />
       <Dock x={316} y={266} scale={0.74} open />
-      <H1 {...drone} spray reach={Math.round((nx - 78) / 0.86) - 6} />
+      <Drone {...drone} spray reach={Math.round((nx - 78) / 0.86) - 6} />
       <path d="M78 266h306" stroke="var(--d-soft)" strokeWidth="2" />
     </Drawing>
   );
@@ -68,7 +68,7 @@ export function SentDrawing() {
       <Drawing viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" className={s.drawing}>
         <path d={hosePath([200, 346], hoseAt(away), 40)} stroke="var(--d-line)" strokeWidth="3" />
         <Dock x={200} y={392} scale={0.95} open />
-        <H1 {...away} lance={false} />
+        <Drone {...away} lance={false} />
         <path d="M0 392h400" stroke="var(--d-soft)" strokeWidth="2" />
       </Drawing>
     </div>
@@ -79,7 +79,7 @@ export function SentDrawing() {
 export function RunDrone() {
   return (
     <Drawing viewBox="-150 -44 300 108" className={s.drone}>
-      <H1 lance={false} facing="right" />
+      <Drone lance={false} facing="right" />
     </Drawing>
   );
 }
