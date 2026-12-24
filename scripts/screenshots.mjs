@@ -8,8 +8,8 @@
 //            one capture of a page over about 8192px tall repeats its top past that point.
 //   --bands: the pull request set into outDir (default docs/screenshots/redesign/): the top of each
 //            page as the visitor first sees it, then one frame per band and the footer, each captured
-//            whole with the fixed header hidden. The app story is opened on its progress beat first;
-//            the software band keeps its default step. A relative outDir can follow --bands; an
+//            whole with the fixed header hidden. The software band keeps
+//            its default step. A relative outDir can follow --bands; an
 //            absolute one is written --bands=/path, since routes also start with a slash.
 //   --states: on each route, the first of each button variant ([data-button] primary, secondary,
 //            tertiary), a card ([data-card]), a field (input, select or textarea), a tab, a summary and
@@ -333,12 +333,6 @@ for (const width of opts.widths) {
       continue;
     }
 
-    // The app story on its progress beat (ids story-{app}, docs/REDESIGN-SPEC.md C4 section 3).
-    const beat = await page.$("#story-progress[aria-expanded='false']");
-    if (beat) {
-      await beat.click();
-      await page.waitForTimeout(500);
-    }
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(out, `${name}-${width}-00-top.jpg`), type: "jpeg", quality: 82 });
