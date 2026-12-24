@@ -12,21 +12,21 @@ const flat = { y: FLAT, pol: 0.0012, az: 0, sx: 0, sy: 0 };
 /** From the whole suburb to the house, over it, close in for the clean and back out for the pack. */
 const WIDE: Shots = {
   far: { ...flat, x: -170, z: 26, dist: 1560 },
-  map: { ...flat, x: 6, z: 1.2, dist: 240 },
+  map: { ...flat, x: 6.4, z: 1.2, dist: 242 },
   model: { x: 8.4, z: -9.2, y: 26, dist: 117, pol: 1.02, az: 0.96, sx: 0, sy: 0 },
-  clean: { x: -0.6, z: 1.6, y: 30.4, dist: 82, pol: 0.86, az: 0.98, sx: 0, sy: 0 },
-  report: { x: 3, z: -3, y: 27, dist: 168, pol: 0.88, az: 1.22, sx: -0.58, sy: 0 },
+  clean: { x: -0.6, z: 1.6, y: 30.4, dist: 84, pol: 0.7, az: 0.98, sx: 0, sy: 0 },
+  report: { x: 3, z: -3, y: 27, dist: 158, pol: 0.74, az: 1.22, sx: -0.58, sy: 0 },
 };
 const TALL: Shots = {
   far: { ...flat, x: -86, z: 40, dist: 1420 },
-  map: { ...flat, x: 2.5, z: -5, dist: 196 },
+  map: { ...flat, x: 7.4, z: 4.4, dist: 262 },
   model: { x: 2.4, z: -3.4, y: 26, dist: 152, pol: 0.95, az: 0.94, sx: 0, sy: 0 },
-  clean: { x: -0.6, z: 1.6, y: 30.4, dist: 104, pol: 0.82, az: 0.98, sx: 0, sy: 0 },
-  report: { x: 3, z: -3, y: 27, dist: 210, pol: 0.88, az: 1.22, sx: 0, sy: 0.62 },
+  clean: { x: -0.6, z: 1.6, y: 30.4, dist: 104, pol: 0.7, az: 0.98, sx: 0, sy: 0 },
+  report: { x: 3, z: -3, y: 27, dist: 200, pol: 0.74, az: 1.22, sx: 0, sy: 0.62 },
 };
 
 /** The one camera move of the scan, in its own seconds. */
-const MOVE: [number, number] = [1.35, 7.7];
+const MOVE: [number, number] = [1.35, 7.6];
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const blend = (a: Shot, b: Shot, k: number): Shot => ({
   x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), y: mix(a.y, b.y, k), pol: mix(a.pol, b.pol, k), az: mix(a.az, b.az, k), sx: mix(a.sx, b.sx, k), sy: mix(a.sy, b.sy, k),
@@ -35,9 +35,14 @@ const blend = (a: Shot, b: Shot, k: number): Shot => ({
 
 export type View = Shot & { /** How much of the move from map to 3D is made. */ tilt: number };
 
-/** Where the camera is at a moment of the story, on a wide view or a tall one. */
-export function viewAt(t: number, tall: boolean): View {
-  const shots = tall ? TALL : WIDE;
+/** A view that is nearly square or taller has shots of its own. */
+export const isTall = (aspect: number) => aspect < 1.1;
+
+/** Where the camera is at a moment of the story, on a view of this shape. */
+export function viewAt(t: number, aspect: number): View {
+  const of = isTall(aspect) ? TALL : WIDE;
+  // The map always holds the whole border, however narrow it is.
+  const shots = { ...of, map: { ...of.map, dist: of.map.dist * Math.max(1, (isTall(aspect) ? 0.96 : 1.02) / aspect) } };
   if (t < FROM.outline) {
     const k = glide(t, 1.05, 3);
     const dist = Math.exp(mix(Math.log(shots.far.dist), Math.log(shots.map.dist), k)) * (1 - 0.012 * smooth(t, 0, 1.3));

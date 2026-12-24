@@ -169,14 +169,14 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   column ends.
 - The software window (`HouseWindow`, the owner's brief, 24 December 2026; /platform, /commercial, /solar and /download) shows our own
   software over one example house from above, in the app's own dark look: a slim bar, one docked panel, the map tools and the
-  map edge to edge. No glass frame, window dots, capital labels or glow. Six steps play as one story of about 27s and loop:
+  map edge to edge. No glass frame, window dots, capital labels or glow. Six steps play as one story of about 29s and loop:
   Find (an address types itself in and a drawn suburb map glides down to the photo), Outline (the border draws itself with its
   lengths and area), Detect (the houses, pools and trees light up), Scan (the drone flies two laps, points rise out of the photo
   into the house and the camera tilts from flat to 3D in one move), Clean (walls and roof settle, the dirt shows as a heat map
   and clears strip by strip along the route) and Report (the pack slides in: before and after, debris map, timelapse). The house
   is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`); the 3D loads only when
   the window is near, over a sharp still, and starts when a third of it is on screen. The six names under it jump to a step and
-  their lines fill; a drag looks round the 3D steps (a hidden slider does it for the keyboard), pointing at an outline names it,
+  their lines fill, and the panel's own Next goes to the next one; a drag looks round the 3D steps (a hidden slider does it for the keyboard), pointing at an outline names it,
   and both pause it, as the button does. On a phone the map runs the full width with the panel as a short sheet under it. Under
   reduced motion, with Save-Data on, on a small machine or without WebGL the six names step through six stills. It shows only what
   the software does: no scheduled cleans, panel counts or skylights.

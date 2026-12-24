@@ -106,7 +106,7 @@ export function HouseWindow({ priority = false }: HouseWindowProps) {
           </span>
         </div>
 
-        <div className={styles.panel}><Panel step={id} /></div>
+        <div className={styles.panel} onClick={(e) => { if ((e.target as Element).closest("[data-next]")) go(step + 1); }}><Panel step={id} /></div>
 
         <div className={styles.tools}>
           <span className={styles.word} data-live="tool-map" data-on={solid ? undefined : ""}>Map</span>
@@ -142,8 +142,8 @@ export function HouseWindow({ priority = false }: HouseWindowProps) {
             />
           </picture>
           <input className={styles.look} type="range" min={-72} max={72} step={9} defaultValue={0} disabled={!live || !solid} data-look="" aria-label="Look around the house" />
-          <span className={styles.north}>
-            <svg data-live="north" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 13.2 10H6.8Z" fill="#ee5d5d" /><path d="M10 18 13.2 10H6.8Z" fill="#a5a5aa" /></svg>
+          <span className={styles.north} data-live="compass">
+            <svg data-live="north" style={{ transform: "rotate(63.97deg)" }} width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 13.2 10H6.8Z" fill="#ee5d5d" /><path d="M10 18 13.2 10H6.8Z" fill="#a5a5aa" /></svg>
           </span>
           <span className={styles.scale} data-live="scale"><b data-live="scale-of">20 m</b><span data-i="" data-live="scale-bar" /></span>
           {(Object.keys(KEYS) as (keyof typeof KEYS)[]).map((k) => (
@@ -179,7 +179,7 @@ export function HouseWindow({ priority = false }: HouseWindowProps) {
       </div>
       <p className={styles.says}>{says}</p>
       <p className={styles.note}>
-        <span>Model is illustrative. The software will render each property from its scan.</span> Aerial photo © State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go{"\u00a0"}to{"\u00a0"}
+        <span>Model is illustrative. The software will render each property from its scan.</span> Aerial photo © State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to{" "}
         <a className="link-copy" href="https://www.spatial.nsw.gov.au">spatial.nsw.gov.au</a>.
       </p>
     </div>

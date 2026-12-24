@@ -1,14 +1,14 @@
 import {
   BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, DepthTexture, DoubleSide, DynamicDrawUsage, ImageBitmapLoader, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter,
-  LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, NoColorSpace, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, Raycaster, RedFormat, Scene, ShaderMaterial, Texture, Vector2,
+  LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, NoColorSpace, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, Raycaster, RedFormat, Scene, ShaderMaterial, Texture, Vector2,
   Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import type { Built } from "./build";
 import { FLAT, FOV, viewAt, type View } from "./camera";
 import { Land } from "./cloud";
-import { CELLS, FROM as TILES, ROUTE, SCORES, STRIPS, STRIP_FROM, TILE, WASH, WIDE, holdAt, roofAt, toU, toV, washAt } from "./dirt";
+import { CELLS, DIRTY, FROM as TILES, ROUTE, SCORES, SETTLE, STRIPS, STRIP_FROM, TILE, WASH, WIDE, holdAt, roofAt, toU, toV, washAt } from "./dirt";
 import { clamp, smooth } from "./ease";
-import { droneAt, trackPoints } from "./flight";
+import { FIRST, MIDDLE, droneAt, trackPoints, whenFlown } from "./flight";
 import { hitFlat, hitSolid, type Hit } from "./pick";
 import * as glsl from "./shaders";
 import { BLOCK, PAD, PHOTO, SUN, edgeAt, type P2, type P3 } from "./site";
@@ -21,8 +21,11 @@ const GROW: [number, number] = [3.5, 7.3];
 
 export type StageOptions = { dpr: number; density: number; photo: string };
 
+/** When the first lap closes. */
+const ROUND = whenFlown(1);
+
 /** A moment of the story as each step's own clock has it. */
-type Moment = { find: number; outline: number; detect: number; scan: number; clean: number; heat: number; drone: boolean; lines: boolean };
+type Moment = { find: number; outline: number; detect: number; scan: number; clean: number; heat: number; /** How wide the drone's marker is, in pixels. */ drone: number; lines: boolean };
 
 /**
  * The example property from the whole suburb to the clean roof: a drawn map, one aerial photo, and over it the
@@ -42,12 +45,11 @@ export class HouseStage {
   private readonly uSun = { value: new Matrix4() };
   private land!: Land;
   private hits!: Float32Array;
-  private leaves = 0;
-  private count = 0;
   private suburb!: Mesh<BufferGeometry, ShaderMaterial>;
   private ground!: Mesh<BufferGeometry, ShaderMaterial>;
   private patch!: Mesh<BufferGeometry, ShaderMaterial>;
   private bodies!: Mesh<BufferGeometry, ShaderMaterial>;
+  private garden!: Mesh<BufferGeometry, ShaderMaterial>;
   private points!: Points<BufferGeometry, ShaderMaterial>;
   private lines: Record<"border" | "marks" | "plan" | "trail" | "beams" | "route" | "flown" | "jet" | "over", Line> | null = null;
   private marker!: Mesh<PlaneGeometry, MeshBasicMaterial>;
@@ -80,6 +82,7 @@ export class HouseStage {
     const texture = new Texture(picture);
     texture.flipY = false;
     texture.colorSpace = NoColorSpace;
+    texture.wrapS = texture.wrapT = MirroredRepeatWrapping;
     texture.minFilter = LinearMipmapLinearFilter;
     texture.magFilter = LinearFilter;
     texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
@@ -117,7 +120,10 @@ export class HouseStage {
 
     const { bodies } = built;
     const bg = shape({ position: [bodies.position, 3], aStand: [bodies.stand, 4], aFace: [bodies.face, 2] });
-    this.sun(bg);
+    const { garden } = built;
+    const gg = shape({ position: [garden.position, 3], aStand: [garden.stand, 4], aCore: [garden.core, 3], aOut: [garden.out, 3] });
+    gg.setIndex(new BufferAttribute(garden.index, 1));
+    this.sun(bg, gg);
     const score = new DataTexture(SCORES, CELLS, CELLS, RedFormat);
     score.minFilter = score.magFilter = LinearFilter;
     score.needsUpdate = true;
@@ -130,10 +136,15 @@ export class HouseStage {
       vertexShader: glsl.bodyVertex, fragmentShader: glsl.bodyFragment, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     }));
     this.add(this.bodies, 1);
+    this.garden = new Mesh(gg, new ShaderMaterial({
+      side: DoubleSide, uniforms: { ...shared, uPhoto: this.uPhoto, uCover: this.uCover, uDeep: value(0.6), uSun: this.uSun, uShade: value(this.sunlit!.depthTexture), uToSun: value(new Vector3(...SUN)) },
+      vertexShader: glsl.leafVertex, fragmentShader: glsl.leafFragment,
+    }));
+    this.add(this.garden, 1);
 
-    const g = shape({ position: [built.mesh.position, 3], aSeen: [built.mesh.seen, 1], aEdge: [built.mesh.edge, 1], aSteep: [built.mesh.steep, 1] });
+    const g = shape({ position: [built.mesh.position, 3], aSeen: [built.mesh.seen, 1], aEdge: [built.mesh.edge, 1] });
     g.setIndex(new BufferAttribute(built.mesh.index, 1));
-    this.ground = new Mesh(g, new ShaderMaterial({ transparent: true, uniforms: { ...shared, uPhoto: this.uPhoto, uCover: this.uCover, uFade: value(0), uAround: value(0.55), uDim: value(0), uShow: value(1), uGround: ink(VIEW_GROUND) }, vertexShader: glsl.landVertex, fragmentShader: glsl.landFragment }));
+    this.ground = new Mesh(g, new ShaderMaterial({ transparent: true, uniforms: { ...shared, uPhoto: this.uPhoto, uCover: this.uCover, uFade: value(0), uAround: value(0.55), uDim: value(0), uShow: value(1), uRim: value(1), uClean: value(0), uFirst: value(new Vector3(MIDDLE[0], MIDDLE[1], FIRST)), uJoin: value(0) }, vertexShader: glsl.landVertex, fragmentShader: glsl.landFragment }));
     this.add(this.ground, 2);
 
     const spots = built.marks.patch;
@@ -148,8 +159,6 @@ export class HouseStage {
     this.add(this.patch, 3);
 
     const { cloud } = built;
-    this.leaves = cloud.leaves;
-    this.count = cloud.count;
     this.points = new Points(shape({ position: [cloud.position, 3], aInfo: [cloud.info, 4] }), new ShaderMaterial({ uniforms: { ...shared, uPhoto: this.uPhoto, uCover: this.uCover, uPx: value(1), uMax: value(9), uSize: value(this.options.density < 1 ? 1.25 : 1) }, vertexShader: glsl.pointVertex, fragmentShader: glsl.pointFragment }));
     this.add(this.points, 4);
 
@@ -213,7 +222,7 @@ export class HouseStage {
   }
 
   /** The shadows the photo's own sun throws over the houses: drawn once, from the sun. */
-  private sun(shape: BufferGeometry) {
+  private sun(...shapes: BufferGeometry[]) {
     const eye = new OrthographicCamera(-58, 58, 58, -58, 1, 320);
     const middle = new Vector3(0, 26, -4);
     eye.position.copy(middle).add(new Vector3(...SUN).multiplyScalar(150));
@@ -223,13 +232,16 @@ export class HouseStage {
     const side = Math.min(2048, this.renderer.capabilities.maxTextureSize);
     this.sunlit = new WebGLRenderTarget(side, side, { depthTexture: new DepthTexture(side, side) });
     const scene = new Scene();
-    const cast = new Mesh(shape, new ShaderMaterial({ side: DoubleSide, uniforms: { uSun: this.uSun }, vertexShader: glsl.shadeVertex, fragmentShader: glsl.shadeFragment }));
-    cast.frustumCulled = false;
-    scene.add(cast);
+    const flat = new ShaderMaterial({ side: DoubleSide, uniforms: { uSun: this.uSun }, vertexShader: glsl.shadeVertex, fragmentShader: glsl.shadeFragment });
+    for (const shape of shapes) {
+      const cast = new Mesh(shape, flat);
+      cast.frustumCulled = false;
+      scene.add(cast);
+    }
     this.renderer.setRenderTarget(this.sunlit);
     this.renderer.render(scene, eye);
     this.renderer.setRenderTarget(null);
-    cast.material.dispose();
+    flat.dispose();
   }
 
   resize(width: number, height: number) {
@@ -250,29 +262,25 @@ export class HouseStage {
     return true;
   }
 
-  get tall() {
-    return this.width / this.height < 1.1;
-  }
-
   /** Draws the story at a moment, in seconds. */
   show(t: number) {
     this.t = t;
     if (!this.ready) return;
-    const view = viewAt(t, this.tall);
+    const view = viewAt(t, this.width / this.height);
     view.az += this.turned.az * view.tilt;
     view.pol = clamp(view.pol + this.turned.pol * view.tilt, 0.0012, 1.36);
     const clean = t - FROM.clean;
-    this.draw(view, { find: t, outline: t - FROM.outline, detect: t - FROM.detect, scan: t - FROM.scan, clean, heat: smooth(clean, 0.75, 1.4), drone: true, lines: true }, this.width, this.height);
+    this.draw(view, { find: t, outline: t - FROM.outline, detect: t - FROM.detect, scan: t - FROM.scan, clean, heat: smooth(clean, ...DIRTY), drone: 42, lines: true }, this.width, this.height);
   }
 
-  /** One picture of the clean for the pack, drawn into a small canvas of its own. */
-  picture(into: HTMLCanvasElement, view: Omit<View, "tilt" | "sx" | "sy">, clean: number, heat: number, drone: boolean) {
+  /** One picture of the clean for the pack, drawn into a small canvas of its own. `drone`: how wide its marker is, or 0. */
+  picture(into: HTMLCanvasElement, view: Omit<View, "tilt" | "sx" | "sy">, clean: number, heat: number, drone: number) {
     if (!this.ready) return;
     const { dpr } = this.options;
     const wide = Math.min(1, this.canvas.width / into.width, this.canvas.height / into.height);
     const [w, h] = [Math.floor(into.width * wide), Math.floor(into.height * wide)];
     this.renderer.setViewport(0, 0, w / dpr, h / dpr);
-    this.draw({ ...view, sx: 0, sy: 0, tilt: 1 }, { find: 99, outline: 99, detect: 99, scan: 99, clean, heat, drone, lines: drone }, w / dpr, h / dpr);
+    this.draw({ ...view, sx: 0, sy: 0, tilt: 1 }, { find: 99, outline: 99, detect: 99, scan: 99, clean, heat, drone, lines: drone > 0 }, w / dpr, h / dpr);
     into.getContext("2d")!.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, into.width, into.height);
     this.renderer.setViewport(0, 0, this.width, this.height);
     this.show(this.t);
@@ -294,7 +302,7 @@ export class HouseStage {
 
     const k = view.tilt;
     const relief = smooth(k, 0, 0.72);
-    const settle = clamp((m.clean + 0.15) / 1.35);
+    const settle = clamp((m.clean - SETTLE[0]) / (SETTLE[1] - SETTLE[0]));
     this.shared.uT.value = m.scan;
     this.shared.uRelief.value = relief;
     this.shared.uGrow.value = smooth(m.scan, ...GROW);
@@ -307,6 +315,9 @@ export class HouseStage {
     const land = this.ground.material.uniforms;
     land.uFade.value = smooth(k, 0.08, 0.8);
     land.uShow.value = smooth(m.find, 1.45, 2.85);
+    land.uRim.value = 1 - smooth(k, 0, 0.1);
+    land.uClean.value = smooth(m.clean, 0, 1.4);
+    land.uJoin.value = smooth(m.scan, ROUND - 0.8, ROUND + 0.5);
     land.uDim.value = 0.86 * smooth(m.detect, 0, 0.4) * (1 - smooth(m.scan, -0.15, 0.55));
     const found = smooth(m.detect, 0, 0.1) * (1 - smooth(m.scan, -0.15, 0.5));
     this.patch.visible = found > 0.004;
@@ -315,11 +326,10 @@ export class HouseStage {
     lines.marks.uniforms.uT.value = m.detect;
     lines.marks.on = found;
 
-    this.bodies.visible = this.points.visible = m.scan > 0.5;
+    this.bodies.visible = this.garden.visible = m.scan > 0.5;
+    this.points.visible = m.scan > 0.5 && settle < 1;
     this.points.material.uniforms.uPx.value = px;
     this.points.material.uniforms.uMax.value = 7 * dpr;
-    // Once everything has settled only the leaves are still points.
-    this.points.geometry.setDrawRange(0, settle >= 1 ? this.leaves : this.count);
     const wash = this.bodies.material.uniforms;
     wash.uC.value = m.clean;
     wash.uHeat.value = m.heat;
@@ -336,14 +346,14 @@ export class HouseStage {
   private fly(m: Moment, relief: number, k: number, px: number, dpr: number) {
     const lines = this.lines!;
     const lie = (y: number) => FLAT + (y - FLAT) * relief;
-    const washing = m.clean > 0.9;
+    const washing = m.clean > 1.2;
     let [x, h, z] = [0, 0, 0];
     let heading = 0;
     if (washing) {
       // Up from the court to the first strip, along the route, and home again.
       const [a, b] = [washAt(m.clean), [PAD[0], PAD[2]] as P2];
-      const away = smooth(m.clean, 0.95, WASH[0]) * (1 - smooth(m.clean, WASH[1] + 0.05, WASH[1] + 1.25));
-      const up = smooth(m.clean, 0.9, 1.4) * (1 - smooth(m.clean, WASH[1] + 0.6, WASH[1] + 1.45));
+      const away = smooth(m.clean, WASH[0] - 0.85, WASH[0]) * (1 - smooth(m.clean, WASH[1] + 0.05, WASH[1] + 1.25));
+      const up = smooth(m.clean, WASH[0] - 0.9, WASH[0] - 0.35) * (1 - smooth(m.clean, WASH[1] + 0.6, WASH[1] + 1.45));
       [x, z] = [b[0] + (a[0] - b[0]) * away, b[1] + (a[1] - b[1]) * away];
       h = (holdAt(m.clean) + 1.2 * (1 - away) - PAD[1]) * up;
       heading = -Math.PI * 0.75;
@@ -354,9 +364,9 @@ export class HouseStage {
     }
     const y = lie(PAD[1]) + h;
     // One size on the screen in every view, like a mark on a map.
-    const size = (this.camera.position.distanceTo(new Vector3(x, y, z)) * 42 * dpr) / px;
-    this.marker.visible = this.shade.visible = m.drone && m.scan > -0.35;
-    this.marker.material.opacity = smooth(m.scan, -0.35, 0.05);
+    const size = (this.camera.position.distanceTo(new Vector3(x, y, z)) * m.drone * dpr) / px;
+    this.marker.visible = this.shade.visible = m.drone > 0 && m.scan > -0.35;
+    this.marker.material.opacity = smooth(m.scan, -0.35, 0.05) * (1 - smooth(m.clean, WASH[1] + 1.5, WASH[1] + 2));
     this.marker.position.set(x, y + 0.4, z);
     this.marker.rotation.set(0, -heading, 0, "YXZ");
     this.marker.scale.setScalar(size);
@@ -377,7 +387,7 @@ export class HouseStage {
     lines.trail.on = on * 0.85 * (1 - smooth(t, 8, 9.6));
     this.beam(x, h, z, t, on * 0.2 * smooth(t, 0.9, 1.3) * (1 - smooth(t, 7.7, 8.2)));
     const flying = smooth(m.clean, WASH[0], WASH[0] + 0.05) * (1 - smooth(m.clean, WASH[1] - 0.04, WASH[1]));
-    lines.route.on = on * 0.6 * smooth(m.clean, 1, 1.5) * (1 - smooth(m.clean, WASH[1], WASH[1] + 0.6));
+    lines.route.on = on * 0.6 * smooth(m.clean, DIRTY[1] - 0.1, DIRTY[1] + 0.3) * (1 - smooth(m.clean, WASH[1], WASH[1] + 0.6));
     lines.flown.uniforms.uT.value = m.clean;
     lines.flown.on = on * 0.9 * (1 - smooth(m.clean, WASH[1] + 0.1, WASH[1] + 0.8));
     this.spray(x, h, z, 0.5 * flying * (m.drone ? 1 : 0));

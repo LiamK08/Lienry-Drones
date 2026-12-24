@@ -1,4 +1,4 @@
-import { CELLS, FROM as TILES, SCORES, TILE, WASH, roofAt } from "./dirt";
+import { CELLS, DIRTY, FROM as TILES, SCORES, TILE, WASH, roofAt } from "./dirt";
 import { ITEMS, POOLS } from "./items";
 import { BLOCK, HOUSES, TREES, distanceTo, insideBlock, triangles, wallsOf, windowsOf, type P2, type P3 } from "./site";
 import { FLAT } from "./camera";
@@ -67,7 +67,7 @@ export function hitSolid(o: P3, d: P3, ground: (x: number, z: number) => number,
       const far = meets(o, d, tri);
       if (far >= best) continue;
       best = far;
-      const washed = s.face !== undefined && t > FROM.clean + 1 ? (t > FROM.clean + WASH[1] ? ", washed" : `, dirt ${DIRT[s.face]} of 100`) : "";
+      const washed = t < FROM.clean + DIRTY[0] ? "" : s.face === undefined ? ", not washed" : t > FROM.clean + WASH[1] ? ", washed" : `, dirt ${DIRT[s.face]} of 100`;
       hit = { id: s.id, name: s.name, detail: s.detail + washed, at: middle(s.ring), ring: s.ring };
     }
   }
@@ -105,7 +105,7 @@ export function hitFlat([x, z]: P2, t: number): Hit | null {
   if (t >= FROM.detect + 0.4) {
     for (const item of [...ITEMS].reverse()) {
       if (t < FROM.detect + item.at || !item.ring || distanceTo(item.ring, x, z) > 0) continue;
-      return { id: item.id, name: item.name, detail: item.detail, at: [item.label[0], FLAT, item.label[1]], ring: flat(item.ring) };
+      return { id: item.id, name: item.name, detail: item.more ? `${item.detail}, ${item.more}` : item.detail, at: [item.label[0], FLAT, item.label[1]], ring: flat(item.ring) };
     }
     const tree = TREES.find((o) => insideBlock(o.x, o.z, 0) && Math.hypot(o.x - x, o.z - z) < o.r);
     if (tree && t > FROM.detect + 2) return { id: "trees", name: "Tree", detail: `${tree.h.toFixed(1)} m high`, at: [tree.x, FLAT, tree.z], ring: circle(tree.x, FLAT, tree.z, tree.r) };

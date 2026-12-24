@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
 const out = "public/software";
 /** The moment of each step's still (src/components/three/house/steps.ts). */
-const STEPS = { find: 2.8, outline: 5.1, detect: 7.7, scan: 16.6, clean: 20.45, report: 25.6 };
+const STEPS = { find: 2.8, outline: 5.35, detect: 8.35, scan: 17.1, clean: 21.95, report: 28.2 };
 // The window at 1440 and at 390, both at two pixels to one. The tall still of the clean is a phone's largest picture.
 const SIZES = [
   { width: 1440, height: 1000, files: [{ name: "2160", width: 2160, quality: 74 }, { name: "1200", width: 1200, quality: 76 }] },
