@@ -5,20 +5,21 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Line2, LineSegments2 } from "three-stdlib";
-import { Drone, TETHER_PORT } from "../software/Drone";
+import { Drone, LINE_PORT } from "../software/Drone";
+import { drawHose, flightOf } from "../software/hose";
 import { routeAt } from "../software/layout";
-import { PANEL_GAP, PANEL_H, REEL, ROUTE, ROW_LEN, SLOPE, STANDOFF, TILT, onTable, rowZ } from "./layout";
+import { LANDED, PANEL_GAP, PANEL_H, REEL, ROUTE, ROW_LEN, SLOPE, STANDOFF, TILT, onTable, rowZ } from "./layout";
 import { PALETTE, surfaces } from "../software/materials";
 import type { SceneControl } from "../software/control";
 import type { Clock, Fade } from "../software/Building";
 
-const TUBE_R = 0.035;
-const TUBE_SEGMENTS = 72;
-/** The tether lies on the ground this far in front of (north of) the row being washed. */
+const TUBE_R = 0.045;
+const HOSE_POINTS = 72;
+/** The hose lies on the ground this far in front of (north of) the row being washed. */
 const AISLE = 1.15;
 const GROUND = 0.05;
 
-/** The aisle in front of a row, where the tether lies while that row is washed. */
+/** The aisle in front of a row, where the hose lies while that row is washed. */
 const aisleZ = (row: number) => rowZ(row) + (SLOPE / 2) * Math.cos(TILT) + AISLE;
 /** Where the drone holds (z) on a row's upper and lower lines. */
 const lineZ = (row: number, level: number) => onTable(row, 0, (level + 0.5) * (PANEL_H + PANEL_GAP)).z + STANDOFF.z;
@@ -40,7 +41,7 @@ const scratch = {
   port: new THREE.Vector3(),
   hit: new THREE.Vector3(),
   bar: new THREE.Vector3(),
-  pts: Array.from({ length: 7 }, () => new THREE.Vector3()),
+  pts: Array.from({ length: 8 }, () => new THREE.Vector3()),
 };
 
 /**
@@ -67,13 +68,13 @@ const sprayMaterial = new THREE.ShaderMaterial({
 
 /**
  * The drone on the solar route: a metre over the line it is washing, nearly level and facing south, its
- * spray bar fanning down onto the glass, and level while it moves between rows. Its tether
- * runs from the reel on the pad along the ground to the aisle in front of the row it is washing, then
+ * spray bar fanning down onto the glass, and level while it moves between rows. It lifts off
+ * beside the trailer and lands beside it. Its hose runs from the trailer's reel along the ground to the aisle in front of the row it is washing, then
  * up into its port; the route is a thin dotted line.
  */
 export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefObject<SceneControl>; clockRef: RefObject<Clock>; fadeRef: RefObject<Fade> }) {
   const drone = useRef<THREE.Group>(null);
-  const tether = useRef<THREE.Mesh>(null);
+  const hose = useRef<THREE.Mesh>(null);
   const spray = useRef<THREE.Mesh>(null);
   const route = useRef<Line2 | LineSegments2 | null>(null);
   const spraying = useRef(false);
@@ -85,7 +86,7 @@ export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefO
     return g;
   }, []);
   useEffect(() => {
-    const mesh = tether.current;
+    const mesh = hose.current;
     return () => {
       mesh?.geometry.dispose();
       sprayGeometry.dispose();
@@ -94,16 +95,16 @@ export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefO
 
   useFrame(() => {
     const d = drone.current;
-    const cable = tether.current;
+    const tube = hose.current;
     const fan = spray.current;
     const line = route.current;
-    if (!d || !cable || !fan) return;
+    if (!d || !tube || !fan) return;
     const control = controlRef.current;
     const f = fadeRef.current;
     const { t, dt } = clockRef.current;
     const visible = f.wash > 0.01;
     d.visible = visible;
-    cable.visible = visible;
+    if (!visible) tube.visible = false;
     if (line) {
       line.visible = visible;
       line.material.opacity = 0.45 * f.wash;
@@ -113,9 +114,13 @@ export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefO
 
     const { pos, dir, aim, port, hit, bar, pts } = scratch;
     const seg = routeAt(ROUTE, control.wash, pos, dir);
-    spraying.current = ROUTE.passStarts.has(seg);
+    const { down, hose: run } = flightOf(control.home);
+    spraying.current = down < 0.01 && ROUTE.passStarts.has(seg);
     const leg = ROUTE.legs[seg] ?? null;
-    control.activity = leg;
+    control.activity = leg && { ...leg, moving: leg.moving || down > 0.01 };
+    // Between the trailer and the route it flies over the rows.
+    pos.lerp(LANDED, down);
+    pos.y += (control.wash > 0.5 ? 14 : 5) * down * (1 - down);
 
     // The drone hovers as a multirotor does, nearly level and facing south (towards the glass): washing,
     // its nose dips a little towards the line and it banks a touch into the pass; between rows it flies level.
@@ -127,7 +132,7 @@ export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefO
     }
     d.quaternion.slerp(aim.quaternion, 1 - Math.pow(0.002, dt));
     d.position.copy(pos);
-    d.position.y += Math.sin((t / 1000) * 2.4) * 0.03;
+    d.position.y += Math.sin((t / 1000) * 2.4) * 0.03 * (1 - down);
     d.updateMatrixWorld();
     control.drone.x = d.position.x;
     control.drone.y = d.position.y;
@@ -149,10 +154,10 @@ export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefO
       fan.visible = true;
     }
 
-    // Tether: the reel, round to the array's east end, along the aisle in front of this row to the
-    // drone, then up into the port with a slack loop. Between rows the aisle it lies in moves with the
+    // The hose: off the reel, round the array's east end, along the aisle in front of this row to the
+    // drone (straight across the ground to the first row), then up into the port with a slack loop. Between rows the aisle it lies in moves with the
     // drone, under the table it is crossing, from the last row's aisle to the next one's.
-    port.copy(TETHER_PORT);
+    port.copy(LINE_PORT);
     d.localToWorld(port);
     const row = leg?.floor ?? 0;
     let z = aisleZ(row);
@@ -162,23 +167,27 @@ export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefO
       const u = THREE.MathUtils.smoothstep(THREE.MathUtils.clamp((from - pos.z) / (from - to), 0, 1), 0, 1);
       z = THREE.MathUtils.lerp(aisleZ(row - 1), aisleZ(row), u);
     }
-    const east = ROW_LEN / 2 + 0.6;
-    const nearX = Math.min(east - 0.4, pos.x + 1.4);
+    // Flown home, it comes back round to the front with the drone.
+    z = THREE.MathUtils.lerp(z, LANDED.z, down);
+    const round = THREE.MathUtils.smoothstep(z, aisleZ(1), aisleZ(0));
+    const mix = THREE.MathUtils.lerp;
+    const east = mix(ROW_LEN / 2 + 1.3, REEL.x - 1.8, round);
+    const nearX = Math.min(east - 0.4, port.x + 1.4);
+    const front = aisleZ(0) - 0.2;
     pts[0].copy(REEL);
-    pts[1].set(REEL.x - 1.1, GROUND, THREE.MathUtils.lerp(REEL.z, z, 0.55));
-    pts[2].set(east + 0.6, GROUND, z);
-    pts[3].set(Math.max(nearX, THREE.MathUtils.lerp(east, pos.x, 0.5)), GROUND, z);
-    pts[4].set(nearX, GROUND + 0.02, z - 0.1);
-    pts[5].set(port.x + 0.25, THREE.MathUtils.lerp(GROUND, port.y, 0.55), THREE.MathUtils.lerp(z, port.z, 0.55));
-    pts[6].copy(port);
-    // The spline would dip under the ground where the cable lifts off it towards the drone: sample it
+    // Down behind the trailer, along the front of the first row and round its end.
+    pts[1].set(mix(REEL.x - 0.3, REEL.x - 0.7, round), GROUND, mix(REEL.z - 1.7, mix(REEL.z, z, 0.4), round));
+    pts[2].set(mix(east - 1.2, REEL.x - 1.2, round), GROUND, mix(front, mix(REEL.z, z, 0.7), round));
+    pts[3].set(east, GROUND, mix(mix(front, z, 0.6), mix(REEL.z, z, 0.9), round));
+    pts[4].set(Math.max(nearX, mix(east, port.x, 0.5)), GROUND, z);
+    pts[5].set(nearX, GROUND + 0.02, z - 0.1);
+    pts[6].set(port.x + 0.25, mix(GROUND, port.y, 0.55), mix(z, port.z, 0.55));
+    pts[7].copy(port);
+    // The spline would dip under the ground where the hose lifts off it towards the drone: sample it
     // and keep every point on or above the ground.
-    const along = new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints(TUBE_SEGMENTS);
+    const along = new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints(HOSE_POINTS);
     for (const p of along) p.y = Math.max(p.y, GROUND);
-    const curve = new THREE.CatmullRomCurve3(along, false, "centripetal");
-    const old = cable.geometry;
-    cable.geometry = new THREE.TubeGeometry(curve, TUBE_SEGMENTS, TUBE_R, 6, false);
-    old.dispose();
+    drawHose(tube, along, run, TUBE_R);
   });
 
   return (
@@ -192,7 +201,7 @@ export function SolarFleet({ controlRef, clockRef, fadeRef }: { controlRef: RefO
         sprayingRef={spraying}
       />
       <mesh ref={spray} geometry={sprayGeometry} material={sprayMaterial} renderOrder={2} frustumCulled={false} visible={false} />
-      <mesh ref={tether} material={surfaces.tether} frustumCulled={false}>
+      <mesh ref={hose} material={surfaces.line} frustumCulled={false}>
         <bufferGeometry />
       </mesh>
       <Line

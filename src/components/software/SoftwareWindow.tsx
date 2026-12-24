@@ -18,11 +18,13 @@ const PanelReadouts = dynamic(() => import("./PanelReadouts"), { ssr: false, loa
 
 const SoftwareScene = dynamic(() => import("@/components/three/SoftwareScene"), { ssr: false, loading: () => null });
 
-const CYCLE_MS = 48000;
-const HOLD_MS = 2600;
-// The recording shows a whole clean in twelve seconds.
-const CAPTURE_CYCLE_MS = 10000;
-const CAPTURE_HOLD_MS = 2000;
+/** A clean's own clock in each model, in ms: the wash and the rest after it. The array's drone also lifts off beside
+ *  the trailer before the wash and lands beside it in the first part of the rest. A recording (`capture`) shows a whole
+ *  clean in twelve seconds, 64 or 65% of it washed by the poster's moment, 6.5 s. */
+const TIMES: Record<ModelId, Record<"live" | "capture", { lift: number; cycle: number; land: number; hold: number }>> = {
+  building: { live: { lift: 0, cycle: 48000, land: 0, hold: 2600 }, capture: { lift: 0, cycle: 10000, land: 0, hold: 2000 } },
+  solar: { live: { lift: 2400, cycle: 48000, land: 2400, hold: 4200 }, capture: { lift: 900, cycle: 8615, land: 1400, hold: 2485 } },
+};
 const noop = () => () => {};
 /** The poster's fade once the live model has drawn its first frame. */
 const POSTER_FADE_MS = 200;
@@ -256,7 +258,9 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
 
   // The opening moment, written before the scene mounts. A recording always runs the whole clean.
   useEffect(() => {
-    if (midway && !isCapture()) controlRef.current.wash = M.demo.wash / 100;
+    if (!midway || isCapture()) return;
+    controlRef.current.wash = M.demo.wash / 100;
+    controlRef.current.home = 0;
   }, [midway, M]);
 
   // Write the preset into the scene. The first one applied skips the flight: the camera already
@@ -271,7 +275,7 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
     control.selected = null;
     if (!first) control.flyTo = "overview";
     if (preset === "map") control.scanStartedAt = now();
-    if (preset === "report") control.wash = 1;
+    if (preset === "report") control.wash = control.home = 1;
     control.requestFrame();
   }, [live, preset]);
 
@@ -316,15 +320,15 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
     };
   }, [viewRef]);
 
-  // The wash runs along the route on its own while playing; the timeline scrubs it. While the window
+  // The wash runs along the route on its own while playing (the array's drone lifting off beside the trailer
+  // before it and landing beside it after); the timeline scrubs it. While the window
   // is on screen (playing or paused, so a scrub shows too) the numbers, the zones, the map, the chip
   // and the compass follow what the model last drew.
   useEffect(() => {
     if (!live || !onScreen) return;
     const control = controlRef.current;
     const capture = isCapture();
-    const cycle = capture ? CAPTURE_CYCLE_MS : CYCLE_MS;
-    const hold = capture ? CAPTURE_HOLD_MS : HOLD_MS;
+    const { lift, cycle, land, hold } = TIMES[model][capture ? "capture" : "live"];
     let raf = 0;
     let last = now();
     let holdUntil = 0;
@@ -340,12 +344,14 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
       last = t;
       if (playing && !dragging.current && control.layers.wash) {
         if (control.wash >= 1) {
+          if (land) control.home = Math.min(1, control.home + dt / land);
           if (!holdUntil) holdUntil = t + hold;
           else if (t >= holdUntil) {
             control.wash = 0;
             holdUntil = 0;
           }
-        } else control.wash = Math.min(1, control.wash + dt / cycle);
+        } else if (lift && control.home > 0) control.home = Math.max(0, control.home - dt / lift);
+        else control.wash = Math.min(1, control.wash + dt / cycle);
       }
       const pct = Math.round(control.wash * 200) / 2;
       if (pct !== shown) {
@@ -388,7 +394,7 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
     if (capture) return onTick(tick);
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [live, onScreen, playing, liveCells, sharesOf]);
+  }, [live, model, onScreen, playing, liveCells, sharesOf]);
 
   // The image may have loaded before hydration, when its onLoad had no listener yet.
   useEffect(() => {
@@ -435,6 +441,7 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
   const scrub = (value: number) => {
     const control = controlRef.current;
     control.wash = value / 100;
+    control.home = value >= 100 || value <= 0 ? 1 : 0;
     setWash(value);
     control.requestFrame();
   };
@@ -777,9 +784,9 @@ export function SoftwareWindow({ preset, priority = false, frame = "bare", model
 
                   <dl className="order-3 mt-auto border-t border-hairline px-4 py-1.5">
                     {event ? <LiveEventRow /> : null}
-                    <Fact label="Scan age" value={project.scanAge} />
+                    <Fact label={M.scanFact} value={project.scanAge} />
                     <Fact label={M.debrisFact} value={String(project.debrisZones)} />
-                    <Fact label="Next scheduled clean" value={project.nextClean} />
+                    <Fact label={M.nextFact} value={project.nextClean} />
                   </dl>
                 </div>
 

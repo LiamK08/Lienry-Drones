@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Line2, LineSegments2 } from "three-stdlib";
-import { Drone, TETHER_PORT } from "./Drone";
+import { Drone, LINE_PORT } from "./Drone";
 import { D, PARAPET_H, REEL, ROOF_Y, ROUTE, W, routeAt } from "./layout";
 import { PALETTE, surfaces } from "./materials";
 import type { SceneControl } from "./control";
@@ -82,7 +82,7 @@ export function Fleet({ controlRef, clockRef, fadeRef }: { controlRef: RefObject
     control.drone.z = d.position.z;
 
     // Tether: reel, over the parapet at the nearest point, a sag outboard, then up into the port from below.
-    port.copy(TETHER_PORT);
+    port.copy(LINE_PORT);
     d.localToWorld(port);
     pts[0].copy(REEL);
     if (overRoof) {
@@ -113,7 +113,7 @@ export function Fleet({ controlRef, clockRef, fadeRef }: { controlRef: RefObject
   return (
     <group>
       <Drone ref={drone} clockRef={clockRef} sprayingRef={spraying} />
-      <mesh ref={tether} material={surfaces.tether} frustumCulled={false}>
+      <mesh ref={tether} material={surfaces.line} frustumCulled={false}>
         <bufferGeometry />
       </mesh>
       <Line

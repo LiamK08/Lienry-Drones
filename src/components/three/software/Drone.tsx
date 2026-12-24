@@ -124,5 +124,5 @@ export const Drone = forwardRef<THREE.Group, { clockRef: RefObject<Clock>; spray
   );
 });
 
-/** Where the tether leaves the drone, in the drone's local frame. */
-export const TETHER_PORT = new THREE.Vector3(0, -0.15, -0.26);
+/** Where the line (a tower's tether, or the hose from our trailer) meets the drone, in the drone's local frame. */
+export const LINE_PORT = new THREE.Vector3(0, -0.15, -0.26);
