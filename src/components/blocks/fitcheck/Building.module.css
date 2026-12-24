@@ -190,9 +190,9 @@
   .rope:is([data-state="partly"], [data-state="no"]) > g {
     animation: show 500ms backwards;
   }
-  .phone:not([data-state="plot"]) > g {
+  .photos:not([data-state="plot"]) > g {
     animation: light 420ms var(--ease-settle) backwards;
-    transform-origin: 45px 493px;
+    transform-origin: 39px 484px;
   }
   .jet {
     animation: jet 340ms linear infinite;

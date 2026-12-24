@@ -26,14 +26,14 @@ export const privacyPage: {
   updated: "December 2026",
   summary: [
     "We collect the details you give us when you register interest, ask for a call or send us your fit check.",
-    "We use them to reply to you and to keep you informed about the pilot program and the product.",
+    "We use them to reply to you and to keep you informed about the pilot program and the service.",
     "We do not sell your details or share them with advertisers, and the site sets no advertising cookies.",
     "You can ask us what we hold about you, and ask us to correct or delete it.",
   ],
   sections: [
     {
       title: "Who we are",
-      body: "Lienry Drones is a Sydney-based company at concept stage. This policy explains what we collect through this website and how we use it.",
+      body: "Lienry Drones is a pre-launch company based in Sydney. This policy explains what we collect through this website and how we use it.",
     },
     {
       title: "What we collect",
@@ -52,7 +52,7 @@ export const privacyPage: {
     },
     {
       title: "How we use it",
-      body: "We use your details to reply to your enquiry, to keep you informed about the pilot program and the product, and to understand which kinds of properties people are asking about. We do not sell your details and we do not share them with advertisers.",
+      body: "We use your details to reply to your enquiry, to keep you informed about the pilot program and the service, and to understand which kinds of properties people are asking about. We do not sell your details and we do not share them with advertisers.",
     },
     {
       title: "Where it is stored",

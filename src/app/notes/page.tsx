@@ -9,11 +9,11 @@ import { NightSheet } from "@/components/notes/NoteHero";
 import { Band, Container } from "@/components/ui/Band";
 import { RevealItem, RevealList } from "@/components/ui/Reveal";
 
-export const metadata: Metadata = pageMetadata("/notes", "Short, sourced explainers on exterior cleaning, solar soiling and how Lienry's system is designed to work.");
+export const metadata: Metadata = pageMetadata("/notes", "Short, sourced explainers on exterior cleaning, solar soiling and how a Lienry clean is designed to run.");
 
 /**
  * /notes: every note at once, with no search, no count and no paging. The head stands on a night sheet, its picture
- * the H1 washing a page until its lines read; the newest note is a card the width of the rail over the sheet's foot,
+ * the drone washing a page until its lines read; the newest note is a card the width of the rail over the sheet's foot,
  * and the others are three tall cards under it, rising in once as they scroll into view (a still where one truly
  * fits the note, else its drawing, never a figure: a figure on a card would stand without its source). Under them,
  * a line saying each note cites its own figures, then the closing panel.

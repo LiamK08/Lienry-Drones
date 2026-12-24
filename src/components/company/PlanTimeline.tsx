@@ -17,8 +17,7 @@ const INTENT_MS = 120;
  * The plan as a ruler (/company's story): a stem per stage on a line of 1px ticks, each stem a tab. A stem
  * is a 2px line (96px tall, 128 from 768) under a 6px dot and its ordinal, with its stage's name under the ruler;
  * the chosen one is the accent, taller by a third, its 10px dot in a white ring. Before the "now" stage the stems and
- * the ticks are ink; after it, the accent's pale step. An "exploring" last stage stands off the main line:
- * the ticks stop short of it, a dashed line carries on to it, and its stem is dashed.
+ * the ticks are ink; after it, the accent's pale step.
  *
  * One card (a tabpanel per stage, all in one grid cell, so the band never changes height) shows the
  * chosen stage: its title, its line and its phase as a small tag after the line. From 768 the card
@@ -40,8 +39,6 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
 
   const at = (i: number) => ((i + 0.5) / n) * 100;
   const nowAt = at(now);
-  const offLine = stages[n - 1]?.phase === "exploring";
-  const lineEnd = offLine ? (at(n - 2) + at(n - 1)) / 2 : 100;
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -68,19 +65,17 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
 
   return (
     <div data-sweep="tab" className="flex flex-col">
-      {/* The ruler: a sideways track on phones (600px, so about 120px between stems), the column's width
+      {/* The ruler: a sideways track on phones (480px, so about 120px between stems), the column's width
           from 768. */}
       <div ref={scrollRef} className="no-scrollbar -mx-6 overflow-x-auto px-6 py-1 md:order-2 md:mx-0 md:mt-8 md:overflow-visible md:px-0 md:py-0">
-        <div role="tablist" aria-label={label} className="relative h-[13.5rem] w-[37.5rem] md:h-[17rem] md:w-full">
+        <div role="tablist" aria-label={label} className="relative h-[13.5rem] w-[30rem] md:h-[17rem] md:w-full">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-10 h-7">
             <div className="absolute inset-y-0 left-0 forced-colors:border-b forced-colors:border-[CanvasText]" style={{ width: `${nowAt}%`, ...ticks(INK_30) }} />
-            <div className="absolute inset-y-0 forced-colors:border-b forced-colors:border-[CanvasText]" style={{ left: `${nowAt}%`, width: `${lineEnd - nowAt}%`, ...ticks(ACCENT_40) }} />
-            {offLine ? <div className="absolute bottom-3.5 right-0 border-t border-dashed border-accent/50" style={{ left: `${lineEnd}%` }} /> : null}
+            <div className="absolute inset-y-0 forced-colors:border-b forced-colors:border-[CanvasText]" style={{ left: `${nowAt}%`, width: `${100 - nowAt}%`, ...ticks(ACCENT_40) }} />
           </div>
           {stages.map((s, i) => {
             const on = i === active;
             const tone = i > now ? "bg-accent/50" : "bg-ink/60";
-            const dashed = s.phase === "exploring";
             return (
               <button
                 key={s.id}
@@ -112,9 +107,8 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
                 style={{ left: `${at(i)}%` }}
                 className="group/stem absolute inset-y-0 w-28 md:w-36 -translate-x-1/2 cursor-pointer rounded-card"
               >
-                {/* The stem stands on the ruler's foot, 40px up (over the stage's name); a dashed one
-                    stands on the dashed line instead. */}
-                <span aria-hidden="true" className={`absolute left-1/2 flex -translate-x-1/2 flex-col items-center ${dashed ? "bottom-[3.375rem]" : "bottom-10"}`}>
+                {/* The stem stands on the ruler's foot, 40px up (over the stage's name). */}
+                <span aria-hidden="true" className="absolute bottom-10 left-1/2 flex -translate-x-1/2 flex-col items-center">
                   <span className={`text-small leading-none tabular-nums transition-colors duration-200 motion-reduce:transition-none ${on ? "font-medium text-accent" : "text-fg-muted group-hover/stem:text-ink"}`}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
@@ -124,11 +118,7 @@ export function PlanTimeline({ id, label, stages }: { id: string; label: string;
                     }`}
                   />
                   <span
-                    className={`transition-[height,background-color,border-color] duration-[250ms] ease-instrument motion-reduce:transition-none ${on ? (dashed ? "h-[7.125rem] md:h-[10.125rem]" : "h-32 md:h-44") : dashed ? "h-[5.125rem] md:h-[7.125rem]" : "h-24 md:h-32"} ${
-                      dashed
-                        ? `w-0 border-l-2 border-dashed ${on ? "border-accent forced-colors:border-[Highlight]" : "border-accent/50 group-hover/stem:border-ink"}`
-                        : `w-0.5 ${on ? "bg-accent forced-colors:bg-[Highlight]" : `${tone} not-forced-colors:group-hover/stem:bg-ink forced-colors:bg-[CanvasText]`}`
-                    }`}
+                    className={`w-0.5 transition-[height,background-color] duration-[250ms] ease-instrument motion-reduce:transition-none ${on ? "h-32 bg-accent forced-colors:bg-[Highlight] md:h-44" : `h-24 ${tone} not-forced-colors:group-hover/stem:bg-ink forced-colors:bg-[CanvasText] md:h-32`}`}
                   />
                 </span>
                 <span

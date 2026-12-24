@@ -6,14 +6,14 @@ import { usePageVisible, useOnScreen } from "@/lib/hooks";
 import { IconButton } from "@/components/ui/IconButton";
 import styles from "./PanelPair.module.css";
 
-export type Supply = "water" | "power" | "desktop" | "phone";
+export type Supply = "water" | "power" | "desktop" | "trailer";
 
 /** Drawn for Lienry on the site's 24-unit icon grid. */
 const GLYPHS: Record<Supply, string> = {
   water: "M12 3.5c3.6 4.2 5.5 7.3 5.5 9.8a5.5 5.5 0 0 1-11 0C6.5 10.8 8.4 7.7 12 3.5ZM9.5 13.8a2.6 2.6 0 0 0 2.3 2.6",
   power: "M13 3 6 13.5h5L10.5 21 18 10.2h-5.2L13 3Z",
   desktop: "M5 5h14v10H5zM2.5 18.5h19M9.5 18.5l.6 1.2h3.8l.6-1.2",
-  phone: "M8.5 3h7a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-15A1.5 1.5 0 0 1 8.5 3ZM11 18h2",
+  trailer: "M3.5 15.5h13.5V7.5h-13.5zM17 14.5h4M10 11.5a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0ZM12.5 7.5v8M12 17.75a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Z",
 };
 
 /**

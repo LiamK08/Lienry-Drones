@@ -36,7 +36,7 @@ function RunCard({ n, tone, drawing, title, children }: { n: number; tone: "sky"
 /**
  * What to expect (/register-interest, under the first screen): three cards under one run line, whose three
  * stretches deepen (the accent at 35, 65 and 100%) as the cards' grounds do, from the sky to the accent to
- * night. As the row arrives the line fills once from left to right behind a small H1 that comes to rest on its
+ * night. As the row arrives the line fills once from left to right behind a small drone that comes to rest on its
  * end, and each drawing answers as the line reaches it: the panes wash, the water runs, the tick is drawn. On
  * a phone each card carries its own stretch. The drawings are the kit's, decoration (the lines say the same),
  * and show no screen. Without script, and under reduced motion, everything stands finished.

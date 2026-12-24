@@ -68,7 +68,7 @@ export const downloadPage = {
     headline: "Where the software gets to work",
     items: [
       { id: "scan", title: "The scan", text: "The drone maps the building before the first\u00a0clean.", href: "/platform#scan" },
-      { id: "dock", title: "The dock", text: "Powered and sheltered, on the roof or by the\u00a0house.", href: "/platform#dock" },
+      { id: "dock", title: "The dock", text: "Powered and sheltered, up on the\u00a0roof.", href: "/platform#dock" },
       { id: "automation", title: "Automation", text: "Start a clean from anywhere, or let a scan\u00a0decide.", href: "/platform#automation" },
       { id: "surfaces", title: "Surfaces", text: "Glass, solar panels, walls, roofing and\u00a0driveways.", href: "/platform#surfaces" },
     ],
@@ -80,7 +80,7 @@ export const downloadPage = {
     items: [
       { id: "drone", q: "Do I need a drone to use it?", a: "Yes. Everything it shows comes from your drone's scan. What signing in needs is still being finalised." },
       { id: "requirements", q: "What does my computer need?", a: "macOS 13 or later on Apple silicon or Intel, or 64-bit Windows 10 or 11." },
-      { id: "mobile", q: "Is there a mobile app?", a: "The home system has a mobile app. Its release is still being finalised." },
+      { id: "mobile", q: "Is there a mobile app?", a: "No. Lienry Desktop runs on a Mac or a Windows computer. A clean at a house needs no software: we come and fly\u00a0it." },
       { id: "updates", q: "How do updates work?", a: "How Lienry Desktop is updated is still being finalised." },
     ],
   },

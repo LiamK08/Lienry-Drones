@@ -10,7 +10,7 @@ import { solarStats } from "@/content/stats";
 // The one figure an answer cites, rendered from stats.ts with its primary source, never retyped.
 const unsw = solarStats.find((s) => s.id === "unsw-soiling")!;
 
-export type FaqId = "surfaces" | "height" | "safety" | "weather" | "water" | "roof" | "approvals" | "app" | "pilot" | "cost" | "score" | "result" | "calc-how" | "calc-data" | EnquiryFaqId | FitCheckFaqId;
+export type FaqId = "surfaces" | "height" | "safety" | "home-safety" | "bring" | "home" | "after" | "site" | "weather" | "weather-visit" | "weather-both" | "water" | "roof" | "approvals" | "pilot" | "cost" | "score" | "result" | "calc-how" | "calc-data" | EnquiryFaqId | FitCheckFaqId;
 
 // r2-company (9 December 2026): the enquiry page's questions (/register-interest, on its night band).
 type EnquiryFaqId = "enquiry-who" | "enquiry-ready" | "enquiry-booked" | "enquiry-details" | "enquiry-service";
@@ -31,7 +31,7 @@ export const faqItems: readonly FaqEntry[] = [
       { label: "Solar panels", text: "rooftop arrays and solar farm rows, at the pressure set for solar glass" },
       { label: "Walls", text: "render and other wall finishes" },
       { label: "Roofing", text: "metal roofing among them" },
-      { label: "Driveways", text: "on the home system, chosen in the app" },
+      { label: "Driveways", text: "at homes and rentals, in brick or paving" },
     ],
     // Where an answer rests on a figure, the figure and its label come from src/content/stats.ts
     // (unsw-soiling) and the answer links its primary source, then Lienry's own page on it.
@@ -62,21 +62,48 @@ export const faqItems: readonly FaqEntry[] = [
     ],
     after: "Fail-safes are still being finalised.",
   },
+  // At homes and rentals we bring everything and fly the clean (24 December 2026).
+  {
+    id: "home-safety",
+    q: "How is it kept safe?",
+    a: "It is designed so nobody works at height:",
+    points: [
+      { label: "Flown by us", text: "we fly the drone ourselves and stay for the whole clean" },
+      { label: "Hose", text: "water comes up from the ground, so no tank is lifted" },
+      { label: "Obstacle camera", text: "avoidance built into the drone" },
+      { label: "Surface checks", text: "onboard, on every pass" },
+    ],
+    after: "Fail-safes are still being finalised.",
+  },
+  {
+    id: "bring",
+    q: "What do you bring to a house?",
+    a: "Everything the clean needs, on one trailer:",
+    points: [
+      { label: "The drone", text: "flown by us" },
+      { label: "The hose", text: "on a reel, for water only" },
+      { label: "The pump", text: "it feeds the hose at the pressure set" },
+      { label: "Spare batteries", text: "the drone runs on batteries" },
+    ],
+    after: "When we finish we pack up, and all of it leaves with us.",
+  },
+  {
+    id: "home",
+    q: "Do I need to be home?",
+    a: "No, if we can reach the areas you want cleaned and we have your okay. We stay on site for the whole clean, and send you photos and a video after it.",
+  },
+  {
+    id: "after",
+    q: "What do I get after a clean?",
+    a: "At a house, photos and a video of the clean, with a record of what we washed and when. There is nothing for you to install.",
+  },
+  { id: "site", q: "What do you need at the house?", a: "Room to park a trailer near it, and a way to reach the areas you want cleaned. The water and power we need on site are still being finalised, and so is how much water a clean uses." },
   { id: "weather", q: "What happens in bad weather?", a: "Between cleans it shelters in its weatherproof dock. Its weather limits are still being finalised." },
+  { id: "weather-visit", q: "What happens in bad weather?", a: "We pick another day. The drone's weather limits are still being finalised." },
+  { id: "weather-both", q: "What happens in bad weather?", a: "On a tower the drone waits in its weatherproof dock. At a house we pick another day. Its weather limits are still being finalised." },
   { id: "water", q: "How much water does it use?", a: "On the roof system the tether is fed from above. Water use per clean is still being finalised." },
   { id: "roof", q: "Does it need rooftop access?", a: "On commercial buildings it lives in a dock on the roof. What the roof needs is still being finalised." },
   { id: "approvals", q: "What permissions will it need?", a: "We do not claim any approvals. Lienry is at concept stage, and what each site will need is still being finalised." },
-  {
-    id: "app",
-    q: "What does the app do?",
-    a: "On the home system the app runs the clean:",
-    points: [
-      { label: "Start a clean", text: "from anywhere, with nobody booked" },
-      { label: "Choose the areas", text: "the driveway, the solar panels, the windows, or all three" },
-      { label: "Follow it", text: "each area as it is washed, then the house after" },
-    ],
-    after: "Its release is still being finalised.",
-  },
   {
     id: "pilot",
     q: "How does the pilot program work?",
@@ -102,7 +129,7 @@ export const faqItems: readonly FaqEntry[] = [
     q: "How is the score worked out?",
     a: "Your seven answers make a score out of 100, weighted as the design brief is:",
     points: [
-      { label: "The building", text: "height, a dock, and water and power count 20 each" },
+      { label: "The building", text: "height, a place to work from, and water and power count 20 each" },
       { label: "The clean", text: "the other four questions count 10 each" },
       { label: "Yes and Partly", text: "a Yes counts in full and a Partly counts half" },
       { label: "A No on the building", text: "keeps the score under 40, and a Partly there keeps it under 75, because the design needs all three" },
@@ -118,7 +145,7 @@ export const faqItems: readonly FaqEntry[] = [
   {
     id: "questions",
     q: "Where do the questions come from?",
-    a: "From the Lienry design brief. Each one is a thing the design rests on: the building's height, room for a dock, water and power nearby, what the outside is made of and how you clean it now.",
+    a: "From the Lienry design brief. Each one is a thing the design rests on: the building's height, room for a dock or a trailer, water and power nearby, what the outside is made of and what you want from a clean.",
     after: "Lienry is at concept stage and site requirements are still being finalised, so treat the result as the start of a conversation.",
   },
   {
@@ -158,7 +185,7 @@ export const faqItems: readonly FaqEntry[] = [
     a: "If you know them, three things help us say more about your property:",
     points: [
       { label: "Height", text: "whether it is under 70 metres tall" },
-      { label: "A spot for the dock", text: "room on the roof or the ground" },
+      { label: "A place to work from", text: "room for a dock on the roof, or a trailer near the house" },
       { label: "Water and power", text: "whether they are close to that spot" },
     ],
     after: "The fit check asks them too, among its seven questions from the design brief.",
@@ -185,11 +212,11 @@ export const faqItems: readonly FaqEntry[] = [
 
 /** The questions each page shows, in display order. */
 export const faqSets = {
-  home: ["safety", "weather", "water", "roof", "approvals", "app", "pilot"],
-  platform: ["surfaces", "height", "safety", "weather", "water", "roof", "approvals", "app", "pilot", "cost"],
+  home: ["bring", "home", "after", "safety", "weather-both", "roof", "approvals", "pilot"],
+  platform: ["surfaces", "height", "safety", "weather-both", "water", "roof", "bring", "home", "after", "site", "approvals", "pilot", "cost"],
   commercial: ["roof", "safety", "weather", "water", "approvals", "pilot", "cost"],
-  homes: ["app", "safety", "weather", "water", "approvals", "cost"],
-  solar: ["surfaces", "weather", "water", "approvals"],
+  homes: ["bring", "home", "weather-visit", "after", "site", "home-safety", "approvals", "cost"],
+  solar: ["surfaces", "weather-both", "water", "approvals"],
   fitCheck: ["score", "questions", "change", "result", "height", "roof", "surfaces", "pilot"],
   calculator: ["calc-how", "calc-data", "cost", "pilot"],
   // r2-company: /register-interest.

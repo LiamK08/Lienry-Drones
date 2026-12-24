@@ -220,18 +220,18 @@ export const notes: readonly Note[] = [
   {
     slug: "rooftop-solar-and-rented-homes",
     title: "Rooftop solar and rented homes: what the two figures say",
-    phoneLines: { title: { 486: 3, 768: 2 }, standfirst: { 338: 7, 362: 6, 450: 5, 768: 4 }, meta: { 397: 3, 656: 2 } },
+    phoneLines: { title: { 486: 3, 768: 2 }, standfirst: { 338: 7, 362: 6, 450: 5, 768: 4 }, meta: { 405: 3, 665: 2 } },
     standfirst:
       "Two official figures describe Australian homes: how many suitable homes have rooftop solar, and how many homes are rented. Here is what each one says, and why they cannot be multiplied together.",
     summary: "What the regulator's rooftop solar figure and the Census renting figure each say, and why they cannot be combined.",
     topic: "Homes",
     published: "2026-12-09",
-    reviewed: "2026-12-09",
+    reviewed: "2026-12-24",
     inShort: [
       { lead: "What the regulator counts", text: ["The Clean Energy Regulator says ", { stat: "cer-rooftop" }, " suitable Australian homes have rooftop solar."] },
       { lead: "What the Census counts", text: ["The ABS found ", { stat: "abs-renting" }, " of occupied private dwellings in Australia are rented."] },
       { lead: "What they do not tell you", text: "How many rented homes have rooftop solar. The two figures count different things, so they cannot be combined into one." },
-      { lead: "Where Lienry fits", text: "Its home system is designed so an owner can start a clean of the windows, the solar panels or the driveway from an app, with nobody booked. It is at concept stage." },
+      { lead: "Where Lienry fits", text: "We come to the house, wash the windows, the solar panels or the driveway, and send the owner photos and a video. We are pre-launch." },
     ],
     sections: [
       {
@@ -276,13 +276,13 @@ export const notes: readonly Note[] = [
         blocks: [
           {
             kind: "p",
-            text: "Lienry's home system is designed around a dock beside the house that powers the drone and feeds it water. From an app, the owner picks the areas, such as the driveway, the solar panels or the windows, starts the clean from wherever they are and follows each area as it is washed.",
+            text: "We come to the house with the drone, the hose and the pump on a trailer. The owner tells us which areas to clean, such as the driveway, the solar panels or the windows. We fly the clean ourselves, stay until it is done and take everything away with us.",
           },
           {
             kind: "p",
             text: [
-              "For a rental, that is meant to let an owner have the exterior cleaned between tenants without booking a crew. This is design intent: the app's release is still being finalised, and Lienry is at concept stage. See the ",
-              { href: "/homes-and-rentals", text: "home system" },
+              "For a rental, that means an owner can have the exterior cleaned between tenants and see it in photos and a video, from nearby or from overseas. This is design intent: Lienry is pre-launch and nothing is in service. See ",
+              { href: "/homes-and-rentals", text: "how it works for homes and rentals" },
               ".",
             ],
           },
@@ -301,19 +301,19 @@ export const notes: readonly Note[] = [
         a: `The ABS Census found ${v("abs-renting")} of occupied private dwellings in Australia are rented.`,
       },
       {
-        id: "home-system",
-        q: "What would the home system clean?",
-        a: "It is designed for five kinds of exterior: glass, solar panels, walls, roofing and driveways, each at the pressure set for it. It is at concept stage, and the app's release is still being finalised.",
+        id: "home-clean",
+        q: "What would Lienry clean on a home?",
+        a: "The drone is designed for five kinds of exterior: glass, solar panels, walls, roofing and driveways, each at the pressure set for it. Lienry is pre-launch, and nothing is in service.",
       },
     ],
     unknowns: [
       "How many rented homes in Australia have rooftop solar. The two figures here cannot answer it.",
       "How often the panels on rented homes are cleaned now. We have not found a source that measures it, so we do not guess.",
-      "When the home system and its app will be released, and what they will cost. Both are still being finalised.",
+      "When we will take bookings for homes, and what a clean will cost. Both are still being finalised.",
     ],
     onSite: [
       { href: "/homes-and-rentals", label: "Exterior cleaning for homes and rentals" },
-      { href: "/platform#dock", label: "The dock" },
+      { href: "/platform#systems", label: "The two ways we clean" },
     ],
     ask: "fit-check",
     card: { picture: { id: "p4-rental", position: "50% 6%", square: "50% 8%" } },
@@ -321,13 +321,13 @@ export const notes: readonly Note[] = [
   {
     slug: "cleaning-costs-over-ten-years",
     title: "What does exterior cleaning add up to over ten years?",
-    phoneLines: { title: { 422: 3, 768: 2 }, standfirst: { 336: 6, 396: 5, 514: 4, 768: 3 }, meta: { 397: 3, 647: 2 } },
+    phoneLines: { title: { 422: 3, 768: 2 }, standfirst: { 336: 6, 396: 5, 514: 4, 768: 3 }, meta: { 405: 3, 656: 2 } },
     standfirst:
       "Our cost calculator adds up what you pay for outsourced exterior cleaning over five and ten years, from your own figures. Here is how the sum works, and what it leaves out.",
     summary: "How the cost calculator adds up five and ten years of what you pay now, and what the sum leaves out.",
     topic: "Costs",
     published: "2026-12-09",
-    reviewed: "2026-12-09",
+    reviewed: "2026-12-24",
     inShort: [
       { lead: "What it adds up", text: "What you pay now as year one, then each later year raised by the yearly increase you enter, totalled over five and ten years." },
       { lead: "What it uses", text: "Only the figures you enter, rounded to whole dollars. Nothing you type leaves the page." },
@@ -389,7 +389,7 @@ export const notes: readonly Note[] = [
           {
             kind: "p",
             text: [
-              "Lienry is designed as a resident system: a drone that lives on the property in its dock and cleans when it is started from the software or the app, or when its re-scan says so, with nobody on site. Whether that suits a building is a separate question from what the building spends now, and the ",
+              "On a tower, Lienry is designed as a resident system: a drone that lives in a dock on the roof and cleans when its re-scan says so. At a house, we bring the drone on a trailer and fly the clean ourselves. Whether that suits a building is a separate question from what the building spends now, and the ",
               { href: "/fit-check", text: "fit check" },
               " is the place to start. This is design intent: Lienry is at concept stage and nothing is in service.",
             ],
@@ -434,16 +434,16 @@ export const notes: readonly Note[] = [
   {
     slug: "how-a-lienry-clean-runs",
     title: "How is a Lienry clean meant to run?",
-    phoneLines: { title: { 555: 2, 768: 1 }, standfirst: { 330: 8, 373: 7, 436: 6, 531: 5, 768: 4 }, meta: { 397: 3, 664: 2 } },
+    phoneLines: { title: { 555: 2, 768: 1 }, standfirst: { 330: 8, 365: 7, 433: 6, 541: 5, 768: 4 }, meta: { 405: 3, 674: 2 } },
     standfirst:
-      "Every Lienry clean is designed to follow the same steps: scan, plan, clean, check and report, with a re-scan that decides when the next clean is due. This is design intent for a system at concept stage, and several parts are still being finalised.",
+      "Every Lienry clean is designed to follow the same steps: scan, plan, clean, check and report. On a tower the drone works from a dock on the roof. At a house we bring it on a trailer. This is design intent, and several parts are still being finalised.",
     summary: "Scan, plan, clean, check and report: how a Lienry clean is designed to run, and what is still undecided.",
     topic: "Platform",
     published: "2026-12-09",
-    reviewed: "2026-12-09",
+    reviewed: "2026-12-24",
     inShort: [
       { lead: "Before the first clean", text: "The drone maps the building's structure and dimensions, and the scan becomes a model in the software." },
-      { lead: "During a clean", text: "Water and power come through the tether from the dock, so the drone carries no water and nobody works at height." },
+      { lead: "During a clean", text: "On a tower, water and power come through the tether from the dock. At a house, water comes up a hose from our trailer. Either way, nobody works at height." },
       { lead: "After it", text: "A re-scan shades where debris has built up, and the software records what was cleaned and when the next clean is due." },
       { lead: "Still undecided", text: "Fail-safes, weather limits and water use per clean are still being finalised." },
     ],
@@ -461,9 +461,9 @@ export const notes: readonly Note[] = [
             rows: [
               ["Scan", "Map the building's structure and dimensions before the first clean."],
               ["Plan", "Set the surface, the pressure and the route for each zone."],
-              ["Clean", "Wash with water and power through the tether, with nobody on site."],
+              ["Clean", "Wash with water from the tether or the hose, with nobody at height."],
               ["Check", "Look again: a re-scan shades where debris has built up."],
-              ["Report", "Return to the dock, with what was cleaned and when the next clean is due on record."],
+              ["Report", "Return to the dock or the trailer, with what was cleaned on record."],
             ],
             source: ["From our ", { href: "/#how", text: "steps of a clean" }, " and the ", { href: "/platform", text: "platform page" }, "."],
           },
@@ -485,11 +485,11 @@ export const notes: readonly Note[] = [
         blocks: [
           {
             kind: "p",
-            text: "Every zone of the building gets its own plan: the surface, the pressure and the route. The design covers five kinds of exterior: glass, solar panels, walls such as render, roofing and, on the home system, driveways. The drone is designed to set its pressure for each material before it washes.",
+            text: "Every zone of the building gets its own plan: the surface, the pressure and the route. The design covers five kinds of exterior: glass, solar panels, walls such as render, roofing and, at homes, driveways. The drone is designed to set its pressure for each material before it washes.",
           },
           {
             kind: "p",
-            text: "It washes on a tether from its dock, which keeps water and power connected for the whole clean, so nothing is carried and nobody goes up on a rope or a lift. On a building, the plan is two passes per floor. The drone is designed with an obstacle camera and onboard surface checks on every pass; its fail-safes are still being finalised.",
+            text: "On a tower it washes on a tether from its dock, which keeps water and power connected for the whole clean, with two passes per floor. At a house it washes on a hose from the pump on our trailer and runs on batteries, and we fly it ourselves. Either way, nobody goes up on a rope or a lift. The drone is designed with an obstacle camera and onboard surface checks on every pass; its fail-safes are still being finalised.",
           },
         ],
       },
@@ -499,7 +499,7 @@ export const notes: readonly Note[] = [
         blocks: [
           {
             kind: "p",
-            text: "It looks again. A re-scan shades where debris has built up, so what is left shows on the model. Then the drone returns to its dock, and the desktop software keeps the record: what was cleaned, when, and when the next clean is due.",
+            text: "It looks again. A re-scan shades where debris has built up, so what is left shows on the model. On a tower the drone then returns to its dock, and the desktop software keeps the record: what was cleaned, when, and when the next clean is due. At a house it lands beside the trailer, we pack up, and we send the owner photos and a video.",
           },
         ],
       },
@@ -511,13 +511,13 @@ export const notes: readonly Note[] = [
             kind: "list",
             items: [
               "On commercial buildings, the design is a re-scan every two days, which the owner can change, and a clean when the scan says so.",
-              "On the home system, the owner starts a clean from the app, wherever they are.",
+              "At a house, when the owner asks: a one-off clean, or regular visits.",
               "On solar panels, on the interval the owner chooses.",
             ],
           },
           {
             kind: "p",
-            text: ["The ", { href: "/platform", text: "platform page" }, " shows each part of the system."],
+            text: ["The ", { href: "/platform", text: "platform page" }, " shows each part, and both ways we clean."],
           },
         ],
       },
@@ -526,7 +526,7 @@ export const notes: readonly Note[] = [
       {
         id: "on-site",
         q: "Does anyone need to be on site for a clean?",
-        a: "Not as designed. The drone lives in its dock and works on a tether, and a clean is started from the software or the app, or by the re-scan. What each site will need before that is still being finalised.",
+        a: "On a tower, not as designed: the drone lives in its dock and works on a tether, and a clean is started from the software or by the re-scan. At a house we are there for the whole clean, and the owner does not need to be. What each site will need before that is still being finalised.",
       },
       {
         id: "how-often",
@@ -534,13 +534,13 @@ export const notes: readonly Note[] = [
         a: "On commercial buildings the design is a re-scan every two days, which you can change, with a clean when the scan says so.",
       },
       faqById("safety"),
-      faqById("weather"),
+      faqById("weather-both"),
     ],
     unknowns: [
       "The fail-safes. The tether, the obstacle camera, the surface checks and the dock are part of the design; the fail-safes behind them are still being finalised.",
       "Its weather limits, and how much water a clean uses.",
       "What a roof needs to take the dock, and what each site will need before its first clean.",
-      "When the home app will be released, and the pilot program's dates and terms.",
+      "The water and power we need at a house, and the pilot program's dates and terms.",
     ],
     onSite: [
       { href: "/#how", label: "How a clean works" },

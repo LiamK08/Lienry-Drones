@@ -98,7 +98,7 @@ export const commercialPage = {
     aside: "Designed in, not supervised in.",
     action: { label: "Read about the tether", href: "/platform#tether" },
     scene: "glass" as const,
-    alt: "A line drawing of the H1 close up at a glass wall: a tether full of water runs down to it from above, its camera takes in the whole pane, and the pane it has washed carries a tick.",
+    alt: "A line drawing of the drone close up at a glass wall: a tether full of water runs down to it from above, its camera takes in the whole pane, and the pane it has washed carries a tick.",
     // In the order of the drawing's marks; the last has none.
     facts: [
       { title: "Always tethered", text: "Water and power through one line from the dock, for the whole clean." },
@@ -127,7 +127,7 @@ export const designFacts = {
     { term: "Re-scan interval", value: "2", unit: "days" },
     { term: "People at height", value: "0" },
     { term: "Surface types", value: "5" },
-    { term: "Dock", value: "1" },
-    { term: "Crews to book", value: "0" },
+    { term: "Trailer", value: "1" },
+    { term: "Things to install", value: "0" },
   ],
 };

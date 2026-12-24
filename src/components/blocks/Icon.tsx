@@ -10,6 +10,8 @@ const paths: Record<string, string> = {
   tether: "M9 4h4m4 0h4M11 4v2m8-2v2m-8 0h8l-1.5 2.5h-5L11 6Zm4 2.5c0 4-8 3.5-8 7.5M3 16h8v5H3v-5Z",
   camera: "M4 8h3l2-3h6l2 3h3v11H4V8Zm8 9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",
   check: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-4-9 3 3 5-6",
+  // A trailer from the side: its box with the hose reel, the wheel under it and the tow bar.
+  trailer: "M4 5h12a1 1 0 0 1 1 1v9H3V6a1 1 0 0 1 1-1Zm-1 10h18v3M11.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm0 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
   dock: "M3 20h18M5 20V10l7-5 7 5v10M9 20v-5h6v5",
   person: "M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm-7 10c0-3.9 3.1-7 7-7s7 3.1 7 7",
   doc: "M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm6 0v5h5",

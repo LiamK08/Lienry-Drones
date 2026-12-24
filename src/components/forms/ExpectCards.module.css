@@ -147,7 +147,7 @@
   background-image: linear-gradient(to bottom, var(--color-sky), var(--color-tint));
 }
 
-/* The H1 that draws the line and stands on its end, from 768 (hidden, not removed, below it, so a resize never
+/* The drone that draws the line and stands on its end, from 768 (hidden, not removed, below it, so a resize never
    plays it again). */
 .flight {
   visibility: hidden;

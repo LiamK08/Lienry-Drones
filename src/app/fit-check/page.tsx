@@ -10,7 +10,7 @@ import { QuestionRows } from "@/components/blocks/fitguide/QuestionRows";
 import { ResultSplit } from "@/components/blocks/fitguide/ResultSplit";
 import { ZoneCards } from "@/components/blocks/fitguide/ZoneCards";
 
-export const metadata: Metadata = pageMetadata("/fit-check", "Seven questions from the Lienry design brief, scored as you go: see whether your building suits a resident cleaning drone.");
+export const metadata: Metadata = pageMetadata("/fit-check", "Seven questions from the Lienry design brief, scored as you go: see whether your building suits a clean by drone.");
 
 /**
  * /fit-check: the tool is the first screen. The tool hero (the centred h1 and its lead on the pale
