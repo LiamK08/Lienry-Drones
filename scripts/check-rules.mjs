@@ -816,7 +816,8 @@ const SPEC = {
     "/commercial": { windows: 1, screens: 4 },
     "/homes-and-rentals": { apps: 1, screens: 4 },
     "/solar": { windows: 1, screens: 4 },
-    "/download": { windows: 1, screens: 8 },
+    // The two rows leave a card out each on phones.
+    "/download": { windows: 1, screens: 8, phone: 6 },
   },
   // Check 21: the effects a scroll may drive, by the marker on what moves, what they may change, and the
   // block they may sit in (the home hero's film band; anywhere else in <main>).
@@ -1065,7 +1066,7 @@ function loadContent() {
       ["the FAQ answer to What will it cost?", faq("cost")],
       ["the Honest by default rule", honest],
       ["the cited note", SPEC.citedNote],
-      ["the aerial photo's credit", SPEC.windowCredit],
+      ["the aerial photo's owner", "Spatial Services, a business unit of the Department of Customer Service NSW"],
     ].filter(([, text]) => text),
     approvals: [SPEC.approvalsPhrase, honest].filter(Boolean),
     stats: get(() => [...stats.solarStats, ...stats.australiaStats], "stats.solarStats and stats.australiaStats") ?? [],

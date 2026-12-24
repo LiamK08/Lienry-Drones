@@ -1,11 +1,11 @@
 import { isCapture } from "@/lib/clock";
-import { FLAT, pixelsIn, viewAt } from "@/components/three/house/camera";
-import { STRIPS, WASH, washReading } from "@/components/three/house/dirt";
+import { FLAT, isTall, pixelsIn, viewAt } from "@/components/three/house/camera";
+import { DIRTY, STRIPS, WASH, washReading } from "@/components/three/house/dirt";
 import { clamp, glide, smooth } from "@/components/three/house/ease";
 import { scanReading } from "@/components/three/house/flight";
 import { ITEMS } from "@/components/three/house/items";
 import type { HouseStage } from "@/components/three/house/stage";
-import { ADDRESS, AROUND, DIP, END, FOUND, FROM, SIDES, STEPS, outlineAt, playedOf, pointsAt, sideRun, stepAt, typedAt } from "@/components/three/house/story";
+import { ADDRESS, AROUND, DIP, END, FOUND, FROM, LEAVE, SIDES, STEPS, outlineAt, playedOf, pointsAt, sideRun, stepAt, typedAt } from "@/components/three/house/story";
 
 const PHOTO = "/software/example-property.webp";
 const whole = (n: number) => Math.round(n).toLocaleString("en-AU");
@@ -61,7 +61,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
 
   /* ---- what the panel, the tools and the labels say at a moment ---- */
 
-  const isTall = () => size.width / size.height < 1.1;
+  const aspect = () => size.width / size.height;
   const paint = () => {
     const now = stepAt(t);
     if (now !== step) onStep((step = now));
@@ -72,7 +72,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     show("caret", t < FOUND + 0.3 ? 1 : 0);
     show("match", smooth(t, FOUND - 0.05, FOUND + 0.1));
     say("photo", t < 2.7 ? "Loading" : "Ready");
-    show("find-foot", t < 2.7 ? 0.45 : 1);
+    show("find-foot", t < 2.7 ? 0.55 : 1);
 
     const o = t - FROM.outline;
     const line = outlineAt(o);
@@ -85,17 +85,18 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     say("side-south", `${drawn(1, 1).toFixed(1)} m`);
     say("side-water", `${drawn(2, SIDES.length - 2).toFixed(1)} m`);
     say("side-north", `${drawn(SIDES.length - 1, SIDES.length - 1).toFixed(1)} m`);
-    show("outline-foot", line.done ? 1 : 0.45);
+    show("outline-foot", line.done ? 1 : 0.55);
 
     const d = t - FROM.detect;
     const seen = ITEMS.filter((item) => d >= item.at).length;
-    say("detect-count", seen ? `${seen} found` : "Looking");
+    say("detect-count", seen ? `${seen} found, sizes on the ground` : "Looking");
     for (const item of ITEMS) {
       const on = smooth(d, item.at, item.at + 0.22);
       show(`item-${item.id}-row`, on);
+      part(`item-${item.id}-row`).toggleAttribute("data-on", hovered?.id === item.id);
       style(`item-${item.id}-row`, "transform", on < 1 ? `translateY(${((1 - on) * 6).toFixed(2)}px)` : "none");
     }
-    show("detect-foot", seen === ITEMS.length ? 1 : 0.45);
+    show("detect-foot", seen === ITEMS.length ? 1 : 0.55);
 
     const s = Math.max(0, t - FROM.scan);
     const scan = scanReading(s);
@@ -107,7 +108,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
 
     const c = t - FROM.clean;
     const wash = washReading(c);
-    say("clean-title", c < 1 ? "Mapping the dirt" : c < WASH[0] ? "Dirt found on the roof" : c < WASH[1] ? `Cleaning strip ${wash.strip} of ${STRIPS}` : "Clean finished");
+    say("clean-title", c < DIRTY[0] ? "Building the 3D map" : c < WASH[0] ? "Dirt found on the roof" : c < WASH[1] ? `Cleaning strip ${wash.strip} of ${STRIPS}` : "Clean finished");
     track("clean", wash.share);
     root.toggleAttribute("data-done", c < 0 ? scan.done : c >= WASH[1]);
     say("cleaned", whole(wash.area));
@@ -116,21 +117,23 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     wash.left.forEach((m, i) => say(`dirt-${i}`, `${whole(m)} m²`));
 
     const r = t - FROM.report;
-    const into = glide(r, 0.15, 1.35);
-    const tall = isTall();
+    const into = glide(r, 0.15, 1.35) * (1 - glide(t, ...LEAVE));
+    const tall = isTall(aspect());
     style("pack", "transform", into >= 1 ? "none" : `translate${tall ? "Y" : "X"}(${((1 - into) * 102).toFixed(2)}%)`);
     part("pack").style.visibility = into > 0 && stage ? "visible" : "hidden";
-    const split = 88 - 46 * glide(r, 1, 2.6);
+    const split = 90 - 40 * glide(r, 1, 2.6);
     style("after", "clipPath", `inset(0 0 0 ${split.toFixed(2)}%)`);
     style("split", "left", `${split.toFixed(2)}%`);
-    const film = clamp((r - 0.9) / 2.9);
+    const film = clamp((r - 0.9) / 2.6);
     style("film-bar", "transform", `scaleX(${film.toFixed(4)})`);
     say("film-time", `0:${String(Math.min(59, Math.round(film * 60))).padStart(2, "0")} of 1:00`);
     frame(film);
 
-    const at = viewAt(t, tall);
+    const at = viewAt(t, aspect());
     const north = ((at.az + (stage?.turned.az ?? 0) * at.tilt) * 180) / Math.PI;
     style("north", "transform", `rotate(${north.toFixed(2)}deg)`);
+    // The pack comes in over the north point on a wide view.
+    show("compass", r > 0 && !tall && (still || into > 0.02) ? 0 : 1);
     const three = at.tilt > 0.12;
     part("tool-map").toggleAttribute("data-on", !three);
     part("tool-3d").toggleAttribute("data-on", three);
@@ -141,13 +144,15 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     style("scale-bar", "width", `${(metres * near).toFixed(1)}px`);
     show("scale", 1 - clamp(at.tilt * 14));
     show("keys-map", smooth(d, 0.3, 0.6) * (1 - smooth(s, 0.1, 0.6)) * (t > FROM.detect ? 1 : 0));
-    show("keys-model", clamp((at.tilt - 0.1) * 6) * (1 - smooth(c, 0.2, 0.7)));
-    show("keys-dirt", smooth(c, 0.8, 1.2) * (1 - smooth(r, 0, 0.4)));
+    show("keys-model", clamp((at.tilt - 0.1) * 6) * (1 - smooth(c, 0.4, 0.9)));
+    show("keys-dirt", smooth(c, DIRTY[0], DIRTY[1]) * (1 - smooth(r, 0, 0.4)));
     show("hint", stage && !looked ? clamp((at.tilt - 0.9) * 10) * (1 - smooth(r, 0, 0.4)) : 0);
     show("cover", still ? 0 : Math.max(1 - smooth(t, 0, DIP), smooth(t, END - DIP, END), jump));
     if (stage) label(o, d, s, line, tall);
   };
 
+  /** A name never lies under the key at the foot of the view, nor against an edge. */
+  const clear = ([x, y]: readonly [number, number]) => x > 24 && x < size.width - 24 && y > 24 && y < size.height - (x < 250 ? 60 : 24);
   const label = (o: number, d: number, s: number, line: ReturnType<typeof outlineAt>, tall: boolean) => {
     put(part("pin") as unknown as SVGElement, stage!.place(0, 1), smooth(t, FOUND, FOUND + 0.15) * (1 - smooth(t, 2.3, 2.75)));
     const drawing = o > 0 ? 1 - smooth(d, -0.15, 0.25) : 0;
@@ -168,17 +173,21 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
       const l = Math.hypot(dx, dy) || 1;
       let turn = (Math.atan2(dy, dx) * 180) / Math.PI;
       if (turn > 90 || turn < -90) turn += 180;
-      el.setAttribute("opacity", (drawing * smooth(now, 0, 0.25)).toFixed(3));
-      el.setAttribute("transform", `translate(${((p[0] + q[0]) / 2 - (dy / l) * 13).toFixed(1)} ${((p[1] + q[1]) / 2 + (dx / l) * 13).toFixed(1)}) rotate(${turn.toFixed(2)})`);
+      const at = [(p[0] + q[0]) / 2 - (dy / l) * 13, (p[1] + q[1]) / 2 + (dx / l) * 13] as const;
+      el.setAttribute("opacity", clear(at) ? (drawing * smooth(now, 0, 0.25)).toFixed(3) : "0");
+      el.setAttribute("transform", `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${turn.toFixed(2)})`);
     });
     const acres = part("acres");
     const words = `${whole(line.area)} m²`;
     if (acres.textContent !== words) acres.textContent = words;
-    put(acres as unknown as SVGElement, stage!.place(1, 2), drawing * smooth(line.area, 40, 500));
+    put(acres as unknown as SVGElement, stage!.place(-10, 26.4), drawing * smooth(line.area, 40, 500));
     names.forEach((el, i) => {
       const item = ITEMS[i];
+      const at = stage!.place(...item.label);
       const small = tall && ["garage", "small pool", "hedge"].includes(item.id);
-      put(el, stage!.place(...item.label), small || hovered ? 0 : smooth(d, item.at + 0.08, item.at + 0.3) * (1 - smooth(s, -0.1, 0.35)));
+      const lit = smooth(d, item.at + 0.08, item.at + 0.3) * (1 - smooth(s, -0.1, 0.35));
+      // What the pointer is on has its own name up; the rest step back.
+      put(el, at, small || hovered?.id === item.id || !clear(at) ? 0 : lit * (hovered ? 0.4 : 1));
     });
     const tip = part("hover");
     if (!hovered) return put(tip as unknown as SVGElement, null, 0);
@@ -210,20 +219,20 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
       el.height = Math.max(2, Math.round(el.clientHeight * sharp));
     }
     const wide = shots.get("before")!;
-    const close = { x: -0.4, z: 1.4, y: 31.2, dist: wide.width / wide.height > 2 ? 58 : 66, pol: 0.86, az: 1 };
-    const above = { x: -1.6, z: 1.6, y: FLAT, dist: 82, pol: 0.0012, az: 0 };
-    const lapse = { x: -0.4, z: 1.2, y: 30.6, dist: 74, pol: 0.62, az: 0.7 };
+    const close = { x: -1.6, z: 2.4, y: 31.2, dist: wide.width / wide.height > 2 ? 52 : 57, pol: 0.68, az: 1 };
+    const above = { x: -1.6, z: 1.8, y: FLAT, dist: 74, pol: 0.0012, az: 0 };
+    const lapse = { x: -1.4, z: 1.8, y: 30.6, dist: 62, pol: 0.5, az: 0.7 };
     jobs.push(
-      () => stage!.picture(wide, close, 1.6, 0, false),
-      () => stage!.picture(shots.get("after")!, close, 9, 0, false),
-      () => stage!.picture(shots.get("map")!, above, 1.6, 1, false),
+      () => stage!.picture(wide, close, 1.3, 0, 0),
+      () => stage!.picture(shots.get("after")!, close, 9, 0, 0),
+      () => stage!.picture(shots.get("map")!, above, 1.3, 1, 0),
     );
     const to = shots.get("film")!;
     for (let i = 0; i < FRAMES; i++) {
       jobs.push(() => {
         const c = document.createElement("canvas");
         [c.width, c.height] = [to.width, to.height];
-        stage!.picture(c, lapse, WASH[0] - 0.02 + ((WASH[1] - WASH[0] + 0.5) * i) / (FRAMES - 1), 0, true);
+        stage!.picture(c, lapse, WASH[0] - 0.02 + ((WASH[1] - WASH[0] + 0.5) * i) / (FRAMES - 1), 0, 20);
         film.push(c);
       });
     }
@@ -302,7 +311,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
 
   /* ---- the visitor's hand ---- */
 
-  const tilted = () => viewAt(t, isTall()).tilt > 0.9;
+  const tilted = () => viewAt(t, aspect()).tilt > 0.9;
   const slider = root.querySelector<HTMLInputElement>("[data-look]")!;
   const degrees = () => String(Math.round((stage!.turned.az * 180) / Math.PI));
   const turn = (dx: number, dy: number) => {
@@ -358,8 +367,9 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     }
     from = null;
   };
-  const leave = () => {
-    if (stage && !dragging) hover(null);
+  // A finger leaves the moment it lifts; what it tapped stays named until the timer above.
+  const leave = (e: PointerEvent) => {
+    if (stage && !dragging && e.pointerType === "mouse") hover(null);
   };
   const slide = () => {
     if (!stage) return;
@@ -374,7 +384,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
 
   const fit = new ResizeObserver(() => {
     size = { width: view.clientWidth, height: view.clientHeight };
-    view.toggleAttribute("data-tall", isTall());
+    view.toggleAttribute("data-tall", isTall(aspect()));
     stage?.resize(size.width, size.height);
     if (still || (stage && !raf)) paint();
   });

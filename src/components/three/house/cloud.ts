@@ -1,9 +1,10 @@
 import { seenAt } from "./flight";
+import { STONES, lumpOf } from "./garden";
 import { seeded } from "./random";
-import { HEDGE, HOUSES, PHOTO, SUN, TREES, groundAt, insideBlock, triangles, wallsOf, windowsOf, type House, type P2, type P3 } from "./site";
+import { HEDGE, HOUSES, LAND, SUN, TREES, groundAt, insideBlock, triangles, wallsOf, windowsOf, type House, type P2, type P3 } from "./site";
 
 /** The kinds of point the shader colours. */
-const KIND = { ground: 0, roof: 1, wall: 2, glass: 3, tree: 4, edge: 5 } as const;
+const KIND = { ground: 0, roof: 1, wall: 2, glass: 3, tree: 4, edge: 5, stone: 6 } as const;
 
 /** The lines of the land's mesh along one side: close together over the property, wide apart round it. */
 function axis(from: number, a: number, b: number, to: number, fine: number, wide = 4): number[] {
@@ -33,8 +34,8 @@ function find(lines: number[], x: number): [number, number] {
 export class Land {
   constructor(readonly xs: number[], readonly zs: number[], readonly y: Float32Array) {}
   static of(fine: number): Land {
-    const xs = axis(PHOTO.x0, -46, 61, PHOTO.x1, fine);
-    const zs = axis(PHOTO.z0, -53, 55, PHOTO.z1, fine);
+    const xs = axis(LAND.x0, -46, 61, LAND.x1, fine);
+    const zs = axis(LAND.z0, -53, 55, LAND.z1, fine);
     const y = new Float32Array(xs.length * zs.length);
     zs.forEach((z, j) => xs.forEach((x, i) => (y[j * xs.length + i] = groundAt(x, z))));
     return new Land(xs, zs, y);
@@ -52,7 +53,7 @@ export class Land {
   }
 }
 
-export type Cloud = { position: Float32Array; info: Float32Array; count: number; /** The leaves come first: they stay when the rest has settled. */ leaves: number };
+export type Cloud = { position: Float32Array; info: Float32Array; count: number };
 
 /** Every point of the scan. density: 1 on a computer; less on a phone. */
 export function buildCloud(land: Land, density: number): Cloud {
@@ -75,12 +76,12 @@ export function buildCloud(land: Land, density: number): Cloud {
     const high = Math.min(tree.h * 0.5, tree.r * (tree.squash ?? 0.92));
     const mid = tree.h - high;
     const n = Math.round((tree.r * (tree.r + high) * 3.3 * density) / 0.044);
-    const turns = [rnd() * 6, rnd() * 6, rnd() * 6];
+    const shape = lumpOf(tree);
     for (let i = 0; i < n; i++) {
       const up = 1 - ((i + rnd()) / n) * 1.42;
       const turn = i * 2.39996 + rnd() * 0.3;
       const flat = Math.sqrt(Math.max(0, 1 - up * up));
-      const lump = 1 + 0.09 * Math.sin(turn * 3 + turns[0]) * flat + 0.07 * Math.sin(turn * 5 + up * 6 + turns[1]) + 0.05 * Math.sin(up * 11 + turns[2]) - rnd() * 0.1;
+      const lump = shape(turn, up) + 0.03 - rnd() * 0.1;
       const x = tree.x + Math.cos(turn) * flat * tree.r * lump;
       const z = tree.z + Math.sin(turn) * flat * tree.r * lump;
       if (!insideBlock(x, z, 0.8) || underRoof(x, z)) continue;
@@ -99,8 +100,6 @@ export function buildCloud(land: Land, density: number): Cloud {
     const z = HEDGE.from[1] + hz * t + (hx / long) * side * HEDGE.wide * 0.5;
     if (insideBlock(x, z, 0.6)) put(x, land.at(x, z) + y, z, KIND.tree, 0.66 + (0.36 * y) / HEDGE.h);
   }
-
-  const leaves = position.length / 3;
 
   for (const house of HOUSES) {
     // The roof, in rows along its eaves, and a finer line along every edge of a face.
@@ -161,6 +160,20 @@ export function buildCloud(land: Land, density: number): Cloud {
     }
   }
 
+  // The garden's stone walls: the face one sees, and the top.
+  for (const w of STONES) {
+    const [a, b] = w.far;
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const high = (w.top[0] + w.top[1]) / 2 - w.foot - 0.7;
+    const light = 0.5 + 0.42 * Math.max(0, (w.n[0] * SUN[0] + w.n[1] * SUN[2]));
+    for (let i = 0, n = Math.round((l * (high + 0.4) * density) / 0.02); i < n; i++) {
+      const t = rnd();
+      const h = rnd() * (high + 0.4);
+      const back = Math.max(0, h - high);
+      put(a[0] + (b[0] - a[0]) * t - w.n[0] * back, w.top[0] + (w.top[1] - w.top[0]) * t - Math.max(0, high - h), a[1] + (b[1] - a[1]) * t - w.n[1] * back, KIND.stone, h > high ? 1.12 : light);
+    }
+  }
+
   // The ground, inside the border only.
   const g = 0.3 * gap;
   for (let x = -46; x < 60; x += g) {
@@ -168,13 +181,13 @@ export function buildCloud(land: Land, density: number): Cloud {
       const px = x + (rnd() - 0.5) * g * 0.8;
       const pz = z + (rnd() - 0.5) * g * 0.8;
       if (!insideBlock(px, pz) || underRoof(px, pz)) continue;
-      const steep = land.steep(px, pz) > 1.1;
-      put(px, land.at(px, pz) + 0.05, pz, steep ? KIND.wall : KIND.ground, steep ? 0.5 : 1);
+      if (land.steep(px, pz) > 1.1) continue;
+      put(px, land.at(px, pz) + 0.05, pz, KIND.ground, 1);
     }
   }
 
   const count = position.length / 3;
-  return { position: new Float32Array(position), info: new Float32Array(info), count, leaves };
+  return { position: new Float32Array(position), info: new Float32Array(info), count };
 }
 
 function within(ring: House["outline"], x: number, z: number): boolean {
@@ -206,8 +219,8 @@ function upFrom(face: readonly P3[]): P3 {
 
 export type Bodies = { position: Float32Array; stand: Float32Array; /** The sun on it, and whether it is the roof the drone washes. */ face: Float32Array };
 
-/** The solid bodies the points lie on, and settle into: roofs with their gutters, walls and their windows, and a
- *  smaller canopy inside each tree. Cut fine, so each part rises as the scan reaches it. */
+/** The solid bodies the points lie on, and settle into: roofs with their gutters, walls and their windows, and the
+ *  garden's stone walls. Cut fine, so each part rises as the scan reaches it. */
 export function buildBodies(land: Land): Bodies {
   const position: number[] = [];
   const stand: number[] = [];
@@ -264,18 +277,23 @@ export function buildBodies(land: Land): Bodies {
       }
     });
   });
-  for (const tree of TREES) {
-    const base = land.at(tree.x, tree.z);
-    const high = Math.min(tree.h * 0.5, tree.r * (tree.squash ?? 0.92));
-    const seen = 0.1 + Math.max(...Array.from({ length: 10 }, (_, i) => seenAt(tree.x + Math.cos(i * 0.628) * tree.r, tree.z + Math.sin(i * 0.628) * tree.r, 0)));
-    const at = (i: number, j: number) => {
-      const up = Math.cos((i / 7) * Math.PI * 0.72);
-      const flat = Math.sin((i / 7) * Math.PI * 0.72);
-      const turn = (j / 12) * Math.PI * 2;
-      const sun = sunOn([Math.cos(turn) * flat, up, Math.sin(turn) * flat]);
-      put([tree.x + Math.cos(turn) * flat * tree.r * 0.84, base + tree.h - high + high * up * 0.86, tree.z + Math.sin(turn) * flat * tree.r * 0.84], 0.5 + 0.34 * sun, KIND.tree, seen, sun);
-    };
-    for (let i = 0; i < 7; i++) for (let j = 0; j < 12; j++) { at(i, j); at(i, j + 1); at(i + 1, j + 1); at(i, j); at(i + 1, j + 1); at(i + 1, j); }
+  for (const w of STONES) {
+    const faced = (n: P3, light: number): Look => ({ light: () => light, kind: KIND.stone, sun: sunOn(n) });
+    const quad = (a: P3, b: P3, c: P3, d: P3, look: Look) => { cut(a, b, c, look); cut(a, c, d, look); };
+    const [t0, t1] = w.top;
+    const up = (p: P2, y: number): P3 => [p[0], y, p[1]];
+    const side = (a: P2, b: P2, n: P3, y0 = t0, y1 = t1) => quad(up(a, y0), up(b, y1), up(b, w.foot), up(a, w.foot), faced(n, 0.72));
+    side(...w.near, [-w.n[0], 0, -w.n[1]]);
+    side(...w.far, [w.n[0], 0, w.n[1]]);
+    // The top hangs a little over the face.
+    const lip = (p: P2, by: number): P2 => [p[0] + w.n[0] * by, p[1] + w.n[1] * by];
+    const [a, b, c, d] = [lip(w.near[0], -0.05), lip(w.near[1], -0.05), lip(w.far[1], 0.05), lip(w.far[0], 0.05)];
+    quad(up(a, t0), up(b, t1), up(c, t1), up(d, t0), faced([0, 1, 0], 1.1));
+    const along: P3 = [w.n[1], 0, -w.n[0]];
+    if (w.ends[0]) side(w.near[0], w.far[0], along, t0, t0);
+    if (w.ends[1]) side(w.near[1], w.far[1], along, t1, t1);
+    const [e, f, g, h] = w.behind.at.map((p) => up(p, w.behind.y + 0.03));
+    quad(e, f, g, h, { light: () => 1, kind: KIND.ground, sun: 1 });
   }
   return { position: new Float32Array(position), stand: new Float32Array(stand), face: new Float32Array(faces) };
 }

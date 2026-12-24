@@ -74,8 +74,11 @@ export const BANDS = [
 
 /* ---- the strips ---- */
 
-/** The wash, in the clean's own seconds. */
-export const WASH: [number, number] = [1.75, 5];
+/** The clean's own seconds: the points settle into faces, the clean model stands a moment, the dirt comes up over it, and
+ *  the wash runs. */
+export const SETTLE: [number, number] = [-0.1, 1.15];
+export const DIRTY: [number, number] = [1.5, 2.1];
+export const WASH: [number, number] = [2.75, 6.65];
 export const STRIPS = 7;
 const U0 = Math.min(...ROOF.outline.map(([x, z]) => toU(x, z)));
 const U1 = Math.max(...ROOF.outline.map(([x, z]) => toU(x, z)));

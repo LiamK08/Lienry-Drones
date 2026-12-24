@@ -13,6 +13,8 @@ export type Item = {
   at: number;
   /** Where its name stands on the map. */
   label: P2;
+  /** What the pointer finds out on top of that. */
+  more?: string;
   ring?: P2[];
 };
 
@@ -30,14 +32,14 @@ const OURS = TREES.filter((t) => insideBlock(t.x, t.z, 0));
 const HEDGE_LONG = Math.hypot(HEDGE.to[0] - HEDGE.from[0], HEDGE.to[1] - HEDGE.from[1]);
 
 export const ITEMS: Item[] = [
-  { id: "main", name: "Main house", detail: metres(areaOf(house(0))), kind: "house", at: 0.15, label: [-1.5, 1.5], ring: house(0) },
-  { id: "second", name: "Second house", detail: metres(areaOf(house(2))), kind: "house", at: 0.5, label: [19.4, -29.6], ring: house(2) },
-  { id: "pool house", name: "Pool house", detail: metres(areaOf(house(1))), kind: "house", at: 0.76, label: middle(house(1)), ring: house(1) },
-  { id: "garage", name: "Garage", detail: metres(areaOf(house(3))), kind: "house", at: 0.98, label: middle(house(3)), ring: house(3) },
-  { id: "pool", name: "Pool", detail: metres(areaOf(POOLS[0].ring)), kind: "water", at: 1.18, label: [3.7, -18.4], ring: POOLS[0].ring },
-  { id: "small pool", name: "Small pool", detail: metres(areaOf(POOLS[1].ring)), kind: "water", at: 1.34, label: [15.6, -42], ring: POOLS[1].ring },
+  { id: "main", name: "Main house", detail: metres(areaOf(house(0))), kind: "house", at: 0.15, more: "slate roof, two storeys", label: [-1.5, 1.5], ring: house(0) },
+  { id: "second", name: "Second house", detail: metres(areaOf(house(2))), kind: "house", at: 0.5, more: "slate roof, two storeys", label: [19.4, -29.6], ring: house(2) },
+  { id: "pool house", name: "Pool house", detail: metres(areaOf(house(1))), kind: "house", at: 0.76, more: "slate roof, one storey", label: middle(house(1)), ring: house(1) },
+  { id: "garage", name: "Garage", detail: metres(areaOf(house(3))), kind: "house", at: 0.98, more: "one storey", label: middle(house(3)), ring: house(3) },
+  { id: "pool", name: "Pool", detail: metres(areaOf(POOLS[0].ring)), kind: "water", at: 1.18, label: [1.3, -20], ring: POOLS[0].ring },
+  { id: "small pool", name: "Small pool", detail: metres(areaOf(POOLS[1].ring)), kind: "water", at: 1.34, label: [14.3, -42.3], ring: POOLS[1].ring },
   { id: "trees", name: "Trees", detail: String(OURS.length), kind: "tree", at: 1.5, label: [-3.2, 36.4] },
-  { id: "hedge", name: "Hedge", detail: `${Math.round(HEDGE_LONG)} m`, kind: "tree", at: 1.9, label: [-16.4, -4.6], ring: hedgeRing() },
+  { id: "hedge", name: "Hedge", detail: `${Math.round(HEDGE_LONG)} m`, kind: "tree", at: 1.9, label: [-16.6, -3.6], ring: hedgeRing() },
 ];
 
 function hedgeRing(): P2[] {

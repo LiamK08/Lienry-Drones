@@ -6,7 +6,7 @@ import { triangulate } from "./shapes";
  * The map the story opens on: a drawn harbour suburb, made up but for the road and the shore that run on from
  * the photo's own edges. It names nothing and shows no real street.
  */
-const INK = { water: "#152a31", shore: "#31464d", land: "#232427", park: "#26302a", oval: "#2e3a31", road: "#3b3c41", main: "#4a4b51", house: "#323338", roof: "#3a3b41" };
+const INK = { water: "#131d1f", shore: "#2a383c", land: "#232427", park: "#26302a", oval: "#2e3a31", road: "#3b3c41", main: "#4a4b51", house: "#323338", roof: "#3a3b41" };
 
 const COAST: P2[] = [
   [-470, -700], [-380, -560], [-300, -500], [-236, -430], [-226, -360], [-262, -300], [-250, -246], [-190, -214], [-150, -160], [-104, -132], [-60, -112], [-24, -84], [2.5, -64], [15, -51.5], [36, -39], [45, -27.7], [58.7, -16.5], [70, 1], [73.7, 22], [81, 39.7], [83.7, 63.5],

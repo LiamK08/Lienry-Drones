@@ -11,7 +11,7 @@ export const SIDES = BLOCK.map((a, i) => {
   return { a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]) };
 });
 export const AROUND = SIDES.reduce((s, side) => s + side.length, 0);
-const DRAW: [number, number] = [0.2, 1.95];
+const DRAW: [number, number] = [0.2, 1.9];
 /** The pen spends a little time on every side, so the short ones are seen too. */
 const RUNS = (() => {
   const each = SIDES.map((s) => s.length + 7);

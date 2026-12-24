@@ -5,18 +5,17 @@ import { PAD, type P2, type P3 } from "./site";
  * The scan flight in seconds: up from the round court, two laps inside the border at two heights, and back
  * down. The points a lap finds, the photo it has covered, the panel's numbers and the drone all read this one clock.
  */
-export const SCAN_S = 11;
 export const LAPS = 2;
 const UP: [number, number] = [0.1, 1.15];
-const FLY: [number, number] = [0.95, 7.95];
-const DOWN: [number, number] = [7.8, 9.7];
+const FLY: [number, number] = [0.95, 7.8];
+const DOWN: [number, number] = [7.7, 9.2];
 /** The panel turns to what was found while the drone lands. */
-const DONE = 8.3;
+const DONE = 7.95;
 /** Over the court, lap by lap. */
 const HEIGHTS = [12, 17];
 
 /** The lap, two metres and more inside the border all the way round. */
-const LAP: P2[] = [[3.2, 20.8], [-6.5, 23.2], [-15.5, 18.6], [-18.6, 8.8], [-15.4, -2], [-9.2, -10.2], [-2.4, -19.4], [3.4, -27.4], [12, -27.6], [20.6, -21.6], [26, -11.6], [27.2, 0.4], [22.4, 11.2], [13, 18.2]];
+const LAP: P2[] = [[2.2, 20.2], [-6.5, 23.2], [-15.5, 18.6], [-18.6, 8.8], [-15.4, -2], [-9.2, -10.2], [-2.4, -19.4], [3.4, -27.4], [12, -27.6], [20.6, -21.6], [26, -11.6], [27.2, 0.4], [22.4, 11.2], [13, 18.2]];
 /** What the laps go round. */
 export const MIDDLE: P2 = [3.2, -3];
 
@@ -124,7 +123,8 @@ const PASSED: Float32Array = (() => {
   for (; from < BEARINGS; from++) list[from] = 1;
   return list;
 })();
-const FIRST = Math.atan2(TRACK[0][0] - MIDDLE[0], -(TRACK[0][1] - MIDDLE[1]));
+/** The bearing the laps start on. */
+export const FIRST = Math.atan2(TRACK[0][0] - MIDDLE[0], -(TRACK[0][1] - MIDDLE[1]));
 
 /** When the drone's LiDAR passes over a place, on its first or second lap. */
 const WHEN: Float32Array[] = [0, 1].map((lap) => PASSED.map((part) => whenFlown(lap + part)));

@@ -36,16 +36,18 @@ const Row = ({ name, ink, is, children }: { name: string; ink?: string; is?: str
     <span data-live={is}>{children}</span>
   </li>
 );
-const Part = ({ title, children }: { title?: string; children: ReactNode }) => (
-  <div className={styles.part}>
+/** `spare`: left out where the panel is short of room. */
+const Part = ({ title, spare, children }: { title?: string; spare?: boolean; children: ReactNode }) => (
+  <div className={styles.part} data-spare={spare ? "" : undefined}>
     {title ? <p className={styles.sub}>{title}</p> : null}
     {children}
   </div>
 );
-const Foot = ({ main, more, is }: { main: string; more?: string[]; is?: string }) => (
+const Foot = ({ keys }: { keys: string[] }) => <div className={styles.foot}>{keys.map((k) => <span key={k}>{k}</span>)}</div>;
+/** The software's own way on, which works here too: the story goes to its next step. */
+const Next = ({ to, is }: { to: string; is?: string }) => (
   <div className={styles.foot} data-live={is}>
-    <span className={styles.main}>{main}</span>
-    {more?.map((m) => <span key={m}>{m}</span>)}
+    <button type="button" data-next="">Next: {to}</button>
   </div>
 );
 
@@ -57,15 +59,16 @@ export const DIRT = [
   { name: "A little", ink: "#ecc77a", left: 45 },
 ] as const;
 
-const FOUND: { id: string; name: string; detail: string; ink: string }[] = [
+/** `aside`: a small shape's name stands beside it on the map, this many pixels away, at the end of a thin line. */
+const FOUND: { id: string; name: string; detail: string; ink: string; aside?: [number, number] }[] = [
   { id: "main", name: "Main house", detail: "448 m²", ink: INK.house },
   { id: "second", name: "Second house", detail: "316 m²", ink: INK.house },
   { id: "pool house", name: "Pool house", detail: "77 m²", ink: INK.house },
   { id: "garage", name: "Garage", detail: "49 m²", ink: INK.house },
-  { id: "pool", name: "Pool", detail: "26 m²", ink: INK.water },
-  { id: "small pool", name: "Small pool", detail: "8 m²", ink: INK.water },
+  { id: "pool", name: "Pool", detail: "26 m²", ink: INK.water, aside: [-46, -22] },
+  { id: "small pool", name: "Small pool", detail: "8 m²", ink: INK.water, aside: [-40, 6] },
   { id: "trees", name: "Trees", detail: "40", ink: INK.tree },
-  { id: "hedge", name: "Hedge", detail: "61 m", ink: INK.tree },
+  { id: "hedge", name: "Hedge", detail: "61 m", ink: INK.tree, aside: [-34, -14] },
 ];
 
 const PANELS: Record<StepId, ReactNode> = {
@@ -88,7 +91,7 @@ const PANELS: Record<StepId, ReactNode> = {
           </ul>
         </Part>
       </div>
-      <Foot main="Next: border" is="find-foot" />
+      <Next to="border" is="find-foot" />
     </>
   ),
   outline: (
@@ -108,12 +111,12 @@ const PANELS: Record<StepId, ReactNode> = {
           </ul>
         </Part>
       </div>
-      <Foot main="Next: what is there" is="outline-foot" />
+      <Next to="what is there" is="outline-foot" />
     </>
   ),
   detect: (
     <>
-      <Head title="What is on the block"><p className={styles.quiet} data-live="detect-count">8 found</p></Head>
+      <Head title="What is on the block"><p className={styles.quiet} data-live="detect-count">8 found, sizes on the ground</p></Head>
       <div className={styles.body}>
         <Part>
           <ul className={`${styles.rows} ${styles.found}`}>
@@ -121,7 +124,7 @@ const PANELS: Record<StepId, ReactNode> = {
           </ul>
         </Part>
       </div>
-      <Foot main="Next: plan the scan" is="detect-foot" />
+      <Next to="plan the scan" is="detect-foot" />
     </>
   ),
   scan: (
@@ -140,7 +143,7 @@ const PANELS: Record<StepId, ReactNode> = {
             <Row name="Hose">Not connected</Row>
           </ul>
         </Part>
-        <Part><p className={styles.quiet}>Hold here stops the scan and holds where the drone is. The pilot&rsquo;s mode switch takes over at any time.</p></Part>
+        <Part spare><p className={styles.quiet}>Hold here stops the scan and holds where the drone is. The pilot&rsquo;s mode switch takes over at any time.</p></Part>
       </div>
       <div className={`${styles.body} ${styles.after}`}>
         <dl className={styles.nums}>
@@ -156,10 +159,10 @@ const PANELS: Record<StepId, ReactNode> = {
             <Row name="Battery left">87%</Row>
           </ul>
         </Part>
-        <Part><p className={styles.quiet}>The scan stays with this property. The next step turns its points into walls, roofs and windows.</p></Part>
+        <Part spare><p className={styles.quiet}>The scan stays with this property. The next step turns its points into walls, roofs and windows.</p></Part>
       </div>
-      <div className={styles.during}><Foot main="Hold here" more={["Come home", "Land here"]} /></div>
-      <div className={styles.after}><Foot main="Next: 3D map" /></div>
+      <div className={styles.during}><Foot keys={["Hold here", "Come home", "Land here"]} /></div>
+      <div className={styles.after}><Next to="3D map" /></div>
     </>
   ),
   clean: (
@@ -176,15 +179,16 @@ const PANELS: Record<StepId, ReactNode> = {
             {DIRT.map((d, i) => <Row key={d.name} name={d.name} ink={d.ink} is={`dirt-${i}`}>{d.left} m²</Row>)}
           </ul>
         </Part>
-        <Part title="Main house, roof">
+        <Part title="Main house, roof" spare>
           <ul className={styles.rows}>
+            <Row name="Roof, with its slope">484 m²</Row>
             <Row name="Pressure">Low, for slate</Row>
             <Row name="Route">7 strips</Row>
           </ul>
         </Part>
       </div>
-      <div className={styles.during}><Foot main="Hold here" more={["Come home", "Land here"]} /></div>
-      <div className={styles.after}><Foot main="Next: report" /></div>
+      <div className={styles.during}><Foot keys={["Hold here", "Come home", "Land here"]} /></div>
+      <div className={styles.after}><Next to="report" /></div>
     </>
   ),
   report: (
@@ -207,7 +211,7 @@ const PANELS: Record<StepId, ReactNode> = {
           </ul>
         </Part>
       </div>
-      <Foot main="Open email" />
+      <Foot keys={["Open email"]} />
     </>
   ),
 };
@@ -233,11 +237,11 @@ export function Pack() {
           <canvas data-shot="after" data-live="after" />
           <span data-i="" data-live="split" />
         </span>
-        <p><b>Before and after</b><span>Main house, roof</span></p>
+        <p><b>Before</b><b>After</b></p>
       </div>
       <div className={styles.shot}>
         <canvas data-shot="map" />
-        <p><b>Debris map</b><span>Before</span></p>
+        <p><b>Debris map</b><span>Before the clean</span></p>
       </div>
       <div className={styles.shot}>
         <span className={styles.film}><canvas data-shot="film" /><span data-i=""><span data-i="" data-live="film-bar" /></span></span>
@@ -256,7 +260,12 @@ export function Overlay() {
       <g data-live="corners">{Array.from({ length: SIDE_LABELS }, (_, i) => <rect key={i} x="-3.5" y="-3.5" width="7" height="7" fill="#fff" stroke="#0d2a2c" strokeWidth="1.5" opacity="0" />)}</g>
       <g data-live="lengths">{Array.from({ length: SIDE_LABELS }, (_, i) => <text key={i} opacity="0" />)}</g>
       <text data-live="acres" className={styles.big} opacity="0" />
-      <g data-live="names">{FOUND.map((f) => <text key={f.id} opacity="0"><tspan x="0">{f.name}</tspan><tspan x="0" dy="1.250em" className={styles.dim}>{f.detail}</tspan></text>)}</g>
+      <g data-live="names">{FOUND.map(({ id, name, detail, aside: [x, y] = [0, 0] }) => (
+        <g key={id} opacity="0">
+          {x ? <path d={`M0 0 ${x + 4} ${y}`} /> : null}
+          <text x={x} y={y} className={x ? styles.end : undefined}><tspan x={x} dy="-0.5em">{name}</tspan><tspan x={x} dy="1.25em" className={styles.dim}>{detail}</tspan></text>
+        </g>
+      ))}</g>
       <text data-live="hover" opacity="0"><tspan x="0" /><tspan x="0" dy="1.250em" className={styles.dim} /></text>
     </svg>
   );

@@ -11,6 +11,8 @@ export type P3 = readonly [number, number, number];
 
 /** What the photo covers. */
 export const PHOTO = { x0: -80, x1: 120, z0: -64, z1: 63.5 } as const;
+/** How far the land is drawn: past the photo's own edges it runs on as the photo in a mirror, all of it out of focus. */
+export const LAND = { x0: -140, x1: 150, z0: -120, z1: 120 } as const;
 /** Toward the sun when the photo was taken. */
 export const SUN: P3 = [0.72, 0.669, -0.184];
 export { BLOCK };
@@ -35,20 +37,41 @@ function land(x: number, z: number): number {
   return Math.max(0, cubic(row(j - 1), row(j), row(j + 1), row(j + 2), v - j)) / 10;
 }
 
-/** Level places cut into the slope: pools, courts, terraces and the houses' floors. */
-const LEVELS: { y: number; edge: number; at: P2[] }[] = [
-  { y: 27.2, edge: 1.4, at: [[-5.6, -13], [2.9, -8], [11.4, 0], [11, 3.4], [0.9, 13.6], [-5.5, 16.4], [-11.6, 10.5], [-14.4, -1.4], [-12.6, -5.9]] },
-  { y: 26.9, edge: 0.7, at: [[10.6, 2.2], [15.5, -2.4], [23, 6.4], [17.2, 10.2]] },
-  { y: 27.6, edge: 1.6, at: [[1.4, 14.2], [11.4, 4.2], [17.4, 10.4], [11, 13], [6, 16]] },
-  { y: 23.4, edge: 0.6, at: [[-1.2, -19], [3.5, -23.8], [6, -21.8], [8.2, -15.6], [5.4, -10], [-0.4, -9.4], [-0.6, -14.4]] },
-  { y: 24.6, edge: 0.8, at: [[5.9, -10.7], [12.1, -16.7], [18.2, -10.9], [12.2, -4.8]] },
-  { y: 24.2, edge: 0.8, at: [[14.9, -6.8], [18.1, -9.9], [22.8, -5.2], [19.6, -2.4]] },
+/** Level places in the slope: pools, courts, terraces and the houses' floors. Most reach a little way out (`flat`) and end
+ *  at a stone wall; the lawns run out softly (`edge`). */
+type Level = { y: number; at: P2[]; flat?: number; edge?: number };
+const LEVELS: Level[] = [
+  { y: 27.2, flat: 1, at: [[-5.6, -13], [2.9, -8], [11.4, 0], [11, 3.4], [0.9, 13.6], [-5.5, 16.4], [-11.6, 10.5], [-14.4, -1.4], [-12.6, -5.9]] },
+  { y: 26.9, flat: 0.2, at: [[10.6, 2.2], [15.5, -2.4], [23, 6.4], [17.2, 10.2]] },
+  { y: 27.6, flat: 0.2, at: [[1.4, 14.2], [11.4, 4.2], [17.4, 10.4], [11, 13], [6, 16]] },
+  { y: 23.4, flat: 0.2, at: [[-1.2, -19], [3.5, -23.8], [6, -21.8], [8.2, -15.6], [5.4, -10], [-0.4, -9.4], [-0.6, -14.4]] },
+  { y: 24.6, flat: 0.5, at: [[5.9, -10.7], [12.1, -16.7], [18.2, -10.9], [12.2, -4.8]] },
+  { y: 24.2, flat: 0.2, at: [[14.9, -6.8], [18.1, -9.9], [22.8, -5.2], [19.6, -2.4]] },
   { y: 28.7, edge: 1.2, at: [[-0.8, 20.6], [0.8, 17.8], [3.4, 17], [6.2, 18.4], [7, 21], [5.8, 23.8], [3, 25], [0.4, 23.8]] },
   { y: 30.2, edge: 3, at: [[-19.6, 22], [-12, 20], [-3.4, 21], [-2, 27], [-10, 31], [-18.8, 33.6]] },
   { y: 27.8, edge: 1.4, at: [[-24.6, 8.6], [-17.4, 3], [-13.6, 7.3], [-17.4, 10.8]] },
-  { y: 18.6, edge: 1.2, at: [[8, -32.6], [14.6, -39.4], [23.2, -40], [29.4, -34], [25.2, -25.4], [23.6, -17.6], [19.8, -18.2], [9, -27]] },
-  { y: 16.8, edge: 0.6, at: [[13.4, -43.6], [16.8, -44], [17.4, -40.8], [15.2, -40.2]] },
+  { y: 18.6, flat: 0.6, at: [[8, -32.6], [14.6, -39.4], [23.2, -40], [29.4, -34], [25.2, -25.4], [23.6, -17.6], [19.8, -18.2], [9, -27]] },
+  { y: 16.8, flat: 0.2, at: [[13.4, -43.6], [16.8, -44], [17.4, -40.8], [15.2, -40.2]] },
 ];
+
+/** The level places that end at a wall. */
+export const STEPS_IN_LAND = LEVELS.flatMap(({ y, at, flat }) => (flat === undefined ? [] : [{ y, at, flat }]));
+
+/** A ring with every side moved out by a distance. */
+export function grown(ring: readonly P2[], by: number): P2[] {
+  const n = ring.length;
+  const turn = Math.sign(ring.reduce((s, [x, z], i) => s + x * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * z, 0));
+  const out = ring.map(([x, z], i) => {
+    const [nx, nz] = ring[(i + 1) % n];
+    const l = Math.hypot(nx - x, nz - z);
+    return [((nz - z) / l) * turn, (-(nx - x) / l) * turn] as const;
+  });
+  return ring.map(([x, z], i): P2 => {
+    const [a, b] = [out[(i + n - 1) % n], out[i]];
+    const k = by / Math.max(0.45, 1 + a[0] * b[0] + a[1] * b[1]);
+    return [x + (a[0] + b[0]) * k, z + (a[1] + b[1]) * k];
+  });
+}
 
 export function distanceTo(ring: readonly P2[], x: number, z: number): number {
   let inside = false;
@@ -75,7 +98,9 @@ export function groundAt(x: number, z: number): number {
   if (x < -30 || x > 32 || z < -46 || z > 36) return y;
   for (const level of LEVELS) {
     const d = distanceTo(level.at, x, z);
-    if (d < level.edge) y += (level.y - y) * smooth(1 - clamp(d / level.edge, 0, 1));
+    // Between the lines of the mesh a step is a slope as wide as they are apart: it lies under the wall and behind it.
+    if (level.flat !== undefined) { if (d < level.flat + (y > level.y ? 0.5 : -0.1)) y = level.y; }
+    else if (level.edge && d < level.edge) y += (level.y - y) * smooth(1 - clamp(d / level.edge, 0, 1));
   }
   return y;
 }
@@ -175,23 +200,12 @@ export type Wall = { a: P2; b: P2; /** Out of the house. */ n: P2; length: numbe
 
 /** The walls stand in from the edge of the roof. */
 export function wallsOf(house: House, inset = 0.55): Wall[] {
-  const ring = house.outline;
-  const count = ring.length;
-  const turn = Math.sign(ring.reduce((s, [x, z], i) => s + x * ring[(i + 1) % count][1] - ring[(i + 1) % count][0] * z, 0));
-  const out = ring.map(([x, z], i) => {
-    const [nx, nz] = ring[(i + 1) % count];
-    const l = Math.hypot(nx - x, nz - z);
-    return [((nz - z) / l) * turn, (-(nx - x) / l) * turn] as const;
-  });
-  const corner = ring.map(([x, z], i): P2 => {
-    const a = out[(i + count - 1) % count];
-    const b = out[i];
-    const k = inset / Math.max(0.45, 1 + a[0] * b[0] + a[1] * b[1]);
-    return [x - (a[0] + b[0]) * k, z - (a[1] + b[1]) * k];
-  });
+  const corner = grown(house.outline, -inset);
+  const turn = Math.sign(corner.reduce((s, [x, z], i) => s + x * corner[(i + 1) % corner.length][1] - corner[(i + 1) % corner.length][0] * z, 0));
   return corner.map((a, i) => {
-    const b = corner[(i + 1) % count];
-    return { a, b, n: out[i], length: Math.hypot(b[0] - a[0], b[1] - a[1]), top: house.eaves };
+    const b = corner[(i + 1) % corner.length];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return { a, b, n: [((b[1] - a[1]) / length) * turn, (-(b[0] - a[0]) / length) * turn], length, top: house.eaves };
   });
 }
 
@@ -219,7 +233,7 @@ export function windowsOf(wall: Wall, storeys: number): { from: number; to: numb
 export const TREES: { x: number; z: number; r: number; h: number; squash?: number }[] = [
   { x: -23, z: 15.6, r: 6.1, h: 9.6 }, { x: -22.6, z: 23.6, r: 4.9, h: 8.6 }, { x: -21.4, z: 37, r: 4.4, h: 8 }, { x: -22, z: 45.4, r: 6, h: 10.4 },
   { x: -27.8, z: 31.8, r: 4.3, h: 6 }, { x: -12.2, z: 15.8, r: 5.4, h: 7.6 }, { x: -4, z: 33.6, r: 6.4, h: 10.2 }, { x: -13.4, z: 38, r: 6, h: 9.4 },
-  { x: 2.6, z: 29.4, r: 4.6, h: 7.8 }, { x: 10, z: 24.4, r: 4.2, h: 7 }, { x: 15.6, z: 17.2, r: 3.9, h: 4.6 }, { x: 22, z: 15.4, r: 3.8, h: 5.4 },
+  { x: 2.6, z: 29.4, r: 4.6, h: 7.8 }, { x: 10.4, z: 24.6, r: 3.7, h: 5.4 }, { x: 15.6, z: 17.2, r: 3.9, h: 4.6 }, { x: 22, z: 15.4, r: 3.8, h: 5.4 },
   { x: 31, z: 6.6, r: 3.6, h: 3.6 }, { x: 25.4, z: 11.2, r: 2.6, h: 4.2 }, { x: 32.4, z: -21.8, r: 6.6, h: 8.4 }, { x: 44, z: -10.4, r: 6.4, h: 6.8 },
   { x: 37.6, z: -12.6, r: 3.8, h: 4.8 }, { x: 51, z: -5.2, r: 4.4, h: 4.6 }, { x: 12.1, z: -41.2, r: 3.2, h: 6.4, squash: 0.4 }, { x: 24.6, z: -11.6, r: 2.4, h: 2.8 },
   { x: 24.2, z: -14.8, r: 1.9, h: 2.4 }, { x: 28.2, z: -14.4, r: 2, h: 2.4 }, { x: 28.4, z: -7.2, r: 2.8, h: 2 }, { x: -4, z: -15.8, r: 3.2, h: 4.4 },
@@ -233,4 +247,4 @@ export const TREES: { x: number; z: number; r: number; h: number; squash?: numbe
 export const HEDGE: { from: P2; to: P2; wide: number; h: number } = { from: [7.4, -37.2], to: [-27.6, 12.4], wide: 1.5, h: 2.9 };
 
 /** The round court, where the drone takes off and lands. */
-export const PAD: P3 = [3.2, groundAt(3.2, 20.8), 20.8];
+export const PAD: P3 = [2.2, groundAt(2.2, 20.2), 20.2];
