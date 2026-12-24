@@ -79,6 +79,7 @@
 .foot > :first-child { grid-column: 1 / -1; }
 .foot button { border: 0; background: var(--main); color: var(--on-main); font-weight: 600; cursor: pointer; transition: background-color 200ms; }
 .foot button:hover { background: #fff; }
+.foot button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .root[data-done] .during, .root:not([data-done]) .after { display: none; }
 
 .tools { grid-area: tools; display: flex; align-items: center; gap: 0.125rem; padding: 0 0.5rem; color: var(--faint); }
