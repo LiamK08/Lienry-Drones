@@ -70,7 +70,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     const typed = typedAt(t);
     say("address", ADDRESS.slice(0, typed));
     show("caret", t < FOUND + 0.3 ? 1 : 0);
-    show("match", smooth(t, FOUND - 0.05, FOUND + 0.1));
+    show("match", t < FOUND ? 0 : 1);
     say("photo", t < 2.7 ? "Loading" : "Ready");
     show("find-foot", t < 2.7 ? 0.55 : 1);
 
@@ -92,7 +92,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     say("detect-count", seen ? `${seen} found, sizes on the ground` : "Looking");
     for (const item of ITEMS) {
       const on = smooth(d, item.at, item.at + 0.22);
-      show(`item-${item.id}-row`, on);
+      show(`item-${item.id}-row`, on > 0 ? 0.8 + 0.2 * on : 0); // never too faint to read
       part(`item-${item.id}-row`).toggleAttribute("data-on", hovered?.id === item.id);
       style(`item-${item.id}-row`, "transform", on < 1 ? `translateY(${((1 - on) * 6).toFixed(2)}px)` : "none");
     }
