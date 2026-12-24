@@ -8,7 +8,7 @@ export const brand = {
   short: "Lienry",
   tagline: "Clean exteriors. Nobody up a ladder.",
   description:
-    "Lienry Drones is building a cleaning drone for the outside of buildings. On a tower it lives in a dock on the roof. At a home or a rental we bring it on a trailer, fly the clean and take it away.",
+    "Lienry Drones is building a cleaning drone for the outside of buildings. On a tower it lives in a dock on the roof. For homes, rentals and solar we bring it on a trailer, fly the clean and take it away.",
   location: "Sydney, Australia",
   status: "Pre-launch. Raising pre-seed. Pilot program in preparation.",
 };
@@ -104,7 +104,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
     feature: {
       kind: "accent",
       title: "The Lienry platform",
-      body: "Six parts that work as one, for towers and for homes.",
+      body: "Six parts that work as one, for towers, homes and solar.",
       link: { href: "/platform", label: "See the platform" },
     },
     groups: [

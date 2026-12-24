@@ -36,7 +36,7 @@ export const fitCheckPage = {
     headline: "What each question checks",
     body: "Each question is one of the seven things the Lienry design brief rests on. The first three are what the building needs, so they count most. The other four are about the clean.",
     links: [
-      { label: "See how it works on a roof and at a house", href: "/platform#systems" },
+      { label: "See how it works on a roof and from a trailer", href: "/platform#systems" },
       { label: "Read how the roof system works", href: "/commercial" },
       { label: "See how nobody works at height", href: "/commercial#safety" },
     ],
@@ -47,7 +47,7 @@ export const fitCheckPage = {
     /** One per question id, in the check's order. `need` is set for the building's three. */
     rows: [
       { id: "height", title: "Height", yes: "Yes if the building is under 70 metres tall.", need: "Under 70 metres tall" },
-      { id: "dock", title: "A place to work from", yes: "Yes if there is room for a dock on the roof, or for our trailer near the house.", need: "Room for a dock on the roof, or a trailer near the house" },
+      { id: "dock", title: "A place to work from", yes: "Yes if there is room for a dock on the roof, or for our trailer close by.", need: "Room for a dock on the roof, or a trailer close by" },
       { id: "supply", title: "Water and power", yes: "Yes if water and power are close to that spot.", need: "Water and power close to that spot" },
       { id: "surfaces", title: "The exterior", yes: "Yes if most of it is glass, panels, render, roofing or paving." },
       { id: "regular", title: "How often it is cleaned", yes: "Yes if you pay for exterior cleaning at least once a year." },

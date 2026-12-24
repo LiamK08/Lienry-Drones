@@ -82,7 +82,7 @@ writeFileSync(
     {
       name: "Lienry Drones",
       short_name: "Lienry",
-      description: "Exterior cleaning by drone. It lives on a tower's roof, or comes to your home on our trailer.",
+      description: "Exterior cleaning by drone. It lives on a tower's roof, or comes to you on our trailer.",
       start_url: "/",
       display: "browser",
       background_color: PLASTER,

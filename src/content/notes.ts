@@ -108,7 +108,7 @@ export const notes: readonly Note[] = [
         ],
       },
       { lead: "What they do not tell you", text: "How much any one site loses. None of the three measured your panels, and the Australian figure is modelled from the dust that builds up between rain." },
-      { lead: "Where Lienry fits", text: "Its design washes solar glass at the pressure set for it, on the interval the owner chooses. It is at concept stage, so there is no Lienry result to report." },
+      { lead: "Where Lienry fits", text: "We bring the drone and wash solar glass at the pressure set for it, once or on regular visits. We are pre-launch, so there is no Lienry result to report." },
     ],
     sections: [
       {
@@ -173,7 +173,7 @@ export const notes: readonly Note[] = [
           {
             kind: "p",
             text: [
-              "Lienry's design treats a solar panel as its own material. The drone is designed to set the pressure for solar glass, wash each row in planned passes and clean on the interval the owner chooses, from rooftop arrays to solar farm rows. Which Lienry system would serve a solar farm is not decided. See the design on our ",
+              "Lienry treats a solar panel as its own material. We bring the drone to the array on a trailer, set the pressure for solar glass and wash each row in planned passes. That can be one clean or regular visits, from rooftop arrays to solar farm rows. See how on our ",
               { href: "/solar", text: "solar page" },
               ".",
             ],
@@ -207,7 +207,7 @@ export const notes: readonly Note[] = [
     unknowns: [
       "What dust costs any one site. None of the three studies measured a particular array, and we have not either.",
       "How often a given array would need cleaning. None of these figures answers that for your site.",
-      "What Lienry's design would recover. It is at concept stage, nothing is in service, and which system would serve a solar farm is not decided.",
+      "What a Lienry clean would recover. We are pre-launch and nothing is in service.",
     ],
     onSite: [
       { href: "/solar", label: "Solar panel cleaning" },
@@ -512,7 +512,7 @@ export const notes: readonly Note[] = [
             items: [
               "On commercial buildings, the design is a re-scan every two days, which the owner can change, and a clean when the scan says so.",
               "At a house, when the owner asks: a one-off clean, or regular visits.",
-              "On solar panels, on the interval the owner chooses.",
+              "On solar panels, once or on regular visits, with more in dusty months.",
             ],
           },
           {
@@ -540,7 +540,7 @@ export const notes: readonly Note[] = [
       "The fail-safes. The tether, the obstacle camera, the surface checks and the dock are part of the design; the fail-safes behind them are still being finalised.",
       "Its weather limits, and how much water a clean uses.",
       "What a roof needs to take the dock, and what each site will need before its first clean.",
-      "The water and power we need at a house, and the pilot program's dates and terms.",
+      "The water and power we need at a house or a solar site, and the pilot program's dates and terms.",
     ],
     onSite: [
       { href: "/#how", label: "How a clean works" },

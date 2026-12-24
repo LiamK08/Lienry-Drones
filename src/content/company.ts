@@ -16,7 +16,7 @@ export const companyPage = {
     // A no-break space keeps "people own" together, so the italic line never ends on one word.
     headline: "From Sydney, for the buildings people own",
     emphasis: "for the buildings people own",
-    lead: "A small team designing a cleaning drone. It lives on a tower’s roof, or comes to your home on our trailer, so nobody climbs up to clean.",
+    lead: "A small team designing a cleaning drone. It lives on a tower’s roof, or comes to you on our trailer, so nobody climbs up to clean.",
     // The round pictures, bright in a circle; `zoom` closes in on the drone about its `position`.
     images: [
       { id: "f1-tether", alt: "", position: "58% 66%", zoom: 1.6 },

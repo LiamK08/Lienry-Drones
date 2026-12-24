@@ -29,7 +29,7 @@ ${inline("lienry-logo.svg", "logo")}
 <div class="line"></div>
 <div class="label">Exterior cleaning by drone · Sydney · Pre-launch</div>
 <h1>Clean exteriors.<br>Nobody up a ladder.</h1>
-<p>A drone that lives on a tower’s roof, or comes to your home on our trailer. It washes glass, solar panels, walls, roofing and driveways.</p>
+<p>A drone that lives on a tower’s roof, or comes to you on our trailer. It washes glass, solar panels, walls, roofing and driveways.</p>
 </body></html>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
