@@ -166,10 +166,11 @@ function Spray({ reach }: { reach: number }) {
   );
 }
 
-/** The drone's lance swung down by `aim` degrees, for water that falls on a panel below it. In the kit's units. */
+/** The drone's lance swung down by `aim` degrees, for water that falls on a panel below it (level while the drone
+ *  stands on the ground). In the kit's units. */
 function LoweredLance({ aim, reach }: { aim: number; reach: number }) {
   return (
-    <g transform={`rotate(${-aim} -31 27)`} stroke="var(--d-line)">
+    <g className={s.lance} style={{ "--aim": `${-aim}deg` } as CSSProperties} stroke="var(--d-line)">
       <Spray reach={reach} />
       <path d="M-32 27.5h-55" strokeWidth="2.5" />
       <circle cx="-96" cy="29" r="9" fill="var(--d-face)" />
@@ -186,7 +187,7 @@ type Placed = { x: number; y: number; scale: number };
  * from `from` (the dock's bay) by way of `bend`: scaled about the dock by the drone's own move, its end never leaves
  * the drone. `fly` is the same curve to the start of the pass, for the drone's way out of the dock.
  */
-function Flight({ from, drone, bend, wash, reach, aim }: { from: P2; drone: Placed; bend: readonly [P2, P2]; wash: P2; reach: number; aim?: number }) {
+function Flight({ from, drone, bend, wash, reach }: { from: P2; drone: Placed; bend: readonly [P2, P2]; wash: P2; reach: number }) {
   const to = hoseAt(drone);
   const start: P2 = [r1(to[0] + wash[0]), r1(to[1] + wash[1])];
   const k: P2 = [(start[0] - from[0]) / (to[0] - from[0]), (start[1] - from[1]) / (to[1] - from[1])];
@@ -211,8 +212,8 @@ function Flight({ from, drone, bend, wash, reach, aim }: { from: P2; drone: Plac
       <g className={s.pass} data-pass="">
         <g className={s.fly}>
           <g className={s.grow}>
-            <g transform={`translate(${drone.x} ${drone.y}) scale(${drone.scale})`}>{aim ? <LoweredLance aim={aim} reach={reach} /> : <Spray reach={reach} />}</g>
-            <Drone {...drone} lance={!aim} />
+            <g transform={`translate(${drone.x} ${drone.y}) scale(${drone.scale})`}><Spray reach={reach} /></g>
+            <Drone {...drone} />
           </g>
         </g>
       </g>
@@ -226,7 +227,7 @@ function Flight({ from, drone, bend, wash, reach, aim }: { from: P2; drone: Plac
  * curve up from the reel at `from` by way of `bend`: it is scaled about the reel by the drone's own move, so its end
  * never leaves the drone, on the ground, on the way up or at work.
  */
-function LiftOff({ from, drone, bend, wash, reach, pad, small }: { from: P2; drone: Placed; bend: readonly [P2, P2]; wash: P2; reach: number; pad: P2; small: number }) {
+function LiftOff({ from, drone, bend, wash, reach, aim, pad, small }: { from: P2; drone: Placed; bend: readonly [P2, P2]; wash: P2; reach: number; aim?: number; pad: P2; small: number }) {
   const to = hoseAt(drone);
   // The hose's end while the drone stands on its pad.
   const low = hoseAt({ x: pad[0], y: pad[1] - DRONE_AT.feet * drone.scale * small, scale: drone.scale * small });
@@ -252,8 +253,8 @@ function LiftOff({ from, drone, bend, wash, reach, pad, small }: { from: P2; dro
       <path className={s.paid} d={`M${from.join(" ")}C${bend.map((q) => q.join(" ")).join(" ")} ${r1(to[0])} ${r1(to[1])}`} stroke="var(--d-line)" strokeWidth="2.5" />
       <g className={s.rise} data-pass="">
         <g className={s.near}>
-          <g transform={`translate(${drone.x} ${drone.y}) scale(${drone.scale})`}><Spray reach={reach} /></g>
-          <Drone {...drone} />
+          <g transform={`translate(${drone.x} ${drone.y}) scale(${drone.scale})`}>{aim ? <LoweredLance aim={aim} reach={reach} /> : <Spray reach={reach} />}</g>
+          <Drone {...drone} lance={!aim} />
         </g>
       </g>
     </g>
@@ -352,11 +353,11 @@ export function FieldDrawing() {
   const table = (row: number, k: number) => sheet(at, [k * span, HIGH, -row * ROW - DEEP], [k * span + PANEL * N, HIGH, -row * ROW - DEEP], [k * span, LOW, -row * ROW]);
   const legs = (row: number, k: number) => [1.2, PANEL * N - 1.2].map((x) => line(at, [k * span + x, 0, -row * ROW - 1], [k * span + x, LOW + 0.5, -row * ROW - 1])).join("");
   const seams = (t: ReturnType<typeof table>) => range(N - 1).map((j) => t.run([(j + 1) / N, 0], [(j + 1) / N, 1])).join("") + t.run([0, 0.5], [1, 0.5]);
-  const row = (i: number) => range(i > 4 ? 9 : 7).map((k) => k - (i > 4 ? 6 : 5)).filter((k) => k * span + PANEL * N < 9 + i * 3);
+  const row = (i: number) => range(i > 4 ? 9 : 7).map((k) => k - (i > 4 ? 6 : 5)).filter((k) => k * span + PANEL * N <= 9 + i * 3);
   const near = table(0, 0);
   const next = table(0, -1);
-  const stand: P3 = [-0.6, 0, 2.6];
-  const dock = at([stand[0], 0.9, stand[2]]);
+  const stand: Stand = { x: -0.7, z: 2.3, along: "x", tow: -1, size: 1.35 };
+  const reel = reelOn(at, stand);
   return (
     <Scene
       ground="light"
@@ -379,8 +380,8 @@ export function FieldDrawing() {
         </>
       }
     >
-      <OpenDock at={at} x={stand[0]} z={stand[2]} w={2.2} d={1.7} h={0.8} lid={1.3} />
-      <Flight from={dock} drone={{ x: 262, y: 116, scale: 0.68 }} bend={[[dock[0] + 40, dock[1] + 60], [300, 300]]} wash={[52, 22]} reach={64} aim={46} />
+      <RoundTrailer at={at} stand={stand} />
+      <LiftOff from={reel} drone={{ x: 262, y: 116, scale: 0.68 }} bend={[[reel[0], reel[1] - 40], [300, 290]]} wash={[52, 22]} reach={64} aim={46} pad={[200, 338]} small={0.7} />
     </Scene>
   );
 }

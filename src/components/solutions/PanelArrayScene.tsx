@@ -1,7 +1,8 @@
 "use client";
 
-import { Dock, Drawing, Drone, DRONE_AT } from "@/components/drawings/kit";
+import { Drawing, Drone, DRONE_AT, Trailer } from "@/components/drawings/kit";
 import { at, COLS, DUST, grain, panels, patch, ROWS, type FieldSpec } from "./panelField";
+import s from "./PanelArray.module.css";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 
@@ -89,7 +90,7 @@ function hills(f: FieldSpec) {
 
 /**
  * The array at dusk, still: the hills, the ground, a hundred panels of blue glass with the last light lying
- * across them, the dust on the panels the first figure takes, and the dock. Everything that moves is drawn
+ * across them, the dust on the panels the first figure takes, and the trailer parked beside them. Everything that moves is drawn
  * over it (PanelArrayStage), which also moves the dust: each dulled panel is a `data-dust` group.
  */
 export function PanelArrayScene({ id, field: f, cover, className }: { id: string; field: FieldSpec; cover: readonly number[]; className: string }) {
@@ -169,8 +170,15 @@ export function PanelArrayScene({ id, field: f, cover, className }: { id: string
         );
       })}
 
-      <ellipse cx={f.dock.x} cy={f.dock.y + 2} rx={76 * f.dock.scale} ry={9 * f.dock.scale} fill="var(--color-black)" fillOpacity=".45" />
-      <Dock {...f.dock} />
+      <ellipse cx={f.trailer.x + 8 * f.trailer.scale} cy={f.trailer.y + 1} rx={88 * f.trailer.scale} ry={8 * f.trailer.scale} fill="var(--color-black)" fillOpacity=".45" />
+      <ellipse cx={f.rest.x} cy={f.rest.y + DRONE_AT.feet * f.rest.s} rx={80 * f.rest.s} ry={7 * f.rest.s} fill="var(--color-black)" fillOpacity=".45" />
+      {/* The hose is wound in while the drone stands beside the trailer, and off the reel while it flies. */}
+      <g className={s.wound}>
+        <Trailer {...f.trailer} plain={f.w < 600} />
+      </g>
+      <g className={s.paid}>
+        <Trailer {...f.trailer} plain={f.w < 600} load="out" />
+      </g>
     </Drawing>
   );
 }
