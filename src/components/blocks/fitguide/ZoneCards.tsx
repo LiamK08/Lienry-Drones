@@ -1,5 +1,5 @@
 import type { fitCheckPage } from "@/content/tools";
-import { Dock, Drawing, Facade, H1, hoseAt, hosePath } from "@/components/drawings/kit";
+import { Dock, Drawing, Facade, Drone, hoseAt, hosePath } from "@/components/drawings/kit";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { RevealItem, RevealList } from "@/components/ui/Reveal";
@@ -63,7 +63,7 @@ function ZoneArt({ at }: { at: Zone }) {
           <>
             <path d={hose} strokeWidth="5" stroke="var(--color-accent)" />
             <path d={hose} strokeWidth="2" stroke="var(--d-water)" />
-            <H1 {...DRONE} spray reach={26} />
+            <Drone {...DRONE} spray reach={26} />
           </>
         ) : null}
       </Drawing>

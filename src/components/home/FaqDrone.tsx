@@ -1,6 +1,6 @@
 "use client";
 
-import { Dock, Drawing, H1 } from "@/components/drawings/kit";
+import { Dock, Drawing, Drone } from "@/components/drawings/kit";
 
 // Client drawings, like every large one: their lines are sent once, in the HTML.
 
@@ -17,7 +17,7 @@ export function FaqDock({ front = false }: { front?: boolean }) {
 export function FaqDrone({ scale }: { scale: number }) {
   return (
     <Drawing rest viewBox="-152 -35 304 72" className="absolute inset-0 size-full">
-      <H1 scale={scale} lance={false} />
+      <Drone scale={scale} lance={false} />
     </Drawing>
   );
 }

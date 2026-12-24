@@ -145,7 +145,7 @@ export function NoteSources({ note, stats }: { note: Note; stats: ReturnType<typ
       </p>
       <p className="mt-6 max-w-prose text-small leading-[1.6] text-fg-muted">
         {stats.length ? `${CITED_NOTE} ` : null}
-        This note is general information. Lienry is at concept stage, and nothing described in it is in service.
+        This note is general information. Lienry is pre-launch, and nothing described in it is in service.
       </p>
     </NoteSection>
   );

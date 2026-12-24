@@ -1,6 +1,6 @@
 "use client";
 
-import { Dock, Drawing, H1, H1_AT } from "@/components/drawings/kit";
+import { Dock, Drawing, Drone, DRONE_AT } from "@/components/drawings/kit";
 import { at, COLS, DUST, grain, panels, patch, ROWS, type FieldSpec } from "./panelField";
 
 const n = (v: number) => Math.round(v * 10) / 10;
@@ -177,10 +177,10 @@ export function PanelArrayScene({ id, field: f, cover, className }: { id: string
 
 /** The drone that washes the array, placed by PanelArrayStage. */
 export function ArrayDrone() {
-  const { width, height } = H1_AT;
+  const { width, height } = DRONE_AT;
   return (
     <Drawing ground="night" viewBox={`${-width / 2 - 8} -56 ${width + 16} ${height + 24}`}>
-      <H1 />
+      <Drone />
     </Drawing>
   );
 }

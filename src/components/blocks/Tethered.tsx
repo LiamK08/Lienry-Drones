@@ -1,9 +1,9 @@
 "use client";
 
-import { Drawing, H1, hoseAt } from "@/components/drawings/kit";
+import { Drawing, Drone, hoseAt } from "@/components/drawings/kit";
 import styles from "./PanelPair.module.css";
 
-/** The H1 on its tether, hanging from the panel's top edge: it sways a little while it is on screen.
+/** The drone on its tether, hanging from the panel's top edge: it sways a little while it is on screen.
  *  A client drawing, like every large one: its lines are sent once, in the HTML. */
 export function Tethered() {
   const at = { x: 262, y: 226, scale: 1.12 };
@@ -15,7 +15,7 @@ export function Tethered() {
         <path d={hose} stroke="var(--d-line)" strokeWidth="8" />
         <path d={hose} stroke="var(--color-night)" strokeWidth="5" />
         <path d={hose} stroke="var(--d-water)" strokeWidth="2.25" className={styles.water} />
-        <H1 {...at} spray reach={70} />
+        <Drone {...at} spray reach={70} />
       </g>
     </Drawing>
   );

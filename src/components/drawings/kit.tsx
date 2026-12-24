@@ -1,7 +1,8 @@
 import type { ReactNode, SVGProps } from "react";
+import { LOGO_LETTERS } from "@/components/ui/Wordmark";
 import styles from "./kit.module.css";
 
-// The drawing kit: the owner's H1, its dock and the buildings it washes, as line drawings in one hand, for
+// The drawing kit: the owner's drone, the trailer it comes on and the buildings it washes, as line drawings in one hand, for
 // every coded picture that is not a product screen (the settings cards, the fit check, the safety sheet, the
 // solution pages' own sections). Drawn for this site from the owner's renders (scripts/media/masters); no other
 // site's icons or artwork are traced or reused (CLAUDE.md). Each piece is a <g> placed by its own x and y inside
@@ -18,9 +19,9 @@ export function Drawing({ ground = "light", rest = false, className = "", childr
   );
 }
 
-/** Where things sit on the H1, in its own units about its centre, facing left: the hose leaves the belly at
+/** Where things sit on the drone, in its own units about its centre, facing left: the hose leaves the belly at
  *  `hose`, the water leaves the lance at `nozzle`, and the skids stand on `feet`. */
-export const H1_AT = { hose: [38, 17], nozzle: [-109, 31], feet: 62, width: 292, height: 104 } as const;
+export const DRONE_AT = { hose: [38, 17], nozzle: [-109, 31], feet: 62, width: 292, height: 104 } as const;
 
 const BODY = "M-58 6C-56-5-40-15-17-22 4-28 33-31 45-24c6 3.4 6 10 11 17 3 4.4 3 13-1.5 16.4C43 17.5-20 19.5-38 15.6-49 13.4-57.5 11-58 6Z";
 
@@ -36,12 +37,12 @@ function Rotor({ x, y, far = false }: { x: number; y: number; far?: boolean }) {
 }
 
 /**
- * The H1 from its side, facing left by default: the teardrop body with its hump at the back, four arms, the
+ * The drone from its side, facing left by default: the teardrop body with its hump at the back, four arms, the
  * skids, and the lance slung under the nose with its lit ring. About 292 by 104 units at scale 1, centred.
  * `spray` runs water from the nozzle, `reach` units long; `lance={false}` is the drone parked or travelling.
  */
-export function H1({ x = 0, y = 0, scale = 1, facing = "left", lance = true, spray = false, reach = 44, className, ...g }: { x?: number; y?: number; scale?: number; facing?: "left" | "right"; lance?: boolean; spray?: boolean; reach?: number } & Omit<SVGProps<SVGGElement>, "x" | "y" | "scale" | "spacing">) {
-  const [nx, ny] = H1_AT.nozzle;
+export function Drone({ x = 0, y = 0, scale = 1, facing = "left", lance = true, spray = false, reach = 44, className, ...g }: { x?: number; y?: number; scale?: number; facing?: "left" | "right"; lance?: boolean; spray?: boolean; reach?: number } & Omit<SVGProps<SVGGElement>, "x" | "y" | "scale" | "spacing">) {
+  const [nx, ny] = DRONE_AT.nozzle;
   return (
     <g className={className} {...g}>
       <g transform={`translate(${x} ${y}) scale(${facing === "right" ? -scale : scale} ${scale})`}>
@@ -117,7 +118,7 @@ export function Dock({ x = 0, y = 0, scale = 1, open = false, parked = false, cl
         <path d="M-60 0v-56l17-14h86l17 14V0z" fill="var(--d-face)" />
       )}
       <path d="M-52-54H52v30H-52z" fill="var(--d-glow)" fillOpacity=".18" stroke="none" />
-      {parked ? <H1 x={0} y={-39.5} scale={0.3} lance={false} /> : null}
+      {parked ? <Drone x={0} y={-39.5} scale={0.3} lance={false} /> : null}
       <path d="M-52-54H52v30H-52z" strokeOpacity=".6" />
       <path d="M-52-24H52" stroke="var(--d-glow)" strokeWidth="2.5" />
       <path d="M-54-20h51v15h-51zM3-20h51v15H3z" fill="var(--d-shade)" />
@@ -125,6 +126,100 @@ export function Dock({ x = 0, y = 0, scale = 1, open = false, parked = false, cl
       <path d="M-62 0H62" strokeWidth="2.5" />
     </g>
   );
+}
+
+/** Where things sit on the trailer, in its own units, standing on y = 0 with its tow bar to the right: the hose
+ *  leaves the reel at `hose`, straight up; the drone rides with its skids on `rack`. From `left` to `right`, `height`
+ *  tall (`packed` with the drone aboard). */
+export const TRAILER_AT = { hose: [-52.5, -61], rack: [24, -71], left: -62, right: 101, height: 84, packed: 111 } as const;
+
+const MARK = 0.0064; // the logo's letters on the side board: 31 units wide
+
+/**
+ * The Lienry trailer from its side, standing on `y`: the hose reel over the tail, then a frame with the pump and the
+ * box of spare batteries inside it. We bring it and take it away, so the drone lifts off and lands beside it, on the
+ * ground. `load` is where the day is: "out" while a clean runs (the hose is off the reel), "in" with the hose reeled in
+ * and the drone beside it, "packed" with the drone on the frame's top, ready for the road. `facing` is the way the tow
+ * bar points; the reel, and the drone's side, are at the other end. Under about 70px wide pass `plain`, which leaves
+ * out what would fill in; `mark` letters its side with the logo, from about 250px. The wheel and the reel carry
+ * `data-wheel` and `data-reel`, so a scene can turn them.
+ */
+export function Trailer({ x = 0, y = 0, scale = 1, facing = "right", load = "in", plain = false, mark = false, className, ...g }: { x?: number; y?: number; scale?: number; facing?: "left" | "right"; load?: "out" | "in" | "packed"; plain?: boolean; mark?: boolean } & Omit<SVGProps<SVGGElement>, "x" | "y" | "scale" | "spacing">) {
+  const flip = facing === "left";
+  const coils = plain ? [load === "out" ? 10 : 15] : load === "out" ? [14.5, 11] : [19, 15, 11];
+  return (
+    <g className={className} {...g}>
+      <g transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`} stroke="var(--d-line)">
+        {/* The tow bar, its coupling and the jockey wheel. */}
+        <path d="M62-28 95-20M62-21.5 88-20" strokeWidth="2.5" />
+        <path d="M91-24h10v6.5H91z" fill="var(--d-face)" />
+        <path d="M79-34v26" strokeWidth="2.5" />
+        <circle cx="79" cy="-4.5" r="4.5" fill="var(--d-face)" />
+        {/* The reel on its stand, with the hose wound on it. */}
+        <path d="M-51-37l13-24 13 24" strokeWidth="2.5" />
+        <g data-reel="">
+          <circle cx="-38" cy="-61" r="23" fill="var(--d-face)" />
+          {coils.map((r) => (
+            <circle key={r} cx="-38" cy="-61" r={r} stroke="var(--d-water)" strokeWidth={plain ? 3 : 2.5} />
+          ))}
+          {plain ? (
+            <circle cx="-38" cy="-61" r="3" fill="var(--d-line)" />
+          ) : (
+            <>
+              <circle cx="-38" cy="-61" r="7" fill="var(--d-shade)" />
+              <path d="M-42.95-65.95l9.9 9.9M-33.05-65.95l-9.9 9.9" />
+            </>
+          )}
+        </g>
+        {/* The frame, with the pump and the spare batteries in it. */}
+        <path d="M-10-37v-34M58-37v-34" strokeWidth="2" />
+        <path d="M-3-37v-23a3 3 0 0 1 3-3h27a3 3 0 0 1 3 3v23z" fill="var(--d-face)" />
+        <path d="M35-37v-17h18v17z" fill="var(--d-face)" />
+        {plain ? null : (
+          <>
+            <path d="M-3-44h-10" strokeWidth="2.5" />
+            <path d="M3-56h10M3-51.5h10M3-47h10M3-42.5h10" strokeOpacity=".6" strokeWidth="1" />
+            <circle cx="21" cy="-53" r="5.5" fill="var(--d-shade)" />
+            <path d="M21-53l2.6-2.7" stroke="var(--d-glow)" />
+            <path d="M40-54v-3.5h8v3.5" />
+            <path d="M39.5-48.5v6.5M44-48.5v6.5M48.5-48.5v6.5" stroke="var(--d-glow)" strokeWidth="2.5" />
+          </>
+        )}
+        <path d="M-15-71h78" strokeWidth="2.5" />
+        {/* The body: its side boards, the tail light, the guard and the wheel. */}
+        <path d="M-62-37H62v17H-62z" fill="var(--d-face)" />
+        {plain ? null : <path d="M-62-32.5H62" strokeOpacity=".5" strokeWidth="1" />}
+        <path d="M-61-29.5h4v6h-4z" fill="var(--d-glow)" stroke="none" />
+        {mark ? (
+          <g transform={flip ? `translate(-19.7 -29.3) scale(${-MARK} ${MARK})` : `translate(-51 -29.3) scale(${MARK})`} fill="var(--d-logo)" stroke="none">
+            {LOGO_LETTERS.slice(0, 6).map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </g>
+        ) : null}
+        <path d="M-16.5-20a18.5 18.5 0 0 1 37 0" fill="var(--d-shade)" />
+        <g data-wheel="">
+          <circle cx="2" cy="-13" r="13" fill="var(--d-face)" strokeWidth="2.5" />
+          {plain ? (
+            <circle cx="2" cy="-13" r="3" fill="var(--d-line)" />
+          ) : (
+            <>
+              <circle cx="2" cy="-13" r="7" />
+              <path d="M2-20v14M-5-13H9" />
+              <circle cx="2" cy="-13" r="1.5" fill="var(--d-face)" />
+            </>
+          )}
+        </g>
+        {load === "packed" ? <Drone x={TRAILER_AT.rack[0]} y={TRAILER_AT.rack[1] - DRONE_AT.feet * 0.3 + 0.4} scale={0.3} lance={false} /> : null}
+      </g>
+    </g>
+  );
+}
+
+/** Where the hose leaves a placed trailer's reel, heading straight up: the start of a `hosePath`. */
+export function reelAt({ x, y, scale = 1, facing = "right" }: { x: number; y: number; scale?: number; facing?: "left" | "right" }): [number, number] {
+  const [hx, hy] = TRAILER_AT.hose;
+  return [x + hx * scale * (facing === "left" ? -1 : 1), y + hy * scale];
 }
 
 export type Pane = "glass" | "dull" | "mark" | "off";
@@ -182,7 +277,7 @@ export function House({ x = 0, y = 0, scale = 1, glass = true, panel = () => "gl
   );
 }
 
-/** A garden tap on its post, about 34 units tall at scale 1, facing right. */
+/** A tap on its post, about 34 units tall at scale 1, facing right. */
 export function Tap({ x = 0, y = 0, scale = 1, className }: { x?: number; y?: number; scale?: number; className?: string }) {
   return (
     <g className={className} transform={`translate(${x} ${y}) scale(${scale})`} stroke="var(--d-line)">
@@ -210,7 +305,7 @@ export function SolarTable({ x = 0, y = 0, scale = 1, cols = 6, panel = () => "g
   );
 }
 
-/** The hose from a dock to the drone: an easy S between two points, in the line's colour, with the water in
+/** The hose from the trailer to the drone: an easy S between two points, in the line's colour, with the water in
  *  it as a brighter run inside. `sag` is how far it bows sideways (its sign picks the side). */
 export function hosePath(from: readonly [number, number], to: readonly [number, number], sag = 40) {
   const [ax, ay] = from;
@@ -219,14 +314,14 @@ export function hosePath(from: readonly [number, number], to: readonly [number, 
   return `M${ax} ${ay}C${ax} ${my} ${bx + sag} ${my} ${bx} ${by}`;
 }
 
-/** Where the hose meets a placed H1: its fitting, for `hosePath`. */
+/** Where the hose meets a placed drone: its fitting, for `hosePath`. */
 export function hoseAt({ x, y, scale = 1, facing = "left" }: { x: number; y: number; scale?: number; facing?: "left" | "right" }): [number, number] {
-  const [hx, hy] = H1_AT.hose;
+  const [hx, hy] = DRONE_AT.hose;
   return [x + hx * scale * (facing === "right" ? -1 : 1), y + (hy + 4) * scale];
 }
 
-/** Where the water leaves a placed H1. */
+/** Where the water leaves a placed drone. */
 export function nozzleAt({ x, y, scale = 1, facing = "left" }: { x: number; y: number; scale?: number; facing?: "left" | "right" }): [number, number] {
-  const [nx, ny] = H1_AT.nozzle;
+  const [nx, ny] = DRONE_AT.nozzle;
   return [x + nx * scale * (facing === "right" ? -1 : 1), y + ny * scale];
 }

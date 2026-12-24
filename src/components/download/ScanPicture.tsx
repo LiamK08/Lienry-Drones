@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Drawing, H1 } from "@/components/drawings/kit";
+import { Drawing, Drone } from "@/components/drawings/kit";
 import { BAYS_E, BAYS_N, CELL_COUNT, D, FLOORS, LANTERN, W } from "@/components/three/software/dims";
 import { project, zones } from "@/content/software";
 import { Chip, Screen } from "./Screen";
@@ -83,7 +83,7 @@ export function ScanPicture() {
             </svg>
             <div className={s.drone}>
               <Drawing ground="accent" viewBox="-150 -44 300 112" className="w-full overflow-visible">
-                <H1 lance={false} facing="right" />
+                <Drone lance={false} facing="right" />
               </Drawing>
             </div>
           </div>

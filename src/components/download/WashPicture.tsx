@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Drawing, H1, hoseAt } from "@/components/drawings/kit";
+import { Drawing, Drone, hoseAt } from "@/components/drawings/kit";
 import { FLOORS } from "@/components/three/software/dims";
 import { zones } from "@/content/software";
 import { COLS, mapPath } from "./FacadeMap";
@@ -99,7 +99,7 @@ export function WashPicture() {
           <Drawing ground="night" viewBox={t.WALL_BOX} className="absolute inset-0 size-full overflow-visible">
             <path d={`M${hx} ${hy}C${hx} ${hy + 16} ${hx - 20} ${hy + 6} ${hx - 19} ${hy - 26}L${hx - 16} ${hy - 200}`} stroke="var(--d-line)" strokeWidth="3.5" />
             <path d={`M${hx} ${hy}C${hx} ${hy + 16} ${hx - 20} ${hy + 6} ${hx - 19} ${hy - 26}L${hx - 16} ${hy - 200}`} stroke="var(--color-night)" strokeWidth="1.25" className={s.hose} />
-            <H1 {...AT} facing="right" />
+            <Drone {...AT} facing="right" />
           </Drawing>
         </div>
       </div>

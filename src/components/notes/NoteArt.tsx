@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Dock, Drawing, Facade, H1, House, hoseAt, hosePath, nozzleAt, type Ground } from "@/components/drawings/kit";
+import { Dock, Drawing, Facade, Drone, House, hoseAt, hosePath, nozzleAt, type Ground } from "@/components/drawings/kit";
 import s from "./Notes.module.css";
 
 /** A list's index as the `--i` its motion waits on. */
@@ -61,7 +61,7 @@ function PageLines({ on }: { on: boolean }) {
 }
 
 /**
- * The index's picture: a page under a film of dust, and the H1 coming down beside it on its hose, washing it from
+ * The index's picture: a page under a film of dust, and the drone coming down beside it on its hose, washing it from
  * the top until its lines read. It plays once on load and stands washed without motion.
  */
 export function PageWash({ className = "" }: { className?: string }) {
@@ -95,7 +95,7 @@ export function PageWash({ className = "" }: { className?: string }) {
       <g className={s.run}>
         <path d={hose} stroke="var(--d-soft)" strokeWidth="5" />
         <path d={hose} stroke="var(--d-water)" strokeWidth="1.5" strokeDasharray="10 9" />
-        <H1 {...drone} spray reach={(nx - (x + w)) / drone.scale + 6} />
+        <Drone {...drone} spray reach={(nx - (x + w)) / drone.scale + 6} />
       </g>
     </Drawing>
   );
@@ -198,7 +198,7 @@ export function FitArt() {
       <Facade x={30} y={-40} w={128} h={326} cols={4} rows={10} pane={(r, c) => (r < 5 || (r === 5 && c > 1) ? "glass" : "dull")} floors />
       <path d={hosePath([318, 232], to, -34)} stroke="var(--d-soft)" strokeWidth="4" />
       <path d={hosePath([318, 232], to, -34)} stroke="var(--d-water)" strokeDasharray="7 6" />
-      <H1 {...drone} spray reach={56} />
+      <Drone {...drone} spray reach={56} />
       <Dock x={318} y={286} scale={0.92} open />
     </Drawing>
   );
