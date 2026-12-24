@@ -6,11 +6,11 @@ export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lienryd
 export const brand = {
   name: "Lienry Drones",
   short: "Lienry",
-  tagline: "Clean exteriors. Nobody on site.",
+  tagline: "Clean exteriors. Nobody up a ladder.",
   description:
-    "Lienry Drones makes a resident cleaning drone that lives on a property and keeps its exterior clean with nobody on site. Glass, solar panels, walls, roofing and driveways on buildings under 70 metres.",
+    "Lienry Drones is building a cleaning drone for the outside of buildings. On a tower it lives in a dock on the roof. At a home or a rental we bring it on a trailer, fly the clean and take it away.",
   location: "Sydney, Australia",
-  status: "Concept stage. Raising pre-seed. Pilot program in preparation.",
+  status: "Pre-launch. Raising pre-seed. Pilot program in preparation.",
 };
 
 /**
@@ -19,7 +19,7 @@ export const brand = {
  * brand name is only the fallback for anything else. scripts/check-rules.mjs (E2 check 22) reads them here.
  */
 export const pageTitles = {
-  "/": "Resident cleaning drones for buildings and homes",
+  "/": "Cleaning drones for buildings and homes",
   "/platform": "How the platform works",
   "/commercial": "Window cleaning for commercial buildings",
   "/homes-and-rentals": "Exterior cleaning for homes and rentals",
@@ -53,7 +53,7 @@ export const openGraphBase = {
   type: "website" as const,
   siteName: brand.name,
   locale: "en_AU",
-  images: [{ url: "/og.png", width: 1200, height: 630, alt: "Lienry Drones. Clean exteriors. Nobody on site." }],
+  images: [{ url: "/og.png", width: 1200, height: 630, alt: "Lienry Drones. Clean exteriors. Nobody up a ladder." }],
 };
 
 /**
@@ -104,7 +104,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
     feature: {
       kind: "accent",
       title: "The Lienry platform",
-      body: "Six parts and two systems, run from one screen.",
+      body: "Six parts that work as one, for towers and for homes.",
       link: { href: "/platform", label: "See the platform" },
     },
     groups: [
@@ -112,7 +112,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         heading: "Hardware",
         tone: "teal",
         links: [
-          { href: "/platform#dock", label: "Dock", note: "Weatherproof, on the roof or beside the house.", icon: "dock" },
+          { href: "/platform#dock", label: "Dock", note: "Weatherproof, and the drone's home on the roof.", icon: "dock" },
           { href: "/platform#tether", label: "Tether", note: "Water and power through one line, for the whole clean.", icon: "tether" },
           { href: "/platform#drone", label: "Drone", note: "Short, planned routes across five kinds of surface.", icon: "drone" },
         ],
@@ -123,7 +123,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         links: [
           { href: "/platform#scan", label: "Scan", note: "The structure and dimensions, mapped before any clean.", icon: "scan" },
           { href: "/platform#software", label: "Software", note: "A 3D model, live wash progress and debris shading.", icon: "layers" },
-          { href: "/platform#automation", label: "Automation", note: "Start a clean from anywhere, or let the re-scan decide.", icon: "repeat" },
+          { href: "/platform#automation", label: "Automation", note: "The re-scan finds the debris and says when to clean.", icon: "repeat" },
         ],
       },
     ],
@@ -157,7 +157,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         links: [
           { href: "/commercial", label: "Facilities managers", note: "One system for the whole building", icon: "person" },
           { href: "/commercial", label: "Strata and owners", note: "Nobody at height on your facade", icon: "shield" },
-          { href: "/homes-and-rentals", label: "Homeowners", note: "Started from the app", icon: "phone" },
+          { href: "/homes-and-rentals", label: "Homeowners", note: "We bring everything", icon: "trailer" },
           { href: "/company", label: "Investors", note: "We are raising a pre-seed round", icon: "chart" },
         ],
       },
@@ -170,8 +170,8 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
       kind: "list",
       title: "Where the platform is up to",
       items: [
-        { href: "/company", tag: "Company", label: "Concept stage, raising pre-seed, with a pilot next" },
-        { href: "/platform", tag: "Platform", label: "Six parts that work as one, on a roof or beside\u00a0a\u00a0house" },
+        { href: "/company", tag: "Company", label: "Pre-launch, raising pre-seed, with a pilot next" },
+        { href: "/platform", tag: "Platform", label: "Six parts that work as one, on a roof or off a\u00a0trailer" },
         { href: "/download", tag: "Software", label: "Lienry Desktop, for Mac and Windows" },
       ],
       action: { href: "/company", label: "About Lienry" },
@@ -220,7 +220,7 @@ export const nav = [
  * eyebrows, and the legal line. Every enquiry label is the one label that route has everywhere.
  */
 export const footer = {
-  tagline: "Resident exterior cleaning",
+  tagline: "Exterior cleaning by drone",
   groups: [
     {
       id: "platform",
@@ -282,7 +282,7 @@ export const footer = {
       label: l.label,
       href:
         l.base +
-        encodeURIComponent("Lienry Drones (lienrydrones.com) is a pre-launch Australian company. From its website, what is it building, and how would its resident drone clean a building's exterior with nobody on site?"),
+        encodeURIComponent("Lienry Drones (lienrydrones.com) is a pre-launch Australian company. From its website, what is it building, and how would it clean the outside of a building by drone?"),
     })),
   },
 } as const;

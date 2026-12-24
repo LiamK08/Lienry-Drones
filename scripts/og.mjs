@@ -27,9 +27,9 @@ p{position:absolute;left:72px;top:520px;margin:0;font-size:22px;color:#52606e;wi
 <div class="ring"></div>
 ${inline("lienry-logo.svg", "logo")}
 <div class="line"></div>
-<div class="label">Resident exterior cleaning · Sydney · Pre-launch</div>
-<h1>Clean exteriors.<br>Nobody on site.</h1>
-<p>A resident cleaning drone that lives on your property and washes glass, solar panels, walls, roofing and driveways on buildings under 70 metres.</p>
+<div class="label">Exterior cleaning by drone · Sydney · Pre-launch</div>
+<h1>Clean exteriors.<br>Nobody up a ladder.</h1>
+<p>A drone that lives on a tower’s roof, or comes to your home on our trailer. It washes glass, solar panels, walls, roofing and driveways.</p>
 </body></html>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
