@@ -99,7 +99,7 @@ const PANELS: Record<StepId, ReactNode> = {
       <Head title="Border drawn" live="outline-title"><Track is="outline" share={100} /></Head>
       <div className={styles.body}>
         <dl className={styles.nums}>
-          <Num name="Area" is="area" unit="m²">4,710</Num>
+          <Num name="Area" is="area" unit="m²">4,708</Num>
           <Num name="All the way round" is="around" unit="m">305</Num>
         </dl>
         <Part title="Sides">
@@ -139,7 +139,7 @@ const PANELS: Record<StepId, ReactNode> = {
         <Part title="This flight">
           <ul className={styles.rows}>
             <Row name="Laps">2, at 12 m and 17 m</Row>
-            <Row name="Inside the border">4,710 m²</Row>
+            <Row name="Inside the border">4,708 m²</Row>
             <Row name="Hose">Not connected</Row>
           </ul>
         </Part>
