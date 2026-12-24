@@ -4,13 +4,16 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 
 ## Where things stand
 
-- **24 December: two ways to clean** (the owner: a tower keeps the dock on its roof; homes and rentals become a service that
-  comes to the house). `CLAUDE.md` opens with the two ways, and `docs/SITE-PLAN.md` says what each page tells. Branch
+- **24 December: two ways to clean** (the owner: a tower keeps the dock on its roof; homes, rentals and solar become a service that
+  comes to the property). `CLAUDE.md` opens with the two ways, and `docs/SITE-PLAN.md` says what each page tells. Branch
   `we-come-to-you`.
   - Homes: /homes-and-rentals is retold around a trailer. We bring the drone, the hose, the pump and spare batteries, fly the
     clean, pack up and send photos and a video. The landlord story is a clean request (`#request`), not an app. Its before and
     after pictures are drawn in code (`HouseScene`, `HouseWorld`).
-  - Towers: /commercial, /download, the software window, its 3D buildings and recordings, the scan story and the height tool
+  - Solar: the trailer too. The hero card, the hundred panels, the software window's 3D array (`three/trailer.ts`,
+    `three/software/Trailer.tsx`, `hose.ts`), the home setting card and the closing panel show it; the drone lifts off beside it
+    and lands beside it, and a clean is booked, once or on regular visits. `public/video/solar-view-*` were recorded again.
+  - Towers: /commercial, /download, the software window's building and its recordings, the scan story and the height tool
     are as they were.
   - Shared pages: only the house parts changed (a reason, a bento panel, a setting card, the systems pair, the supplies, the
     questions, the notes, the fit check's second and seventh statements).
@@ -511,18 +514,17 @@ What each file does is in its own comment; this is the map (23 December 2026).
 
 ## Waiting on the owner
 
-1. The water and power we need at a house, and what the real trailer looks like (the drawings show a plain one).
+1. The water and power we need at a house or an array, and what the real trailer looks like (the drawings show a plain one).
 2. Can `co1-company` and `s5-software` be regenerated to the overcast look?
-3. Which way of cleaning serves a solar farm? /solar shows the dock at the end of the rows.
-4. A contact email for /privacy, if one should be published. Until then the policy sends people to the
+3. A contact email for /privacy, if one should be published. Until then the policy sends people to the
    enquiry form (the owner's call, 7 November: no address is invented). The policy should still be read by
    a legal adviser before launch; that note is off the live page and lives here.
-5. Lienry Desktop: the installer URLs and version for `src/lib/download.ts`, and whether signing in
+4. Lienry Desktop: the installer URLs and version for `src/lib/download.ts`, and whether signing in
    needs a software plan.
-6. `c2-commercial-clip`: show it on a page again, or retire it from the manifest?
-7. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking
+5. `c2-commercial-clip`: show it on a page again, or retire it from the manifest?
+6. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking
    card, the fit check's "Send me my result" and the enquiry form all show their "could not send" line.
-8. Are the fit check's red and amber answer tones acceptable beside the one glass-blue accent?
+7. Are the fit check's red and amber answer tones acceptable beside the one glass-blue accent?
 
 ## The 6 November review's decisions (the owner, 7 November: "go with your recommendations")
 
