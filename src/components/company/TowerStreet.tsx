@@ -1,12 +1,12 @@
 "use client";
 
-import { Dock, Drawing, H1, H1_AT } from "@/components/drawings/kit";
+import { Dock, Drawing, Drone, DRONE_AT } from "@/components/drawings/kit";
 import { createStreet, drawn, edges, type Words } from "./canyon";
 import s from "./PaneTowers.module.css";
 
 /** The docks, the hoses and the drones, placed by TowerWash on every frame. */
 export function Drones() {
-  const [nx, ny] = H1_AT.nozzle;
+  const [nx, ny] = DRONE_AT.nozzle;
   return (
     <Drawing ground="night" className="absolute inset-0 size-full overflow-visible">
       <defs>
@@ -42,7 +42,7 @@ export function Drones() {
       ))}
       {[0, 1].map((i) => (
         <g key={i} data-part="drone" className={s.drone}>
-          <H1 facing={i ? "right" : "left"} />
+          <Drone facing={i ? "right" : "left"} />
         </g>
       ))}
     </Drawing>

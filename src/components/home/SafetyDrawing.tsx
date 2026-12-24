@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Drawing, H1, hoseAt } from "@/components/drawings/kit";
+import { Drawing, Drone, hoseAt } from "@/components/drawings/kit";
 import { safety } from "@/content/home";
 import styles from "./SafetyPanel.module.css";
 
@@ -272,7 +272,7 @@ function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: numbe
             <path d={hose} strokeWidth="2.4" stroke="var(--d-water)" className={styles.water} />
           </g>
           <g data-part="drone">
-            <H1 {...drone} facing="right" spray reach={small ? 90 : 42} />
+            <Drone {...drone} facing="right" spray reach={small ? 90 : 42} />
           </g>
         </Drawing>
       </div>
@@ -298,7 +298,7 @@ function DockCut({ x, y, scale, drone }: { x: number; y: number; scale: number; 
       <path d="M-60 0v-58H60V0z" fill="var(--d-face)" />
       <path d="M-54-54H54v30H-54z" fill="var(--d-glow)" fillOpacity=".18" strokeOpacity=".6" />
       <g className={styles.parked}>
-        <H1 x={0} y={-24 - 62 * drone} scale={drone} lance={false} />
+        <Drone x={0} y={-24 - 62 * drone} scale={drone} lance={false} />
       </g>
       <path d="M-54-24H54" stroke="var(--d-glow)" strokeWidth="2.5" />
       <path d="M-54-19h51v14h-51zM3-19h51v14H3z" fill="var(--d-shade)" />

@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Dock, Drawing, H1 } from "@/components/drawings/kit";
+import { Dock, Drawing, Drone } from "@/components/drawings/kit";
 import { FACE, GROUND, LIMIT, MAX, PARAPET, RULER, STILL, STOREY, UNIT, VIEW, sceneAt, yAt, type Attrs, type Part } from "./heightScene";
 import s from "./HeightTower.module.css";
 
@@ -297,7 +297,7 @@ export function HeightDrawing() {
           <path d="M-110 27-176 8v46L-110 35z" fill="url(#ht-fan)" />
           <path d="M-112 29l-50-15M-113 31h-54M-112 33l-50 16" className={s.jets} />
         </g>
-        <H1 />
+        <Drone />
       </g>
       <path {...p("splash")} d="M0-30a30 30 0 1 1 0 60 30 30 0 1 1 0-60" fill="url(#ht-splash)" stroke="none" />
     </Drawing>

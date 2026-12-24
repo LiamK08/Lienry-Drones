@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Dock, Drawing, Facade, H1, H1_AT, hoseAt, hosePath, type Pane } from "@/components/drawings/kit";
+import { Dock, Drawing, Facade, Drone, DRONE_AT, hoseAt, hosePath, type Pane } from "@/components/drawings/kit";
 import styles from "./RoundPanel.module.css";
 
 /** Every drawing stands on one ground line, at the same height in the same box, so the three read as one. */
@@ -31,21 +31,21 @@ function Washing() {
       <Dock {...dock} open />
       <path d={hose} strokeWidth="5" stroke="var(--d-face)" />
       <path d={hose} strokeWidth="2.5" stroke="var(--d-line)" />
-      <H1 {...drone} spray reach={34} />
+      <Drone {...drone} spray reach={34} />
     </Scene>
   );
 }
 
 function Portrait() {
   const scale = 1.18;
-  const y = GROUND - H1_AT.feet * scale;
+  const y = GROUND - DRONE_AT.feet * scale;
   // Its hose lies along the ground, back towards the building it came from.
   const [hx, hy] = hoseAt({ x: 208, y, scale });
   const hose = `M0 ${GROUND - 3}C70 ${GROUND - 3} 236 ${GROUND + 1} ${hx + 26} ${GROUND - 26}C${hx + 34} ${GROUND - 48} ${hx + 10} ${hy + 22} ${hx} ${hy}`;
   return (
     <Scene>
       <path d={hose} strokeWidth="2.5" stroke="var(--d-line)" />
-      <H1 x={208} y={y} scale={scale} />
+      <Drone x={208} y={y} scale={scale} />
     </Scene>
   );
 }

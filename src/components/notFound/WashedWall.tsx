@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { H1, H1_AT, Drawing } from "@/components/drawings/kit";
+import { Drone, DRONE_AT, Drawing } from "@/components/drawings/kit";
 import styles from "./WashedWall.module.css";
 
 // The 404's picture: a wall of dusty glass in which the drone has washed the number. Everything is in the
@@ -23,7 +23,7 @@ const washed = (r: number, c: number) => {
 
 const SCALE = 0.76;
 const REACH = 34;
-const nozzle = { x: -H1_AT.nozzle[0] * SCALE, y: H1_AT.nozzle[1] * SCALE };
+const nozzle = { x: -DRONE_AT.nozzle[0] * SCALE, y: DRONE_AT.nozzle[1] * SCALE };
 /** How far ahead of the drone's middle the water lands. */
 const AHEAD = nozzle.x + REACH * SCALE;
 
@@ -124,10 +124,10 @@ export function WashedWall() {
         <g data-wall-flight="" className={styles.rotor} style={{ transform: `translate(${REST.x}px, ${REST.y}px)` }}>
           <path d="M6 14c4 30 60 40 66 2 4-26 2-90 2-700" stroke="var(--d-line)" strokeWidth="2.5" />
           <g data-wall-facing="">
-            <H1 scale={SCALE} />
+            <Drone scale={SCALE} />
             <g data-wall-water="" style={{ opacity: 0 }}>
               <path d={`M${-nozzle.x} ${nozzle.y}l-58-46q-10 46 0 92z`} fill="url(#wall-spray)" />
-              <H1 scale={SCALE} spray reach={REACH} />
+              <Drone scale={SCALE} spray reach={REACH} />
             </g>
           </g>
         </g>

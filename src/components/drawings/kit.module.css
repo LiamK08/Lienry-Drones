@@ -1,11 +1,12 @@
 /* The drawing kit's colours (kit.tsx), by the ground a drawing sits on. One hand draws every line picture on
    the site (the settings, the fit check, the safety sheet, the solution pages), so they share one set:
      --d-line   the main line            --d-soft   a quieter line, further away
-     --d-face   the drone's and the dock's painted faces
+     --d-face   the drone's and the trailer's painted faces
      --d-shade  a face in shadow (the belly, the louvres' ground)
-     --d-glow   the lit parts: the lance's ring, the dock's bay        --d-water  water, in the hose or the air
+     --d-glow   the lit parts: the lance's ring, the spare batteries   --d-water  water, in the hose or the air
      --d-glass  a clean pane             --d-dull   a pane still to be washed
-     --d-mark   debris, and a measure that asks for a conversation */
+     --d-mark   debris, and a measure that asks for a conversation
+     --d-logo   the logo on the trailer's side: its navy on a light ground, white on the others */
 .ground {
   --d-line: var(--color-accent);
   --d-soft: color-mix(in srgb, var(--color-accent) 42%, var(--color-white));
@@ -16,6 +17,7 @@
   --d-glass: color-mix(in srgb, var(--color-accent-on-dark) 62%, var(--color-white));
   --d-dull: var(--color-sunken);
   --d-mark: var(--color-debris);
+  --d-logo: var(--color-logo);
 }
 .ground[data-ground="night"] {
   --d-line: var(--color-accent-on-dark);
@@ -27,6 +29,7 @@
   --d-glass: var(--color-accent-on-night);
   --d-dull: var(--color-ink-raised);
   --d-mark: var(--color-debris-on-dark);
+  --d-logo: var(--color-white);
 }
 .ground[data-ground="accent"] {
   --d-line: var(--color-white);
@@ -38,6 +41,7 @@
   --d-glass: color-mix(in srgb, var(--color-accent-on-dark) 58%, var(--color-accent));
   --d-dull: color-mix(in srgb, var(--color-white) 9%, var(--color-accent));
   --d-mark: var(--color-debris-on-dark);
+  --d-logo: var(--color-white);
 }
 .ground :where(path, line, rect, circle, ellipse, polyline) {
   vector-effect: non-scaling-stroke;

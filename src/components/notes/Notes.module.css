@@ -26,7 +26,7 @@
   .plate { border-radius: 0.5rem; }
 }
 
-/* ── The index's drawing: the H1 washes a page until its lines read ─────────────────────────────────── */
+/* ── The index's drawing: the drone washes a page until its lines read ─────────────────────────────────── */
 .run { transform: translateY(0); }
 .front { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {

@@ -1,4 +1,4 @@
-import { H1_AT, hoseAt, nozzleAt } from "@/components/drawings/kit";
+import { DRONE_AT, hoseAt, nozzleAt } from "@/components/drawings/kit";
 import { at, COLS, DUST, hose, panels, patch, ROWS, type FieldSpec } from "./panelField";
 
 // The moving half of the hundred panels (PanelArrayStage): dust that blows in and settles, the drone that washes it
@@ -85,7 +85,7 @@ export function createEngine({ root, canvas, field: f, onWashed }: { root: HTMLE
     const [tx, ty] = at(f, r, c, u, 0.55);
     const nx = tx + 40 * s;
     const ny = ty - 62 * s;
-    return { s, x: nx - H1_AT.nozzle[0] * s, y: ny - H1_AT.nozzle[1] * s };
+    return { s, x: nx - DRONE_AT.nozzle[0] * s, y: ny - DRONE_AT.nozzle[1] * s };
   }
 
   function fly(dt: number) {

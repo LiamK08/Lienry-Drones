@@ -175,7 +175,7 @@ export const FacadeMap = memo(function FacadeMap({ cells, wash, debris, selected
               className={`${tone} ${motion}`}
             />
             {residue > DEBRIS_SHOWN || before > 0 || (ease && debrisLayer && c.debris > DEBRIS_SHOWN) ? (
-              <rect x={x} y={y} width={CW - INSET} height={CH - INSET} fillOpacity={residue > DEBRIS_SHOWN ? Math.min(0.95, 0.25 + residue * 0.8) : 0} className={`${FILL.debris} ${motion}`} />
+              <rect x={x} y={y} width={CW - INSET} height={CH - INSET} fillOpacity={residue > DEBRIS_SHOWN ? +Math.min(0.95, 0.25 + residue * 0.8).toFixed(3) : 0} className={`${FILL.debris} ${motion}`} />
             ) : null}
           </g>
         );

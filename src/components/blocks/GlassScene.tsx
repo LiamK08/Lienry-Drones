@@ -9,10 +9,12 @@ import styles from "./GlassScene.module.css";
 export type SceneImage = ImageRef & { zoom?: number; zoomSm?: number; lift?: number };
 
 export type GlassSceneProps = {
-  image: SceneImage;
+  image?: SceneImage;
+  /** In place of the still: a scene drawn in code, which fills the frame and brings its own alt text. */
+  drawn?: ReactNode;
   /** The coded screen that stands on the glass. It brings its own Demo data tag (RowPanel). */
   card: ReactNode;
-  /** The side the glass stands on: the one away from the drone or the dock. */
+  /** The side the glass stands on: the one away from the drone or the trailer. */
   side?: "start" | "end";
   /** A smoked plate, for a dark still. */
   smoke?: boolean;
@@ -32,17 +34,17 @@ export type GlassSceneProps = {
  * that it lies over the picture's foot and hangs under it, and the frame grows taller so the subject stays clear
  * above. The glass is a decorative layer with no text in it; the card keeps its own white ground (check 13).
  */
-export function GlassScene({ image, card, side = "end", smoke = false, aspect = "7/5", aspectSm = "7/8", sizes, className = "" }: GlassSceneProps) {
-  const { zoom = 1, zoomSm = zoom, lift = 1 } = image;
-  const still = getImage(image.id);
+export function GlassScene({ image, drawn, card, side = "end", smoke = false, aspect = "7/5", aspectSm = "7/8", sizes, className = "" }: GlassSceneProps) {
+  const { zoom = 1, zoomSm = zoom, lift = 1 } = image ?? {};
+  const still = image ? getImage(image.id) : undefined;
   const own = still?.width && still?.height ? still.width / still.height : 1;
   // The width asked for: the frame's own, times how far the still overruns it (the cover factor and the zoom).
   const over = (frame: PictureAspect, z: number) => 1 / (Math.max(1, own / (ratio(frame) ?? own)) * z);
   const vars = {
     "--scene-aspect": aspect,
     "--scene-aspect-tall": aspectSm,
-    "--scene-at": image.position ?? "50% 50%",
-    "--scene-at-tall": image.positionSm ?? image.position ?? "50% 50%",
+    "--scene-at": image?.position ?? "50% 50%",
+    "--scene-at-tall": image?.positionSm ?? image?.position ?? "50% 50%",
     "--scene-zoom": zoom,
     "--scene-zoom-tall": zoomSm,
     "--scene-lift": lift,
@@ -51,7 +53,7 @@ export function GlassScene({ image, card, side = "end", smoke = false, aspect = 
     <div className={`${styles.scene} ${className}`} style={vars}>
       <div className={styles.stage} data-side={side}>
         <div className={styles.frame}>
-          <Picture id={image.id} alt={image.alt} fit="fill" rounded="none" sizes={coverSizes(sizes, { sm: over(aspectSm, zoomSm), md: over(aspect, zoom), lg: over(aspect, zoom) }, 1)} className="absolute inset-0" imgClassName={styles.still} />
+          {image ? <Picture id={image.id} alt={image.alt} fit="fill" rounded="none" sizes={coverSizes(sizes, { sm: over(aspectSm, zoomSm), md: over(aspect, zoom), lg: over(aspect, zoom) }, 1)} className="absolute inset-0" imgClassName={styles.still} /> : drawn}
         </div>
         <div className={styles.hold}>
           <span aria-hidden="true" data-glass-plate={smoke ? "smoke" : "clear"} className={styles.glass} />

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Dock, Drawing, H1 } from "@/components/drawings/kit";
+import { Dock, Drawing, Drone } from "@/components/drawings/kit";
 import type { PartTile } from "./PartTiles";
 import * as t from "./tower";
 import s from "./PartTiles.module.css";
@@ -22,7 +22,7 @@ function ScanArt() {
       </g>
       <path d={t.RIDGE + t.CORNER} stroke="var(--d-line)" />
       <g className={s.fly}>
-        <H1 x={136} y={150} scale={0.4} lance={false} facing="right" />
+        <Drone x={136} y={150} scale={0.4} lance={false} facing="right" />
       </g>
     </Drawing>
   );
@@ -37,7 +37,7 @@ function DockArt() {
       <path d="M112 128C112 96 176 104 174 74S146 70 142 66" stroke="var(--color-white)" className={s.water} />
       <Dock x={112} y={200} scale={1.28} open />
       <g className={s.fly}>
-        <H1 x={128} y={58} scale={0.42} lance={false} />
+        <Drone x={128} y={58} scale={0.42} lance={false} />
       </g>
     </Drawing>
   );

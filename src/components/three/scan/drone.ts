@@ -12,7 +12,7 @@ export const NOZZLE = new Vector3(0, -0.22, 1.24);
 export const PORT = new Vector3(0, -0.12, -0.2);
 
 /**
- * The drone in the outline of the owner's H1, built from primitives: a white hull over a dark belly, four
+ * The drone in the outline of the owner's drone, built from primitives: a white hull over a dark belly, four
  * arms and motors, two A-frame legs on skids, and the spray lance with its lit ring. One mesh for the
  * body, one for the four rotor discs.
  */

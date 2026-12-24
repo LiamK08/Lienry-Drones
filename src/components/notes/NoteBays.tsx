@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Dock, Drawing, Facade, H1, type Pane } from "@/components/drawings/kit";
+import { Dock, Drawing, Facade, Drone, type Pane } from "@/components/drawings/kit";
 import s from "./Notes.module.css";
 
 const at = (t: number, more?: Record<string, string>) => ({ "--at": t, ...more }) as CSSProperties;
@@ -36,7 +36,7 @@ const bays: readonly ReactNode[] = [
       <g className={s.sweep}>
         <path d={`M122 68 ${tower.x} 44v48z`} fill="var(--d-water)" fillOpacity=".2" stroke="none" />
         <path d={`M${tower.x} 44v48`} stroke="var(--color-white)" strokeWidth="2.5" />
-        <H1 x={147} y={66} scale={0.29} lance={false} />
+        <Drone x={147} y={66} scale={0.29} lance={false} />
       </g>
     </g>
   </Bay>,
@@ -65,7 +65,7 @@ const bays: readonly ReactNode[] = [
     <path d="M180 247h-14c-26 0-36-20-26-52 9-28 20-38 17-60" stroke="var(--d-soft)" strokeWidth="4" />
     <path d="M180 247h-14c-26 0-36-20-26-52 9-28 20-38 17-60" stroke="var(--d-water)" strokeDasharray="6 5" />
     <g className={s.fly} style={at(1.7, { "--from": "26px, 14px" })}>
-      <H1 x={151} y={126} scale={0.3} spray reach={26} />
+      <Drone x={151} y={126} scale={0.3} spray reach={26} />
     </g>
   </Bay>,
   <Bay key="check">
@@ -78,7 +78,7 @@ const bays: readonly ReactNode[] = [
     <path d="M0 247h180" stroke="var(--d-water)" strokeDasharray="6 5" />
     <g className={s.fly} style={at(2.3, { "--from": "24px, 0px" })}>
       <path d="M126 114 87 92v46z" fill="var(--d-water)" fillOpacity=".16" stroke="none" />
-      <H1 x={150} y={112} scale={0.29} lance={false} />
+      <Drone x={150} y={112} scale={0.29} lance={false} />
     </g>
   </Bay>,
   <Bay key="report">
