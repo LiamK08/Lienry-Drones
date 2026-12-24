@@ -23,7 +23,8 @@ So a tower's scene starts and ends at the dock, and a house's or an array's at t
 beside it, and the hose runs up from its reel. Check 49 holds the line: no page gives a house a dock, a garden tap or an
 app, and the homes and solar pages use none of the tower's words. We are pre-launch and getting ready for our first cleans in
 Sydney. This repository is public: name no supplier, no drone model and no plan beyond the pilot, in the site, a commit or
-a pull request. Short, simple sentences; no em dashes.
+a pull request. The site names no person either (the owner, 24 December 2026): it says "our founder", in the page, its
+titles and its structured data. Short, simple sentences; no em dashes.
 
 ## The rules this site is built on
 

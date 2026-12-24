@@ -653,7 +653,7 @@ const SPEC = {
     "We do not claim any approvals.",
     "Investor enquiries",
     "Investors: we are raising a pre-seed round",
-    "Liam, our founder, personally replies to investor enquiries.",
+    "Our founder personally replies to investor enquiries.",
     "Homeowners, landlords, commercial pilot buildings and investors.",
     "Pricing is still being finalised, so the calculator makes no comparison.",
     "8–9% energy reduction at most operational Australian solar farms studied, from dust",

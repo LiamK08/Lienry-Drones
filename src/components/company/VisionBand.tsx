@@ -14,7 +14,6 @@ type VisionBandProps = {
   line: string;
   /** The closing sentence, under the display line in Inter. */
   close: string;
-  name: string;
   title: string;
   image: ImageRef;
 };
@@ -23,14 +22,14 @@ type VisionBandProps = {
  * The founder's statement (/company): the hero's still out of focus, edge to edge, and on it a night panel
  * (about 1100px) holding the statement as a quotation. The first two sentences are one display line, PT Serif at
  * 32px on phones and 52 on wide screens, the first set back in the muted white; the third follows in Inter; then
- * the name and title. No italic: the band is named by its label, not a heading. The still is decorative, and every
+ * the founder's title, and no name. No italic: the band is named by its label, not a heading. The still is decorative, and every
  * word stands on the panel's own night.
  *
  * The display line lights word by word as the page scrolls (VisionBand.module.css): each word is its own
  * span, rendered here with its resting colour, so the words, their order and the copied text never
  * change; only where scroll timelines run, with motion allowed, does each start dimmer.
  */
-export function VisionBand({ id, label, lead, line, close, name, title, image }: VisionBandProps) {
+export function VisionBand({ id, label, lead, line, close, title, image }: VisionBandProps) {
   // overflow-clip, not hidden: a hidden band would be a scroll container, and the words' view timeline
   // would follow it instead of the page.
   return (
@@ -53,8 +52,7 @@ export function VisionBand({ id, label, lead, line, close, name, title, image }:
             <p className="mt-8 max-w-[40rem] text-lead leading-[1.55] text-white/85 lg:mt-12">{close}</p>
           </blockquote>
           <figcaption className="mt-8 md:mt-10 lg:mt-12">
-            <span className="block text-body font-medium leading-[1.4] text-white">{name}</span>
-            <span className="block text-small leading-[1.5] text-white/70">{title}</span>
+            <span className="block text-body font-medium leading-[1.4] text-white">{title}</span>
           </figcaption>
         </figure>
       </Container>
