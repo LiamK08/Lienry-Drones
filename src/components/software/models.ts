@@ -30,6 +30,9 @@ export type WindowModel = {
   routeNote: string;
   /** What a zone is called in the window's own words: "zone" (the building), "row" (the array). */
   zoneNoun: { one: string; many: string };
+  /** The labels of the scan's time and the next clean's. */
+  scanFact: string;
+  nextFact: string;
   /** The figure and hover labels for what the scan found on the glass. */
   debrisFact: string;
   debrisHover: string;
@@ -93,6 +96,8 @@ const building: WindowModel = {
   },
   routeNote: "Two passes per floor, top down.",
   zoneNoun: { one: "zone", many: "zones" },
+  scanFact: "Scan age",
+  nextFact: "Next scheduled clean",
   debrisFact: "Debris zones found",
   debrisHover: "Debris build-up",
   mapLabel: "Facade map",
@@ -108,7 +113,7 @@ const building: WindowModel = {
   recordingLabel: "Recording of the software view: the model of a 12-storey building being scanned and washed",
 };
 
-/** The recording's poster moment (6.5 s of a 10 s clean): rows A and B, row C's upper line and one more panel. */
+/** The recording's poster moment (6.5 s in, 65% washed): rows A and B, row C's upper line and one more panel. */
 const SOLAR_COMPLETED = 2 * UP * COLS + COLS + 1;
 
 const solar: WindowModel = {
@@ -125,6 +130,8 @@ const solar: WindowModel = {
   },
   routeNote: "Two passes per row, upper panels first.",
   zoneNoun: { one: "row", many: "rows" },
+  scanFact: "Scanned",
+  nextFact: "Next visit",
   debrisFact: "Soiled rows found",
   debrisHover: "Soiling",
   mapLabel: "Array map",

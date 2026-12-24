@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import type { SolarZoneId } from "@/content/software";
 import { COLS, LOW, PANEL_GAP, PANEL_H, PANEL_W, PITCH, ROWS, ROW_LEN, ROW_ZONES, SLOPE, TILT, UP, rowZ, soilingAt } from "./dims";
+import { reelOf, trailerBounds } from "../software/hose";
 import type { CameraPreset, Leg, Route } from "../software/layout";
+import type { TrailerPlace } from "../software/Trailer";
 
 export * from "./dims";
 
@@ -18,9 +20,10 @@ export const PANEL_ROTATION_X = TILT - Math.PI / 2;
 export const STANDOFF = NORMAL.clone().multiplyScalar(1.0).add(new THREE.Vector3(0, 0, 0.45));
 /** The highest point of a table (its upper edge). */
 export const TOP_Y = LOW + SLOPE * Math.sin(TILT);
-/** The reel on its concrete pad in front of the array (north of row A), towards its east end. */
-export const PAD = { x: ROW_LEN / 2 - 1.8, z: rowZ(0) + 4.0, w: 3.2, d: 2.4, h: 0.16 };
-export const REEL = new THREE.Vector3(PAD.x, PAD.h + 0.62, PAD.z - 0.35);
+/** Our trailer on the ground at the head of the rows (north of row A), towards their east end, and where the drone stands beside it. */
+export const TRAILER: TrailerPlace = { x: ROW_LEN / 2 - 2, z: rowZ(0) + 4.3, turn: 0.1, scale: 1.35 };
+export const LANDED = new THREE.Vector3(TRAILER.x - 3.6, 0.23, TRAILER.z + 0.3);
+export const REEL = reelOf(TRAILER);
 
 /** A point on row `row`'s glass: u along the row from its west end, v up the slope from the lower edge. */
 export function onTable(row: number, u: number, v: number, out = new THREE.Vector3()): THREE.Vector3 {
@@ -118,7 +121,7 @@ export const ROUTE = buildRoute(PANELS);
 const deg = (d: number) => (d * Math.PI) / 180;
 
 /**
- * The overview looks across the array from the north-east, over the front row, with the reel's pad on
+ * The overview looks across the array from the north-east, over the front row, with the trailer on
  * the right; the row views look square on to each row's glass. The overview sways between SWAY's
  * azimuths rather than circling, so the glass, not the steel behind it, is always in view.
  */
@@ -142,18 +145,17 @@ export function zoneOutline(zone: string): THREE.Vector3[] {
 }
 
 /**
- * What each preset keeps in frame: for the overview, the glass of all four rows and the reel's pad
+ * What each preset keeps in frame: for the overview, the glass of all four rows and the trailer
  * (the ground and the steel's feet may run off the edges, so the array fills the view); for a row, its
  * glass with a margin.
  */
 export function presetBounds(id: string): THREE.Vector3[] {
   if (id === "overview") {
     const last = ROWS - 1;
-    const front = PAD.z + PAD.d / 2;
-    return [onTable(0, 0, 0), onTable(0, ROW_LEN, 0), onTable(0, 0, SLOPE), onTable(last, 0, SLOPE), onTable(last, ROW_LEN, SLOPE), onTable(last, ROW_LEN, 0), REEL, new THREE.Vector3(PAD.x - PAD.w / 2, 0, front), new THREE.Vector3(PAD.x + PAD.w / 2, 0, front)];
+    return [onTable(0, 0, 0), onTable(0, ROW_LEN, 0), onTable(0, 0, SLOPE), onTable(last, 0, SLOPE), onTable(last, ROW_LEN, SLOPE), onTable(last, ROW_LEN, 0), ...trailerBounds(TRAILER)];
   }
   return zoneOutline(id).map((p) => p.clone().add(new THREE.Vector3(0, 0.6, 0)));
 }
 
-/** Row spacing, for the aisles the tether lies in. */
+/** Row spacing, for the aisles the hose lies in. */
 export { PITCH };

@@ -18,6 +18,8 @@ export type HoverInfo = {
 export type SceneControl = {
   /** Wash progress along the planned route, 0 to 1. */
   wash: number;
+  /** Where the array's drone is between its trailer and the route: 1 down beside the trailer, 0 on the route (hose.ts flightOf). */
+  home: number;
   layers: Layers;
   selected: ZoneId | null;
   /** A camera move the scene should start; it clears the field once it has begun. */
@@ -51,6 +53,7 @@ export const DEFAULT_LAYERS: Layers = { scan: false, wash: true, debris: true, z
 export function createControl(cellCount: number): SceneControl {
   return {
     wash: 0,
+    home: 1,
     layers: { ...DEFAULT_LAYERS },
     selected: null,
     flyTo: null,

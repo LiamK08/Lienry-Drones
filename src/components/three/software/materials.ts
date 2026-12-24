@@ -173,14 +173,13 @@ export const surfaces = {
   rubber: new THREE.MeshStandardMaterial({ color: PALETTE.ink, roughness: 0.95, metalness: 0 }),
   sensor: new THREE.MeshPhysicalMaterial({ color: "#101418", roughness: 0.12, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.1 }),
   pad: new THREE.MeshStandardMaterial({ color: "#dbe2e9", roughness: 1, metalness: 0 }),
-  tether: new THREE.MeshStandardMaterial({ color: PALETTE.glassDeep, roughness: 0.6, metalness: 0.1 }),
+  /** The line to the drone: a tower's tether, and the hose from our trailer. */
+  line: new THREE.MeshStandardMaterial({ color: PALETTE.glassDeep, roughness: 0.6, metalness: 0.1 }),
   lightOn: new THREE.MeshBasicMaterial({ color: "#ffffff" }),
   /** A module's body under its glass: the anodised frame's sides and the backsheet. */
   module: new THREE.MeshStandardMaterial({ color: "#3a3f45", roughness: 0.4, metalness: 0.7, envMapIntensity: 1 }),
-  /** Hot-dip galvanised posts and rails under the solar tables. */
+  /** Hot-dip galvanised steel: the posts and rails under the solar tables, and the trailer's frame and tow bar. */
   galvanised: new THREE.MeshStandardMaterial({ color: "#a9adaf", roughness: 0.45, metalness: 0.8, envMapIntensity: 1.1 }),
-  /** The concrete pad the reel stands on. */
-  concrete: new THREE.MeshStandardMaterial({ color: "#cfd5db", roughness: 0.95, metalness: 0 }),
 };
 
 /**

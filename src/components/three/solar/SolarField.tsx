@@ -6,19 +6,18 @@ import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import type { Line2, LineSegments2 } from "three-stdlib";
 import { solarZones, type SolarZoneId } from "@/content/software";
-import { COLS, LOW, NORMAL, PAD, PANELS, PANEL_GAP, PANEL_H, PANEL_ROTATION_X, PANEL_W, REEL, ROUTE, ROWS, ROW_LEN, SLOPE, TILT, UP, onTable, rowZ, soilingAt, zoneOutline } from "./layout";
+import { COLS, LOW, NORMAL, PANELS, PANEL_GAP, PANEL_H, PANEL_ROTATION_X, PANEL_W, ROUTE, ROWS, ROW_LEN, SLOPE, TILT, TRAILER, UP, onTable, rowZ, soilingAt, zoneOutline } from "./layout";
 import { PALETTE, heatTexture, makeDebrisMaterial, makeGroundMaterial, makePointsMaterial, makeSolarMaterial, surfaces, washTexture } from "../software/materials";
+import { Trailer } from "../software/Trailer";
 import type { SceneControl } from "../software/control";
 import type { Clock, Fade } from "../software/Building";
 
 const SCAN_MS = 4200;
 const SCAN_FROM = -ROW_LEN / 2 - 1.2;
-const SCAN_TO = Math.max(ROW_LEN / 2, PAD.x + PAD.w / 2) + 1.2;
+const SCAN_TO = ROW_LEN / 2 + 1.6;
 const SWEEP = 0.018;
 
 const box = new THREE.BoxGeometry(1, 1, 1);
-const drum = new THREE.CylinderGeometry(0.34, 0.34, 0.62, 28);
-const flange = new THREE.CylinderGeometry(0.4, 0.4, 0.03, 28);
 
 /** Post stations along a row: every two modules, both ends included. */
 const STATIONS = Array.from({ length: COLS / 2 + 1 }, (_, k) => Math.min(ROW_LEN - 0.05, Math.max(0.05, k * 2 * (PANEL_W + PANEL_GAP) - PANEL_GAP / 2)));
@@ -36,7 +35,7 @@ function seeded(seed: number) {
   };
 }
 
-/** Points on what the scan would see: every module's glass, the posts, the rails' ends and the pad. */
+/** Points on what the scan would see: every module's glass, the posts and the rails' ends. */
 function buildPointCloud(): Float32Array {
   const rnd = seeded(11);
   const pts: number[] = [];
@@ -55,7 +54,6 @@ function buildPointCloud(): Float32Array {
         const top = onTable(row, u, pv).addScaledVector(NORMAL, -UNDER);
         for (let y = 0.05; y < top.y; y += 0.14) pts.push(top.x + (rnd() - 0.5) * 0.06, y, top.z + (rnd() - 0.5) * 0.06);
       }
-  for (let x = PAD.x - PAD.w / 2; x < PAD.x + PAD.w / 2; x += 0.22) for (let z = PAD.z - PAD.d / 2; z < PAD.z + PAD.d / 2; z += 0.22) pts.push(x + rnd() * 0.1, PAD.h + 0.02, z + rnd() * 0.1);
   return new Float32Array(pts);
 }
 
@@ -145,31 +143,11 @@ function Combiners() {
   );
 }
 
-/** The reel on its concrete pad: a drum between two flanges on a stand, and the cabinet beside it. */
-function Pad() {
-  return (
-    <group>
-      <mesh geometry={box} material={surfaces.concrete} position={[PAD.x, PAD.h / 2, PAD.z]} scale={[PAD.w, PAD.h, PAD.d]} />
-      <group position={[REEL.x, REEL.y, REEL.z]}>
-        <mesh geometry={drum} material={surfaces.charcoal} rotation={[0, 0, Math.PI / 2]} />
-        {[-0.32, 0.32].map((x) => (
-          <mesh key={x} geometry={flange} material={surfaces.lip} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} />
-        ))}
-        {[-0.46, 0.46].map((x) => (
-          <mesh key={`s${x}`} geometry={box} material={surfaces.charcoal} position={[x, -0.27, 0]} scale={[0.06, 0.6, 0.55]} />
-        ))}
-      </group>
-      <mesh geometry={box} material={surfaces.shell} position={[PAD.x + 0.75, PAD.h + 0.45, PAD.z + 0.65]} scale={[1.1, 0.9, 0.6]} />
-      <mesh geometry={box} material={surfaces.charcoal} position={[PAD.x + 0.75, PAD.h + 0.91, PAD.z + 0.65]} scale={[1.16, 0.04, 0.66]} />
-    </group>
-  );
-}
-
 type LineRef = Line2 | LineSegments2;
 
 /**
  * The demo solar array the window's solar model draws: four tilted tables of 20 modules on galvanised
- * steel, the reel on its pad at the east end, and the ground that fades into the page. Like the
+ * steel, our trailer at the head of the rows, and the ground that fades into the page. Like the
  * building, it draws each module's wash, the soiling overlay (cleared where the wash has passed), the
  * scan (here a sweep from west to east) and the row outlines, and reports what it draws to the window.
  */
@@ -318,16 +296,16 @@ export function SolarField({ controlRef, clockRef, fadeRef }: { controlRef: RefO
   };
 
   const scanH = LOW + SLOPE * Math.sin(TILT) + 1.6;
-  // The sweep spans the rows and the pad in front of them.
+  // The sweep spans the rows and the trailer in front of them.
   const scanZ0 = rowZ(ROWS - 1) - SLOPE - 1;
-  const scanZ1 = PAD.z + PAD.d / 2 + 1;
+  const scanZ1 = TRAILER.z + 2.4;
   return (
     <group>
       <instancedMesh ref={glass} args={[geometry, material, PANELS.length]} onPointerMove={onMove} onPointerOut={onOut} />
       <Modules />
       <Steel />
       <Combiners />
-      <Pad />
+      <Trailer place={TRAILER} />
       {overlays.map((o, i) => (
         <mesh
           key={i}
