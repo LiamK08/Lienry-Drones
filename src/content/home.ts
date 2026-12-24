@@ -231,7 +231,7 @@ export const benefits = {
       icon: "record",
       title: "Every clean on\u00a0record",
       first: "Every clean",
-      body: "The desktop software shows what was cleaned, when, and what is due\u00a0next.",
+      body: "Our software keeps what was cleaned, when, and what is due\u00a0next.",
       image: { id: "y2-story-panels", alt: "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark" },
       shot: { x: 0.49, y: 0.43, z: 1.36, light: 1.2 },
     },
@@ -316,7 +316,7 @@ export const systems = {
     {
       id: "commercial",
       name: "Commercial",
-      statement: "A dock on the roof, and desktop software that runs the whole building.",
+      statement: "A dock on the roof, and software that runs the whole building.",
       figures: [
         { value: "<70", unit: "m", label: "Building height" },
         { value: "2", unit: "days", label: "Re-scan interval" },

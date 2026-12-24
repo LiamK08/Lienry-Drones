@@ -1,9 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Band, Container } from "@/components/ui/Band";
 import { Headline } from "@/components/ui/SectionHead";
-import { SoftwareWindow } from "@/components/software/SoftwareWindow";
+import { HouseWindow } from "@/components/software/HouseWindow";
 import { holdLines, type HoldBands } from "@/components/blocks/holdLines";
-import styles from "./ProductHero.module.css";
 
 export type ProductHeroProps = {
   /** The h1's id, which labels the band. Default "hero-heading". */
@@ -17,34 +16,19 @@ export type ProductHeroProps = {
   /** Lines the lead holds on phones, by width band (`phone`, holdLines), and from 768 (`wide`): Inter and
    *  its fallbacks wrap it differently, so the larger count in each range. */
   leadLines?: { phone: HoldBands; wide: number };
-  /** The calls to action under the lead (the pills, or Lienry Desktop's download set). */
+  /** The calls to action under the lead. */
   actions: ReactNode;
-  /** The window's one Demo data event per view (SoftwareWindow `liveEvent`): /platform. Default off. */
-  liveEvent?: boolean;
 };
 
-/** The light behind the window: two glows of pale glass blue, a white one at its head, and the thrown panes. */
-function HeroLight() {
-  return (
-    <div aria-hidden="true" className={styles.light}>
-      <span className={styles.glow} />
-      <span className={styles.panes} />
-    </div>
-  );
-}
-
 /**
- * A product page's first screen (/platform, /download): the product itself, standing in light. The band is
- * the light wash (white to sky at a slant); a centred column of the h1 with its accent italic, the lead
- * (608px at most) and the actions; and under it, on the full rail, the working software window in a frame
- * of glass (SoftwareWindow `frame="glass"`), opened part way through a clean. Behind the glass falls the
- * light a clean facade throws: rows of soft panes on a slant (HeroLight), which the frame blurs.
+ * A product page's first screen (/platform, /download): a centred column of the h1 with its accent italic, the lead
+ * (608px at most) and the actions; and under it, on the wide rail, our software at work over the example house
+ * (HouseWindow), on a plain wash of light.
  *
- * The window's poster is the page's LCP image (`priority`), so the window only ever rises into place, never
- * fades. The h1 and the lead hold the larger of their fallback-font and web-font line counts (holdLines), so
- * the web fonts arriving never move the window.
+ * The window's still is the page's largest picture (`priority`), so nothing fades it in. The h1 and the lead hold the
+ * larger of their fallback-font and web-font line counts (holdLines), so the web fonts arriving never move the window.
  */
-export function ProductHero({ headingId = "hero-heading", headline, emphasis, lead, phoneLines, leadLines, actions, liveEvent = false }: ProductHeroProps) {
+export function ProductHero({ headingId = "hero-heading", headline, emphasis, lead, phoneLines, leadLines, actions }: ProductHeroProps) {
   const hold = holdLines(phoneLines);
   const phoneLead = holdLines(leadLines?.phone);
   const leadHold = leadLines
@@ -54,7 +38,7 @@ export function ProductHero({ headingId = "hero-heading", headline, emphasis, le
       }
     : { className: "", style: undefined };
   return (
-    <Band id="hero" as="header" tone="plaster" pad="hero" labelledBy={headingId} className="ground-wash isolate overflow-hidden">
+    <Band id="hero" as="header" tone="plaster" pad="hero" labelledBy={headingId} className="ground-wash overflow-hidden">
       <Container>
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <h1 id={headingId} className={`em-accent text-h1 text-balance ${hold.className}`} style={hold.style}>
@@ -65,13 +49,10 @@ export function ProductHero({ headingId = "hero-heading", headline, emphasis, le
           </p>
           <div className="mt-8 flex w-full flex-col items-center">{actions}</div>
         </div>
-        <div className="relative mt-10 md:mt-14">
-          <HeroLight />
-          <div className={styles.window}>
-            <SoftwareWindow priority midway frame="glass" liveEvent={liveEvent} />
-          </div>
-        </div>
       </Container>
+      <div data-rail="wide" className="mx-auto mt-9 w-full max-w-wide md:mt-11">
+        <HouseWindow priority />
+      </div>
     </Band>
   );
 }

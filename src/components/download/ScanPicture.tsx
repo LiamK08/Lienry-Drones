@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { Drawing, Drone } from "@/components/drawings/kit";
-import { BAYS_E, BAYS_N, CELL_COUNT, D, FLOORS, LANTERN, W } from "@/components/three/software/dims";
+import { BAYS_E, BAYS_N, D, FLOORS, LANTERN, W } from "@/components/three/software/dims";
 import { project, zones } from "@/content/software";
 import { Chip, Screen } from "./Screen";
 import { Stage } from "./Stage";
@@ -19,7 +19,7 @@ const REST = 5;
 
 const found = [
   { name: "Floors", value: String(FLOORS), icon: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11" },
-  { name: "Glass panels", value: String(CELL_COUNT), icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
+  { name: "Sides", value: "4", icon: "M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z" },
   { name: "Cleaning zones", value: String(zones.length), icon: "M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3" },
 ] as const;
 
@@ -94,7 +94,7 @@ export function ScanPicture() {
       </Screen>
       <Screen
         order={1}
-        label={`The scan of the ${project.name.toLowerCase()}, taken ${project.scanAge} ago: ${FLOORS} floors, ${CELL_COUNT} glass panels, ${zones.length} cleaning zones and ${project.debrisZones} zones of built-up debris.`}
+        label={`The scan of the ${project.name.toLowerCase()}, taken ${project.scanAge} ago: ${FLOORS} floors, 4 sides, ${zones.length} cleaning zones and ${project.debrisZones} zones of built-up debris.`}
         title="Building model"
         sub={`Scanned ${project.scanAge} ago`}
         className={`${c.card} ${s.card} p-5`}

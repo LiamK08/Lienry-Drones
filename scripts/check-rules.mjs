@@ -76,9 +76,9 @@
 // 12  No Concept render captions: no rendered text anywhere reads "Concept render". The owner removed
 //     the caption from every image and film on 26 September 2026.
 // 13  Coded demos: each software window shows "Demo data" and the illustrative-model note beneath it
-//     once, and its panel data keeps its Demo data line; the request panel (role="group") shows "Demo data"
-//     and its note. Windows on /platform, /commercial, /solar (its solar array) and /download, the request
-//     panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the request
+//     once, with the aerial photo's credit in the words its owner asks for and a link to them, and names its six
+//     steps under it; the request panel (role="group") shows "Demo data" and its note. Windows on /platform,
+//     /commercial, /solar and /download, the request panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the request
 //     panel, every coded panel and card); each one shown (rendered, at
 //     least 5% opaque and not wholly clipped away, as the solution hero's resting cards are) shows a
 //     "Demo data" tag that is rendered, inside the screen's box and at least
@@ -144,14 +144,14 @@
 //     reason, reported as a note, and a failure once it is placed again so the list stays true); no id shows in two frames on a route in any
 //     state (a [data-hover-clip] frame's still and clip are one figure; media inside aria-hidden, the
 //     footer's picture loop and the bubble hero, are not frames); public/media holds only manifest
-//     files and nothing is added to public/video or media-src, but for a software window's own
-//     recordings (SPEC.windowRecordings: <stem>-wide and -tall, .mp4, .webm and -poster.jpg/.webp, recorded
-//     from the coded model by scripts/record-software-view.mjs; CLAUDE.md says so); scripts/media/masters
+//     files and nothing is added to public/video or media-src; public/software holds the one aerial photo the
+//     owner allowed and the window's six stills made from it (SPEC.windowPhoto, SPEC.windowStills, made by
+//     scripts/software-stills.mjs; CLAUDE.md says so), none carrying any metadata; scripts/media/masters
 //     holds only the renders of the owner's model that manifest repo: sources name, each committed as it stands (CLAUDE.md).
 // 21  Motion: under reduced motion no video plays, nothing reveals, crossfades or snaps smoothly, no
 //     hover moves the label copies or arrows inside a pill or a link or button with an icon (each hovered
 //     where the pointer can reach it, its spans and svgs measured against its own box), and
-//     the window shows its recording with native controls; without it never two videos play at once,
+//     the window draws no 3D and shows a still for each of its six steps, one a press; without it never two videos play at once,
 //     the live window, and the home page's scan story, stop drawing once off screen (judged no sooner than
 //     2.5s after they leave, then 1.5s without a draw call within 8s), nothing is fixed but the header and
 //     the skip link, nothing is sticky but a column in <main> that sticks under the header (top at least
@@ -414,7 +414,6 @@ const SPEC = {
   retiredCaption: "Concept render",
   demoData: "Demo data",
   windowNote: "Model is illustrative. The software will render each property from its scan.",
-  readoutsNote: "Demo data. These readings are illustrative, not operating specifications.",
   requestPanelLabel: "Illustrative clean request, demo data",
   // Check 13: the illustrative notes a coded screen's band may carry (the window's own note, the request
   // panel's, and the notes under the coded panels and cards: CLAUDE.md "The rules this site is built on").
@@ -796,10 +795,13 @@ const SPEC = {
   },
   // Check 47: words that turn a qualifier round when they stand up to three words before it.
   statNegators: ["not", "no", "never", "unlike", "rather than", "instead of", "beyond", "above", "below", "except", "excluding", "more than", "less than", "over", "under"],
-  // Checks 14 and 21: the software window's recordings, one file stem per model (the building on
-  // /platform, /commercial and /download, the solar array on /solar). They are recordings of the coded
-  // model, not imagery, so a model's window may bring its own; nothing else may be added to public/video.
-  windowRecordings: ["software-view", "solar-view"],
+  // Checks 13, 14 and 21: the software window (24 December 2026). It stands over one aerial photo, the only
+  // photograph the owner has allowed, with six steps and a still for each at three sizes. Its credit is a term
+  // of the photo's licence, so it stands beneath every window.
+  windowPhoto: "example-property.webp",
+  windowSteps: ["Find", "Outline", "Detect", "Scan", "Clean", "Report"],
+  windowStills: ["find", "outline", "detect", "scan", "clean", "report"].flatMap((s) => ["1200", "2160", "tall"].map((w) => `step-${s}-${w}.webp`)),
+  windowCredit: "© State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to spatial.nsw.gov.au",
   // Check 13: moments of the solution hero's story (ms) at which its card is held and audited: every 500ms of
   // its 12s loop, from the finished state it opens on, through the scan, the choice and the wash, so the gate
   // judges every scene a visitor could see on every run.
@@ -814,7 +816,7 @@ const SPEC = {
     "/commercial": { windows: 1, screens: 4 },
     "/homes-and-rentals": { apps: 1, screens: 4 },
     "/solar": { windows: 1, screens: 4 },
-    "/download": { windows: 1, screens: 9 },
+    "/download": { windows: 1, screens: 8 },
   },
   // Check 21: the effects a scroll may drive, by the marker on what moves, what they may change, and the
   // block they may sit in (the home hero's film band; anywhere else in <main>).
@@ -1063,6 +1065,7 @@ function loadContent() {
       ["the FAQ answer to What will it cost?", faq("cost")],
       ["the Honest by default rule", honest],
       ["the cited note", SPEC.citedNote],
+      ["the aerial photo's credit", SPEC.windowCredit],
     ].filter(([, text]) => text),
     approvals: [SPEC.approvalsPhrase, honest].filter(Boolean),
     stats: get(() => [...stats.solarStats, ...stats.australiaStats], "stats.solarStats and stats.australiaStats") ?? [],
@@ -2133,8 +2136,11 @@ function pageLib() {
       if (!notes.length) add(13, w, "window without the illustrative-model note");
       else if (notes.length > 1) add(13, w, `illustrative-model note shown ${notes.length} times`);
       else if (notes[0].getBoundingClientRect().top < w.getBoundingClientRect().bottom - 1) add(13, notes[0], "illustrative-model note is not beneath the window");
-      const readouts = [...wrap.querySelectorAll("details > summary")].find((s) => clean(s.textContent) === "Inspect panel data");
-      if (!readouts) add(13, w, 'window without "Inspect panel data"');
+      const credit = [...wrap.querySelectorAll("p")].find((x) => quotes(clean(x.textContent)).includes(R.cfg.windowCredit));
+      if (!credit || !present(credit)) add(13, w, "window without its aerial photo's credit");
+      else if (!credit.querySelector("a[href='https://www.spatial.nsw.gov.au']")) add(13, credit, "the aerial photo's credit does not link to its owner");
+      const steps = [...wrap.querySelectorAll("ol button")].map((x) => clean(x.textContent));
+      if (steps.join() !== R.cfg.windowSteps.join()) add(13, w, `window's steps read "${steps.join(", ")}"`);
     }
     for (const a of scope.querySelectorAll(`[aria-label="${R.cfg.requestPanelLabel}"]`)) {
       if (!present(a)) continue;
@@ -2807,26 +2813,6 @@ function pageLib() {
     );
   };
 
-  // Check 13: open each window's "Inspect panel data" and read it.
-  R.openReadouts = () => {
-    const out = [];
-    for (const w of document.querySelectorAll("[role='group'][aria-label$='demo window']")) {
-      if (!present(w)) continue;
-      const wrap = w.closest("[data-software-preview]") || w.parentElement;
-      const summary = [...wrap.querySelectorAll("details > summary")].find((s) => clean(s.textContent) === "Inspect panel data");
-      if (!summary) continue;
-      if (!summary.parentElement.open) summary.click();
-      out.push(where(w));
-    }
-    return out;
-  };
-  R.readReadouts = () =>
-    [...document.querySelectorAll("[role='group'][aria-label$='demo window']")].filter(present).map((w) => {
-      const wrap = w.closest("[data-software-preview]") || w.parentElement;
-      const d = [...wrap.querySelectorAll("details")].find((x) => clean(x.querySelector("summary")?.textContent) === "Inspect panel data");
-      return { where: where(w), open: !!d?.open, has: !!d && quotes(clean(d.textContent)).includes(quotes(R.cfg.readoutsNote)), sample: R.describe(w) };
-    });
-
   // Check 21 helpers.
   R.numeralTexts = () => [...document.querySelectorAll("main .numeral")].map((n) => clean(n.textContent));
   R.scrollToNumeral = (i) => {
@@ -2867,10 +2853,13 @@ function pageLib() {
   R.windows = () =>
     [...document.querySelectorAll("[role='group'][aria-label$='demo window']")].filter(present).map((w, i) => {
       const wrap = w.closest("[data-software-preview]") || w.parentElement;
-      const rec = [...wrap.querySelectorAll("video")].find((v) => R.cfg.windowRecordings.some((stem) => (v.currentSrc || v.querySelector("source")?.getAttribute("src") || v.getAttribute("poster") || "").includes(`/${stem}-`)));
       const r = w.getBoundingClientRect();
-      return { i, where: where(w), canvas: !!wrap.querySelector("canvas"), recording: !!rec && present(rec), controls: !!rec?.controls, top: r.top + scrollY, bottom: r.bottom + scrollY };
+      return { i, where: where(w), canvas: wrap.hasAttribute("data-live-view"), still: wrap.querySelector("[data-view] img")?.currentSrc ?? "", top: r.top + scrollY, bottom: r.bottom + scrollY };
     });
+  R.windowStep = (i, step) => {
+    const w = [...document.querySelectorAll("[role='group'][aria-label$='demo window']")].filter(present)[i];
+    [...(w?.closest("[data-software-preview]")?.querySelectorAll("ol button") ?? [])].find((x) => clean(x.textContent) === step)?.click();
+  };
   R.story = () => {
     const el = document.querySelector("[data-scan-story]");
     if (!el) return null;
@@ -3368,9 +3357,9 @@ const cfg = {
   demoData: SPEC.demoData,
   windowNote: SPEC.windowNote,
   demoNotes: SPEC.demoNotes,
-  windowRecordings: SPEC.windowRecordings,
+  windowCredit: SPEC.windowCredit,
+  windowSteps: SPEC.windowSteps,
   scrollLinked: SPEC.scrollLinked,
-  readoutsNote: SPEC.readoutsNote,
   requestPanelLabel: SPEC.requestPanelLabel,
   appNote: content.appNote ?? null,
   tagline: content.tagline ?? null,
@@ -4018,17 +4007,7 @@ for (const route of opts.routes) {
     }
     if (audited.length) notes.push(`menus audited open: ${audited.join(", ")}`);
 
-    // Check 13: the panel data behind "Inspect panel data" (loaded when the details open).
     mark("sweeps and menu");
-    if ((await R(page, "openReadouts")).length) {
-      let readouts = [];
-      for (let t = 0; t < 12; t++) {
-        await page.waitForTimeout(250);
-        readouts = await R(page, "readReadouts");
-        if (readouts.every((r) => r.has)) break;
-      }
-      for (const r of readouts) if (!r.has) add(13, r.where, `"Inspect panel data" does not show "${SPEC.readoutsNote}"`, r.sample);
-    }
 
     // Check 23: an empty box must still be empty once it has been on screen.
     const empties = await R(page, "emptyBoxCount");
@@ -4154,7 +4133,7 @@ for (const route of opts.routes) {
     await context.close();
     judgeRefs(refs, add);
 
-    // Reduced motion: no video plays, nothing reveals, crossfades or snaps smoothly, the window records.
+    // Reduced motion: no video plays, nothing reveals, crossfades or snaps smoothly, the window shows stills.
     if (opts.motion) {
       const reduced = await newPage(width, { reducedMotion: "reduce" });
       const p = reduced.page;
@@ -4178,8 +4157,16 @@ for (const route of opts.routes) {
           await p.waitForTimeout(800);
           const w = (await R(p, "windows"))[i];
           if (!w) continue;
-          if (w.canvas || !w.recording) add(21, w.where, "the window does not show its recording under reduced motion", w.canvas ? "(a live canvas)" : "(no recording)");
-          else if (!w.controls) add(21, w.where, "the window's recording has no native controls under reduced motion", "");
+          if (w.canvas) add(21, w.where, "the window draws its 3D under reduced motion", "");
+          for (const step of SPEC.windowSteps) {
+            await R(p, "windowStep", i, step);
+            let now = "";
+            for (let t = 0; t < 20 && !now.includes(`/step-${step.toLowerCase()}-`); t++) {
+              await p.waitForTimeout(100);
+              now = (await R(p, "windows"))[i]?.still ?? "";
+            }
+            if (!now.includes(`/step-${step.toLowerCase()}-`)) add(21, w.where, `pressing ${step} does not show its still under reduced motion`, now);
+          }
         }
         await R(p, "discover");
         const fades = await R(p, "tabCrossfade");
@@ -4899,12 +4886,24 @@ try {
   } catch {
     base = git("merge-base HEAD main");
   }
-  const recording = new RegExp(`^public/video/(?:${SPEC.windowRecordings.join("|")})-(?:wide|tall)(?:\\.mp4|\\.webm|-poster\\.(?:jpg|webp))$`);
   for (const f of git(`diff --name-only --diff-filter=A ${base} HEAD -- public/media public/video media-src`).split("\n").filter(Boolean)) {
-    if (!recording.test(f)) siteAdd(14, "a media file added on this branch", f);
+    siteAdd(14, "a media file added on this branch", f);
   }
 } catch {
   console.log("  note  git is unavailable: the public/video and media-src history was not checked");
+}
+// Check 14: the one aerial photo and its stills, all there, nothing beside them, and none with metadata (which
+// could say where the example property is).
+{
+  const own = new Set([SPEC.windowPhoto, ...SPEC.windowStills]);
+  const dir = path.join(ROOT, "public/software");
+  const there = existsSync(dir) ? readdirSync(dir) : [];
+  for (const f of there) {
+    if (!own.has(f)) siteAdd(14, "a file in public/software that is not the window's photo or one of its stills", f);
+    const bytes = readFileSync(path.join(dir, f)).toString("latin1");
+    if (bytes.includes("EXIF") || bytes.includes("XMP ")) siteAdd(14, "a picture of the example property carries metadata", f);
+  }
+  for (const f of own) if (!there.includes(f)) siteAdd(14, "a picture of the software window is missing", f);
 }
 // Check 14: scripts/media/masters holds the renders of our own 3D model and nothing else: each file there is a
 // manifest repo: source, committed as it stands (the host's build copies it from the checkout, so a

@@ -97,34 +97,6 @@ export function useOnScreen<T extends HTMLElement>(margin = "0px", minRatio = 0)
   return [ref, on];
 }
 
-let capability: boolean | null = null;
-function compute3d() {
-  if (capability !== null) return capability;
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-  const cores = navigator.hardwareConcurrency ?? 4;
-  const saveData = nav.connection?.saveData === true;
-  const memory = nav.deviceMemory ?? 8;
-  let webgl = false;
-  try {
-    const c = document.createElement("canvas");
-    webgl = !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    webgl = false;
-  }
-  capability = cores >= 4 && !saveData && memory >= 4 && webgl;
-  return capability;
-}
-
-/** Whether this device should get the WebGL building instead of the fallback. */
-export function useCanRender3d(): boolean {
-  const wide = useMediaQuery("(min-width: 768px)");
-  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
-  // The probe creates a WebGL context, so it only runs where the answer can matter: from 768 with
-  // motion allowed. On phones and under reduced motion no context is ever created.
-  const capable = useSyncExternalStore(noop, wide && !reduce ? compute3d : never, never);
-  return wide && !reduce && capable;
-}
-
 const never = () => false;
 
 /** A fine pointer that can hover: where hover clips may play. */
@@ -136,6 +108,12 @@ const saveDataOn = () => (navigator as Navigator & { connection?: { saveData?: b
 
 /** The visitor asked for less data (Save-Data). */
 export const useSaveData = () => useSyncExternalStore(noop, saveDataOn, () => false);
+
+type Machine = Navigator & { deviceMemory?: number };
+const small = () => (navigator.hardwareConcurrency ?? 4) < 4 || ((navigator as Machine).deviceMemory ?? 8) < 3;
+
+/** A machine too small for a 3D scene: it gets the scene's stills. */
+export const useSmallMachine = () => useSyncExternalStore(noop, small, never);
 
 /** False in the server render and through hydration, true once the client has taken over the page. */
 export const useHydrated = () => useSyncExternalStore(noop, () => true, never);

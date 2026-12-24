@@ -109,7 +109,7 @@ function PanelBody({ id, reduce, children }: { id: MenuId; reduce: boolean; chil
 /**
  * The header: the logo left and the menus centred (Platform, Solutions and Resources open a panel of
  * links on hover or click; About is a plain link). It carries no action pills (the owner's call, 21
- * October): Lienry Desktop sits in Resources, and every page closes on its own Register interest.
+ * October): The software sits in Resources, and every page closes on its own Register interest.
  * Over the home film it is clear with white text for as long as the film shows under it, on a scrim of
  * its own that travels with it (.bar-scrim), and turns white as the film leaves; anywhere else it is a
  * soft white veil at the top of the page and, once scrolled, a white bar with a hairline. A link takes a

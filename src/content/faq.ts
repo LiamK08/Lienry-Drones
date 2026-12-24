@@ -110,7 +110,7 @@ export const faqItems: readonly FaqEntry[] = [
     a: "We are preparing a pilot program for commercial buildings under 70 metres:",
     points: [
       { label: "Who it is for", text: "building owners and facilities managers in Sydney" },
-      { label: "What runs", text: "the roof dock, its tether and the desktop software" },
+      { label: "What runs", text: "the roof dock, its tether and our software" },
       { label: "The first step", text: "a conversation about your building" },
     ],
     after: "Dates and terms are still being finalised.",

@@ -3,12 +3,12 @@
 // `{ label, href }`. Facts come from docs/SITE-PLAN.md only.
 
 export const platformPage = {
-  // The page opens on the working software window (ProductHero), not a picture: the home film's still
+  // The page opens on our software at work (ProductHero), not a picture: the home film's still
   // stays on home.
   hero: {
     headline: "One drone platform for every exterior you own",
     emphasis: "every exterior you own",
-    lead: "On a tower, the drone lives in a dock on the roof. For homes and solar, we bring it on a trailer. Either way it maps the property, then washes glass, panels, walls, roofing and driveways.",
+    lead: "On a tower, the drone lives in a dock on the roof. For homes and solar, we bring it on a trailer. Either way, our own team plans and runs each clean in the software below, and you get the results.",
     primary: { label: "Register interest", href: "/register-interest" },
     secondary: { label: "Check your building", href: "/fit-check" },
   },
@@ -24,7 +24,7 @@ export const platformPage = {
       { id: "tether", tab: "Tether", title: "Water and power, always connected", body: "On a tower, one thin line feeds the drone from the dock for the whole clean. For homes and solar, a hose brings the water and the drone runs on\u00a0batteries.", link: { label: "What the building provides", href: "#on-site" }, image: { id: "s2-tether", alt: "The Lienry drone on its tether, washing one pane of a glass facade", position: "50% 60%", positionSm: "50% 50%" } },
       { id: "drone", tab: "Drone", title: "Built to wash, not to fly far", body: "Short, planned routes across glass, solar panels, walls, roofing and driveways, with its sensors on the surface in front of\u00a0it.", link: { label: "See the surfaces", href: "#surfaces" }, image: { id: "f2-camera", alt: "The Lienry drone close up beside a glass facade, its lance held out level and its lit ring at the tip", position: "50% 18%" } },
       { id: "scan", tab: "Scan", title: "It maps the building first", body: "Before the first clean the drone scans the property for its structure and dimensions. On commercial buildings it re-scans every two\u00a0days.", link: { label: "How the scan plans a clean", href: "#mapped" }, image: { id: "s4-scan", alt: "The drone holding off the corner of a glass building to scan it", position: "50% 40%", positionSm: "50% 22%" } },
-      { id: "software", tab: "Software", title: "Everything runs from one screen", body: "It sets the pressure and where to wash, shows a 3D model of the building, follows the clean live and shades built-up\u00a0debris.", link: { label: "Lienry Desktop", href: "/download" }, image: { id: "s5-software", alt: "A laptop on an office desk showing the desktop software's shaded 3D building, the drone washing the window outside", position: "50% 50%", positionSm: "50% 40%" } },
+      { id: "software", tab: "Software", title: "Our team runs it all from one screen", body: "We draw round the property, scan it, see where the dirt is and plan the wash. You get the photos, the debris map and a\u00a0timelapse.", link: { label: "See the software", href: "/download" }, image: { id: "s5-software", alt: "A laptop on an office desk showing the software's map with the example property found on it, the drone washing the window outside", position: "50% 50%", positionSm: "50% 40%" } },
       { id: "automation", tab: "Automation", title: "It knows when to clean", body: "On a tower, the re-scan finds the debris and decides when a clean is due. For a home or an array you book a clean, and we come and fly\u00a0it.", link: { label: "Register interest", href: "/register-interest" }, image: { id: "h0-hero-still", alt: "The drone washing high on a glass tower on its own, its reflection in the panes below it", position: "72% 30%" } },
     ],
   },
@@ -39,11 +39,11 @@ export const platformPage = {
       emphasis: "from a scan",
       body: "Before the first clean the drone maps the property’s structure and dimensions. On commercial buildings it re-scans every two days, finds where debris has built up and decides whether a clean is needed.",
       ticks: [
-        "A 3D model of the building in the desktop software",
+        "A 3D model of the building in our software",
         "Built-up debris shaded on the model",
         "A re-scan interval you can adjust",
       ],
-      action: { label: "See the desktop software", href: "/download" },
+      action: { label: "See the software", href: "/download" },
       scene: "scan" as const,
     },
     {
@@ -51,7 +51,7 @@ export const platformPage = {
       title: "Each surface cleaned as its own material",
       body: "Glass, solar panels, render, roofing and paving all need different handling. The drone identifies each material as it cleans and sets the pressure to suit.",
       ticks: [
-        "Pressure set for each material, adjustable in the software",
+        "Pressure set for each material, and adjusted by our team",
         "Two passes per floor, down the facade",
         "Water and power on the tether, so nothing runs out",
       ],
@@ -104,16 +104,16 @@ export const platformPage = {
     label: "What it needs, and how it keeps people safe",
     provides: {
       title: "What the building provides",
-      body: "On a tower, two supplies on the roof and a screen to run it from. For homes and solar, our trailer.",
+      body: "On a tower, water and power on the roof. For homes and solar, our trailer. Our own team runs the software.",
       pause: "Pause the turning rings",
       play: "Turn the rings",
       rows: [
         { glyph: "water", title: "Water", note: "From the roof’s supply" },
         { glyph: "power", title: "Power", note: "For the dock on the roof" },
-        { glyph: "desktop", title: "Desktop", note: "macOS 13 or later, or 64-bit Windows 10 or 11" },
+        { glyph: "desktop", title: "Software", note: "Run by our own team, so you have nothing to install" },
         { glyph: "trailer", title: "Trailer", note: "For homes and solar. The water and power we need there are still being finalised" },
       ] as const,
-      link: { label: "See the desktop software", href: "/download" },
+      link: { label: "See the software", href: "/download" },
     },
     safety: {
       title: "Built so nobody works at height",

@@ -81,16 +81,14 @@ export const commercialPage = {
       image: { id: "s4-scan", alt: "The Lienry drone on its tether beside the glass face of an office tower, scanning it", position: "45% 21%", zoom: 2.2, positionSm: "33% 20%", zoomSm: 1.5 },
       panel: { id: "rescan-week" as const, side: "end" as const },
     },
-    {
-      id: "software",
-      title: "The whole building on one screen",
-      paragraphs: [
-        ["The software ", { text: "sets the water pressure", href: "/platform#surfaces" }, " and where to wash, then follows the clean live on a 3D model of the building. This is a demo building with demo data."],
-      ],
-      checks: ["Live wash progress, panel by panel", "What was cleaned, and when"],
-      link: { label: "Lienry Desktop", href: "/download" },
-    },
   ],
+  // Our software over the example house (SoftwareBand).
+  software: {
+    title: "Planned on screen before anything flies",
+    emphasis: "before anything flies",
+    text: "Our own team runs the software. Here it is over an example house. A tower takes the same steps, with the drone working from its dock on the roof.",
+    link: { label: "See the software", href: "/download" },
+  },
   // The night panel: what is designed in, as four fact tiles (the honest stand-in for badges).
   safety: {
     headline: "Safety designed in from the dock up",

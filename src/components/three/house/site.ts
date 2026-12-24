@@ -1,5 +1,5 @@
-import { ShapeUtils, Vector2 } from "three";
 import { BLOCK, GROUND_DM } from "./ground";
+import { triangulate } from "./shapes";
 
 /**
  * The example property: an illustration drawn over one aerial photo. Metres throughout, from the middle of
@@ -50,7 +50,7 @@ const LEVELS: { y: number; edge: number; at: P2[] }[] = [
   { y: 16.8, edge: 0.6, at: [[13.4, -43.6], [16.8, -44], [17.4, -40.8], [15.2, -40.2]] },
 ];
 
-function distanceTo(ring: readonly P2[], x: number, z: number): number {
+export function distanceTo(ring: readonly P2[], x: number, z: number): number {
   let inside = false;
   let best = Infinity;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -168,7 +168,7 @@ export const HOUSES: House[] = [main, pool, second, garage];
 
 /** The corners of a flat face as triangles. */
 export function triangles(face: readonly P3[]): [number, number, number][] {
-  return ShapeUtils.triangulateShape(face.map((p) => new Vector2(p[0], p[2])), []) as [number, number, number][];
+  return triangulate(face.map((p): P2 => [p[0], p[2]]));
 }
 
 export type Wall = { a: P2; b: P2; /** Out of the house. */ n: P2; length: number; top: number };

@@ -4,7 +4,7 @@
 //   e.g. npm run build && npm run start, then npm run perf:motion -- http://localhost:3000
 //
 // The gated configuration renders with SwiftShader and tells the page navigator.hardwareConcurrency is
-// 2, so the software window plays its recording instead of drawing live WebGL; after it, the scroll
+// 2, so the software window shows its stills instead of drawing live WebGL; after it, the scroll
 // scenario runs once more with live WebGL and is reported only. --gpu runs on the machine's GPU with the
 // real concurrency (live WebGL) and also gates frame pacing.
 //

@@ -4,6 +4,12 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 
 ## Where things stand
 
+- **24 December, later: the software window is our own software over an example house** (the owner's brief). The coded tower in a mock
+  desktop window, its solar twin, their recordings and the download buttons are gone. `CLAUDE.md` ("The software window") says
+  what the six steps show; the code is `src/components/software` and `src/components/three/house`; the photo's source and
+  credit are in `docs/MEDIA.md`. Our own team runs the software, so /download is a page about it ("The software behind every
+  clean") with nothing to download. After any change to the scene run `npm run software:stills -- http://localhost:3000`.
+  Notes below about `SoftwareWindow`, `record-software-view` and `three/solar` are history.
 - **24 December: two ways to clean** (the owner: a tower keeps the dock on its roof; homes, rentals and solar become a service that
   comes to the property). `CLAUDE.md` opens with the two ways, and `docs/SITE-PLAN.md` says what each page tells. Branch
   `we-come-to-you`.
@@ -501,11 +507,10 @@ What each file does is in its own comment; this is the map (23 December 2026).
   is the intro's quadcopter.
 - **Solution pages' own scenes** (`src/components/solutions`): `HeightTower` (/commercial), `PanelArray` (/solar),
   `RequestStory` (/homes-and-rentals).
-- **Company** (`src/components/company`), **notes** (`src/components/notes`), **Lienry Desktop** (`src/components/download`),
+- **Company** (`src/components/company`), **notes** (`src/components/notes`), **the software page** (`src/components/download`), the **software window** (`src/components/software`, `three/house`),
   **calculator** (`src/components/sections/cost`), **enquiry** (`src/components/forms`).
 - **Unused since before this round** (nothing reaches them; delete or reuse): `blocks/CenterHero`, `company/FounderList`,
-  `sections/{CardGrid,ClosingSection,FeatureRow,HeroFilmFrame,PageHero,StepCards}`, `software/SoftwareBand`,
-  `ui/{FactList,HoverClip,MediaCard,SnapTrack,StepTabs}`, `ui/useCountUp`, `content/pages`.
+  `sections/{CardGrid,ClosingSection,FeatureRow,HeroFilmFrame,PageHero,StepCards}`, `ui/{FactList,HoverClip,MediaCard,SnapTrack}`, `ui/useCountUp`, `content/pages`.
 - **Copy:** one module per route in `src/content`; `software.ts` holds the demo data every coded screen reads, `stats.ts`
   the only statistics. Menus and footer links are in `src/lib/site.ts`.
 - **Tokens** (`src/app/globals.css`): colours, type steps, radii and shadows; the grounds `ground-wash`, `ground-deep` and
@@ -519,8 +524,8 @@ What each file does is in its own comment; this is the map (23 December 2026).
 3. A contact email for /privacy, if one should be published. Until then the policy sends people to the
    enquiry form (the owner's call, 7 November: no address is invented). The policy should still be read by
    a legal adviser before launch; that note is off the live page and lives here.
-4. Lienry Desktop: the installer URLs and version for `src/lib/download.ts`, and whether signing in
-   needs a software plan.
+4. The software window's aerial photo: some 2018 sheets of the same department name a no-derivatives licence, where its
+   terms today name plain attribution. A short email to Spatial Services would settle it.
 5. `c2-commercial-clip`: show it on a page again, or retire it from the manifest?
 6. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking
    card, the fit check's "Send me my result" and the enquiry form all show their "could not send" line.
@@ -531,7 +536,7 @@ What each file does is in its own comment; this is the map (23 December 2026).
 1. Home keeps the booking calendar beside the FAQ (a working tool refresh's closing panel cannot match).
 2. Section heads may end on an italic payoff, about one in three (built 7 November).
 3. Content sits in a 1200px rail; the header bar stays wide (built 7 November).
-4. No announcement strip until there is a true, dated message (a Desktop release, a pilot opening day).
+4. No announcement strip until there is a true, dated message (a pilot opening day).
 5. The vision statement: the owner approved the draft on 7 November ("approve the vision statement and
    add it to company"). It is on /company between the story and the round (`company/VisionBand.tsx`,
    words in `companyPage.vision`), signed Founder and CEO with no name (the owner's call, 24 December), on a night panel over

@@ -1,14 +1,12 @@
 import type { ReactNode } from "react";
 import { Band, Container } from "@/components/ui/Band";
 import { Headline } from "@/components/ui/SectionHead";
-import { RecordPicture } from "./RecordPicture";
 import { ScanPicture } from "./ScanPicture";
 import { WashPicture } from "./WashPicture";
-import { ZonesPicture } from "./ZonesPicture";
 
-export type DesktopRow = { id: "model" | "zones" | "live" | "record"; title: string; emphasis?: string; text: string; note: string };
+export type DesktopRow = { id: "model" | "live"; title: string; emphasis?: string; text: string; note: string };
 
-const pictures: Record<DesktopRow["id"], ReactNode> = { model: <ScanPicture />, zones: <ZonesPicture />, live: <WashPicture />, record: <RecordPicture /> };
+const pictures: Record<DesktopRow["id"], ReactNode> = { model: <ScanPicture />, live: <WashPicture /> };
 
 /**
  * One thing the software does: a heading, two lines and a large coded picture on its own ground. The picture takes

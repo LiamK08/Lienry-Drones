@@ -63,15 +63,6 @@ export const solarPage = {
       panel: { id: "solar-glass" as const, side: "end" as const },
     },
     {
-      id: "software",
-      title: "Every row planned, washed and tracked",
-      paragraphs: [
-        "The scan becomes a model of the array. We plan two passes along each row on it, then follow the wash live. This is a demo array with demo data.",
-      ],
-      checks: ["Live wash progress, row by row", "Soiling shaded where it has built up"],
-      link: { label: "The software", href: "/platform#software" },
-    },
-    {
       id: "rows",
       title: "Rooftops and rows, on regular visits",
       emphasis: "on regular visits",
@@ -83,6 +74,13 @@ export const solarPage = {
       panel: { id: "row-visits" as const, side: "start" as const },
     },
   ],
+  // Our software over the example house (SoftwareBand).
+  software: {
+    title: "We map the dirt, then wash it strip by strip",
+    emphasis: "strip by strip",
+    text: "Our own team runs the software. Here it is over an example house. A solar array takes the same steps, and you get the before and after, the debris map and a timelapse.",
+    link: { label: "The software", href: "/platform#software" },
+  },
   close: {
     headline: "Rooftop or solar farm, tell us about it",
     action: { label: "Register interest", href: "/register-interest" },

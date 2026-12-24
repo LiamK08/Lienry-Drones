@@ -1,26 +1,23 @@
 import type { Metadata } from "next";
 import { downloadPage } from "@/content/download";
-import { desktopRelease } from "@/lib/download";
 import { pageMetadata } from "@/lib/site";
 import { DesktopRow } from "@/components/download/DesktopRows";
-import { DownloadActions } from "@/components/download/DownloadActions";
 import { NightScene } from "@/components/download/NightScene";
 import { PartTiles } from "@/components/download/PartTiles";
 import { AccentPanel } from "@/components/blocks/AccentPanel";
 import { FaqCentered } from "@/components/blocks/FaqCentered";
 import { ProductHero } from "@/components/blocks/ProductHero";
+import { Button } from "@/components/ui/Button";
 
 const d = downloadPage;
-const description = desktopRelease.available ? d.meta.description.live : d.meta.description.soon;
 
-export const metadata: Metadata = pageMetadata("/download", description);
+export const metadata: Metadata = pageMetadata("/download", d.meta.description);
 
 /**
- * /download: the product hero (the h1, the lead, Register interest with the availability line under it
- * while the downloads are not live, over the working window in its glass frame); then what the
- * software does as four rows, each a large coded picture of the same demo building, with the night scene
- * between the second and the third; then the parts of the platform it works with, the questions, and the
- * closing panel with its two steps.
+ * /download: the software our own team runs. The product hero (the h1, the lead and two steps over our software at work
+ * on the example house); then the same software on a tower, as two rows with the night scene between them; then the
+ * parts of the platform it works with, the questions, and the closing panel with its two steps. The address is from
+ * when the page offered the software for download; nothing on it does now.
  */
 export default function DownloadPage() {
   const { hero, rows, night, parts, faq, close } = d;
@@ -30,18 +27,25 @@ export default function DownloadPage() {
           (iOS's size-adjusted Times and Arial, Android's Noto Serif and Roboto): each hold is the most lines
           any of them wraps to in its band (holdLines). */}
       <ProductHero
-        phoneLines={{ 406: 2, 768: 1 }}
-        leadLines={{ phone: { 387: 3, 768: 2 }, wide: 2 }}
+        phoneLines={{ 480: 2, 768: 1 }}
+        leadLines={{ phone: { 389: 4, 590: 3, 768: 2 }, wide: 2 }}
         headline={hero.headline}
         emphasis={hero.emphasis}
         lead={hero.lead}
-        actions={<DownloadActions className="flex flex-col items-center" />}
+        actions={
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+            <Button href={hero.primary.href} arrow>
+              {hero.primary.label}
+            </Button>
+            <Button href={hero.secondary.href} variant="secondary" arrow>
+              {hero.secondary.label}
+            </Button>
+          </div>
+        }
       />
       <DesktopRow row={rows.model} tone="plaster" right />
-      <DesktopRow row={rows.zones} tone="tint" right={false} />
       <NightScene id="night" {...night} />
-      <DesktopRow row={rows.live} tone="plaster" right />
-      <DesktopRow row={rows.record} tone="tint" right={false} />
+      <DesktopRow row={rows.live} tone="plaster" right={false} />
       <PartTiles id="parts" {...parts} />
       <FaqCentered items={faq.items} />
       <AccentPanel id="closing" band="close" headline={close.headline} emphasis={close.emphasis} action={close.action} secondary={close.secondary} />
