@@ -136,7 +136,7 @@ function Route({ live }: { live: boolean }) {
       <Screen
         night
         label={`The wash plan for the demo building: ${plan.map((z) => `${z.name}, ${z.preset.toLowerCase()} at ${z.pressure}`).join("; ")}. Debris on ${project.debrisZones} zones, ready to add to the plan.`}
-        title={project.view}
+        title="Wash plan"
         sub={project.name}
         className="-mx-2 h-[18.75rem] md:mx-auto md:h-[18.5rem] md:w-[28.75rem]"
         over={
@@ -169,7 +169,7 @@ function Route({ live }: { live: boolean }) {
 }
 
 // What the rings carry, in the menu glyphs' hand on their 24 grid: the tether's water and power on the inner
-// ring, and on the outer what the roof dock works with (no app: it runs from a desktop).
+// ring, and on the outer what the roof dock works with (no app: our team runs it from a desktop).
 const parts = {
   water: {
     base: <path d="M5.62 15.1h12.76a6.45 6.45 0 0 1-12.76 0z" />,
@@ -180,7 +180,7 @@ const parts = {
     accent: <path d="M12.9 5.6 8 12.35a.6.6 0 0 0 .48.95h2.72l-.62 4.6c-.08.6.7.92 1.06.43l4.4-6.4a.6.6 0 0 0-.5-.94h-2.6l1-4.95c.12-.6-.67-.94-1.04-.44z" />,
   },
   desktop: {
-    base: <path d={MENU_GLYPHS.download.base} />,
+    base: <path d={MENU_GLYPHS.screen.base} />,
     accent: <path d="M5.25 4.5h13.5a.75.75 0 0 1 .75.75v9.25a.75.75 0 0 1-.75.75H5.25a.75.75 0 0 1-.75-.75V5.25a.75.75 0 0 1 .75-.75zM7.4 9.9v3.2h2V9.9zm3.6-1.7v4.9h2V8.2zm3.6-1.6v6.5h2V6.6z" />,
   },
   camera: {
@@ -216,7 +216,7 @@ function Ring({ cls, items }: { cls: string; items: { name: keyof typeof parts; 
 /** What the roof dock supplies: rings on the water, with no white screen; the rings are the coded screen. */
 function Supply() {
   return (
-    <div data-ui="" data-demo="" role="img" aria-label="What the roof dock connects: water and power on the tether to the drone, with the desktop software and the obstacle camera around it. Demo data." className={`${s.supply} absolute inset-x-0 bottom-0 text-accent`}>
+    <div data-ui="" data-demo="" role="img" aria-label="What the roof dock connects: water and power on the tether to the drone, with the software and the obstacle camera around it. Demo data." className={`${s.supply} absolute inset-x-0 bottom-0 text-accent`}>
       <DemoTag solid className="absolute top-0 right-6 lg:right-8" />
       <span data-part="rings" className={s.centre}>
         <Ring cls={s.outer} items={[{ name: "desktop", from: 52 }, { name: "camera", from: 232 }]} />

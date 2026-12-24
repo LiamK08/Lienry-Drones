@@ -10,15 +10,15 @@ The user's current project brief wins over older notes in this repository.
 ## What Lienry is (the owner's brief, 24 December 2026)
 
 A cleaning drone, brought to a building in one of two ways. The site keeps the two apart:
-- **A tower** (/commercial, /download, the software window and its 3D demo building, the scan story, the height tool,
-  /company's towers): the drone lives in a dock on the roof. The tether comes down from the dock with water and power,
-  the drone re-scans every two days, and the desktop software runs it. The owner kept all of this as it was.
-- **A house or a solar array** (/homes-and-rentals, /solar and its software window's 3D array, and the house and solar parts of the
-  shared pages): we come to the customer. We bring the drone,
+- **A tower** (/commercial, /download's tower rows, the scan story, the height tool, /company's towers): the drone lives in a dock on the roof. The tether comes down from the dock with water and power,
+  the drone re-scans every two days, and our software runs it. The owner kept all of this as it was.
+- **A house or a solar array** (/homes-and-rentals, /solar, and the house and solar parts of the shared pages): we come to the customer. We bring the drone,
   the hose, the pump and spare batteries on a trailer, fly the drone ourselves and stay on site for the whole clean, then
   pack up, take everything with us and send photos and a video. The hose carries water only; the drone runs on batteries.
   Nothing lives at the property, there is no app, and nobody starts a clean from a phone: a clean is booked, once or on
   regular visits. The water and power we need there are still being finalised, and the site says so.
+Our own team runs the software for both (the owner, 24 December 2026); the client gets the results, so no page says a
+customer uses, downloads or signs in to it.
 So a tower's scene starts and ends at the dock, and a house's or an array's at the trailer: the drone lifts off beside it and lands
 beside it, and the hose runs up from its reel. Check 49 holds the line: no page gives a house a dock, a garden tap or an
 app, and the homes and solar pages use none of the tower's words. We are pre-launch and getting ready for our first cleans in
@@ -59,18 +59,21 @@ moves, or waiting out its delay with nothing of it shown), judged where it stand
 card at moments through its story to judge those too, where none of its text may show without its tag
 readable beside it); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
-No new or replacement media without the user's instructions. The software window's own recordings
-(`public/video/<model>-view-*`, recorded from the coded model by `scripts/record-software-view.mjs`)
-are part of the window, not imagery: each model's window brings its own (check 14 lists the stems). A
-recording sits strictly inside its first-frame image, so it never takes the page's largest paint from it
-(check 42, in `perf:vitals`).
+No new or replacement media without the user's instructions. One photograph of a real place is allowed, and nothing else
+(the owner's instruction, 24 December 2026): the aerial photo of the example property under the software window
+(`public/software/example-property.webp`, NSW Spatial Services, docs/MEDIA.md), cropped to one block with everything past
+its border blurred, and the window's own eighteen stills of its six steps made from it (`step-*`, by
+`scripts/software-stills.mjs`; run it again after a change to the scene). It stands in that window only. Its credit is a term
+of its licence, so it shows beneath every window, whole and linked. The place is always "Example property, Sydney": its
+address, suburb and map coordinates are written nowhere, in the site, a file name, a picture's metadata, a commit or a pull
+request. Check 13 holds the credit and check 14 the files.
 `scripts/media/masters` holds only the renders of that model which the manifest's `repo:` sources name, each
 committed, so the host's build can encode them (check 14).
 
 Layout (since 20 October 2026, the owner's brief): the site follows refresh.tech's page
 templates, section order and interaction patterns, in Lienry's own words, fonts, colours and
 media. Content sits on a 1200px rail (`--container-grid`, 75rem: twelve 78px columns, 24px gutters) inside
-the page margins; the header bar keeps a wider 1392px rail (`--container-wide`), and so do the home reasons row,
+the page margins; the header bar keeps a wider 1392px rail (`--container-wide`), and so do the home reasons row, the software window,
 a solution page's split hero and its widest still, and /company's story panel (`data-rail="wide"`); a picture marked `data-bleed` may
 run on to one edge of the window (a solution hero's still to the right, the enquiry page's to the left); the footer follows the
 content rail; full-bleed media, band grounds, the strips and the drawn scenes run edge to edge (the owner, 7 November 2026). Colour is Glass and sky (the owner's palette, 28 October 2026): cool slate neutrals, a white ground, a
@@ -132,8 +135,7 @@ the booking card. The footer is a night sheet with the panel radius on its top c
 Soft blurred accent glows are allowed behind heroes and accent panels. So is the pane field (`PaneField`): a
 fine grid of small panes in a palette colour at low alpha with a slow drifting light, on night, accent and wash
 grounds; text over it sits in a positioned box, and the field covers a
-block of text wholly or not at all. A coded card may stand on a plate of glass over a still (`GlassScene`), and the
-product heroes' window in a frame of it: the plate is a layer of its own, aria-hidden with no text in it
+block of text wholly or not at all. A coded card may stand on a plate of glass over a still (`GlassScene`): the plate is a layer of its own, aria-hidden with no text in it
 (`data-glass-plate`, the only `backdrop-filter` besides the header and the glass button, check 5). Long soft shadows
 come in two steps (`shadow-screen`, `shadow-float`). Every line drawing is made from one kit
 (`src/components/drawings/kit.tsx`: the drone, the dock, the trailer with its pump and hose reel, a facade, a house, a tap,
@@ -165,11 +167,24 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   drawing with six numbered points, one open at a time: with a mouse it walks through them once, held by the pointer or
   focus, and a choice ends the walk. The questions' drone hangs in the heading's sticky block and is home in its dock as the
   column ends.
-- /platform: the hero window plays one Demo data event per view (`LiveEvent`). The hub (`#parts`, `PartsHub`) is a
+- The software window (`HouseWindow`, the owner's brief, 24 December 2026; /platform, /commercial, /solar and /download) shows our own
+  software over one example house from above, in the app's own dark look: a slim bar, one docked panel, the map tools and the
+  map edge to edge. No glass frame, window dots, capital labels or glow. Six steps play as one story of about 27s and loop:
+  Find (an address types itself in and a drawn suburb map glides down to the photo), Outline (the border draws itself with its
+  lengths and area), Detect (the houses, pools and trees light up), Scan (the drone flies two laps, points rise out of the photo
+  into the house and the camera tilts from flat to 3D in one move), Clean (walls and roof settle, the dirt shows as a heat map
+  and clears strip by strip along the route) and Report (the pack slides in: before and after, debris map, timelapse). The house
+  is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`); the 3D loads only when
+  the window is near, over a sharp still, and starts when a third of it is on screen. The six names under it jump to a step and
+  their lines fill; a drag looks round the 3D steps (a hidden slider does it for the keyboard), pointing at an outline names it,
+  and both pause it, as the button does. On a phone the map runs the full width with the panel as a short sheet under it. Under
+  reduced motion, with Save-Data on, on a small machine or without WebGL the six names step through six stills. It shows only what
+  the software does: no scheduled cleans, panel counts or skylights.
+- /platform: the hub (`#parts`, `PartsHub`) is a
   tablist of six tiles on the tether round the badge: the hose fills once, then a droplet runs to the next tile about every six
   seconds and its landing turns the card; a choice (press, arrow keys, a link to a part) sends it there and stops the
   turns until Play is pressed, and without JavaScript every part's card shows. Each chapter's cards assemble once and
-  keep one quiet loop. The four things on the rings (water, power, the desktop and the trailer) turn slowly on two rings round the badge, held under the pointer, with a pause control.
+  keep one quiet loop. The four things on the rings (water, power, the software and the trailer) turn slowly on two rings round the badge, held under the pointer, with a pause control.
 - The solution pages open on one render at every width (`SplitHero`): from 1024 the text stands in the left half of the
   wide rail and the still runs from the middle of the window to its right edge (`data-bleed`), straight under the bar;
   below 1024 the text is centred and short and the still follows at the window's full width. One coded Demo data card
@@ -195,7 +210,7 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   three that overlap and lean (a deck below 768), and straighten and lift under the pointer from 768 (they are not links, so focus does not
   move them). The round (`#round`) is a light section, three facts under one long line drawing whose first building is washed, and whose
   plan is drawn, once.
-- /download: four rows show one demo building four ways (the scan, the zones, the wash, the record), each a large coded Demo data
+- /download: two rows under the window show one demo tower two ways (the scan, the wash), each a large coded Demo data
   picture that assembles once as it arrives and then keeps one loop, held under the pointer and on focus; the pause button on any of them
   stops them all. The night scene's glass and its three cards rise once.
 - /notes: the index's drone washes its page once as it loads; in a note the study tiles' dust settles and the five steps play once as they arrive.

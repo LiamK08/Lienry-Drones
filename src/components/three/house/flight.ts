@@ -1,3 +1,4 @@
+import { clamp, smooth } from "./ease";
 import { PAD, type P2, type P3 } from "./site";
 
 /**
@@ -9,19 +10,10 @@ export const LAPS = 2;
 const UP: [number, number] = [0.1, 1.15];
 const FLY: [number, number] = [0.95, 7.95];
 const DOWN: [number, number] = [7.8, 9.7];
+/** The panel turns to what was found while the drone lands. */
+const DONE = 8.3;
 /** Over the court, lap by lap. */
 const HEIGHTS = [12, 17];
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-export const smooth = (v: number, a: number, b: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-/** Slow away, steady through the middle, and a long soft arrival. */
-export const glide = (v: number, a: number, b: number) => {
-  const t = clamp((v - a) / (b - a)) ** 1.12;
-  return t * t * t * (t * (t * 6 - 15) + 10);
-};
 
 /** The lap, two metres and more inside the border all the way round. */
 const LAP: P2[] = [[3.2, 20.8], [-6.5, 23.2], [-15.5, 18.6], [-18.6, 8.8], [-15.4, -2], [-9.2, -10.2], [-2.4, -19.4], [3.4, -27.4], [12, -27.6], [20.6, -21.6], [26, -11.6], [27.2, 0.4], [22.4, 11.2], [13, 18.2]];
@@ -156,6 +148,6 @@ export type ScanReading = { title: string; share: number; height: number; batter
 /** What the panel says at a moment. */
 export function scanReading(t: number): ScanReading {
   const laps = lapsAt(t);
-  const title = t < 0.95 ? "Taking off" : laps < LAPS - 0.0005 ? `Scanning lap ${Math.min(LAPS, Math.floor(laps) + 1)} of ${LAPS}` : t < 9.75 ? "Coming home to the pad" : "Scan complete";
-  return { title, share: laps / LAPS, height: droneAt(t).at[1], battery: Math.round(96 - 9 * clamp(t / DOWN[1])), done: t >= 9.75 };
+  const title = t < 0.95 ? "Taking off" : laps < LAPS - 0.0005 ? `Scanning lap ${Math.min(LAPS, Math.floor(laps) + 1)} of ${LAPS}` : t < DONE ? "Coming home to the pad" : "Scan complete";
+  return { title, share: laps / LAPS, height: droneAt(t).at[1], battery: Math.round(96 - 9 * clamp(t / DOWN[1])), done: t >= DONE };
 }

@@ -14,7 +14,7 @@ export const brand = {
 };
 
 /**
- * Every route's tab title: what the page is, then the brand, as in "Download Lienry Desktop | Lienry
+ * Every route's tab title: what the page is, then the brand, as in "The software behind every clean | Lienry
  * Drones". Each page sets its title with `pageMetadata`, so the format cannot drift; the layout's plain
  * brand name is only the fallback for anything else. scripts/check-rules.mjs (E2 check 22) reads them here.
  */
@@ -25,7 +25,7 @@ export const pageTitles = {
   "/homes-and-rentals": "Exterior cleaning for homes and rentals",
   "/solar": "Solar panel cleaning",
   "/company": "About the company",
-  "/download": "Download Lienry Desktop",
+  "/download": "The software behind every clean",
   "/register-interest": "Register interest",
   "/privacy": "Privacy policy",
   "/fit-check": "Is your building a fit?",
@@ -172,7 +172,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
       items: [
         { href: "/company", tag: "Company", label: "Pre-launch, raising pre-seed, with a pilot next" },
         { href: "/platform", tag: "Platform", label: "Six parts that work as one, on a roof or off a\u00a0trailer" },
-        { href: "/download", tag: "Software", label: "Lienry Desktop, for Mac and Windows" },
+        { href: "/download", tag: "Software", label: "See how we plan, scan and clean a\u00a0property" },
       ],
       action: { href: "/company", label: "About Lienry" },
     },
@@ -184,7 +184,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         links: [
           { href: "/fit-check", label: "Fit check", note: "Seven questions from the design brief, scored as you go.", icon: "check" },
           { href: "/calculator", label: "Cost calculator", note: "What outsourced cleaning adds up to over 5 and 10 years.", icon: "calculator" },
-          { href: "/download", label: "Lienry Desktop", note: "The desktop software for Mac\u00a0and\u00a0Windows.", icon: "download" },
+          { href: "/download", label: "The software", note: "How our team plans, scans and cleans a\u00a0property.", icon: "screen" },
         ],
       },
       {
@@ -242,7 +242,7 @@ export const footer = {
         { href: "/commercial", label: "Commercial buildings" },
         { href: "/homes-and-rentals", label: "Homes and rentals" },
         { href: "/solar", label: "Solar" },
-        { href: "/download", label: "Lienry Desktop" },
+        { href: "/download", label: "The software" },
       ],
     },
     {

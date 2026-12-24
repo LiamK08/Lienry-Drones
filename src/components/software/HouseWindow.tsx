@@ -1,177 +1,191 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { isCapture, now } from "@/lib/clock";
+import { useEffect, useRef, useState } from "react";
+import { STEPS, type StepId } from "@/components/three/house/steps";
+import { IconButton } from "@/components/ui/IconButton";
 import { LOGO_LETTERS } from "@/components/ui/Wordmark";
-import type { HouseStage, StageReading } from "@/components/three/house/stage";
-import { FLIGHT_TIME, SCAN_S, scanReading } from "@/components/three/house/flight";
+import { afterLoadIdle, usePrefersReducedMotion, useSaveData, useSmallMachine } from "@/lib/hooks";
+import { DIRT, INK, Overlay, Pack, Panel } from "./HousePanels";
+import type { Player } from "./play";
 import styles from "./HouseWindow.module.css";
 
-const PHOTO = "/software/example-property.webp";
-const STEPS = ["Details", "Scan", "Areas", "Clean", "Results", "Export"];
-const HOLD_S = 2.2;
+/** The software's own steps along its top bar, and which of ours is in each. */
+const BAR = ["Details", "Scan", "Areas", "Clean", "Results", "Export"];
+const IN_BAR: Record<StepId, string> = { find: "Details", outline: "Details", detect: "Details", scan: "Scan", clean: "Clean", report: "Export" };
 
-const KEYS = [
-  { name: "Roof", ink: "#a5a2ae" },
-  { name: "Wall", ink: "#e2e0da" },
-  { name: "Window", ink: "#6b879e" },
-  { name: "Tree", ink: "#5f7f45" },
-];
+const KEYS = {
+  map: [{ name: "House", ink: INK.house }, { name: "Pool", ink: INK.water }, { name: "Tree", ink: INK.tree }],
+  model: [{ name: "Roof", ink: "#a5a2ae" }, { name: "Wall", ink: "#e2e0da" }, { name: "Window", ink: "#6b879e" }, { name: "Tree", ink: "#5f7f45" }],
+  dirt: [...DIRT, { name: "Clean", ink: "#dfe9e7" }],
+};
 
-/** The scan step of our software over the example property, playing on its own clock. */
-export function HouseWindow() {
+/** The step whose still stands in the window until the story is ready to play. */
+const COVER = 4;
+
+const still = (step: number, size: 1200 | 2160 | "tall") => `/software/step-${STEPS[step].id}-${size}.webp`;
+
+export type HouseWindowProps = {
+  /** The window is in the first screen: its still is the page's largest picture, so it loads at once. */
+  priority?: boolean;
+};
+
+/**
+ * Our software over the example property, from the address to the pack: a slim bar, one docked panel, the map, and
+ * under the screen the six steps' names. The 3D is only fetched when the window is about to be seen; until then,
+ * without WebGL and with less data asked for, stills stand in its place, and under reduced motion the names step
+ * through them.
+ */
+export function HouseWindow({ priority = false }: HouseWindowProps) {
   const root = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const player = useRef<Player | null>(null);
+  const [step, setStep] = useState(COVER);
+  const [ready, setReady] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const calm = usePrefersReducedMotion();
+  const saving = useSaveData();
+  const small = useSmallMachine();
+  const stills = calm || saving || small || failed;
 
   useEffect(() => {
     const el = root.current!;
-    const box = canvas.current!.parentElement!;
-    const part = <T extends HTMLElement>(name: string) => el.querySelector<T>(`[data-part="${name}"]`)!;
-    const parts = { title: part("title"), share: part("share"), track: part("track"), height: part("height"), battery: part("battery"), points: part("points"), total: part("total"), map: part("map"), model: part("model"), north: part("north"), scale: part("scale"), bar: part("bar"), keys: part("keys") };
-    const say = (node: HTMLElement, words: string) => { if (node.textContent !== words) node.textContent = words; };
-    const onFrame = (r: StageReading) => {
-      const s = scanReading(r.t);
-      say(parts.title, s.title);
-      el.toggleAttribute("data-done", s.done);
-      if (s.done) say(parts.total, r.points.toLocaleString("en-AU"));
-      say(parts.share, `${Math.round(s.share * 100)}%`);
-      parts.track.style.transform = `scaleX(${s.share.toFixed(4)})`;
-      say(parts.height, s.height.toFixed(1));
-      say(parts.battery, String(s.battery));
-      say(parts.points, r.points.toLocaleString("en-AU"));
-      parts.north.style.transform = `rotate(${(r.turn).toFixed(2)}deg)`;
-      const three = r.tilt > 0.12;
-      parts.map.classList.toggle(styles.on, !three);
-      parts.model.classList.toggle(styles.on, three);
-      parts.scale.style.opacity = String(Math.max(0, 1 - r.tilt * 14));
-      parts.bar.style.width = `${(r.ten * 2).toFixed(1)}px`;
-      parts.keys.style.opacity = String(Math.min(1, Math.max(0, (r.tilt - 0.1) * 6)));
-    };
-
-    let stage: HouseStage | null = null;
-    let raf = 0;
     let gone = false;
-    let began = 0;
-    const size = new ResizeObserver(() => stage?.resize(box.clientWidth, box.clientHeight));
-    const draw = () => stage?.show(((now() - began) / 1000) % (SCAN_S + HOLD_S));
-    const loop = () => {
-      draw();
-      raf = requestAnimationFrame(loop);
+    let cancel = () => {};
+    let mine: Player | null = null;
+    const start = async () => {
+      const { play } = await import("./play");
+      if (gone) return;
+      mine = play(el, { still: stills, onStep: setStep, onReady: () => setReady(true), onFail: () => setFailed(true) });
+      player.current = mine;
+      if (stills) mine.go(COVER);
     };
-    (async () => {
-      const { HouseStage: Stage } = await import("@/components/three/house/stage");
-      if (gone) return;
-      const phone = window.innerWidth < 768;
-      stage = new Stage(canvas.current!, { dpr: Math.min(2, window.devicePixelRatio), density: phone ? 0.5 : 1, photo: PHOTO, onFrame });
-      stage.resize(box.clientWidth, box.clientHeight);
-      size.observe(box);
-      await stage.load();
-      if (gone) return;
-      el.dataset.ready = "";
-      if (isCapture()) {
-        (window as Window & { __house?: HouseStage }).__house = stage;
-        return;
-      }
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return stage.show(SCAN_S);
-      began = now();
-      loop();
-    })();
-      return () => {
+    const io = new IntersectionObserver((list) => {
+      if (!list[list.length - 1].isIntersecting) return;
+      io.disconnect();
+      cancel = afterLoadIdle(start);
+    }, { rootMargin: "500px" });
+    io.observe(el);
+    return () => {
       gone = true;
-      cancelAnimationFrame(raf);
-      size.disconnect();
-      stage?.dispose();
+      io.disconnect();
+      cancel();
+      mine?.dispose();
+      player.current = null;
+      setReady(false);
+      setPaused(false);
     };
-  }, []);
+  }, [stills]);
+
+  const go = (to: number) => {
+    if (paused) {
+      setPaused(false);
+      player.current?.pause(false);
+    }
+    player.current?.go(to);
+  };
+  const { id, says } = STEPS[step];
+  const solid = id === "scan" || id === "clean" || id === "report";
+  const shown = stills ? step : COVER;
+  const live = ready && !stills;
 
   return (
-    <div ref={root} className={styles.app} data-software-preview data-demo="">
-      <div className={styles.bar}>
-        <span className={styles.mark}>
-          <svg viewBox="0 0 4895 740" fill="currentColor" aria-hidden="true">{LOGO_LETTERS.slice(0, 6).map((d) => <path key={d.slice(0, 12)} d={d} />)}</svg>
-        </span>
-        <span className={styles.name}>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
-          Example property, Sydney
-        </span>
-        <span className={styles.steps}>{STEPS.map((s) => <span key={s} className={s === "Scan" ? styles.on : undefined}>{s}</span>)}</span>
-        <span className={styles.state}>
-          <span className={styles.link}><i /><b>Connected</b></span>
-          <span className={styles.tag}>Demo data</span>
-        </span>
-      </div>
-
-      <div className={styles.panel}>
-        <div className={styles.head}>
-          <p className={styles.now} data-part="title">Taking off</p>
-          <p className={styles.done}><span className={styles.track}><i data-part="track" /></span><span className={styles.share} data-part="share">0%</span></p>
+    <div ref={root} className={styles.root} data-software-preview data-live-view={live ? "" : undefined}>
+      <div className={styles.app} role="group" aria-label="Our software over an example house, demo window" data-ui="" data-demo="" data-step={id}>
+        <div className={styles.bar}>
+          <span className={styles.mark}>
+            <svg viewBox="0 0 4895 740" fill="currentColor" aria-hidden="true">{LOGO_LETTERS.slice(0, 6).map((d) => <path key={d.slice(0, 12)} d={d} />)}</svg>
+          </span>
+          <span className={styles.name}>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 3-5 5 5 5" /></svg>
+            <span>Example property, Sydney</span>
+          </span>
+          <span className={styles.steps}>{BAR.map((s) => <span key={s} className={s === IN_BAR[id] ? styles.on : undefined}>{s}</span>)}</span>
+          <span className={styles.state}>
+            <span className={styles.link}><span data-i=""  /><b>Connected</b></span>
+            <span className={styles.tag}>Demo data</span>
+          </span>
         </div>
-        <div className={`${styles.body} ${styles.during}`}>
-          <dl className={styles.nums}>
-            <div><dt>Height</dt><dd><b data-part="height">0.0</b> m</dd></div>
-            <div><dt>Battery</dt><dd><b data-part="battery">96</b> %</dd></div>
-            <div className={styles.wide}><dt>Points</dt><dd><b data-part="points">0</b></dd></div>
-          </dl>
-          <div className={styles.part}>
-            <p className={styles.sub}>This flight</p>
-            <ul className={styles.rows}>
-              <li><span>Laps</span><span>2, at 12 m and 17 m</span></li>
-              <li><span>Inside the border</span><span>4,710 m²</span></li>
-              <li><span>Hose</span><span>Not connected</span></li>
-            </ul>
-          </div>
-          <div className={styles.part}>
-            <p className={styles.quiet}>Hold here stops the scan and holds where the drone is. The pilot&rsquo;s mode switch takes over at any time.</p>
-          </div>
+
+        <div className={styles.panel}><Panel step={id} /></div>
+
+        <div className={styles.tools}>
+          <span className={styles.word} data-live="tool-map" data-on={solid ? undefined : ""}>Map</span>
+          <span className={styles.word} data-live="tool-3d" data-on={solid ? "" : undefined}>3D</span>
+          <span data-i="" className={styles.rule} />
+          <Tool d="M8 2v2.5M8 11.5V14M2 8h2.5M11.5 8H14M8 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+          <Tool d="m8 2 6 3.2-6 3.2-6-3.2L8 2ZM2.6 8.2 8 11l5.4-2.8M2.6 11 8 13.8l5.4-2.8" on />
+          <Tool d="M2.5 11.5 11.5 2.5l2 2-9 9-2.5.5.5-2.5Z" />
+          <span className={styles.push} />
+          <Tool d="M8 3v10M3 8h10" />
+          <Tool d="M3 8h10" />
+          <Tool d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
         </div>
-        <div className={`${styles.foot} ${styles.during}`}><span className={styles.main}>Hold here</span><span>Come home</span><span>Land here</span></div>
 
-        <div className={`${styles.body} ${styles.after}`}>
-          <dl className={styles.nums}>
-            <div className={styles.wide}><dt>Points</dt><dd><b data-part="total">0</b></dd></div>
-            <div className={styles.phone}><dt>Flight time</dt><dd><b>4:10</b> min</dd></div>
-            <div className={styles.phone}><dt>Battery</dt><dd><b>87</b> %</dd></div>
-          </dl>
-          <div className={styles.part}>
-            <ul className={styles.rows}>
-              <li><span>Flight time</span><span>{FLIGHT_TIME}</span></li>
-              <li><span>Stops for obstacles</span><span>0</span></li>
-              <li><span>Laps left out</span><span>0</span></li>
-              <li><span>Battery left</span><span>87%</span></li>
-            </ul>
-          </div>
-          <div className={styles.part}>
-            <p className={styles.quiet}>The scan is saved with this property. The next step turns its points into walls, roofs and windows.</p>
-          </div>
+        <div className={styles.view} data-view="" data-solid={solid && live ? "" : undefined}>
+          <canvas aria-hidden="true" />
+          <Overlay />
+          <span className={styles.cover} data-live="cover" />
+          {/* The view itself at one moment of the step: its words are the panel's and the line under the names. */}
+          <picture className={styles.still} data-off={live ? "" : undefined}>
+            <source media="(max-width: 899px)" srcSet={still(shown, "tall")} width={780} height={920} />
+            <img
+              src={still(shown, 1200)}
+              srcSet={`${still(shown, 1200)} 1200w, ${still(shown, 2160)} 2160w`}
+              sizes="(min-width: 1440px) 1080px, calc(100vw - 22.5rem)"
+              width={2160}
+              height={1362}
+              alt=""
+              decoding="async"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              data-step={STEPS[shown].id}
+            />
+          </picture>
+          <input className={styles.look} type="range" min={-72} max={72} step={9} defaultValue={0} disabled={!live || !solid} data-look="" aria-label="Look around the house" />
+          <span className={styles.north}>
+            <svg data-live="north" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 13.2 10H6.8Z" fill="#ee5d5d" /><path d="M10 18 13.2 10H6.8Z" fill="#a5a5aa" /></svg>
+          </span>
+          <span className={styles.scale} data-live="scale"><b data-live="scale-of">20 m</b><span data-i="" data-live="scale-bar" /></span>
+          {(Object.keys(KEYS) as (keyof typeof KEYS)[]).map((k) => (
+            <span key={k} className={styles.keys} data-live={`keys-${k}`} style={{ opacity: k === "dirt" ? 1 : 0 }}>{KEYS[k].map((key) => <span key={key.name}><span data-i="" style={{ background: key.ink }} />{key.name}</span>)}</span>
+          ))}
+          <span className={styles.hint} data-live="hint">Drag to look around</span>
+          <Pack />
         </div>
-        <div className={`${styles.foot} ${styles.after}`}><span className={styles.main}>Next: 3D map</span></div>
       </div>
 
-      <div className={styles.tools}>
-        <span className={`${styles.word} ${styles.on}`} data-part="map">Map</span>
-        <span className={styles.word} data-part="model">3D</span>
-        <i className={styles.rule} />
-        <Tool d="M8 2v2.5M8 11.5V14M2 8h2.5M11.5 8H14M8 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
-        <Tool d="m8 2 6 3.2-6 3.2-6-3.2L8 2ZM2.6 8.2 8 11l5.4-2.8M2.6 11 8 13.8l5.4-2.8" on />
-        <span className={styles.push} />
-        <Tool d="M8 3v10M3 8h10" />
-        <Tool d="M3 8h10" />
-        <Tool d="M2.5 6V2.5H6M10 2.5h3.500V6M13.500 10v3.500H10M6 13.500H2.500V10" />
+      <div className={styles.under}>
+        <ol className={styles.names}>
+          {STEPS.map((s, i) => (
+            <li key={s.id}>
+              <button type="button" aria-current={i === step ? "step" : undefined} onClick={() => go(i)}>
+                {s.name}
+                <span data-i=""><span data-i="" data-fill="" /></span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        {live ? (
+          <IconButton
+            label={paused ? "Play the demo" : "Pause the demo"}
+            onClick={() => {
+              setPaused(!paused);
+              player.current?.pause(!paused);
+            }}
+          >
+            <svg width="12" height="12" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">{paused ? <path d="M2.5 1l6.5 4-6.5 4z" /> : <path d="M1.5 1H4v8H1.5zM6 1h2.5v8H6z" />}</svg>
+          </IconButton>
+        ) : <span className={styles.room} />}
       </div>
-
-      <div className={styles.view}>
-        <canvas ref={canvas} aria-hidden="true" />
-        <span className={styles.north}>
-          <svg data-part="north" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 13.200 10H6.800Z" fill="#ee5d5d" /><path d="M10 18 13.200 10H6.800Z" fill="#a5a5aa" /></svg>
-        </span>
-        <span className={styles.scale} data-part="scale">20 m<i data-part="bar" /></span>
-        <span className={styles.keys} data-part="keys" style={{ opacity: 0 }}>{KEYS.map((k) => <span key={k.name}><i style={{ background: k.ink }} />{k.name}</span>)}</span>
-        <span className={styles.credit}>Photo © State of New South Wales (Spatial Services)</span>
-      </div>
+      <p className={styles.says}>{says}</p>
+      <p className={styles.note}>
+        <span>Model is illustrative. The software will render each property from its scan.</span> Aerial photo © State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go{"\u00a0"}to{"\u00a0"}
+        <a className="link-copy" href="https://www.spatial.nsw.gov.au">spatial.nsw.gov.au</a>.
+      </p>
     </div>
   );
 }
 
 function Tool({ d, on = false }: { d: string; on?: boolean }) {
-  return <span className={on ? styles.on : undefined}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>;
+  return <span data-on={on ? "" : undefined}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg></span>;
 }

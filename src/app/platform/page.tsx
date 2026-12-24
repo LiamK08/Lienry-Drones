@@ -17,7 +17,7 @@ export const metadata: Metadata = pageMetadata(
 );
 
 /**
- * /platform: the product first (the centred head and its two pills over the working software window),
+ * /platform: the product first (the centred head and its two pills over our software at work),
  * the six parts on one tether on night (PartsHub: each panel is the anchor the menus and the footer link to), three outcome
  * chapters on white (it maps the building, cleans each surface as its own material, keeps the record),
  * the two systems on night (#systems), what the building provides beside how it keeps people off ropes,
@@ -32,9 +32,8 @@ export default function PlatformPage() {
           (iOS's size-adjusted Times and Arial, Android's Noto Serif and Roboto): each hold is the most lines
           any of them wraps to in its band (holdLines). */}
       <ProductHero
-        liveEvent
-        phoneLines={{ 356: 3, 742: 2, 768: 1 }}
-        leadLines={{ phone: { 339: 6, 424: 5, 557: 4, 768: 3 }, wide: 3 }}
+        phoneLines={{ 360: 3, 732: 2, 768: 1 }}
+        leadLines={{ phone: { 356: 6, 439: 5, 564: 4, 768: 3 }, wide: 3 }}
         headline={hero.headline}
         emphasis={hero.emphasis}
         lead={hero.lead}

@@ -499,7 +499,7 @@ export const notes: readonly Note[] = [
         blocks: [
           {
             kind: "p",
-            text: "It looks again. A re-scan shades where debris has built up, so what is left shows on the model. On a tower the drone then returns to its dock, and the desktop software keeps the record: what was cleaned, when, and when the next clean is due. At a house it lands beside the trailer, we pack up, and we send the owner photos and a video.",
+            text: "It looks again. A re-scan shades where debris has built up, so what is left shows on the model. On a tower the drone then returns to its dock, and our software keeps the record: what was cleaned, when, and when the next clean is due. At a house it lands beside the trailer, we pack up, and we send the owner photos and a video.",
           },
         ],
       },

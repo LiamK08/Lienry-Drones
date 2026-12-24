@@ -1,6 +1,6 @@
 # Media log
 
-Every image and film on the site is a Blender render of our own 3D model of the drone: the 24 stills (27 were made on 10 November 2026, see "Stills (Blender, 10 November 2026)", below) and the home hero film (see "Home hero film"). Their masters are in `scripts/media/masters`, listed in the manifest as `repo:` sources; `scripts/media/fetch.mjs` encodes them (locally, as the `prebuild` step on the host, or via the "Fetch and optimise media" GitHub Actions workflow) into `public/media/`. No image or film on the site carries a Concept render caption: the owner removed them on 26 September 2026. One AI-generated asset is left in the manifest, unplaced: the commercial clip (`c2-commercial-clip`). The sections on the Higgsfield set below are its record, kept for history.
+Every image and film on the site, but for one aerial photo (see "The example property's aerial photo", at the end), is a Blender render of our own 3D model of the drone: the 24 stills (27 were made on 10 November 2026, see "Stills (Blender, 10 November 2026)", below) and the home hero film (see "Home hero film"). Their masters are in `scripts/media/masters`, listed in the manifest as `repo:` sources; `scripts/media/fetch.mjs` encodes them (locally, as the `prebuild` step on the host, or via the "Fetch and optimise media" GitHub Actions workflow) into `public/media/`. No image or film on the site carries a Concept render caption: the owner removed them on 26 September 2026. One AI-generated asset is left in the manifest, unplaced: the commercial clip (`c2-commercial-clip`). The sections on the Higgsfield set below are its record, kept for history.
 
 **24 December 2026.** At a house we bring the drone on a trailer now, and nothing lives there. So the three stills that showed a dock at a house (`m3-pod-master`, `y1-story-before`, `y5-story-done`) left the site, the manifest and the masters, with the script that rendered them (`dk_home.py`). Nothing was generated to replace them: their places went to stills already here, or to scenes drawn in code (`src/components/drawings`: `HouseScene`, `TrailerScene`). The stills of the roof dock stay, because a tower keeps its dock.
 
@@ -32,7 +32,7 @@ Every still is rendered with Cycles on the CPU (64 to 128 samples a pixel, adapt
 | s1-dock | The owner's dock, lids nearly closed, on a rain-wet roof deck (a fire-hose sign and reel toned out) | Poly Haven `rooftop_day` backplate IMG_6243 and HDRI | `dk_roof.py` | Home (finale), /platform (hub), /commercial (dock row) |
 | s2-tether | The drone below a glass facade, its hose rising to the parapet | HDRI `docklands_02` | `m1.py` | Home (Explore), /platform (hub), /company (values) |
 | s4-scan | The drone holding off the corner of the glass tower, not spraying | HDRI `docklands_02` | `tower.py` | /platform (hub), /commercial (scan row), /company (values), footer row |
-| s5-software | From inside an office at dusk: a laptop showing the site's own software window (Demo data), the drone washing outside the window | HDRI `sunset_jhbcentral` (as the hero film); the screen is a capture of the site's software window | `s5_q.py` (`s5_glass.py`) | Home (Explore, under Company), /platform (hub) |
+| s5-software | From inside an office at dusk: a laptop showing the software window's Find step (its drawn suburb map, no photo), the drone washing outside the window. The screen was replaced on the finished render on 24 December 2026 | HDRI `sunset_jhbcentral` (as the hero film); the screen is a capture of the site's software window | `s5_q.py` (`s5_glass.py`) | Home (Explore, under Company), /platform (hub) |
 | s6-automation | The owner's dock open on a roof deck, the drone settling above it on its hose | Poly Haven `rooftop_day` backplate IMG_6228 and HDRI | `dk_roof.py` | Home (Explore) |
 | p1-tower | Street-level look up the glass tower, the drone washing a lane, 110 mm | HDRI `docklands_02` | `tower.py` | Home (reasons), /company (opening), /register-interest (first screen), notes, footer row |
 | p2-apartments | The drone washing the rendered balcony wall of an apartment block (a building-name sign retouched out of the plate) | Poly Haven `residential_garden` backplate IMG_0600 and HDRI | `house_bay.py` | Home (reasons), /homes-and-rentals (surfaces row), /company (story) |
@@ -247,7 +247,7 @@ The 17 September review candidates `m1-drone-master-a` and `m1-drone-master-b` a
 
 ## Software view
 
-The home page software view is rendered in code, not generated: a React Three Fiber model of a 12-storey block inside a mock of the desktop window. The commercial hexacopter in it is built from primitives to the design above (charcoal base, off-white shell with a gasket seam, six guarded rotors with the accent lip, sensor bar, scanner, spray bar over the pad, standoff rollers, rear tether port, skids, status light). A Higgsfield or Meshy GLB was not commissioned: the account had 8 credits left when the section was rebuilt, which does not cover a model and a matching film, and a generated mesh could not be inspected from this environment. No film tile plays beside the window any more: `h1-hero-film` plays only in the home hero. `public/video/software-view-{wide,tall}.{mp4,webm}` are recordings of the model made with `scripts/record-software-view.mjs`, kept under 3 MB each, and are not part of the media pipeline.
+Until 24 December 2026 the software window was a coded 3D tower in a mock of a desktop window, with recordings of it in `public/video`. The owner had it replaced by our own software over an example house (`src/components/software`, `src/components/three/house`); the tower, its recordings and the script that made them left the repository. Its photo is logged at the end of this file.
 
 ## Presentation update — 22 September 2026
 
@@ -272,4 +272,6 @@ No images or videos were generated or replaced. At the owner's request the plain
   lifted and the roofs' colour cast taken off.
 - The border and the ground heights (`src/components/three/house/ground.ts`) come from the same department's open data,
   in metres from the middle of the house. The address and the place on the map are written nowhere in this repository.
+- Stills: `public/software/step-*` are the window's own frames, one for each of its six steps at three sizes, made from the
+  running page by `scripts/software-stills.mjs`. Neither they nor the photo carry any metadata.
 - The house, its windows and the garden in 3D are an illustration over the photo, so the window keeps its Demo data tag.
