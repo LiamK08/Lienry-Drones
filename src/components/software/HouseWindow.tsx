@@ -1,5 +1,6 @@
 "use client";
 
+import { PreloadStill } from "@/components/ui/PreloadStill";
 import { useEffect, useRef, useState } from "react";
 import { STEPS, type StepId } from "@/components/three/house/steps";
 import { IconButton } from "@/components/ui/IconButton";
@@ -23,6 +24,8 @@ const KEYS = {
 const COVER = 4;
 
 const still = (step: number, size: 1200 | 2160 | "tall") => `/software/step-${STEPS[step].id}-${size}.webp`;
+const files = (step: number) => `${still(step, 1200)} 1200w, ${still(step, 2160)} 2160w`;
+const SIZES = "(min-width: 1440px) 1080px, calc(100vw - 22.5rem)";
 
 export type HouseWindowProps = {
   /** The window is in the first screen: its still is the page's largest picture, so it loads at once. */
@@ -126,14 +129,16 @@ export function HouseWindow({ priority = false }: HouseWindowProps) {
           <Overlay />
           <span className={styles.cover} data-live="cover" />
           {/* The view itself at one moment of the step: its words are the panel's and the line under the names. */}
+          {priority ? <PreloadStill files={`${still(COVER, "tall")} 1x`} sizes="" type="image/webp" media="(max-width: 899px)" /> : null}
+          {priority ? <PreloadStill files={files(COVER)} sizes={SIZES} type="image/webp" media="(min-width: 900px)" /> : null}
           <picture className={styles.still} data-off={live ? "" : undefined}>
-            <source media="(max-width: 899px)" srcSet={still(shown, "tall")} width={780} height={920} />
+            <source media="(max-width: 899px)" srcSet={still(shown, "tall")} width={780} height={796} />
             <img
               src={still(shown, 1200)}
-              srcSet={`${still(shown, 1200)} 1200w, ${still(shown, 2160)} 2160w`}
-              sizes="(min-width: 1440px) 1080px, calc(100vw - 22.5rem)"
+              srcSet={files(shown)}
+              sizes={SIZES}
               width={2160}
-              height={1362}
+              height={1366}
               alt=""
               decoding="async"
               loading={priority ? "eager" : "lazy"}

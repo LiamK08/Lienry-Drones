@@ -43,8 +43,8 @@ const OTHER_KB = 100;
 // What the spec expects each route's mobile LCP image to be (D4), printed beside what was measured.
 const EXPECTED_LCP = {
   "/": "h2-hero-frame 768w on phones (h4-hero-frame-tall 608w once the portrait cut is added), 1280w on desktop",
-  "/platform": "the software window's tall still (step-clean-tall.webp, about 60 KB)",
-  "/download": "the software window's tall still (step-clean-tall.webp, about 60 KB)",
+  "/platform": "the software window's tall still (step-clean-tall.webp, about 30 KB)",
+  "/download": "the software window's tall still (step-clean-tall.webp, about 30 KB)",
   "/commercial": "the split hero's still in its phone crop (c1-commercial-hero--phone, about 16 KB)",
   "/homes-and-rentals": "the split hero's still in its phone crop (p4-rental--phone, about 40 KB)",
   "/solar": "the split hero's still in its phone crop (so2-solar-closeup--phone, about 12 KB)",
