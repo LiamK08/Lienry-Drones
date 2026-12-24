@@ -1,7 +1,7 @@
 import { faq } from "@/content/home";
 import { faqFor, faqIntro } from "@/content/faq";
 import { FaqRows } from "@/components/blocks/FaqRows";
-import { H1_AT } from "@/components/drawings/kit";
+import { DRONE_AT } from "@/components/drawings/kit";
 import { FaqDock, FaqDrone } from "@/components/home/FaqDrone";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
@@ -34,7 +34,7 @@ export function FaqForm() {
               {faq.link.label}
             </Button>
             <div aria-hidden="true" className="relative mt-14 hidden h-[72px] w-[304px] lg:block">
-              <span className="absolute top-[46px] h-[200vh] w-[1.5px] bg-accent" style={{ left: 152 + H1_AT.hose[0] * DRONE }} />
+              <span className="absolute top-[46px] h-[200vh] w-[1.5px] bg-accent" style={{ left: 152 + DRONE_AT.hose[0] * DRONE }} />
               <FaqDrone scale={DRONE} />
             </div>
           </div>

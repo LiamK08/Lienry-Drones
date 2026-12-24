@@ -1,14 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Drawing, Drone, DRONE_AT, House, Trailer, TRAILER_AT, hoseAt, nozzleAt, reelAt } from "@/components/drawings/kit";
 import { DemoTag } from "@/components/ui/DemoTag";
 import { project, solarZones, zones } from "@/content/software";
 import s from "./ExpandCards.module.css";
 
 // The coded screens on the reason cards, each its own small instrument: a facade washed floor by floor, the
-// scan week, one pressure dial, the home app and a clean's record. A screen is still markup; its motion is a
+// scan week, one pressure dial, the trailer at a house and a clean's record. A screen is still markup; its motion is a
 // nine-second CSS timeline (the module's "The coded screens"), so a pause holds every part where it is, and
 // without a script each stands finished. Demo data throughout, and one image to assistive technology.
 
-export type StoryId = "shield" | "repeat" | "sliders" | "phone" | "record";
+export type StoryId = "shield" | "repeat" | "sliders" | "trailer" | "record";
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -221,60 +222,80 @@ function Dial() {
   );
 }
 
-/* ---- Started from anywhere: the home app ---- */
+/* ---- Nothing to install: the trailer comes, the drone washes, and all of it leaves ---- */
 
-const AREAS = ["Driveway", "Solar panels", "Windows"];
-const PRESS = 3.1;
-const AREA = 1.3;
+// The yard in its own units, standing on y = 0: the house at the left, the trailer backed up beside it, the
+// drone between the two. The module's yard keyframes carry the same places: the drone climbs CLIMB from the ground.
+const YARD = { w: 310, h: 136, ground: 14 };
+const PARKED = { x: 200, y: 0, scale: 0.8 };
+const HOVER = { x: 106, scale: 0.24 };
+const LANDED = -DRONE_AT.feet * HOVER.scale;
+const CLIMB = 82;
+const RIDING = { x: PARKED.x + TRAILER_AT.rack[0] * PARKED.scale, y: (TRAILER_AT.rack[1] - DRONE_AT.feet * 0.3 + 0.4) * PARKED.scale };
+/** The kit's house beside it, and its glass in the four steps the drone washes it: two rows of panels, then the
+ *  windows and the doors from the top down. */
+const HOME = { x: -42, y: 0, scale: 0.84 };
+const panels = (r: number) => [0, 1, 2, 3].map((c) => `M${-124 + c * 27 - r * 12} ${-113 + r * 24}h24l-10.5 21h-24z`).join("");
+const CLEAN = [panels(0), panels(1), "M-132-42h44v13.5h-44zM-72-42h44v13.5h-44zM8-60h88v30H8z", "M-132-28.5h44v13.5h-44zM-72-28.5h44v13.5h-44zM8-30h88V0H8z"];
+const BARS = "M-110-42v27M-50-42v27M-132-28.5h44M-72-28.5h44M30-60V0M52-60V0M74-60V0";
+const [REEL_X, REEL_Y] = reelAt(PARKED);
+const [BELLY_X, BELLY_Y] = hoseAt({ ...HOVER, y: LANDED });
+const [TIP_X, TIP_Y] = nozzleAt({ ...HOVER, y: LANDED });
+/** The hose, drawn for a drone one unit over the reel: the module stretches it to where the drone is. */
+const LINE = `M0 0C0-.5 ${BELLY_X - REEL_X}-.5 ${BELLY_X - REEL_X}-1`;
+/** How far over the reel the hose ends with the drone on the ground (it is under it), and how far the drone climbs. */
+const hoseVars = { "--low": +(REEL_Y - BELLY_Y).toFixed(2), "--climb": CLIMB } as CSSProperties;
 
-function App() {
+function Yard() {
   return (
     <>
-      <ul className="flex flex-1 flex-col">
-        {AREAS.map((a, i) => {
-          const from = PRESS + 0.2 + i * AREA;
-          const picked = 1 + i * 0.4;
-          return (
-            <li key={a} className="relative flex flex-1 items-center gap-2.5 border-b border-line text-small leading-none last:border-b-0">
-              <Working from={from} to={from + AREA} />
-              <span className="relative size-5 rounded-pill border-2 border-hairline">
-                <span style={at(picked)} className={`${s.in} absolute -inset-0.5 flex items-center justify-center rounded-pill bg-accent text-white`}>
-                  <Check />
-                </span>
-              </span>
-              <span className="relative flex-1 font-medium">{a}</span>
-              <span className="relative grid justify-items-end text-[0.75rem] font-medium text-accent">
-                <span style={at(from, { to: from + AREA })} className={`${s.show} [grid-area:1/1]`}>
-                  Washing
-                </span>
-                <span style={at(from + AREA + 0.15)} className={`${s.in} [grid-area:1/1]`}>
-                  Washed
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <span style={at(PRESS - 0.1, { len: 0.36 })} className={`${s.press} relative mt-2 block h-11 overflow-hidden rounded-pill bg-night text-small font-medium leading-none text-white`}>
-        <span style={at(PRESS + 0.2, { len: 3 * AREA })} className={`${s.fill} ${s.steady} absolute inset-0 bg-accent`} />
+      <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[0.5rem] bg-tint">
+        <Drawing viewBox={`0 ${YARD.ground - YARD.h} ${YARD.w} ${YARD.h}`} preserveAspectRatio="xMaxYMax meet" style={hoseVars} className={`${s.yard} absolute inset-0 size-full overflow-visible`}>
+          <House {...HOME} glass={false} panel={() => "dull"} />
+          <g transform={`translate(${HOME.x} ${HOME.y}) scale(${HOME.scale})`}>
+            {CLEAN.map((d, i) => (
+              <path key={d} d={d} fill="var(--d-glass)" stroke="none" style={at(3.5 + i * 0.6, { len: 0.5 })} className={s.in} />
+            ))}
+            <path d={BARS} stroke="var(--d-line)" strokeWidth="1" />
+          </g>
+          <path d="M-400 0H700V40H-400z" fill="var(--color-white)" stroke="none" />
+          <path d="M-400 0H700" stroke="var(--d-line)" />
+          <g className={s.drive}>
+            <Trailer {...PARKED} />
+            <g className={s.aboard}>
+              <Drone {...RIDING} scale={HOVER.scale} lance={false} />
+            </g>
+          </g>
+          <g className={s.outside}>
+            <g transform={`translate(${REEL_X} ${REEL_Y})`}>
+              <path d={LINE} className={s.hose} stroke="var(--d-water)" strokeWidth="2.5" />
+            </g>
+            <g className={s.flight}>
+              <g style={at(3.4, { to: 5.8 })} className={s.show} stroke="var(--d-water)">
+                <path className={s.jets} d={[-5, 0, 5].map((d) => `M${TIP_X - 1} ${TIP_Y + d / 5}l-14 ${d}`).join("")} />
+              </g>
+              <Drone {...HOVER} y={LANDED} />
+            </g>
+          </g>
+        </Drawing>
+      </span>
+      <span className="mt-2 flex h-10 shrink-0 items-center justify-between rounded-[0.5rem] bg-night px-3 text-small font-medium leading-none text-white">
         <Swap
-          className="relative h-full place-items-center"
           items={[
-            { when: 0, node: "Start the clean" },
-            { when: PRESS, node: "Cleaning" },
-            {
-              when: PRESS + 0.2 + 3 * AREA,
-              node: (
-                <span className="flex items-center gap-1.5">
-                  <Check className="size-3.5" /> Back on its dock
-                </span>
-              ),
-            },
+            { when: 0, node: "The trailer" },
+            { when: 7.4, node: "Left on site" },
+          ]}
+        />
+        <Swap
+          className="justify-items-end"
+          items={[
+            { when: 0, node: <span className="font-normal text-white/75">Arriving</span> },
+            { when: 2.5, node: <span className="font-normal text-white/75">Cleaning</span> },
+            { when: 6.1, node: <span className="font-normal text-white/75">Packing up</span> },
+            { when: 7.4, node: <span className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-accent-on-dark">Nothing</span> },
           ]}
         />
       </span>
-      {/* The thumb that starts it. */}
-      <span className={`${s.finger} absolute bottom-3 left-1/2 size-9 rounded-pill bg-white/45 ring-2 ring-accent`} />
     </>
   );
 }
@@ -342,7 +363,7 @@ const SCREENS: Record<StoryId, { title: string; sub: string; label: string; body
   shield: { title: "North facade", sub: "Floor by floor, from the dock", label: "The software following a clean down the north facade floor by floor, with nobody at height.", body: Floors },
   repeat: { title: "Scan week", sub: "A scan every two days", label: "A week of scans, one every two days: two clear, one with debris on three zones, and the next clean set for Thursday.", body: Week },
   sliders: { title: "Wash plan", sub: "Set by surface", label: "The pressure turned down for each surface in turn: glass facade, skylight, shopfront and solar glass, the gentlest.", body: Dial },
-  phone: { title: "Home", sub: "Choose what to clean", label: "The home system app: three areas chosen, a clean started with one press, and the drone back on its dock.", body: App },
+  trailer: { title: "On one trailer", sub: "Demo house", label: "The trailer at a house: the drone lifts off beside it and washes the windows with water up the hose, then all of it is packed and leaves. Nothing is left on site.", body: Yard },
   record: { title: "Clean record", sub: "Demo building", label: "The record of a clean: four zones cleaned, debris found by the re-scan, and the next clean on Thursday.", body: Record },
 };
 
@@ -357,8 +378,8 @@ export function CardStory({ id }: { id: StoryId }) {
       aria-label={`${label} Demo data.`}
       className={cx(
         "relative flex h-full flex-col overflow-hidden bg-white p-4 text-ink shadow-float forced-colors:outline forced-colors:outline-1 forced-colors:outline-[CanvasText]",
+        "rounded-card",
         s.story,
-        id === "phone" ? `${s.phone} rounded-panel` : "rounded-card",
       )}
     >
       <span className="flex items-start justify-between gap-2">
