@@ -258,3 +258,18 @@ Restored plain Concept render captions to all shared Picture figures and both fi
 ## Captions removed — 26 September 2026
 
 No images or videos were generated or replaced. At the owner's request the plain Concept render caption is gone from every image and film: the caption under each still, under the six-part stage and under the split heroes' films, and the one in the rails of the home hero and the film band. The manifest, the files and every placement are unchanged.
+
+## The example property's aerial photo
+
+`public/software/example-property.webp` is the one photograph of a real place on the site (the owner's instruction,
+24 December 2026). It stands in the software window only, as the map and as the colour of the 3D scan.
+
+- Source: the NSW Imagery web service of Spatial Services, a business unit of the Department of Customer Service NSW,
+  open data under a Creative Commons Attribution licence. Saved once; the live page calls no map service.
+- Credit, shown on the picture: © State of New South Wales (Spatial Services, a business unit of the Department of
+  Customer Service NSW). For current information go to spatial.nsw.gov.au.
+- Edited: cropped to one property, everything outside its border blurred, a parked car blurred, the deepest shadows
+  lifted and the roofs' colour cast taken off.
+- The border and the ground heights (`src/components/three/house/ground.ts`) come from the same department's open data,
+  in metres from the middle of the house. The address and the place on the map are written nowhere in this repository.
+- The house, its windows and the garden in 3D are an illustration over the photo, so the window keeps its Demo data tag.
