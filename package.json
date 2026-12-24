@@ -2,7 +2,7 @@
   "name": "lienry-drones",
   "version": "0.1.0",
   "private": true,
-  "description": "Lienry Drones marketing site: a resident cleaning drone for buildings under 70 metres.",
+  "description": "Lienry Drones marketing site: exterior cleaning by drone, from a dock on a tower's roof or a trailer at a house.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
