@@ -3,27 +3,31 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { landlordStory } from "@/content/homes";
 import { useOnScreen } from "@/lib/hooks";
-import { AppPanel, useCleanDemo, type CleanDemo } from "@/components/app/AppPanel";
+import { RequestPanel, useCleanDemo, type CleanDemo } from "@/components/request/RequestPanel";
+import { HouseScene } from "@/components/drawings/HouseScene";
 import { Picture } from "@/components/ui/Picture";
-import styles from "./AppAnywhere.module.css";
+import styles from "./RequestStory.module.css";
 
-const { clocks, pictures, steps, opening } = landlordStory;
+const { clocks, pictures, steps, arriving } = landlordStory;
 
-type Shot = keyof typeof pictures;
-const shots = Object.entries(pictures) as [Shot, (typeof pictures)[Shot]][];
+/** The pictures in the story's order: a scene drawn in code (HouseScene) at each end and as we arrive, and a still of
+ *  each area while the drone washes it. */
+const story = { before: pictures.before, ready: { ...arriving, scene: "ready" as const }, driveway: pictures.driveway, panels: pictures.panels, windows: pictures.windows, after: pictures.after };
+type Shot = keyof typeof story;
+const shots = Object.entries(story) as [Shot, (typeof story)[Shot]][];
 
-/** What the picture shows: before a clean (and while Start is on its way), the open dock, each area as the
- *  drone washes it, then after. */
+/** What the picture shows: before a clean (and while the request is on its way), the trailer at the house, each area
+ *  as the drone washes it, then after. */
 function shotOf(demo: CleanDemo): Shot {
   if (demo.phase === "choose") return "before";
   if (demo.phase === "done") return "after";
   if (demo.step === "sending") return "before";
-  return demo.step === "opening" ? "after" : (demo.chosen[demo.active] ?? "after");
+  return demo.step === "arriving" ? "ready" : (demo.chosen[demo.active] ?? "after");
 }
 
 /* ------------------------------------------------------------------ the water */
 
-// Traced over each still in its own coordinates (300 wide, 3:4 or 2:3): the hose the water comes down, and
+// Traced over each still in its own coordinates (300 wide, 3:4 or 2:3): the hose the water comes along, and
 // the jets it leaves in. They run only while that still is on show.
 const water: Partial<Record<Shot, { box: string; hose: string; jets: string[]; mist: [number, number, number, number] }>> = {
   driveway: {
@@ -164,20 +168,22 @@ function PhoneBody() {
 function stepOf(demo: CleanDemo) {
   if (demo.phase === "choose") return demo.chosen.length ? 0 : -1;
   if (demo.phase === "done") return 3;
-  return demo.step === "washing" ? 2 : 1;
+  return demo.step === "sending" ? 1 : 2;
 }
 
 /**
- * The app and the house that follows it. The working demo runs on the phone; the picture beside it shows the
- * house: before the clean, the dock opening, each chosen area while the drone washes it (its water moving), then
- * after. Two clocks stand on the picture's foot, the visitor's own and Sydney's. Pressing Start sends it along
- * the line between them, and only when it lands does anything move at the house.
+ * The request and the house that follows it. The working demo runs on the phone; the picture beside it shows the
+ * house: our trailer coming before the clean, the drone lifting off beside it, each chosen area while the drone washes
+ * it (its water moving), then the clean house with the trailer packed up. Two clocks stand on the picture's foot, the
+ * visitor's own and Sydney's. Pressing Send request sends it along the line between them, and only when it lands does
+ * anything move at the house.
  *
- * The stills are stacked in one cell, so each has loaded before it is needed; the new one fades in over the
- * last, and only the one on show is exposed to assistive tech (the panel's live region tells the story). Below
- * 1024 the picture comes first, the clocks on one card at its foot, and Start brings it back into view.
+ * The pictures are stacked in one cell, so each has loaded before it is needed (the later drawn scenes join only
+ * once there is a request); the new one fades in over the last, and only the one on show is exposed to assistive
+ * tech (the panel's live region tells the story). Below 1024 the picture comes first, the clocks on one card at its
+ * foot, and sending the request brings it back into view.
  */
-export function AnywhereStage() {
+export function RequestStage() {
   const demo = useCleanDemo();
   const time = useClocks();
   const [stageRef, near] = useOnScreen<HTMLDivElement>("0px", 0.35);
@@ -197,7 +203,9 @@ export function AnywhereStage() {
 
   const running = demo.phase === "running";
   const sending = running && demo.step === "sending";
-  const isOpening = running && demo.step === "opening";
+  const isArriving = running && demo.step === "arriving";
+  // The drone lifts off as its scene is drawn, so that one is drawn afresh each time we arrive.
+  const drawn = (key: Shot) => key === "before" || (key === "ready" ? running && !sending : demo.touched);
   useEffect(() => {
     const el = house.current;
     if (!running || !el || window.innerWidth >= 1024) return;
@@ -206,7 +214,7 @@ export function AnywhereStage() {
     if (top < 0) window.scrollBy({ top, behavior: "smooth" });
   }, [running]);
 
-  const chip = isOpening ? opening.chip : pictures[shown].chip;
+  const chip = story[shown].chip;
   const current = stepOf(demo);
   const words = !time ? clocks.words.resting : (time.example ? clocks.words.example : clocks.words.here).replace("{here}", time.here.text).replace("{there}", time.there.text);
 
@@ -217,15 +225,23 @@ export function AnywhereStage() {
           {shots.map(([key, pic]) => {
             const on = key === shown;
             return (
-              <div key={key} aria-hidden={!on || undefined} className={styles.shot} data-on={on ? "" : undefined} data-under={key === under ? "" : undefined} data-shot={key === "after" && isOpening ? "opening" : key}>
-                <div className={styles.plate} data-tall={key === "windows" ? "" : undefined}>
-                  <Picture id={pic.id} alt={key === "after" && isOpening ? opening.alt : pic.alt} aspect={key === "windows" ? "2/3" : "3/4"} rounded="none" sizes="(min-width: 1280px) 924px, (min-width: 1024px) 72vw, calc(100vw - 2.5rem)" />
-                  <Water shot={key} on={on && running} />
+              <div key={key} aria-hidden={!on || undefined} className={styles.shot} data-on={on ? "" : undefined} data-under={key === under ? "" : undefined} data-shot={key}>
+                <div className={styles.plate} data-tall={key === "windows" ? "" : undefined} data-drawn={"scene" in pic ? "" : undefined}>
+                  {"scene" in pic ? (
+                    <div role="img" aria-label={pic.alt} className="h-full w-full">
+                      {drawn(key) ? <HouseScene scene={pic.scene} /> : null}
+                    </div>
+                  ) : (
+                    <>
+                      <Picture id={pic.id} alt={pic.alt} aspect={key === "windows" ? "2/3" : "3/4"} rounded="none" sizes="(min-width: 1280px) 924px, (min-width: 1024px) 72vw, calc(100vw - 2.5rem)" />
+                      <Water shot={key} on={on && running} />
+                    </>
+                  )}
                 </div>
               </div>
             );
           })}
-          <span aria-hidden="true" className={styles.sheen} data-on={shown === "after" && !isOpening ? "" : undefined} />
+          <span aria-hidden="true" className={styles.sheen} data-on={shown === "after" ? "" : undefined} />
         </div>
         <p aria-hidden="true" className="absolute right-3 top-3 z-20 overflow-hidden rounded-hard bg-white px-3 py-2 text-small font-medium text-ink md:right-5 md:top-5">
           {demo.phase === "done" ? (
@@ -242,7 +258,7 @@ export function AnywhereStage() {
             <path className={styles.arcLine} d="M4 50C70 6 170 6 236 50" />
             <path className={styles.arcPulse} d="M4 50C70 6 170 6 236 50" pathLength={100} />
           </svg>
-          <ClockCard time={time?.there} label={clocks.there.label} place={time?.there.day ?? ""} landed={isOpening} />
+          <ClockCard time={time?.there} label={clocks.there.label} place={time?.there.day ?? ""} landed={isArriving} />
           <p className={`text-small leading-[1.5] text-muted ${styles.words}`}>{words}</p>
         </div>
       </div>
@@ -251,7 +267,7 @@ export function AnywhereStage() {
         <span aria-hidden="true" className="absolute left-[2.375rem] top-[1.625rem] text-caption font-medium leading-none tabular-nums text-ink max-lg:hidden">
           {time?.here.text}
         </span>
-        <AppPanel demo={demo} nudge={arrived && !demo.touched} className="max-lg:rounded-panel max-lg:p-5 max-lg:shadow-screen lg:absolute lg:inset-x-[1.625rem] lg:bottom-8 lg:top-[4.25rem]" />
+        <RequestPanel demo={demo} nudge={arrived && !demo.touched} className="max-lg:rounded-panel max-lg:p-5 max-lg:shadow-screen lg:absolute lg:inset-x-[1.625rem] lg:bottom-8 lg:top-[4.25rem]" />
       </div>
       <ol className={styles.steps}>
         {steps.map((text, i) => (

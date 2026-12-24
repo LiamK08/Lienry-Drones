@@ -2,12 +2,12 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { project, rowPanels, solarProject } from "@/content/software";
-import { Dock, Drawing, H1, Tap } from "@/components/drawings/kit";
+import { Drawing, Drone, Trailer, hoseAt, reelAt } from "@/components/drawings/kit";
 import { RowLife } from "@/components/blocks/RowLife";
 import { DemoTag } from "@/components/ui/DemoTag";
 import styles from "./RowPanel.module.css";
 
-export type RowPanelId = "between-cleans" | "rescan-week" | "home-dock" | "home-surfaces" | "solar-glass" | "row-interval";
+export type RowPanelId = "between-cleans" | "rescan-week" | "home-trailer" | "home-surfaces" | "solar-glass" | "row-interval";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -131,31 +131,30 @@ function RescanWeek() {
   );
 }
 
-function HomeDock() {
-  const p = rowPanels.homeDock;
-  const tether = "M168 86C198 86 194 52 229 48";
+function HomeTrailer() {
+  const p = rowPanels.homeTrailer;
+  const trailer = { x: 104, y: 119, scale: 1, facing: "left" as const };
+  const drone = { x: 219, y: 36, scale: 0.33 };
+  const [rx, ry] = reelAt(trailer);
+  const [hx, hy] = hoseAt(drone);
+  const hose = `M${rx} ${ry}C${rx} 12 ${(hx - 30).toFixed(1)} 124 ${(hx - 6).toFixed(1)} 92S${hx.toFixed(1)} 62 ${hx.toFixed(1)} ${hy.toFixed(1)}`;
   return (
     <Card {...p}>
       <span className="relative mt-4 block">
         <Drawing viewBox="0 0 272 150" rest stroke="var(--d-line)" className="w-full">
-          <path d="M4 112h264" stroke="var(--d-soft)" strokeWidth="1" />
-          <Tap x={14} y={56} scale={1.05} />
-          <path d="M6 56h20" stroke="var(--d-soft)" strokeWidth="1" />
-          {/* The two supplies into the dock, then one line out of it. */}
-          <path d="M20 32v8c0 6 4 8 10 8h36c22 0 18 34 40 34" stroke="var(--d-soft)" strokeWidth="5" />
-          <path d="M20 32v8c0 6 4 8 10 8h36c22 0 18 34 40 34" stroke="var(--color-white)" strokeWidth="2" />
-          <path d="M20 32v8c0 6 4 8 10 8h36c22 0 18 34 40 34" stroke="var(--d-water)" strokeWidth="2" className={styles.flow} />
-          <path d="M9 90h11m-11 7h11M20 86.5h7a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-7zM31 93.5h75" />
-          <Dock x={136} y={112} scale={0.56} open />
-          <path d={tether} strokeWidth="9" />
-          <path d={tether} stroke="var(--color-white)" strokeWidth="6.5" />
-          <path d={tether} stroke="var(--d-line)" strokeWidth="1.5" transform="translate(0 1.7)" />
-          <path d={tether} stroke="var(--d-water)" strokeWidth="2" transform="translate(0 -1.5)" className={styles.flow} />
-          <H1 x={218} y={39} scale={0.3} lance={false} />
+          <path d="M4 119h264" stroke="var(--d-soft)" strokeWidth="1" />
+          <Trailer {...trailer} load="out" />
+          {/* What is named, with a line to its word. */}
+          <path d="M92 53V17M60 60V33" stroke="var(--d-soft)" strokeWidth="1" />
+          <path d="M92 53h.01M60 60h.01" strokeWidth="3" />
+          {/* One line out of the reel, with water in it. */}
+          <path d={hose} strokeWidth="9" />
+          <path d={hose} stroke="var(--color-white)" strokeWidth="6.5" />
+          <path d={hose} stroke="var(--d-water)" strokeWidth="2.5" className={styles.flow} />
+          <Drone {...drone} lance={false} />
         </Drawing>
-        {/* Each word on clear ground: over its supply, under its supply, and under the one line that leaves. */}
-        <span className="absolute left-[14.5%] top-[16%] text-[0.75rem] leading-none text-muted">{p.water}</span>
-        <span className="absolute bottom-[0.5rem] left-[2%] text-[0.75rem] leading-none text-muted">{p.power}</span>
+        <span className="absolute left-[33.8%] top-[3%] -translate-x-1/2 text-[0.75rem] leading-none text-muted">{p.pump}</span>
+        <span className="absolute left-0 top-[13%] text-[0.75rem] leading-none text-muted">{p.batteries}</span>
         <span className="absolute bottom-0 right-0">
           <Chip>{p.line}</Chip>
         </span>
@@ -313,8 +312,8 @@ export function RowPanel({ id }: { id: RowPanelId }) {
       return <BetweenCleans />;
     case "rescan-week":
       return <RescanWeek />;
-    case "home-dock":
-      return <HomeDock />;
+    case "home-trailer":
+      return <HomeTrailer />;
     case "home-surfaces":
       return <HomeSurfaces />;
     case "solar-glass":

@@ -3,6 +3,7 @@ import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
 import { GlassWall } from "./GlassWall";
+import type { HoseFrom } from "./glassWallHose";
 import s from "./AccentPanel.module.css";
 
 // The panel's band: "section" rhythm, or "close" (no top padding, 56/80 below) after a band that already ends
@@ -21,7 +22,7 @@ const noStop = (t: string) => (/[.?!]\s/.test(t) ? t : t.replace(/\.\s*$/, ""));
 
 /**
  * The close of every inner page: an accent panel the width of the rail holding one picture, a tower's glass face
- * the H1 washes clear as the panel arrives (GlassWall.tsx). The words stand on the calm accent beside it (above it
+ * the drone washes clear as the panel arrives (GlassWall.tsx). The words stand on the calm accent beside it (above it
  * below 1024): the line at the section step in white, an `emphasis` in the italic in the same white, then the main
  * ask as the white pill and the lighter `secondary` step as a white text link. Before a fit check or a call, a row
  * of small chips says what it involves.
@@ -33,6 +34,7 @@ export function AccentPanel({
   action,
   secondary,
   band = "section",
+  from = "roof",
 }: {
   id: string;
   headline: string;
@@ -42,6 +44,8 @@ export function AccentPanel({
   /** The lighter second step beside the main ask (usually "Check your building"), as a text link. */
   secondary?: Action;
   band?: keyof typeof bandPads;
+  /** Where the picture's drone works from: the dock on the roof, or our trailer (the homes page). */
+  from?: HoseFrom;
 }) {
   // Its last two words keep together, so no line of it is one short word.
   const pair = (t: string) => t.replace(/ (\S{1,9})$/, "\u00a0$1");
@@ -84,7 +88,7 @@ export function AccentPanel({
             </div>
           </div>
           <div aria-hidden="true" className={s.space} />
-          <GlassWall />
+          <GlassWall from={from} />
         </div>
       </Container>
     </Band>

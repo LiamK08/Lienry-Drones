@@ -63,6 +63,9 @@
 .cap {
   fill: var(--color-white);
 }
+.street {
+  fill: color-mix(in srgb, var(--color-accent-hover) 92%, var(--color-night));
+}
 .spandrel {
   fill: color-mix(in srgb, var(--color-accent-on-night) 70%, var(--color-accent-hover));
 }

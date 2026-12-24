@@ -3,29 +3,29 @@ import { australiaStats } from "@/content/stats";
 import { StreetFigures } from "@/components/blocks/FiguresPanel";
 import { StreetDrone } from "@/components/blocks/FigureStreets";
 import { CITED_NOTE, pickStats } from "@/components/sections/StatBand";
-import { AnywhereStage } from "@/components/solutions/AnywhereStage";
+import { RequestStage } from "@/components/solutions/RequestStage";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
-import styles from "./AppAnywhere.module.css";
+import styles from "./RequestStory.module.css";
 
 /**
- * /homes-and-rentals' own section, one landscape in two bands. Above, under a sky: the working app on a phone,
- * the house that follows it and the two clocks (AnywhereStage). Below, on the white ground that sky meets: the
+ * /homes-and-rentals' own section, one landscape in two bands. Above, under a sky: a clean request on a phone,
+ * the house that follows it and the two clocks (RequestStage). Below, on the white ground that sky meets: the
  * two cited figures, each under the homes that draw it.
  */
-export function AppAnywhere() {
+export function RequestStory() {
   const { stats } = homesPage;
   return (
     <>
-      <Band id="app" tone="tint" labelledBy="app-heading" className={styles.sky}>
+      <Band id="request" tone="tint" labelledBy="request-heading" className={styles.sky}>
         <Container>
-          <h2 id="app-heading" className="em-accent text-display">
+          <h2 id="request-heading" className="em-accent text-display">
             <Headline text={landlordStory.headline} emphasis={landlordStory.emphasis} />
           </h2>
           <p className="mt-5 max-w-[36rem] text-lead leading-[1.55] text-fg-muted">{landlordStory.intro}</p>
           <div className="mt-10 lg:mt-12">
-            <AnywhereStage />
+            <RequestStage />
           </div>
           {/* Room for the next band's drawings, which stand on the line where the sky ends. */}
           <div aria-hidden="true" className="h-48 max-lg:hidden" />

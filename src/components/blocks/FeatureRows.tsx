@@ -3,12 +3,13 @@ import type { Action } from "@/lib/types";
 import { GlassScene, type SceneImage } from "@/components/blocks/GlassScene";
 import { RichCopy, copyText, type CopyParagraph } from "@/components/blocks/RichCopy";
 import { RowPanel, type RowPanelId } from "@/components/blocks/RowPanel";
+import { TrailerScene } from "@/components/drawings/TrailerScene";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
 
 export type FeatureRowItem = {
-  /** The row's anchor id, e.g. "capsule". */
+  /** The row's anchor id, e.g. "trailer". */
   id: string;
   title: string;
   /** The trailing phrase of `title`, set in the accent italic (each title labels its own band, check 9). */
@@ -20,8 +21,10 @@ export type FeatureRowItem = {
   link?: Action;
   /** The picture, brought in on its subject (GlassScene), with a coded card on the glass over it. */
   image?: SceneImage;
+  /** In place of the picture: a scene drawn in code (TrailerScene), under the same card. */
+  scene?: { alt: string };
   panel?: { id: RowPanelId; side: "start" | "end"; smoke?: boolean };
-  /** In place of the picture: the software window, which brings its own note. */
+  /** In place of either: the software window, which brings its own note. */
   media?: ReactNode;
   /** The software window takes 8 of the 12 columns from 1024 (7 from 1280), or its own layout has no room. */
   wideMedia?: boolean;
@@ -102,7 +105,7 @@ export function FeatureRows({ items, startSide = "right" }: FeatureRowsProps) {
               {r.panel ? <p className="mt-8 text-small text-fg-muted">{CARD_NOTE}</p> : null}
             </div>
             <div className={`min-w-0 lg:row-start-1 ${at.media}`}>
-              {r.media ?? (r.image && r.panel ? <GlassScene image={r.image} side={r.panel.side} smoke={r.panel.smoke} sizes={SCENE_SIZES} card={<RowPanel id={r.panel.id} />} /> : null)}
+              {r.media ?? (r.panel ? <GlassScene image={r.image} drawn={r.scene ? <TrailerScene {...r.scene} /> : undefined} side={r.panel.side} smoke={r.panel.smoke} sizes={SCENE_SIZES} card={<RowPanel id={r.panel.id} />} /> : null)}
             </div>
           </div>
         </Container>

@@ -10,7 +10,7 @@ import styles from "./SafetyBlock.module.css";
 const RATIO = "720 / 460";
 const MARKS: Record<SafetySceneName, readonly (readonly [number, number])[]> = {
   glass: [[90.5, 34], [49, 40], [12, 36]],
-  house: [[91.5, 57], [27.5, 15], [24.5, 74]],
+  house: [[91.5, 57], [27.5, 15], [13.5, 57]],
 };
 
 export type SafetyBlockProps = {

@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Drawing, House, type Ground } from "@/components/drawings/kit";
+import { Drawing, House, Trailer, reelAt, type Ground } from "@/components/drawings/kit";
 import { DemoTag } from "@/components/ui/DemoTag";
 import s from "./HeroDemoCard.module.css";
 
@@ -47,10 +47,11 @@ const BODY = "M-14 1.5C-12.5-5-2-8 9-7c4 .4 4.5 9 0 9.6C1 3.8-10 4.2-14 1.5Z";
 const FRAME = "M-7 5h-15M-5 3-8 11.5M7 3l3 8.5M-13 11.5h27M-11-1-25-2.5M10-3l15-1.5M-25-2.5v-3M25-4.5v-3";
 
 /**
- * The H1 at 56 units wide: the kit's drone with the lines it can carry at this size, facing left, the water ahead
+ * The drone at 56 units wide: the kit's drone with the lines it can carry at this size, facing left, the water ahead
  * of it. A dark or light edge runs round it, so it stands off the panes it flies over.
  */
-function MiniDrone() {
+function MiniDrone({ lands = false }: { lands?: boolean }) {
+  const blades = <path className={s.blade} d="M-34-6h18M16-8h18" />;
   return (
     <g className={s.turn}>
       <path className={s.fan} d="M-27 5-41-15v40z" fill="url(#fan)" stroke="none" />
@@ -60,7 +61,14 @@ function MiniDrone() {
         <path d={FRAME} strokeWidth="1.75" />
         <circle cx="-24" cy="5" r="2.6" fill="var(--d-face)" stroke="var(--d-glow)" />
         <path d={BODY} fill="var(--color-white)" />
-        <path className={s.blade} d="M-34-6h18M16-8h18" />
+        {lands ? (
+          <>
+            <path className={s.landed} d="M-34-6h18M16-8h18" />
+            <g className={s.aloft}>{blades}</g>
+          </>
+        ) : (
+          blades
+        )}
       </g>
     </g>
   );
@@ -128,6 +136,37 @@ function Flight({ ground, beam = 0, hoseV, dock, tail }: { ground: Ground; beam?
         ) : null}
       </Layer>
     </>
+  );
+}
+
+/** The hose in a unit box, from the reel (0 0) to the drone's belly (100 100): `feed` stretches it between the two. */
+const HOSE = "M0 0C0 55 100 45 100 100";
+
+type Stand = { x: number; y: number; scale: number; facing: "left" | "right" };
+
+/** What works at a house: the trailer on the ground, the hose from its reel up to the drone, and the drone. */
+function TrailerFlight({ ground, trailer }: { ground: Ground; trailer: Stand }) {
+  const [reelX, reelY] = reelAt(trailer);
+  return (
+    <Layer ground={ground} className="overflow-visible">
+      <defs>
+        <linearGradient id="fan" x1="-27" x2="-41" gradientUnits="userSpaceOnUse">
+          <stop stopColor="var(--d-spray)" stopOpacity=".95" />
+          <stop offset="1" stopColor="var(--d-spray)" stopOpacity=".25" />
+        </linearGradient>
+      </defs>
+      <path d={`M${trailer.x + (trailer.facing === "right" ? 42 : -42)} ${trailer.y + 0.75}h${trailer.facing === "right" ? -140 : 140}`} stroke="var(--d-soft)" strokeWidth="1" />
+      <Trailer {...trailer} plain className={s.trailer} />
+      <g className={s.aloft}>
+        <g className={s.hose} style={{ "--kx": +reelX.toFixed(2), "--ky": +reelY.toFixed(2) } as CSSProperties}>
+          <path d={HOSE} stroke="var(--d-halo)" strokeWidth="5" />
+          <path d={HOSE} stroke="var(--d-line)" strokeWidth="2" />
+        </g>
+      </g>
+      <g className={s.drone}>
+        <MiniDrone lands />
+      </g>
+    </Layer>
   );
 }
 
@@ -218,7 +257,7 @@ function HomeScene() {
         <path d={drive} fill={clean} stroke="var(--color-white)" />
         <path d={joints} stroke="var(--color-water)" strokeWidth="1" />
       </Washed>
-      <Flight ground="accent" dock={[302, 176]} hoseV={{ clip: "inset(0 0 8.4% 0)", d: "M0 8V200", y: 174 }} />
+      <TrailerFlight ground="accent" trailer={{ x: 45, y: 184, scale: 0.4, facing: "left" }} />
     </div>
   );
 }
