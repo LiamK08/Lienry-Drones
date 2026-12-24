@@ -4,8 +4,8 @@
 
    In seconds: 0 finished. 1.5 the drone leaves. 2.1 to 3.7 it looks along the rows, and what it washed last time
    shows as it stands now, debris shaded (on the house, three taps choose three areas instead). 4.8 the pointer
-   presses. 5.3, 6.85 and 8.4 three passes of 1.2s, each front moving with the drone's own nozzle. 10.3 home, and
-   recorded.
+   presses. 5.3, 6.85 and 8.4 three passes of 1.2s, each front moving with the drone's own nozzle. 10.3 home (in the
+   roof dock, or landed beside the trailer with the hose reeled in), and recorded.
 
    A scene is 340 by 190 units, and its points are numbers in those units: h home, s and t the look's start and end,
    r where it waits for the press, then a-b, c-d and e-f the three passes. */
@@ -43,7 +43,7 @@
 .home {
   background: linear-gradient(180deg, var(--color-accent-on-night), var(--color-accent));
   --d-halo: var(--color-accent-hover);
-  --hx: 302; --hy: 158; --sx: 302; --sy: 158; --tx: 302; --ty: 158; --rx: 300; --ry: 116;
+  --hx: 105; --hy: 171.5; --sx: 105; --sy: 171.5; --tx: 105; --ty: 171.5; --rx: 105; --ry: 171.5;
   --ax: 178; --ay: 62; --bx: 60; --by: 62; --cx: -4; --cy: 116; --dx: 202; --dy: 116; --ex: 296; --ey: 158; --fx: 176; --fy: 158;
 }
 .array {
@@ -63,13 +63,29 @@
   animation: feed 12s infinite both;
 }
 /* In its dock the drone is inside the box; over the array, which shows no dock, it waits in the air. */
-.facade .drone,
-.home .drone {
+.facade .drone {
   opacity: 0;
   animation-name: fly, leave;
 }
-.home .drone {
-  animation-name: fly, leave-late;
+
+/* At a house: the hose, from the reel (k) to the belly. A unit curve stretched between the two on the drone's own
+   clock, so its end never leaves the drone. */
+.hose {
+  transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--hx) - var(--kx)) / 100), calc((var(--hy) + 4 - var(--ky)) / 100));
+  animation: reel-feed 12s infinite both;
+}
+/* What shows only in the air: the hose off its reel, and the rotors turning. On the ground the blades rest. */
+.aloft {
+  opacity: 0;
+  animation: aloft 12s infinite both;
+}
+.landed {
+  animation: landed 12s infinite both;
+}
+.trailer [data-reel] circle:nth-of-type(2) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: unwind 12s infinite both;
 }
 .turn {
   animation: turn 12s infinite both;
@@ -206,10 +222,36 @@
   13.50%, 84.17% { opacity: 1; }
   85.83%, 100.00% { opacity: 0; }
 }
-@keyframes leave-late {
-  0.00%, 30.83% { opacity: 0; }
-  31.83%, 84.17% { opacity: 1; }
+@keyframes reel-feed {
+  0.00% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--hx) - var(--kx)) / 100), calc((var(--hy) + 4 - var(--ky)) / 100)); }
+  12.50% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--hx) - var(--kx)) / 100), calc((var(--hy) + 4 - var(--ky)) / 100)); animation-timing-function: var(--ease-instrument); }
+  17.50% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--sx) - var(--kx)) / 100), calc((var(--sy) + 4 - var(--ky)) / 100)); animation-timing-function: var(--sweep); }
+  30.83% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--tx) - var(--kx)) / 100), calc((var(--ty) + 4 - var(--ky)) / 100)); animation-timing-function: var(--ease-instrument); }
+  35.00% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--rx) - var(--kx)) / 100), calc((var(--ry) + 4 - var(--ky)) / 100)); }
+  40.42% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--rx) - var(--kx)) / 100), calc((var(--ry) + 4 - var(--ky)) / 100)); animation-timing-function: var(--ease-instrument); }
+  44.17% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--ax) - var(--kx)) / 100), calc((var(--ay) + 4 - var(--ky)) / 100)); animation-timing-function: var(--sweep); }
+  54.17% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--bx) - var(--kx)) / 100), calc((var(--by) + 4 - var(--ky)) / 100)); animation-timing-function: var(--ease-instrument); }
+  57.08% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--cx) - var(--kx)) / 100), calc((var(--cy) + 4 - var(--ky)) / 100)); animation-timing-function: var(--sweep); }
+  67.08% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--dx) - var(--kx)) / 100), calc((var(--dy) + 4 - var(--ky)) / 100)); animation-timing-function: var(--ease-instrument); }
+  70.00% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--ex) - var(--kx)) / 100), calc((var(--ey) + 4 - var(--ky)) / 100)); animation-timing-function: var(--sweep); }
+  80.00% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--fx) - var(--kx)) / 100), calc((var(--fy) + 4 - var(--ky)) / 100)); animation-timing-function: var(--ease-instrument); }
+  85.83% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--hx) - var(--kx)) / 100), calc((var(--hy) + 4 - var(--ky)) / 100)); }
+  100.00% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--hx) - var(--kx)) / 100), calc((var(--hy) + 4 - var(--ky)) / 100)); }
+}
+@keyframes aloft {
+  0.00%, 40.42% { opacity: 0; }
+  41.42%, 84.58% { opacity: 1; }
   85.83%, 100.00% { opacity: 0; }
+}
+@keyframes landed {
+  0.00%, 40.42% { opacity: 1; }
+  41.42%, 84.58% { opacity: 0; }
+  85.83%, 100.00% { opacity: 1; }
+}
+@keyframes unwind {
+  0.00%, 40.42% { transform: none; }
+  45.42%, 80.00% { transform: scale(0.67); }
+  85.83%, 100.00% { transform: none; }
 }
 @keyframes turn {
   0.00%, 12.50% { transform: none; }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/lib/hooks";
-import { WALL, hoseLine } from "./glassWallHose";
+import { WALL, hoseLine, type HoseFrom } from "./glassWallHose";
 
 const LASTS = 3400;
 const FROM = 0.3;
@@ -16,7 +16,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t * (1.6 - 1.2 * t) : 1 - 2 * (1 
  * dull while the panel is still below the fold, and when it arrives the drone flies the wall from its far corner,
  * its hose following, each column clearing as the water reaches it. Things move only while the panel shows.
  */
-export function WashRun({ className, children }: { className: string; children: ReactNode }) {
+export function WashRun({ from, className, children }: { from: HoseFrom; className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = usePrefersReducedMotion();
   useEffect(() => {
@@ -29,7 +29,7 @@ export function WashRun({ className, children }: { className: string; children: 
     let ran = false;
     const place = (k: number) => {
       flight.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : "";
-      const d = hoseLine(k);
+      const d = hoseLine(k, from);
       for (const h of hoses) h.setAttribute("d", d);
       for (const { p, at } of panes) p.toggleAttribute("data-wet", at < WALL.reach * k);
     };
@@ -66,7 +66,7 @@ export function WashRun({ className, children }: { className: string; children: 
       delete el.dataset.wash;
       place(1);
     };
-  }, [reduce]);
+  }, [reduce, from]);
   return (
     <div ref={ref} aria-hidden="true" className={className}>
       {children}

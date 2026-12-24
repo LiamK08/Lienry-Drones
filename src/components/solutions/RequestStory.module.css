@@ -1,4 +1,4 @@
-/* The app band's sky: white at its head, the full sky at the horizon the street stands on. */
+/* The request band's sky: white at its head, the full sky at the horizon the street stands on. */
 .sky {
   background-image: linear-gradient(180deg, var(--color-white) 0%, var(--color-tint) 34%, var(--color-sky) 100%);
 }
@@ -68,7 +68,7 @@
   opacity: 1;
 }
 /* Each still lies whole on a plate as wide as the frame, slid to its subject, so the water drawn over it keeps
-   its place at every size. The plate leans in on the drone while it works. */
+   its place at every size. The plate leans in on the drone while it works. The drawn scenes are centred. */
 .plate {
   --at: 50%;
   position: absolute;
@@ -82,12 +82,6 @@
 .plate[data-tall] {
   aspect-ratio: 2 / 3;
 }
-.shot[data-shot="before"] .plate,
-.shot[data-shot="after"] .plate,
-.shot[data-shot="opening"] .plate {
-  --at: 69%;
-  transform-origin: 50% 62%;
-}
 .shot[data-shot="driveway"] .plate {
   --at: 42%;
   transform-origin: 45% 52%;
@@ -100,21 +94,20 @@
   --at: 42%;
   transform-origin: 55% 48%;
 }
-.shot[data-on]:not([data-shot="before"], [data-shot="opening"]) .plate {
+.shot[data-on] .plate:not([data-drawn]) {
   scale: 1.07;
-}
-/* The payoff: the light comes up on the finished house, and the picture closes in slowly. */
-.shot img {
-  transition: filter 1400ms linear;
 }
 .shot img {
   filter: brightness(1.18) saturate(1.05);
 }
-.shot[data-shot="after"] img {
-  filter: brightness(1.36) saturate(1.12);
+/* The payoff: the light comes up on the finished house, and the picture closes in slowly. */
+.shot[data-shot="after"] .plate {
+  filter: brightness(0.95) saturate(0.92);
+  transition: scale 7s cubic-bezier(0.3, 0.1, 0.3, 1), filter 1400ms linear;
 }
 .shot[data-shot="after"][data-on] .plate {
-  transition-duration: 7s;
+  filter: none;
+  scale: 1.035;
 }
 .sheen {
   position: absolute;
@@ -222,7 +215,7 @@
 .dial[data-dark] .markSoft { stroke: var(--color-ink-hover); }
 .dial[data-dark] .pin { fill: var(--color-white); }
 .dial[data-dark] .second { stroke: var(--color-accent-on-dark); }
-/* Start has landed: Sydney's face rings once, and the dock opens. */
+/* The request has landed: Sydney's face rings once, and we arrive. */
 .clock { position: relative; }
 .clock[data-landed] .dial { animation: land 700ms var(--ease-settle); }
 @keyframes land {
@@ -331,12 +324,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .shot,
-  .shot img,
-  .plate,
+  .shot[data-shot] .plate,
   .step,
   .number,
   .step::after { transition: none; }
-  .shot[data-on]:not([data-shot="before"]) .plate { scale: none; }
+  .shot[data-on][data-shot] .plate:nth-child(n) { scale: none; filter: none; }
   .sheen,
   .water *,
   .arc[data-sending] .arcPulse,

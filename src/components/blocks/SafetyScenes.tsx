@@ -1,6 +1,6 @@
 "use client";
 
-import { Dock, Drawing, H1, House, Tap, hoseAt } from "@/components/drawings/kit";
+import { Drawing, Drone, House, Trailer, hoseAt, reelAt } from "@/components/drawings/kit";
 import styles from "./SafetyBlock.module.css";
 
 const n = (v: number) => +v.toFixed(1);
@@ -16,7 +16,7 @@ function Hose({ d, width = 9 }: { d: string; width?: number }) {
   );
 }
 
-/** /commercial: the H1 up close at a curtain wall, its tether running up out of the picture to the roof. */
+/** /commercial: the drone up close at a curtain wall, its tether running up out of the picture to the roof. */
 function AtTheGlass() {
   const at = { x: 432, y: 236, scale: 1.66 };
   const [hx, hy] = hoseAt(at);
@@ -51,7 +51,7 @@ function AtTheGlass() {
       <path d={`M${at.x - 62} ${at.y - 4}L${wall + 14} 128V320z`} fill="url(#safety-view)" />
       <g className={styles.hover}>
         <Hose d={`M${n(hx)} ${n(hy)}C${n(hx)} 408 612 436 642 330S640 120 652-20`} />
-        <H1 {...at} spray reach={62} />
+        <Drone {...at} spray reach={62} />
       </g>
       {/* The pane is ticked as the pass goes by. */}
       <g transform={`translate(${wall - 44} 224)`}>
@@ -62,10 +62,12 @@ function AtTheGlass() {
   );
 }
 
-/** /homes-and-rentals: the house from the front, the drone nose down at its panels, the dock by the tap, and the ladder nobody needs. */
+/** /homes-and-rentals: the house from the front, the drone nose down at its panels, fed by the hose from the trailer parked beside it, and the ladder nobody needs. */
 function OverTheRoof() {
   const at = { x: 196, y: 146, scale: 0.6 };
   const tilt = 18;
+  const trailer = { x: 68, y: 410, scale: 0.9 };
+  const [rx, ry] = reelAt(trailer);
   const [fx, fy] = hoseAt({ ...at, facing: "right" });
   const [cos, sin] = [Math.cos((tilt * Math.PI) / 180), Math.sin((tilt * Math.PI) / 180)];
   const [hx, hy] = [n(at.x + (fx - at.x) * cos - (fy - at.y) * sin), n(at.y + (fx - at.x) * sin + (fy - at.y) * cos)];
@@ -99,13 +101,11 @@ function OverTheRoof() {
         </g>
         <path d="M596 270l58 66M654 270l-58 66" stroke="var(--color-white)" strokeWidth="3" />
       </g>
-      <Tap x={26} y={410} scale={1.5} />
-      <path d="M49 371C49 396 58 396 74 396" stroke="var(--d-line)" strokeWidth="3" />
-      <Dock x={118} y={410} scale={0.72} open />
+      <Trailer {...trailer} load="out" />
       <g className={styles.hover}>
-        <Hose width={8} d={`M118 368C118 306 34 300 44 226S${hx - 44} ${hy + 40} ${hx} ${hy}`} />
+        <Hose width={8} d={`M${n(rx)} ${n(ry)}C${n(rx)} 262 ${n(hx - 100 * sin)} ${n(hy + 100 * cos)} ${hx} ${hy}`} />
         <g transform={`rotate(${tilt} ${at.x} ${at.y})`}>
-          <H1 {...at} facing="right" spray reach={132} />
+          <Drone {...at} facing="right" spray reach={132} />
         </g>
       </g>
     </Drawing>
