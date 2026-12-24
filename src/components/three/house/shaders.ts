@@ -378,7 +378,7 @@ void main() {
     // Between the clumps it is deeper, and lower down.
     float deep = mix(0.6, 1.08, smoothstep(0.25, 0.7, large * 0.45 + small * 0.55)) * (1.0 + (fine - 0.5) * 0.62 + (grain - 0.5) * 0.55) * mix(1.0, 0.76, vLow);
     // Through a gap one sees the shade inside.
-    if (face < 0.0) deep *= 0.4;
+    if (face < 0.0) deep *= 0.7;
     found = mix(found, c * light * deep, s);
   }
   gl_FragColor = vec4(found, 1.0);

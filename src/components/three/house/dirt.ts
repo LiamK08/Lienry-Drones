@@ -60,7 +60,23 @@ function score(u: number, v: number): number {
 /** Every tile's score, for the shader and the panel alike. */
 export const SCORES: Uint8Array = (() => {
   const list = new Uint8Array(CELLS * CELLS);
-  for (let j = 0; j < CELLS; j++) for (let i = 0; i < CELLS; i++) list[j * CELLS + i] = Math.round(score(FROM.u + (i + 0.5) * TILE, FROM.v + (j + 0.5) * TILE) * 2.55);
+  const on = new Uint8Array(CELLS * CELLS);
+  for (let j = 0; j < CELLS; j++) {
+    for (let i = 0; i < CELLS; i++) {
+      const [u, v] = [FROM.u + (i + 0.5) * TILE, FROM.v + (j + 0.5) * TILE];
+      on[j * CELLS + i] = roofAt(...back(u, v)) ? 1 : 0;
+      list[j * CELLS + i] = Math.round(score(u, v) * 2.55);
+    }
+  }
+  // A tile that only its corner puts on the roof is as dirty as the ones beside it.
+  for (let j = 1; j + 1 < CELLS; j++) {
+    for (let i = 1; i + 1 < CELLS; i++) {
+      const k = j * CELLS + i;
+      if (on[k]) continue;
+      const beside = [k - 1, k + 1, k - CELLS, k + CELLS, k - CELLS - 1, k - CELLS + 1, k + CELLS - 1, k + CELLS + 1].filter((n) => on[n]);
+      if (beside.length) list[k] = Math.round(beside.reduce((s, n) => s + list[n], 0) / beside.length);
+    }
+  }
   return list;
 })();
 
