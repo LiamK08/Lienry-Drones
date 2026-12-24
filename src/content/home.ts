@@ -33,22 +33,6 @@ export const strip = {
   ],
 };
 
-export const why = {
-  headline: "Clean glass shouldn’t need someone on a rope",
-  emphasis: "someone on a rope",
-  intro: "Lienry is a cleaning drone. It lives on a tower’s roof, or comes to you on our trailer, and washes the outside with nobody working at\u00a0height.",
-};
-
-/** The framed film after the scan story: the still beside `why`'s words, and the hero's film played clear of its veil. */
-export const film = {
-  videoId: "h1-hero-film" as const,
-  still: { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall, its spray lance aimed at the pane." },
-  play: "Play the film",
-  /** The film's own name, for the dialog it plays in. */
-  title: "The film: the drone washing a window from outside",
-  close: "Close the film",
-};
-
 /**
  * The fit check: seven yes, partly or no questions drawn from the design brief, scored live out of 100.
  * The three building questions are the site's hard requirements and weigh 20 each; the four about the
