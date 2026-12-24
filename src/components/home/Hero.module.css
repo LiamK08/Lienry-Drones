@@ -41,6 +41,13 @@
 .head {
   font-size: clamp(2.5rem, 12.3vw, 3rem);
 }
+/* On a phone the line takes three rows in every font it can be drawn in: at this measure "Clean exteriors."
+   fits in the widest of them (Android's), and "Nobody up a ladder." in none. */
+@media (width < 468px) {
+  .head {
+    max-width: 7.1em;
+  }
+}
 @media (width >= 768px) {
   .hero {
     height: clamp(40rem, 100svh - var(--strip), 60rem);

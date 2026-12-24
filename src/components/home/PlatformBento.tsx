@@ -9,7 +9,7 @@ import { DemoTag } from "@/components/ui/DemoTag";
 import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
 import type { RevealPhase } from "@/components/ui/Reveal";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { Dock, Drawing, H1, H1_AT } from "@/components/drawings/kit";
+import { Dock, Drawing, Drone, DRONE_AT, House, Trailer, hoseAt, hosePath, reelAt } from "@/components/drawings/kit";
 import { MENU_GLYPHS } from "@/components/site/menuGlyphs";
 import { DroneGlyph } from "@/components/home/DroneGlyph";
 import { PanelTexture, type Motif } from "@/components/home/PanelTexture";
@@ -32,7 +32,7 @@ const spans: Record<Card["id"], string> = {
   route: "md:col-span-2 lg:col-span-7",
   supply: "lg:col-span-5",
   between: "lg:col-span-4",
-  tap: "lg:col-span-4",
+  house: "lg:col-span-4",
   rows: "lg:col-span-4",
 };
 
@@ -114,13 +114,13 @@ function Chip({ tone, i = 0, className = "", children }: { tone: keyof typeof ch
 // The five scenes: each a picture and the coded screen it belongs to, in a view of the demo model that neither
 // the reason cards nor the scan story shows. The screens' figures never count.
 
-// The H1's drawing carries its hose out to the panel's right edge, so its box is wider than the drone.
+// The drone's drawing carries its hose out to the panel's right edge, so its box is wider than the drone.
 const H1_BOX = { x: -150, y: -50, w: 360, h: 118 };
-const [NOZZLE_X, NOZZLE_Y] = H1_AT.nozzle;
+const [NOZZLE_X, NOZZLE_Y] = DRONE_AT.nozzle;
 /** A pressure's length on the plan's bars, against 80 bar. */
 const pressure = (z: { pressure: string }) => parseInt(z.pressure, 10) / 80;
 
-/** The wash plan, washed: the H1 at work over the screen, its water bouncing off the top edge. */
+/** The wash plan, washed: the drone at work over the screen, its water bouncing off the top edge. */
 function Route({ live }: { live: boolean }) {
   const plan = [...zones].sort((a, b) => a.order - b.order);
   return (
@@ -129,7 +129,7 @@ function Route({ live }: { live: boolean }) {
         <Drawing ground="night" rest={!live} viewBox={`${H1_BOX.x} ${H1_BOX.y} ${H1_BOX.w} ${H1_BOX.h}`} className={`${s.hover} h-auto w-full`}>
           <path d="M38 20C40 58 96 70 132 52 164 36 178 4 212-2" stroke="var(--d-soft)" strokeWidth="3" />
           <path d="M38 20C40 58 96 70 132 52 164 36 178 4 212-2" stroke="var(--d-water)" className={s.flow} />
-          <H1 />
+          <Drone />
         </Drawing>
         <span data-part="nozzle" className="absolute" style={{ left: `${((NOZZLE_X - 3 - H1_BOX.x) / H1_BOX.w) * 100}%`, top: `${((NOZZLE_Y - H1_BOX.y) / H1_BOX.h) * 100}%` }} />
       </div>
@@ -169,7 +169,7 @@ function Route({ live }: { live: boolean }) {
 }
 
 // What the rings carry, in the menu glyphs' hand on their 24 grid: the tether's water and power on the inner
-// ring, and on the outer what the roof dock works with (no phone app, which only the home system has).
+// ring, and on the outer what the roof dock works with (no app: it runs from a desktop).
 const parts = {
   water: {
     base: <path d="M5.62 15.1h12.76a6.45 6.45 0 0 1-12.76 0z" />,
@@ -256,20 +256,23 @@ function Between({ live }: { live: boolean }) {
   );
 }
 
-/** At a house: the garden tap, the hose with the water running in it, and the home dock. */
-function Tap({ live }: { live: boolean }) {
-  const p = rowPanels.groundPod;
-  const hose = "M-93-30C-93 4-84-3-62-3H16";
+// The house, with the trailer pulled up beside it and the drone over the two.
+const BESIDE = { x: 80, y: 0, scale: 0.8 };
+const OVER = { x: 66, y: -96, scale: 0.24 };
+const UP = hosePath(reelAt(BESIDE), hoseAt(OVER), 6);
+
+/** At a house: the trailer beside it, the hose up to the drone, and the parts of the house we were asked to wash. */
+function AtHouse({ live }: { live: boolean }) {
+  const p = rowPanels.request;
   return (
     <>
       <Drawing viewBox="-165 -122 330 123" rest={!live} className={`${s.picture} h-auto w-full`}>
-        <path d="M-128 0v-56h8V0z" fill="var(--d-face)" stroke="var(--d-line)" />
-        <path d="M-132-68h30c7 0 13 6 13 13v8h-8v-7c0-1.500-1-2.500-2.500-2.500H-132z" fill="var(--d-face)" stroke="var(--d-line)" />
-        <path d="M-118-68v-9M-130-78h24" stroke="var(--d-line)" strokeWidth="2.5" />
-        <path d="M-98-47h10v9h-10z" fill="var(--d-glow)" fillOpacity=".3" stroke="var(--d-line)" />
-        <path d={hose} stroke="var(--d-line)" strokeWidth="5" />
-        <path d={hose} stroke="var(--color-white)" strokeWidth="2" className={s.flow} />
-        <Dock x={78} parked />
+        <House x={-66} y={0} scale={0.6} />
+        <path d="M-165 0H165" stroke="var(--d-line)" />
+        <Trailer {...BESIDE} load="out" />
+        <path d={UP} stroke="var(--d-line)" strokeWidth="4" />
+        <path d={UP} stroke="var(--color-white)" strokeWidth="1.5" className={s.flow} />
+        <Drone {...OVER} />
       </Drawing>
       <Screen label={p.label} title={p.title} sub={p.sub} className="-mx-2 h-[12.5rem] lg:mx-0">
         <span className="mt-3 flex flex-col">
@@ -310,7 +313,7 @@ function Rows() {
   );
 }
 
-const scenes: Record<Card["id"], (p: { live: boolean }) => ReactNode> = { route: Route, supply: Supply, between: Between, tap: Tap, rows: Rows };
+const scenes: Record<Card["id"], (p: { live: boolean }) => ReactNode> = { route: Route, supply: Supply, between: Between, house: AtHouse, rows: Rows };
 const textures: Partial<Record<Card["id"], { motif: Motif; tone: string }>> = {
   route: { motif: "spray", tone: "text-accent-on-dark" },
   supply: { motif: "stream", tone: "text-accent" },

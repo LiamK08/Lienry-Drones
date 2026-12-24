@@ -115,7 +115,7 @@ export const solarProject: Project = {
 /**
  * The Demo-data cards on the glass over the solution pages' row pictures (RowPanel). Illustrative, like
  * everything here: no real building, home or array. Presets, pressures and times are the ones above.
- * `betweenCleans`, `groundPod` and `rowSchedule` also dress the home page's one-system panels (PlatformBento).
+ * `betweenCleans`, `request` and `rowSchedule` also dress the home page's one-system panels (PlatformBento).
  */
 export const rowPanels = {
   betweenCleans: {
@@ -145,22 +145,24 @@ export const rowPanels = {
     next: "Next clean",
     status: "Next re-scan Wednesday",
   },
-  groundPod: {
-    label: "The dock fed from the garden tap, with power and water on one tether and the drone sheltered inside.",
-    title: "Dock",
-    sub: "Home system",
-    rows: ["Fed from the garden tap", "Power and water on one tether", "Drone sheltered"],
+  /** The home page's request panel. */
+  request: {
+    label: "A clean request for a rental in Sydney, with the windows, the solar panels and the driveway chosen.",
+    title: "Clean request",
+    sub: "Rental, Sydney",
+    rows: ["Windows", "Solar panels", "Driveway"],
   },
-  homeDock: {
-    label: "Water from the garden tap and power for the dock leave it as one tether, which feeds the drone.",
-    title: "One tether",
-    sub: "Dock beside the house",
-    water: "Garden tap",
-    power: "Power",
-    line: "Water and power",
-    status: "Connected",
+  /** /homes-and-rentals' trailer row: the pump feeds the hose, the hose feeds the drone. */
+  homeTrailer: {
+    label: "The trailer at the house: the pump sends water up the hose to the drone, which runs on its batteries.",
+    title: "On the trailer",
+    sub: "At the house",
+    pump: "Pump",
+    batteries: "Spare batteries",
+    line: "Water only",
+    status: "Nothing to install",
   },
-  /** The home system's five surfaces, each with one of the software's own presets. The render is being washed. */
+  /** Five home surfaces, each with one of the software's own presets. The render is being washed. */
   homeSurfaces: {
     label: "The home wash plan: windows, solar panels, rendered walls, roofing and the driveway, each with its own pressure preset. The rendered walls are being washed on a low, wide fan.",
     title: "Pressure by surface",
@@ -193,7 +195,7 @@ export const rowPanels = {
     weeks: 4,
     day: 5,
     next: "Next clean",
-    status: "Changed in the app",
+    status: "Changed for the dry months",
   },
   rowSchedule: {
     label: "The demo array's four rows on their interval: rows A and B washed, rows C and D queued.",

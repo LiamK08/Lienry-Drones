@@ -332,7 +332,7 @@
     outline-offset: 2px;
   }
 }
-/* From here a resting card holds its title's longest line, "from anywhere", at nearly full size. */
+/* From here a resting card holds its title's longest line, "water pressure", at nearly full size. */
 @media (min-width: 85rem) {
   .title {
     --ts-rest: 0.98;
@@ -457,32 +457,64 @@
   74%, 100% { translate: 30% 0; }
 }
 
-/* The home app: a phone in the row, and the thumb that presses its button. */
-.item[data-live] .press {
-  animation: press var(--for) var(--ease-instrument) var(--at) var(--run, paused) both;
+/* The yard (CardStories' Yard), in shares of the nine seconds: the trailer backs in (3 to 21%), the drone is set down
+   beside it (24), climbs (29 to 37), washes down four floors (to 64), lands (70) and is packed (76), and the
+   trailer pulls away (80 to 96). The drone and the end of its hose follow one number, --yard-lift (0 on the ground, 1 at the
+   top floor), so the hose never leaves the drone. */
+@property --yard-lift { syntax: "<number>"; inherits: true; initial-value: 0; }
+.yard path {
+  animation-play-state: var(--run, paused);
 }
-@keyframes press {
-  45% { scale: 0.96; }
+.drive {
+  translate: calc(250px + var(--p) * -154px) 0;
 }
-.finger {
+.outside {
   opacity: 0;
 }
-.item[data-live] .finger {
-  animation: finger 1.5s var(--ease-instrument) 2.1s var(--run, paused) both;
+.flight {
+  transform: translateY(calc(var(--yard-lift) * var(--climb) * -1px));
 }
-@keyframes finger {
-  0% { opacity: 0; translate: 40% 90%; }
-  55% { opacity: 1; translate: -50% 0; scale: 1; }
-  68% { opacity: 1; translate: -50% 0; scale: 0.82; }
-  100% { opacity: 0; translate: -50% 0; scale: 1.35; }
+.hose {
+  transform: scaleY(calc(var(--low) + var(--yard-lift) * var(--climb)));
 }
-@media (min-width: 75rem) {
-  .item .phone {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 16rem;
-    height: 20.5rem;
-    border: 5px solid var(--color-night);
-  }
+.item[data-live] .drive { animation: drive var(--story) var(--run, paused) both; }
+.item[data-live] .drive [data-wheel] { transform-box: fill-box; transform-origin: center; animation: wheel var(--story) var(--run, paused) both; }
+.item[data-live] .aboard { animation: aboard var(--story) linear var(--run, paused) both; }
+.item[data-live] .outside { animation: outside var(--story) linear var(--run, paused) both, lift var(--story) var(--run, paused) both; }
+.item[data-live] .drive [data-reel] { transform-box: fill-box; transform-origin: center; animation: reel var(--story) var(--run, paused) both; }
+.jets { stroke-dasharray: 3 4; }
+.item[data-live] .jets { animation: jets 420ms linear infinite var(--run, paused); }
+@keyframes drive {
+  0%, 3% { translate: 250px 0; animation-timing-function: var(--ease-settle); }
+  21%, 80% { translate: 0 0; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  96%, 100% { translate: 96px 0; }
+}
+@keyframes wheel {
+  0%, 3% { rotate: 0deg; animation-timing-function: var(--ease-settle); }
+  21%, 80% { rotate: -1080deg; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  96%, 100% { rotate: -620deg; }
+}
+@keyframes aboard {
+  0%, 22% { opacity: 1; }
+  24%, 74% { opacity: 0; }
+  76%, 100% { opacity: 1; }
+}
+@keyframes outside {
+  0%, 23% { opacity: 0; }
+  25%, 73% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+@keyframes lift {
+  0%, 29% { --yard-lift: 0; animation-timing-function: var(--ease-instrument); }
+  37%, 39% { --yard-lift: 1; animation-timing-function: linear; }
+  64% { --yard-lift: 0.13; animation-timing-function: linear; }
+  70%, 100% { --yard-lift: 0; }
+}
+@keyframes reel {
+  0%, 29% { rotate: 0deg; animation-timing-function: var(--ease-instrument); }
+  37%, 39% { rotate: -270deg; animation-timing-function: linear; }
+  64%, 100% { rotate: 0deg; }
+}
+@keyframes jets {
+  to { stroke-dashoffset: -7; }
 }
