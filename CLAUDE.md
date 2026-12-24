@@ -13,14 +13,15 @@ A cleaning drone, brought to a building in one of two ways. The site keeps the t
 - **A tower** (/commercial, /download, the software window and its 3D demo building, the scan story, the height tool,
   /company's towers): the drone lives in a dock on the roof. The tether comes down from the dock with water and power,
   the drone re-scans every two days, and the desktop software runs it. The owner kept all of this as it was.
-- **A house** (/homes-and-rentals, and the house parts of the shared pages): we come to the customer. We bring the drone,
+- **A house or a solar array** (/homes-and-rentals, /solar and its software window's 3D array, and the house and solar parts of the
+  shared pages): we come to the customer. We bring the drone,
   the hose, the pump and spare batteries on a trailer, fly the drone ourselves and stay on site for the whole clean, then
   pack up, take everything with us and send photos and a video. The hose carries water only; the drone runs on batteries.
-  Nothing lives at the house, there is no app, and nobody starts a clean from a phone: a clean is booked, once or on
+  Nothing lives at the property, there is no app, and nobody starts a clean from a phone: a clean is booked, once or on
   regular visits. The water and power we need there are still being finalised, and the site says so.
-So a tower's scene starts and ends at the dock, and a house's at the trailer: the drone lifts off beside it and lands
+So a tower's scene starts and ends at the dock, and a house's or an array's at the trailer: the drone lifts off beside it and lands
 beside it, and the hose runs up from its reel. Check 49 holds the line: no page gives a house a dock, a garden tap or an
-app, and the homes page uses none of the tower's words. We are pre-launch and getting ready for our first cleans in
+app, and the homes and solar pages use none of the tower's words. We are pre-launch and getting ready for our first cleans in
 Sydney. This repository is public: name no supplier, no drone model and no plan beyond the pilot, in the site, a commit or
 a pull request. Short, simple sentences; no em dashes.
 
@@ -125,7 +126,7 @@ corners (`Picture rounded="image"`, 12px, 8px from 1024; `rounded="media"`, 10px
 fields keep `--radius-hard` (4px). An inner page's closing ask is an accent panel the width of the rail (`AccentPanel`):
 the words at the left, one white pill, a white text link and, where the ask is the fit check or a call, up to three
 small chips of what it involves; its right side is a glass wall drawn in code that the drone washes, its hose from the
-roof, or from the trailer at the foot on /homes-and-rentals (`from`), and no text stands on the glass (below 1024 the picture sits under the words). The home page closes on a full-bleed render instead (`Finale`), with its line, the ask and
+roof, or from the trailer at the foot on /homes-and-rentals and /solar (`from`), and no text stands on the glass (below 1024 the picture sits under the words). The home page closes on a full-bleed render instead (`Finale`), with its line, the ask and
 the booking card. The footer is a night sheet with the panel radius on its top corners. The header bar is 56px (`--nav-h`).
 Soft blurred accent glows are allowed behind heroes and accent panels. So is the pane field (`PaneField`): a
 fine grid of small panes in a palette colour at low alpha with a slow drifting light, on night, accent and wash
@@ -184,7 +185,7 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
 - /solar: the hundred panels (`#soiling`): each cited share settles as dust on that many panels (its low end whole, the
   rest of its range in halves, read from the stat), stepping through once unless the visitor chooses (a choice
   always settles to its own count and sets a paused drawing going again), and Wash the
-  array sends the drone over them. "A drawing of what the studies found, not a result of ours." always shows with it.
+  array sends the drone, at rest beside its trailer, over them. "A drawing of what the studies found, not a result of ours." always shows with it.
 - The safety panels of /commercial and /homes-and-rentals are line drawings whose water and drone move. The closing panel's
   wall is washed once, over 3.4s, as it arrives, and its rotors, water and glint then hold under the pointer or focus.
 - /company: the towers (`#towers`, `PaneTowers`) are a street of glass at night, seen up its middle: two drones wash it once, over

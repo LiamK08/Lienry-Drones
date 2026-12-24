@@ -1,6 +1,6 @@
 # Lienry Drones
 
-Marketing site for Lienry Drones: exterior cleaning by drone. On a tower the drone lives in a dock on the roof. At a house we bring it on a trailer, fly the clean, pack up and send photos and a video. Sydney, pre-launch, raising pre-seed.
+Marketing site for Lienry Drones: exterior cleaning by drone. On a tower the drone lives in a dock on the roof. At a house or a solar array we bring it on a trailer, fly the clean, pack up and send photos and a video. Sydney, pre-launch, raising pre-seed.
 
 ## Stack
 
