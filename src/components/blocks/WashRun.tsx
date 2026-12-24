@@ -68,7 +68,7 @@ export function WashRun({ from, className, children }: { from: HoseFrom; classNa
     };
   }, [reduce, from]);
   return (
-    <div ref={ref} aria-hidden="true" className={className}>
+    <div ref={ref} data-from={from} aria-hidden="true" className={className}>
       {children}
     </div>
   );

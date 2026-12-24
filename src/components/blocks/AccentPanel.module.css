@@ -15,11 +15,16 @@
   aspect-ratio: 1200 / 448;
   pointer-events: none;
 }
+/* The trailer stands left of the wall's corner: on a phone the picture is as wide as shows it whole. */
+.scene[data-from="trailer"] {
+  width: min(190%, 47.5rem);
+}
 .space {
   height: 17rem;
 }
 @media (min-width: 640px) {
-  .scene {
+  .scene,
+  .scene[data-from="trailer"] {
     width: 58rem;
   }
   .space {
@@ -27,7 +32,8 @@
   }
 }
 @media (min-width: 768px) {
-  .scene {
+  .scene,
+  .scene[data-from="trailer"] {
     width: 67rem;
   }
   .space {
@@ -35,7 +41,8 @@
   }
 }
 @media (min-width: 1024px) {
-  .scene {
+  .scene,
+  .scene[data-from="trailer"] {
     width: 100%;
   }
   .space {
