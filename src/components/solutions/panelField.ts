@@ -1,4 +1,4 @@
-import { hoseAt } from "@/components/drawings/kit";
+import { DRONE_AT, hoseAt, reelAt } from "@/components/drawings/kit";
 
 // The hundred panels of /solar's dust drawing (PanelArray): ten rows of ten on flat ground, put into perspective
 // here once for the server's svg, the canvas over it and the drone's flight, so all three agree to the pixel.
@@ -22,22 +22,26 @@ export type FieldSpec = {
   fill: number;
   raise: number;
   lift: number;
-  /** Where the last light stands on the horizon, the dock (its foot and scale), and the drone's rest. */
+  /** Where the last light stands on the horizon, the trailer beside the array (its foot and scale), and the drone's
+   *  rest: on its skids beside the trailer. */
   sun: number;
-  dock: { x: number; y: number; scale: number };
+  trailer: { x: number; y: number; scale: number };
   rest: { x: number; y: number; s: number };
   /** The drone's scale over the front row and over the back one. */
   reach: readonly [number, number];
 };
 
+/** A drone standing on the ground: its middle, from where its skids are. */
+const stand = (x: number, y: number, s: number) => ({ x, y: Math.round((y - DRONE_AT.feet * s) * 10) / 10, s });
+
 export const WIDE: FieldSpec = {
   w: 1440, h: 580, horizon: 214, cx: 720, half: 652, drop: 350, near: 5.1, depth: 0.5, fill: 0.93, raise: 13, lift: 21, sun: 1080,
-  dock: { x: 1254, y: 356, scale: 0.78 }, rest: { x: 1046, y: 104, s: 1 }, reach: [1.12, 0.62],
+  trailer: { x: 1336, y: 372, scale: 0.86 }, rest: stand(1154, 374, 0.84), reach: [1.12, 0.62],
 };
 
 export const PHONE: FieldSpec = {
   w: 390, h: 386, horizon: 110, cx: 195, half: 184, drop: 266, near: 5, depth: 0.52, fill: 0.9, raise: 8, lift: 15, sun: 292,
-  dock: { x: 338, y: 210, scale: 0.42 }, rest: { x: 250, y: 50, s: 0.5 }, reach: [0.56, 0.34],
+  trailer: { x: 339, y: 187, scale: 0.42 }, rest: stand(262, 188, 0.35), reach: [0.56, 0.34],
 };
 
 export const ROWS = 10;
@@ -95,17 +99,16 @@ export function cover(low: number, high: number) {
 }
 
 /**
- * The hose: up and out of the dock's open top towards the drone, then hanging under it before it joins from
- * below, its belly under where the drone last was (`sag`). Both ends lean the way the hose runs, so it never
- * hooks back on itself, however near or low the drone flies.
+ * The hose: straight up off the trailer's reel, over towards the drone, then hanging under it before it joins from
+ * below, its belly under where the drone last was (`sag`), so it never hooks back on itself, however near or low the
+ * drone flies.
  */
 export function hose(f: FieldSpec, { x, y, s }: { x: number; y: number; s: number }, sag?: number) {
   const [hx, hy] = hoseAt({ x, y, scale: s });
-  const { x: dx, y: foot, scale } = f.dock;
-  const dy = foot - 58 * scale;
-  const far = Math.hypot(hx - dx, hy - dy);
-  const up = Math.min(f.h * 0.2, Math.max(26 * s, far * 0.3));
-  const under = Math.min(f.h * 0.22, Math.max(24 * s, far * 0.26));
-  const belly = (sag ?? hx) + (dx - hx) * 0.22;
-  return `M${round(dx)} ${round(dy)}C${round(dx + (hx - dx) * 0.16)} ${round(dy - up)} ${round(belly)} ${round(hy + under)} ${round(hx)} ${round(hy)}`;
+  const [rx, ry] = reelAt(f.trailer);
+  const far = Math.hypot(hx - rx, hy - ry);
+  const up = Math.min(f.h * 0.24, Math.max(14 * s, far * 0.36));
+  const under = Math.min(f.h * 0.22, Math.max(10 * s, far * 0.26));
+  const belly = (sag ?? hx) + (rx - hx) * 0.22;
+  return `M${round(rx)} ${round(ry)}C${round(rx)} ${round(ry - up)} ${round(belly)} ${round(hy + under)} ${round(hx)} ${round(hy)}`;
 }

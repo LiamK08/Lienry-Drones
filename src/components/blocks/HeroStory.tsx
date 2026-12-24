@@ -86,54 +86,48 @@ function DockFront() {
   );
 }
 
-/** What flies: the hose down to where the dock feeds it, the light of the scan, and the drone. */
-function Flight({ ground, beam = 0, hoseV, dock, tail }: { ground: Ground; beam?: number; hoseV?: { clip: string; d: string; y: number }; dock?: [number, number]; tail?: string }) {
+/** The water's fade out of the nozzle, and the scan's light. */
+function Lights() {
+  return (
+    <defs>
+      <linearGradient id="fan" x1="-27" x2="-41" gradientUnits="userSpaceOnUse">
+        <stop stopColor="var(--d-spray)" stopOpacity=".95" />
+        <stop offset="1" stopColor="var(--d-spray)" stopOpacity=".25" />
+      </linearGradient>
+      <linearGradient id="beam" x1="0" x2="1">
+        <stop stopColor="var(--d-spray)" stopOpacity="0" />
+        <stop offset="1" stopColor="var(--d-spray)" stopOpacity=".6" />
+      </linearGradient>
+    </defs>
+  );
+}
+
+/** What flies on a tower: the hose down over the parapet, the light of the scan, the dock on the roof and the drone. */
+function DockFlight() {
+  const dock = "translate(80 45)";
   return (
     <>
-      {hoseV ? (
-        <Layer ground={ground} style={{ clipPath: hoseV.clip }}>
-          <g className={s.drone}>
-            <path d={hoseV.d} stroke="var(--d-halo)" strokeWidth="5" />
-            <path d={hoseV.d} stroke="var(--d-water)" strokeWidth="2" />
-          </g>
-        </Layer>
-      ) : null}
-      <Layer ground={ground} className="overflow-visible">
-        <defs>
-          <linearGradient id="fan" x1="-27" x2="-41" gradientUnits="userSpaceOnUse">
-            <stop stopColor="var(--d-spray)" stopOpacity=".95" />
-            <stop offset="1" stopColor="var(--d-spray)" stopOpacity=".25" />
-          </linearGradient>
-          <linearGradient id="beam" x1="0" x2="1">
-            <stop stopColor="var(--d-spray)" stopOpacity="0" />
-            <stop offset="1" stopColor="var(--d-spray)" stopOpacity=".6" />
-          </linearGradient>
-        </defs>
-        <rect className={s.beam} x="-46" y={beam} width="46" height="150" fill="url(#beam)" stroke="none" />
-        {dock ? (
-          <g transform={`translate(${dock[0]} ${dock[1]})`}>
-            <path d={dockBack} fill="var(--d-face)" stroke="var(--d-line)" />
-          </g>
-        ) : null}
-        {hoseV ? (
-          <g className={s.hoseX} style={{ "--hy": hoseV.y } as CSSProperties}>
-            <path d="M0 0h100" stroke="var(--d-water)" strokeWidth="2" />
-          </g>
-        ) : null}
+      <Layer ground="night" style={{ clipPath: "inset(24.2% 0 0 0)" }}>
         <g className={s.drone}>
-          {tail ? (
-            <>
-              <path d={tail} stroke="var(--d-halo)" strokeWidth="5" />
-              <path d={tail} stroke="var(--d-line)" strokeWidth="2" />
-            </>
-          ) : null}
+          <path d="M0-8V-200" stroke="var(--d-halo)" strokeWidth="5" />
+          <path d="M0-8V-200" stroke="var(--d-water)" strokeWidth="2" />
+        </g>
+      </Layer>
+      <Layer ground="night" className="overflow-visible">
+        <Lights />
+        <rect className={s.beam} x="-46" y="48" width="46" height="150" fill="url(#beam)" stroke="none" />
+        <g transform={dock}>
+          <path d={dockBack} fill="var(--d-face)" stroke="var(--d-line)" />
+        </g>
+        <g className={s.hoseX} style={{ "--hy": 42 } as CSSProperties}>
+          <path d="M0 0h100" stroke="var(--d-water)" strokeWidth="2" />
+        </g>
+        <g className={s.drone}>
           <MiniDrone />
         </g>
-        {dock ? (
-          <g transform={`translate(${dock[0]} ${dock[1]})`}>
-            <DockFront />
-          </g>
-        ) : null}
+        <g transform={dock}>
+          <DockFront />
+        </g>
       </Layer>
     </>
   );
@@ -144,17 +138,13 @@ const HOSE = "M0 0C0 55 100 45 100 100";
 
 type Stand = { x: number; y: number; scale: number; facing: "left" | "right" };
 
-/** What works at a house: the trailer on the ground, the hose from its reel up to the drone, and the drone. */
-function TrailerFlight({ ground, trailer }: { ground: Ground; trailer: Stand }) {
+/** What works at a house or an array: the trailer on the ground, the hose from its reel up to the drone, the light of the scan (at an array) and the drone. */
+function TrailerFlight({ ground, beam, trailer }: { ground: Ground; beam?: [y: number, h: number]; trailer: Stand }) {
   const [reelX, reelY] = reelAt(trailer);
   return (
     <Layer ground={ground} className="overflow-visible">
-      <defs>
-        <linearGradient id="fan" x1="-27" x2="-41" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--d-spray)" stopOpacity=".95" />
-          <stop offset="1" stopColor="var(--d-spray)" stopOpacity=".25" />
-        </linearGradient>
-      </defs>
+      <Lights />
+      {beam ? <rect className={s.beam} x="-46" y={beam[0]} width="46" height={beam[1]} fill="url(#beam)" stroke="none" /> : null}
       <path d={`M${trailer.x + (trailer.facing === "right" ? 42 : -42)} ${trailer.y + 0.75}h${trailer.facing === "right" ? -140 : 140}`} stroke="var(--d-soft)" strokeWidth="1" />
       <Trailer {...trailer} plain className={s.trailer} />
       <g className={s.aloft}>
@@ -204,7 +194,7 @@ function FacadeScene() {
           <path d={[0, 1].flatMap((k) => range(12).map((c) => pane((p - 1) * 2 + k, c))).join("")} fill={`url(#glass-${p})`} stroke="none" />
         </Washed>
       ))}
-      <Flight ground="night" beam={48} dock={[80, 45]} hoseV={{ clip: "inset(24.2% 0 0 0)", d: "M0-8V-200", y: 42 }} />
+      <DockFlight />
     </div>
   );
 }
@@ -262,9 +252,10 @@ function HomeScene() {
   );
 }
 
-/* The array: four rows running away from the viewer to one vanishing point, D nearest, washed in two passes. */
+/* The array: four rows running away from the viewer to one vanishing point, D nearest, washed in two passes, and the
+   ground in front of them. */
 const at = (k: number, y: number) => (170 + (k * 25 * (y + 70)) / 260).toFixed(1);
-const rows = { a: [46, 58], b: [65, 81], c: [90, 113], d1: [124, 148], d2: [148, 180] } as const;
+const rows = { a: [39, 49], b: [55, 69], c: [76, 96], d1: [105, 126], d2: [126, 152] } as const;
 const row = ([t, b]: readonly [number, number]) => `M0 ${t}h340V${b}H0z`;
 const columns = ([t, b]: readonly [number, number]) => range(31).map((n) => `M${at(n - 15, t)} ${t}L${at(n - 15, b)} ${b}`).join("");
 const cell = (k: number, [t, b]: readonly [number, number]) => `M${at(k, t)} ${t}L${at(k + 1, t)} ${t}L${at(k + 1, b)} ${b}L${at(k, b)} ${b}z`;
@@ -292,8 +283,8 @@ function ArrayScene() {
             <stop offset="1" stopColor="var(--color-accent-hover)" />
           </linearGradient>
         </defs>
-        <circle cx="62" cy="24" r="13" fill="var(--color-white)" stroke="none" />
-        <path d="M0 41c40-7 74-8 116-4s86 3 128-2 66-4 96 0v155H0z" fill="var(--color-mist)" stroke="none" />
+        <circle cx="62" cy="20" r="12" fill="var(--color-white)" stroke="none" />
+        <path d="M0 34c40-7 74-8 116-4s86 3 128-2 66-4 96 0v162H0z" fill="var(--color-mist)" stroke="none" />
         <Rows of={[rows.c, rows.d1, rows.d2]} fill="var(--color-plaster-hover)" line={line} />
         <Rows of={[rows.a, rows.b]} fill={clean} line={line} />
       </Layer>
@@ -309,7 +300,7 @@ function ArrayScene() {
       <Washed ground="light" pass={3} l={0} r={0}>
         <Rows of={[rows.d2]} fill={clean} line={line} />
       </Washed>
-      <Flight ground="light" beam={90} tail="M9 6C12 34 60 40 130 44S330 48 420 48" />
+      <TrailerFlight ground="light" beam={[74, 80]} trailer={{ x: 296, y: 184, scale: 0.4, facing: "right" }} />
     </div>
   );
 }

@@ -92,7 +92,7 @@ export type LayerId = (typeof layers)[number]["id"];
 
 /**
  * The solar array model: a demo ground-mounted array of four rows. Like the building, everything here
- * is illustrative demo data. No copy names which Lienry system serves a solar farm (still open).
+ * is illustrative demo data. We bring the drone to an array on our trailer, so it is scanned at the visit.
  */
 export const solarZones: Zone<SolarZoneId>[] = [
   { id: "row-a", name: "Row A", surface: "Solar glass", preset: "Solar", pressure: "30 bar", order: 1 },
@@ -101,14 +101,14 @@ export const solarZones: Zone<SolarZoneId>[] = [
   { id: "row-d", name: "Row D", surface: "Solar glass", preset: "Solar", pressure: "30 bar", order: 4 },
 ];
 
-// The array's window names no app: which system serves solar farms is not decided, so nothing on
-// /solar points at the commercial system's desktop software.
+// The array's window names no app: we run the software ourselves at a visit, so nothing on /solar points at the
+// tower's desktop software.
 export const solarProject: Project = {
   name: "Demo array, 4 rows",
   app: "Lienry",
   view: "Wash plan",
-  scanAge: "1 day",
-  nextClean: "Sat 06:30",
+  scanAge: "Today, 06:20",
+  nextClean: "In 4 weeks",
   debrisZones: 4,
 };
 
@@ -185,20 +185,19 @@ export const rowPanels = {
     presets: [solarZones[0], zones[3], zones[2], zones[0]].map((z) => ({ name: z.preset.split(",")[0], pressure: z.pressure })),
     status: "Set before it washes",
   },
-  /** Four weeks of the demo array, seven days across: Saturdays washed on the interval that is set. */
-  rowInterval: {
-    label: "The demo array's cleaning interval set to every week, with a clean on each Saturday of the month.",
-    title: "Cleaning interval",
+  /** Seven months of visits to the demo array, its four rows washed at each: every second month, or every month. */
+  rowVisits: {
+    label: "The demo array's visits over seven months, changed from every two months to every month, with all four rows washed at each visit.",
+    title: "Regular visits",
     sub: solarProject.name,
-    options: ["Every two weeks", "Every week"],
-    days: ["M", "T", "W", "T", "F", "S", "S"],
-    weeks: 4,
-    day: 5,
-    next: "Next clean",
+    options: ["Every two months", "Every month"],
+    months: ["J", "F", "M", "A", "M", "J", "J"],
+    rows: solarZones.map((z) => z.name.replace("Row ", "")),
+    next: { term: "Next visit", value: solarProject.nextClean },
     status: "Changed for the dry months",
   },
   rowSchedule: {
-    label: "The demo array's four rows on their interval: rows A and B washed, rows C and D queued.",
+    label: "The demo array's four rows during a visit: rows A and B washed, rows C and D queued.",
     title: "Row schedule",
     /** The first `washed` rows of solarZones are washed; the rest are queued. */
     washed: 2,

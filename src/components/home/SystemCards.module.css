@@ -69,6 +69,10 @@
 .payout {
   visibility: hidden;
 }
+.lance {
+  transform-origin: -31px 27px;
+  rotate: calc(var(--aim) * (1 - var(--up)));
+}
 
 /* On a phone the picture is a little smaller and hangs from the right. */
 @media (max-width: 39.9375rem) {
@@ -194,7 +198,7 @@
     scale: calc(1 + (var(--kx) - 1) * var(--go)) calc(1 + (var(--ky) - 1) * var(--go));
   }
 
-  /* The house's own: on the ground the hose is on the trailer's reel, and shows once the drone is off its skids. */
+  /* From the trailer (the house and the field): on the ground the hose is on the trailer's reel, and shows once the drone is off its skids. */
   .rise {
     translate: calc(var(--wx) * var(--go) + var(--lx) * var(--out)) calc(var(--wy) * var(--go) + var(--ly) * var(--up));
   }

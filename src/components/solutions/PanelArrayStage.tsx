@@ -26,7 +26,7 @@ function shortSource(source: string) {
 /**
  * The array's working half. The three cited figures choose what the drawing shows: a share settles on that many
  * of the hundred panels, the revenue range lights the horizon and leaves the dust as it was. The button sends the
- * drone over the dulled panels, or lets the dust back. On arrival it steps through the two shares once (TOUR),
+ * drone over the dulled panels and back to the ground beside the trailer, or lets the dust back. On arrival it steps through the two shares once (TOUR),
  * held while the pointer or focus is on the figures and by the pause control, which stills everything; a choice
  * ends it, and plays again if it was paused. On phones the figures are a swipe row, and the one in view is the one chosen. Under reduced motion
  * every change is made at once and the drone keeps still.
@@ -183,7 +183,7 @@ export function PanelArrayStage({ words, stats, covers, range, note, scenes, dro
             </svg>
           ))}
           <div data-drone="" className={s.drone}>
-            <div className={s.bob}>{drone}</div>
+            {drone}
           </div>
         </div>
       </div>

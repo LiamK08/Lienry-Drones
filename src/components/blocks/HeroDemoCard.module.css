@@ -5,7 +5,7 @@
    In seconds: 0 finished. 1.5 the drone leaves. 2.1 to 3.7 it looks along the rows, and what it washed last time
    shows as it stands now, debris shaded (on the house, three taps choose three areas instead). 4.8 the pointer
    presses. 5.3, 6.85 and 8.4 three passes of 1.2s, each front moving with the drone's own nozzle. 10.3 home (in the
-   roof dock, or landed beside the trailer with the hose reeled in), and recorded.
+   roof dock on a tower; at a house or an array landed beside the trailer, the hose reeled in), and recorded.
 
    A scene is 340 by 190 units, and its points are numbers in those units: h home, s and t the look's start and end,
    r where it waits for the press, then a-b, c-d and e-f the three passes. */
@@ -50,8 +50,8 @@
   background: linear-gradient(180deg, var(--color-accent-on-dark) -30%, var(--color-sky) 14%, var(--color-white) 28%);
   --d-spray: var(--color-sky);
   --d-halo: var(--color-white);
-  --hx: 268; --hy: 27; --sx: 0; --sy: 74; --tx: 340; --ty: 74; --rx: 268; --ry: 27;
-  --ax: 380; --ay: 95; --bx: 38; --by: 95; --cx: -38; --cy: 129; --dx: 302; --dy: 129; --ex: 380; --ey: 157; --fx: 38; --fy: 157;
+  --hx: 232; --hy: 171.5; --sx: 0; --sy: 60; --tx: 340; --ty: 60; --rx: 268; --ry: 24;
+  --ax: 380; --ay: 81; --bx: 38; --by: 81; --cx: -38; --cy: 110; --dx: 302; --dy: 110; --ex: 380; --ey: 134; --fx: 38; --fy: 134;
 }
 
 .drone {
@@ -62,19 +62,20 @@
   transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--hx) - var(--hx)) / 100));
   animation: feed 12s infinite both;
 }
-/* In its dock the drone is inside the box; over the array, which shows no dock, it waits in the air. */
+/* In its dock the drone is inside the box. */
 .facade .drone {
   opacity: 0;
   animation-name: fly, leave;
 }
 
-/* At a house: the hose, from the reel (k) to the belly. A unit curve stretched between the two on the drone's own
+/* From the trailer: the hose, from the reel (k) to the belly. A unit curve stretched between the two on the drone's own
    clock, so its end never leaves the drone. */
 .hose {
   transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--hx) - var(--kx)) / 100), calc((var(--hy) + 4 - var(--ky)) / 100));
   animation: reel-feed 12s infinite both;
 }
-/* What shows only in the air: the hose off its reel, and the rotors turning. On the ground the blades rest. */
+/* What shows only in the air: the hose off its reel, and the rotors turning. On the ground the blades rest. At a house
+   the drone waits beside the trailer for the press; at an array it is up from the look on. */
 .aloft {
   opacity: 0;
   animation: aloft 12s infinite both;
@@ -82,10 +83,19 @@
 .landed {
   animation: landed 12s infinite both;
 }
+.array .aloft {
+  animation-name: aloft-early;
+}
+.array .landed {
+  animation-name: landed-early;
+}
 .trailer [data-reel] circle:nth-of-type(2) {
   transform-box: fill-box;
   transform-origin: center;
   animation: unwind 12s infinite both;
+}
+.array .trailer [data-reel] circle:nth-of-type(2) {
+  animation-name: unwind-early;
 }
 .turn {
   animation: turn 12s infinite both;
@@ -251,6 +261,21 @@
 @keyframes unwind {
   0.00%, 40.42% { transform: none; }
   45.42%, 80.00% { transform: scale(0.67); }
+  85.83%, 100.00% { transform: none; }
+}
+@keyframes aloft-early {
+  0.00%, 12.50% { opacity: 0; }
+  13.50%, 84.58% { opacity: 1; }
+  85.83%, 100.00% { opacity: 0; }
+}
+@keyframes landed-early {
+  0.00%, 12.50% { opacity: 1; }
+  13.50%, 84.58% { opacity: 0; }
+  85.83%, 100.00% { opacity: 1; }
+}
+@keyframes unwind-early {
+  0.00%, 12.50% { transform: none; }
+  17.50%, 80.00% { transform: scale(0.67); }
   85.83%, 100.00% { transform: none; }
 }
 @keyframes turn {

@@ -71,8 +71,15 @@
   display: none;
 }
 
-/* The hose from the dock to the drone, with the water a brighter run inside it. */
+/* The hose from the trailer to the drone, with the water a brighter run inside it. While the drone stands beside the
+   trailer it is wound in, and its reel is full. */
+.scene:not([data-up]) .hose,
+.scene:not([data-up]) .paid,
+.scene[data-up] .wound {
+  opacity: 0;
+}
 .hose {
+  transition: opacity 200ms;
   stroke: var(--color-accent-on-dark);
   stroke-width: 2.25;
   stroke-linecap: round;
@@ -95,13 +102,13 @@
   to { stroke-dashoffset: -26; }
 }
 
-/* The drone's box is a point, its own middle, at rest over the last light (panelField.ts, `rest`): the script
+/* The drone's box is a point, its own middle, at rest beside the trailer (panelField.ts, `rest`): the script
    moves and scales it from there. Brighter than the kit's night line, and darker in the body, so it stands off
    the lit glass it works over, and its lines thin with distance as everything here does. */
 .drone {
   position: absolute;
-  top: 12.95%;
-  left: 64.1%;
+  top: 43.08%;
+  left: 67.18%;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -113,24 +120,16 @@
   --d-shade: var(--color-black);
   --d-glow: var(--color-accent-on-dark);
   position: absolute;
-  width: calc(var(--w) * 0.3949);
+  width: calc(var(--w) * 0.2764);
   max-width: none;
   translate: -50% -43.75%;
 }
 .drone svg[data-ground] * {
   vector-effect: none;
 }
-.stage[data-live] .bob {
-  animation: bob 3.6s ease-in-out infinite;
-}
-.stage[data-state="washing"] .bob {
+.stage:not([data-live]) .drone :global(*),
+.scene:not([data-up]) .drone :global(*) {
   animation-play-state: paused;
-}
-.stage:not([data-live]) .drone :global(*) {
-  animation-play-state: paused;
-}
-@keyframes bob {
-  50% { transform: translateY(5px); }
 }
 
 /* The euro figure's scale, laid along the horizon: zero to five, the cited stretch lit. */
@@ -341,11 +340,11 @@
     aspect-ratio: 1440 / 580;
   }
   .drone {
-    top: 17.93%;
-    left: 72.64%;
+    top: 55.5%;
+    left: 80.14%;
   }
   .drone svg[data-ground] {
-    width: calc(var(--w) * 0.2139);
+    width: calc(var(--w) * 0.1797);
   }
   .wide {
     display: block;
@@ -452,8 +451,5 @@
   .rule,
   .water {
     transition: none;
-  }
-  .stage[data-live] .bob {
-    animation: none;
   }
 }

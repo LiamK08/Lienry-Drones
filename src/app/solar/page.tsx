@@ -14,7 +14,7 @@ import { PanelArray } from "@/components/solutions/PanelArray";
 
 export const metadata: Metadata = pageMetadata(
   "/solar",
-  "Dust and grime cost solar owners real energy. Lienry treats a panel as its own material, sets the pressure to match, and cleans on the interval you choose.",
+  "Dust and grime cost solar owners real energy. We bring the drone, set the pressure for solar glass, and wash your panels once or on regular visits.",
 );
 
 /**
@@ -35,7 +35,7 @@ export default function SolarPage() {
       <FeatureRows id="more" variant="solutions" startSide="left" items={items.slice(1)} />
       <OnwardCards id="onward" tone="paper" headline={onwardHead.headline} items={onwardFor("solar")} />
       <FaqCentered items={faqFor("solar")} spacing="page" />
-      <AccentPanel id="closing" headline={close.headline} action={close.action} secondary={close.secondary} band="close" />
+      <AccentPanel id="closing" headline={close.headline} action={close.action} secondary={close.secondary} band="close" from="trailer" />
     </>
   );
 }

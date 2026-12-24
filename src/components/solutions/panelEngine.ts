@@ -69,6 +69,9 @@ export function createEngine({ root, canvas, field: f, onWashed }: { root: HTMLE
     }
   }
 
+  /** Off the ground: its rotors turn and its hose is out. Down, the hose is wound in (PanelArray.module.css). */
+  const up = () => root.toggleAttribute("data-up", !!washing || Math.hypot(pose.x - f.rest.x, pose.y - f.rest.y) > 3 * f.rest.s);
+
   function placeDrone() {
     // (The page's own css already stands it at its rest, at its size there: this moves it from that.)
     drone.style.transform = `translate3d(${(pose.x - f.rest.x) * scale}px, ${(pose.y - f.rest.y) * scale}px, 0) rotate(${pose.tilt}deg) scale(${pose.s / f.rest.s})`;
@@ -133,6 +136,7 @@ export function createEngine({ root, canvas, field: f, onWashed }: { root: HTMLE
     sag += (hoseAt({ x: pose.x, y: pose.y, scale: pose.s })[0] - sag) * (1 - Math.exp(-4 * h));
     away = !!washing || Math.hypot(goal.x - pose.x, goal.y - pose.y) > 0.3 || Math.abs(pose.vx) + Math.abs(pose.vy) > 1 || Math.abs(sag - hoseAt({ x: pose.x, y: pose.y, scale: pose.s })[0]) > 0.4;
     if (!away) Object.assign(pose, { ...f.rest, vx: 0, vy: 0, tilt: 0 });
+    up();
     placeDrone();
   }
 
@@ -344,6 +348,7 @@ export function createEngine({ root, canvas, field: f, onWashed }: { root: HTMLE
     },
     destroy() {
       cancelAnimationFrame(raf);
+      root.removeAttribute("data-up");
     },
   };
   return engine;

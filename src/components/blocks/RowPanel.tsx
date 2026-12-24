@@ -1,13 +1,13 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { project, rowPanels, solarProject } from "@/content/software";
+import { project, rowPanels } from "@/content/software";
 import { Drawing, Drone, Trailer, hoseAt, reelAt } from "@/components/drawings/kit";
 import { RowLife } from "@/components/blocks/RowLife";
 import { DemoTag } from "@/components/ui/DemoTag";
 import styles from "./RowPanel.module.css";
 
-export type RowPanelId = "between-cleans" | "rescan-week" | "home-trailer" | "home-surfaces" | "solar-glass" | "row-interval";
+export type RowPanelId = "between-cleans" | "rescan-week" | "home-trailer" | "home-surfaces" | "solar-glass" | "row-visits";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -264,8 +264,8 @@ function SolarGlass() {
   );
 }
 
-function RowInterval() {
-  const p = rowPanels.rowInterval;
+function RowVisits() {
+  const p = rowPanels.rowVisits;
   return (
     <Card {...p}>
       <span className="relative mt-4 grid grid-cols-2 rounded-pill bg-paper p-1 text-center text-caption leading-none">
@@ -273,29 +273,30 @@ function RowInterval() {
         <span className="relative py-2 text-muted">{p.options[0]}</span>
         <span className="relative py-2 font-medium">{p.options[1]}</span>
       </span>
-      <span className="mt-4 grid grid-cols-7 gap-1 text-center text-[0.75rem] leading-none text-muted">
-        {p.days.map((d, i) => (
-          <span key={i} className="pb-1">
-            {d}
+      {/* The months across, the four rows down: every row is washed at a visit. */}
+      <span className="mt-4 grid grid-cols-[0.75rem_repeat(7,minmax(0,1fr))] items-center gap-1 text-center text-[0.75rem] leading-none text-muted">
+        <span />
+        {p.months.map((m, i) => (
+          <span key={i} className={`pb-1 ${i === 0 ? "font-semibold text-accent" : ""}`}>
+            {m}
           </span>
         ))}
-        {Array.from({ length: p.weeks * 7 }, (_, i) => {
-          const week = Math.floor(i / 7);
-          const wash = i % 7 === p.day;
-          // The weeks the new interval adds arrive after the ones it had.
-          return wash ? (
-            <span key={i} style={step(week)} className={`${week % 2 ? styles.added : ""} ${week === 0 ? styles.due : ""} flex h-5 items-center justify-center rounded-hard bg-accent text-white`}>
+        {p.rows.map((row) => [
+          <span key={row} className="text-left">
+            {row}
+          </span>,
+          // The months the new interval adds arrive after the ones it had.
+          ...p.months.map((_, i) => (
+            <span key={`${row}-${i}`} style={step(i)} className={`${i % 2 ? styles.added : ""} ${i === 0 ? styles.due : ""} flex h-5 items-center justify-center rounded-hard ${i === 0 ? "bg-accent text-white" : "bg-tint text-accent"}`}>
               <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
                 <path d="M8 2.5c3 3.7 4.5 6 4.5 8.2a4.5 4.5 0 0 1-9 0C3.5 8.5 5 6.2 8 2.5Z" fill="currentColor" />
               </svg>
             </span>
-          ) : (
-            <span key={i} className="h-5 rounded-hard bg-paper" />
-          );
-        })}
+          )),
+        ])}
       </span>
       <span className="mt-4 block">
-        <Next label={p.next} value={solarProject.nextClean} />
+        <Next label={p.next.term} value={p.next.value} />
       </span>
     </Card>
   );
@@ -318,7 +319,7 @@ export function RowPanel({ id }: { id: RowPanelId }) {
       return <HomeSurfaces />;
     case "solar-glass":
       return <SolarGlass />;
-    case "row-interval":
-      return <RowInterval />;
+    case "row-visits":
+      return <RowVisits />;
   }
 }
