@@ -1,9 +1,24 @@
-# Handoff, 23 December 2026
+# Handoff, 24 December 2026
 
 Read this first in a new session, then `CLAUDE.md`. Update this file at the end of each session.
 
 ## Where things stand
 
+- **24 December: two ways to clean** (the owner: a tower keeps the dock on its roof; homes and rentals become a service that
+  comes to the house). `CLAUDE.md` opens with the two ways, and `docs/SITE-PLAN.md` says what each page tells. Branch
+  `we-come-to-you`.
+  - Homes: /homes-and-rentals is retold around a trailer. We bring the drone, the hose, the pump and spare batteries, fly the
+    clean, pack up and send photos and a video. The landlord story is a clean request (`#request`), not an app. Its before and
+    after pictures are drawn in code (`HouseScene`, `HouseWorld`).
+  - Towers: /commercial, /download, the software window, its 3D buildings and recordings, the scan story and the height tool
+    are as they were.
+  - Shared pages: only the house parts changed (a reason, a bento panel, a setting card, the systems pair, the supplies, the
+    questions, the notes, the fit check's second and seventh statements).
+  - The kit has a trailer with a pump and a hose reel. Three stills of a dock at a house left the site, the manifest and the
+    masters. Nothing was generated.
+  - The tagline is "Clean exteriors. Nobody up a ladder." and the share image was made again.
+  - The loops of /platform's three chapters, written on 23 December but never shipped, are in.
+  - Check 49 is new: it keeps the two ways apart.
 - On 20 October the owner asked for the site to follow refresh.tech's layout as closely as possible,
   in Lienry's own words, fonts, colours and media. That is built and live on `main` (`b929b3d` and
   after): the shell (pill buttons, dotted eyebrows, centred heads, the menus header and the near-black
@@ -341,7 +356,7 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
     `docs/screenshots/owner-decisions/`.
 - 9 and 10 November (the owner: "create the super realistic drone cleaning video using my blender model and
   then upload that to the website ... use refreshs realisticness as a benchamark"). The home hero film is now
-  a Blender render of the owner's own H1 model (`Lienry_H1_v3_Revision_B`, a Blender 4.2 file the owner
+  a Blender render of our own 3D model of the drone (a Blender 4.2 file the owner
   uploaded) washing an office window from outside, over Poly Haven's CC0 "Joburg Central Sunset" city, in
   8 s and three shots (wide, close-up on the strike, medium). The scene, grade and render scripts are in
   `scripts/media/hero-film/` (the .blend stays out of this public repository); the graded masters are
@@ -372,7 +387,7 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
   information). Third refresh update: `docs/reviews/2026-12-23-refresh-update.md`, PR #34, branch
   `claude/nifty-wozniak-ini85h`. The home steps became one pinned 3D scan of a building; every page gained a
   scene of its own (the map is under Building blocks); one drawing kit, three grounds and a glass plate run
-  through all of it; the closing panel is a wall of glass the H1 washes. No new media: everything new is drawn
+  through all of it; the closing panel is a wall of glass the drone washes. No new media: everything new is drawn
   in code. Built from the old sections' anchors, so every link still lands.
   - A last review of every page, width and state confirmed 46 findings, all fixed. The first accessibility run on the new
     sections found 23 more (focus rings, a list that held its own pager, a faint time, muted text over the pane field), all fixed.
@@ -457,8 +472,8 @@ NODE_USE_ENV_PROXY=1 node scripts/perf-vitals.mjs http://localhost:3000 [routes]
 - **Hydration and LCP:** never put visible text under a Suspense fallback that is swapped after
   hydration (useSearchParams): the swap repaints it late and LCP jumps (/register-interest hit 4.8 s).
   Read the URL in a small child under Suspense and keep the visible tree outside it.
-- **Media:** no new or replacement imagery without the owner's say. Never pair a closed ground pod
-  (ho1, y1, p5, so1) beside an open one (m3, p3, p4, y3, y5) in one view.
+- **Media:** no new or replacement imagery without the owner's say. `docs/MEDIA.md` says
+  where each still is shown.
 - **Next.js 16:** read `node_modules/next/dist/docs` before touching framework APIs.
 
 ## Building blocks
@@ -468,7 +483,7 @@ What each file does is in its own comment; this is the map (23 December 2026).
 - **Shared** (`src/components/ui`, `src/components/drawings`): `Band`, `Container`, `SectionHead`/`Headline`,
   `Button`, `IconButton`, `Pager`, `Picture`, `PaneField` (the drifting grid of panes), `DemoTag`, `RevealGate` (starts a
   scene once when it is on screen), `RevealList`, `ui/Wordmark`. `drawings/kit.tsx` is the one kit for every line
-  drawing (`H1`, `Dock`, `Facade`, `House`, `Tap`, `SolarTable`, `hosePath`, `hoseAt`, `nozzleAt`), on light, night
+  drawing (`Drone`, `Dock`, `Trailer`, `Facade`, `House`, `Tap`, `SolarTable`, `hosePath`, `hoseAt`, `nozzleAt`), on light, night
   and accent grounds. `GlassScene` lays a coded card on a plate of glass over a still.
 - **Page blocks** (`src/components/blocks`): `ProductHero` (/platform, /download: centred head, then the software window
   in a glass frame), `SplitHero` with `HeroDemoCard` and `HeroStory` (the solution pages), `WideStill` (the picture under it),
@@ -482,7 +497,7 @@ What each file does is in its own comment; this is the map (23 December 2026).
   `SystemCards` with `SettingDrawings`, `Explore`, `SafetyPanel` with `SafetySheet`, `FaqForm`, `Finale`. `DroneGlyph`
   is the intro's quadcopter.
 - **Solution pages' own scenes** (`src/components/solutions`): `HeightTower` (/commercial), `PanelArray` (/solar),
-  `AppAnywhere` (/homes-and-rentals).
+  `RequestStory` (/homes-and-rentals).
 - **Company** (`src/components/company`), **notes** (`src/components/notes`), **Lienry Desktop** (`src/components/download`),
   **calculator** (`src/components/sections/cost`), **enquiry** (`src/components/forms`).
 - **Unused since before this round** (nothing reaches them; delete or reuse): `blocks/CenterHero`, `company/FounderList`,
@@ -496,9 +511,9 @@ What each file does is in its own comment; this is the map (23 December 2026).
 
 ## Waiting on the owner
 
-1. Which ground pod design is real: the closed lid or the open one?
+1. The water and power we need at a house, and what the real trailer looks like (the drawings show a plain one).
 2. Can `co1-company` and `s5-software` be regenerated to the overcast look?
-3. Which system serves solar farms? Until we know, no copy names one.
+3. Which way of cleaning serves a solar farm? /solar shows the dock at the end of the rows.
 4. A contact email for /privacy, if one should be published. Until then the policy sends people to the
    enquiry form (the owner's call, 7 November: no address is invented). The policy should still be read by
    a legal adviser before launch; that note is off the live page and lives here.

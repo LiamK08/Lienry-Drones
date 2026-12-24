@@ -7,6 +7,23 @@ and open a pull request with desktop (1440px) and mobile (390px) screenshots.
 Never push straight to `main`. Run typecheck, lint and build before requesting review.
 The user's current project brief wins over older notes in this repository.
 
+## What Lienry is (the owner's brief, 24 December 2026)
+
+A cleaning drone, brought to a building in one of two ways. The site keeps the two apart:
+- **A tower** (/commercial, /download, the software window and its 3D demo building, the scan story, the height tool,
+  /company's towers): the drone lives in a dock on the roof. The tether comes down from the dock with water and power,
+  the drone re-scans every two days, and the desktop software runs it. The owner kept all of this as it was.
+- **A house** (/homes-and-rentals, and the house parts of the shared pages): we come to the customer. We bring the drone,
+  the hose, the pump and spare batteries on a trailer, fly the drone ourselves and stay on site for the whole clean, then
+  pack up, take everything with us and send photos and a video. The hose carries water only; the drone runs on batteries.
+  Nothing lives at the house, there is no app, and nobody starts a clean from a phone: a clean is booked, once or on
+  regular visits. The water and power we need there are still being finalised, and the site says so.
+So a tower's scene starts and ends at the dock, and a house's at the trailer: the drone lifts off beside it and lands
+beside it, and the hose runs up from its reel. Check 49 holds the line: no page gives a house a dock, a garden tap or an
+app, and the homes page uses none of the tower's words. We are pre-launch and getting ready for our first cleans in
+Sydney. This repository is public: name no supplier, no drone model and no plan beyond the pilot, in the site, a commit or
+a pull request. Short, simple sentences; no em dashes.
+
 ## The rules this site is built on
 
 Honesty: no customers, logos, testimonials, results, prices, certifications or approvals
@@ -21,13 +38,13 @@ and before it runs proves its patterns on at least three claims of each kind, wh
 lines, which they must pass, and its reading on fixtures; inside a coded screen the work-done words alone are let
 stand, in its text, which is the screen's own demo data ("0 of 320 panels washed"), never in its alt or aria text;
 check 11 reads words, not meaning: a reviewer still reads every claim). Statistics come only from `src/content/stats.ts`, each cited to its
-primary source. Every image and film on the site is a Blender render of the owner's H1 model (the docks are the
-owner's own dock design), set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
+primary source. Every image and film on the site is a Blender render of our own 3D model of the drone (and of our
+own roof dock), set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
 2026), its masters in `scripts/media/masters` (docs/MEDIA.md): no signage, landmarks or people in frame.
 The owner removed the Concept render captions on
 26 September 2026, so no image or film carries one, and `npm run check:rules` fails if one returns.
 The coded software preview carries Demo data and an illustrative-model note, and so does every coded product
-screen (the window, the app panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
+screen (the window, the request panel, each coded panel and card, marked `data-demo`): each shows a visible Demo data
 tag and its band shows an illustrative note, both readable (their ink at 4.5:1 on their ground as a visitor sees
 both, a tag's own chip where it has one, laid over what lies beneath it and faded with its ink, every fade over
 them counted, their screen's and the boxes' around it too (but not one of those while a fade is carrying it to its end;
@@ -45,7 +62,7 @@ No new or replacement media without the user's instructions. The software window
 are part of the window, not imagery: each model's window brings its own (check 14 lists the stems). A
 recording sits strictly inside its first-frame image, so it never takes the page's largest paint from it
 (check 42, in `perf:vitals`).
-`scripts/media/masters` holds only the renders of the owner's model that the manifest's `repo:` sources name, each
+`scripts/media/masters` holds only the renders of that model which the manifest's `repo:` sources name, each
 committed, so the host's build can encode them (check 14).
 
 Layout (since 20 October 2026, the owner's brief): the site follows refresh.tech's page
@@ -107,8 +124,8 @@ switch at once and no label or arrow moves (check 21 hovers each pill and each c
 corners (`Picture rounded="image"`, 12px, 8px from 1024; `rounded="media"`, 10px); small tags and form
 fields keep `--radius-hard` (4px). An inner page's closing ask is an accent panel the width of the rail (`AccentPanel`):
 the words at the left, one white pill, a white text link and, where the ask is the fit check or a call, up to three
-small chips of what it involves; its right side is a glass wall drawn in code that the H1 washes, and no text stands
-on the glass (below 1024 the picture sits under the words). The home page closes on a full-bleed render instead (`Finale`), with its line, the ask and
+small chips of what it involves; its right side is a glass wall drawn in code that the drone washes, its hose from the
+roof, or from the trailer at the foot on /homes-and-rentals (`from`), and no text stands on the glass (below 1024 the picture sits under the words). The home page closes on a full-bleed render instead (`Finale`), with its line, the ask and
 the booking card. The footer is a night sheet with the panel radius on its top corners. The header bar is 56px (`--nav-h`).
 Soft blurred accent glows are allowed behind heroes and accent panels. So is the pane field (`PaneField`): a
 fine grid of small panes in a palette colour at low alpha with a slow drifting light, on night, accent and wash
@@ -117,8 +134,9 @@ block of text wholly or not at all. A coded card may stand on a plate of glass o
 product heroes' window in a frame of it: the plate is a layer of its own, aria-hidden with no text in it
 (`data-glass-plate`, the only `backdrop-filter` besides the header and the glass button, check 5). Long soft shadows
 come in two steps (`shadow-screen`, `shadow-float`). Every line drawing is made from one kit
-(`src/components/drawings/kit.tsx`: the H1, the dock, a facade, a house, a tap, a solar table), on light, night and
-accent grounds. No text shadows or gradient text.
+(`src/components/drawings/kit.tsx`: the drone, the dock, the trailer with its pump and hose reel, a facade, a house, a tap,
+a solar table), on light, night and accent grounds. Where a house's scene must show the trailer and no render does, it is
+drawn from the kit over a painted garden (`HouseScene`, `HouseWorld`, `TrailerScene`). No text shadows or gradient text.
 
 Links and card motion (the refresh updates, 16 November and 23 December 2026): `.link-copy` is the link inside body
 copy (a 35% underline that fills on hover and focus); `.link` stays the stand-alone text link. Picture tiles
@@ -149,19 +167,20 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   tablist of six tiles on the tether round the badge: the hose fills once, then a droplet runs to the next tile about every six
   seconds and its landing turns the card; a choice (press, arrow keys, a link to a part) sends it there and stops the
   turns until Play is pressed, and without JavaScript every part's card shows. Each chapter's cards assemble once and
-  keep one quiet loop. The four supplies turn slowly on two rings round the badge, held under the pointer, with a pause control.
+  keep one quiet loop. The four things on the rings (water, power, the desktop and the trailer) turn slowly on two rings round the badge, held under the pointer, with a pause control.
 - The solution pages open on one render at every width (`SplitHero`): from 1024 the text stands in the left half of the
   wide rail and the still runs from the middle of the window to its right edge (`data-bleed`), straight under the bar;
   below 1024 the text is centred and short and the still follows at the window's full width. One coded Demo data card
-  stands on it and plays one 12s story (a re-scan or a few taps, the choice, the wash), whose first frame is its finished
+  stands on it and plays one 12s story (a re-scan or a clean request, the choice, the wash), whose first frame is its finished
   state: held under the pointer or its button's focus, with a pause button. Under it one serif sentence says what the system is
   designed for, over the widest still (`WideStill`).
 - /commercial: the height tool (`#height`) is a drawn tower the visitor sets from 7 to 90 metres with a slider, three
   picks or the handle on its ruler (pointer only and aria-hidden: the slider is the control). The drone washes it on a
   loop with a pause control; from 70 metres the part above the line turns to an amber outline and the wash stops there. The number is
   the visitor's own, never a claim.
-- /homes-and-rentals: the app story (`#app`) plays only when Start is pressed: the start crosses between two live
-  clocks (yours and Sydney's), the dock opens and each chosen area is washed for 2.6s; under reduced motion Start goes straight to the end.
+- /homes-and-rentals: the request story (`#request`) plays only when Send request is pressed: the request crosses between two live
+  clocks (yours and Sydney's), the trailer arrives, each chosen area is washed for 2.6s, and the photos and video come back; under
+  reduced motion it goes straight to the end. The phone shows a clean request, never an app, and the drone waits for us to arrive.
 - /solar: the hundred panels (`#soiling`): each cited share settles as dust on that many panels (its low end whole, the
   rest of its range in halves, read from the stat), stepping through once unless the visitor chooses (a choice
   always settles to its own count and sets a paused drawing going again), and Wash the
@@ -188,7 +207,7 @@ motion. On /register-interest one large still per enquirer type follows the "I a
 works without script, and at once under reduced motion. The form card stands over it and switches between Write to us and
 Book a call (`?mode=call` or `#book` opens the call); both are in the served page, and the form posts without JavaScript
 (`sendEnquiry`, through the same route as the rest; check 24 holds the form in the served HTML). The line over What to
-expect fills once behind a small H1.
+expect fills once behind a small drone.
 
 Checks: `check:a11y`, `perf:vitals`, `check:layout` and `check:rules` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
@@ -196,8 +215,8 @@ the token sizes, no eyebrows, centred heads centred where they sit,
 content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px phone margins, the band palette and Band's pads,
 and a band's words inside their own band at every scroll depth, so they never lie over the next band's (check 48: a card
 that reaches over the band's edge may carry its own, on an opaque ground, where it covers none of the other's). Their
-honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures)
-never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
+honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures, 49 two
+ways to clean) never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
 visitor in a session that has seen the intro (its key seeded); `perf:vitals` and `check:a11y` load home as
 a first visit, intro and all; check 45 (in `check:rules`) proves the intro's own rules, and check 46 the page entrances. Change a check only together with the rule here that it encodes. Hero headings, and
 the leads under them, hold on phones the most lines they wrap to in the web fonts and in the fallbacks a phone
@@ -241,7 +260,7 @@ the tools' own numbers are written as words. Where a note says its figures are q
 words around them are the site's. A figure on a note's card would stand without its source, so a card shows an
 existing still or a coded drawing. In a note, a figure set out in a cited summary is also drawn on a night tile beside it (a
 hundred panes or homes for per cent, the dusted panes in the debris amber) with its whole label, index and source link in one
-block; the ten-years drawing's slider speaks in words and shows no figure. Anything about Lienry is design intent: concept stage, nothing in
+block; the ten-years drawing's slider speaks in words and shows no figure. Anything about Lienry is design intent: pre-launch, nothing in
 service, no savings, results, approvals or customers. Each note opens on In short, asks its sections as
 questions and ends with its questions, What we do not know yet and Sources (each cited source exactly, linked,
 then the cited note). Its meta line shows a published and a reviewed date; review every note when the pilot's

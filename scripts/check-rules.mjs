@@ -76,9 +76,9 @@
 // 12  No Concept render captions: no rendered text anywhere reads "Concept render". The owner removed
 //     the caption from every image and film on 26 September 2026.
 // 13  Coded demos: each software window shows "Demo data" and the illustrative-model note beneath it
-//     once, and its panel data keeps its Demo data line; the app panel (role="group") shows "Demo data"
-//     and its note. Windows on /platform, /commercial, /solar (its solar array) and /download, the app
-//     panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the app
+//     once, and its panel data keeps its Demo data line; the request panel (role="group") shows "Demo data"
+//     and its note. Windows on /platform, /commercial, /solar (its solar array) and /download, the request
+//     panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the request
 //     panel, every coded panel and card); each one shown (rendered, at
 //     least 5% opaque and not wholly clipped away, as the solution hero's resting cards are) shows a
 //     "Demo data" tag that is rendered, inside the screen's box and at least
@@ -235,6 +235,13 @@
 //     "refresh.tech" or "legora" (any case) or "ReFresh" (that case: "refresh" alone is ordinary
 //     English); no text file in src or public (but the generated public/media) and no served HTML, JS
 //     or CSS names them in either form.
+// 49  Two ways to clean (24 December 2026: a tower keeps the drone in a dock on its roof; at a house we
+//     bring it on a trailer and take it all away). No page and no line of src says a house has a dock, a
+//     garden tap or a system of its own, or that anyone starts a clean from an app or a phone
+//     (SPEC.retiredHome). On /homes-and-rentals (its own bands: not the header, the footer or the tiles that
+//     lead to the other pages) and in the files that draw and tell it (SPEC.homeFiles), none of the
+//     tower's words appears either (SPEC.towerWords: dock, tether, "nobody on site", "resident drone",
+//     "every two days", "from anywhere").
 //
 // Retired checks:
 //  25  Headline length: retired 20 Oct 2026: the reference's statements run 8 to 17 words.
@@ -254,7 +261,7 @@
 // opens (each desktop panel, the phone menu and each of its sections) is opened and audited too: the
 // element rules (5-10, 12, 13, 29), its enquiry links (24) and its words (44). The 404 page
 // (/this-page-does-not-exist, which must answer 404) runs every check but 22. Copy the checks compare
-// against (allowed sentences, stats, design facts, the app note, the footer tagline and titles) is read
+// against (allowed sentences, stats, design facts, the request note, the footer tagline and titles) is read
 // from the content modules and src/lib/site.ts through the project's TypeScript, with tolerant getters:
 // a missing path fails only the checks that need it. Exit code: 0 when every check passes, 1 when any
 // fails, 2 when the checks could not run.
@@ -351,7 +358,7 @@ const claimParts = (() => {
         `\\blooks?\\s+after\\s+(?:[a-z'’]+\\s+){0,2}?${workNoun}\\s+(?:across|in|throughout|every)\\b|\\b(?:cleaning|washing|servicing)\\b[^.]{0,40}?\\b(?:right\\s+now|today|this\\s+(?:week|month|year))\\b`,
         `\\b(?:washed|cleaned|serviced)\\s+every\\s+(?!(?:time|day|week|fortnight|month|year)\\b)[a-z]+`,
         `\\bfirst\\s+(?:commercial\\s+|paid\\s+|customer\\s+|real\\s+)?(?:cleans?|jobs?|flights?|customers?|clients?|installs?|installations?)\\s+(?:was|were|began|started|took\\s+place|happened|completed)\\b`,
-        `(?<!\\b(?:none|nothing|no|not|never)\\b[^.,;:?!]{0,40})\\b(?:Lienry|we|the\\s+(?:drone|system|platform|service|H1|fleet))\\s+(?:is|are)\\s+(?:now\\s+|already\\s+|fully\\s+)?in\\s+(?:service|operation)\\b(?!\\s+(?:yet|any)\\b)`,
+        `(?<!\\b(?:none|nothing|no|not|never)\\b[^.,;:?!]{0,40})\\b(?:Lienry|we|the\\s+(?:drone|system|platform|service|fleet))\\s+(?:is|are)\\s+(?:now\\s+|already\\s+|fully\\s+)?in\\s+(?:service|operation)\\b(?!\\s+(?:yet|any)\\b)`,
       ].join("|"),
       "gi",
     ),
@@ -408,12 +415,12 @@ const SPEC = {
   demoData: "Demo data",
   windowNote: "Model is illustrative. The software will render each property from its scan.",
   readoutsNote: "Demo data. These readings are illustrative, not operating specifications.",
-  appPanelLabel: "Illustrative mobile app, demo data",
-  // Check 13: the illustrative notes a coded screen's band may carry (the window's own note, the app
+  requestPanelLabel: "Illustrative clean request, demo data",
+  // Check 13: the illustrative notes a coded screen's band may carry (the window's own note, the request
   // panel's, and the notes under the coded panels and cards: CLAUDE.md "The rules this site is built on").
   demoNotes: [
     "Model is illustrative. The software will render each property from its scan.",
-    "Illustrative app interface.",
+    "Illustrative clean request.",
     "The panels are illustrative interfaces with demo data.",
     "The cards are illustrative interfaces with demo data.",
     "The card is an illustrative interface with demo data.",
@@ -434,9 +441,8 @@ const SPEC = {
   // Check 5: the corner radii CLAUDE.md names (px), besides pills and 50%; the header bar's height.
   radii: [0, 4, 8, 10, 12, 16, 20],
   navH: 56,
-  // Check 14: manifest assets the site keeps but does not show, each with its reason. The owner keeps
-  // the current films until the Higgsfield swap (20 Oct 2026); placing one again fails until it is
-  // removed from this list.
+  // Check 14: manifest assets the site keeps but does not show, each with its reason; placing one again
+  // fails until it is removed from this list.
   unplaced: {
     "c2-commercial-clip": "the /commercial hover clip, unplaced since the refresh layout dropped hover clips",
     "m2-capsule-master": "the dock small and dark on its roof deck, unplaced since 23 December 2026: brighter, closer dock renders stand in its places",
@@ -452,6 +458,13 @@ const SPEC = {
   referenceHost: /(?:^|\.)(?:refresh\.tech|legora\.com)$/i,
   referenceText: "refresh\\.tech|legora",
   referenceBrand: "ReFresh",
+  // Check 49: what no page says of a house any more, and the tower's words the homes page never uses.
+  retiredHome:
+    "\\bgarden\\s+tap\\b|\\bhome\\s+(?:system|dock)\\b|\\bdock\\s+(?:beside|by|at|near)\\s+(?:the|a|your)\\s+(?:house|home)\\b|\\b(?:from|in|with|by|on)\\s+(?:the|an|our|your)\\s+app\\b|\\bfrom\\s+(?:the|a|your)\\s+phone\\b|\\bphone\\s+app\\b",
+  towerWords:
+    "(?<![\\w-])(?:un)?dock(?:s|ed|ing)?\\b|\\bcapsules?\\b|(?<![\\w-])pods?\\b|(?<![\\w-])tether(?:s|ed)?\\b|\\bnobody\\s+on\\s+site\\b|\\bresident\\s+(?:cleaning|drones?)\\b|\\bre-?scans?\\s+(?:[a-z]+\\s+){0,3}every\\b|\\bevery\\s+two\\s+days\\b|\\bfrom\\s+anywhere\\b",
+  homesRoute: "/homes-and-rentals",
+  homeFiles: /^src\/(?:content\/homes\.ts|app\/homes-and-rentals\/|components\/(?:request\/|solutions\/Request|drawings\/(?:House|TrailerScene)))/,
   // E2 check 11: whole words, case-insensitive.
   banned: [
     ["customer", /\bcustomers?\b/gi],
@@ -518,7 +531,7 @@ const SPEC = {
       "500 facades cleaned",
       "120 buildings have been cleaned",
       "More than five hundred cleans completed",
-      "Our H1 fleet has logged 800 cleans",
+      "Our fleet has logged 800 cleans",
       "Over 300 panels serviced",
       "Used by 40 strata managers",
       "Twelve towers washed in a month",
@@ -654,14 +667,14 @@ const SPEC = {
     "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark",
     "A record of what was cleaned and when",
     "Year one to year ten",
-    "Your property, cleaned from anywhere. Even from overseas.",
+    "Your property, cleaned by drone. We bring everything.",
     "Panels washed at the pressure set for solar glass.",
     "A pilot in preparation, with nothing in service yet.",
-    "Return to the dock, with what was cleaned and when the next clean is due on record.",
+    "Return to the dock or the trailer, with what was cleaned on record.",
     "No. Everything on this site describes the design, and none of it is in service yet.",
     "Is Lienry in service yet?",
     "None of the system is in service at any site.",
-    "Lienry is at concept stage, and nothing described in it is in service.",
+    "Lienry is pre-launch, and nothing described in it is in service.",
     "The software follows the clean live on a 3D model of the building.",
     "You own a rental in Sydney and live overseas.",
     "With no increase, the ten-year total is ten times what you pay now.",
@@ -676,6 +689,8 @@ const SPEC = {
     "What the round funds: building the system and running the Sydney pilot.",
     "Investors in hardware, property technology or automation.",
     "On commercial buildings it re-scans every two days and cleans when the scan says so.",
+    "We are pre-launch and getting ready for our first cleans in Sydney.",
+    "Photos and a video of every clean",
     "Scan, set zones and pressure, and watch every wash live.",
     "Neither tells you who looks after the panels on a rented home.",
     "The amount on a panel rises and falls.",
@@ -725,11 +740,11 @@ const SPEC = {
       { name: "structured data, a term its @context defines", claim: true, head: '<script type="application/ld+json">{"@context":{"@vocab":"https://schema.org/","partOf":"memberOf"},"@type":"Organization","name":"Lienry Drones","partOf":{"@type":"Organization","name":"Example Group"}}</script>' },
       { name: "structured data, an expanded term definition", claim: true, head: '<script type="application/ld+json">{"@context":{"s":"https://schema.org/","affiliation2":{"@id":"s:memberOf"}},"@type":"s:Organization","s:name":"Lienry Drones","affiliation2":{"@type":"s:Organization","s:name":"Example Alliance"}}</script>' },
       { name: "coded screen's own data", claim: false, body: "<div data-demo><span>Demo data</span><p>0 of 320 panels washed</p></div>" },
-      { name: "share image alt", claim: false, head: '<meta property="og:image:alt" content="Lienry Drones. Clean exteriors. Nobody on site.">' },
-      { name: "flex row", claim: false, body: '<div style="display:flex;gap:8px"><span>Design intent</span><span>Concept stage</span></div>' },
-      { name: "flex row in a closed <details>", claim: false, body: '<details><summary>Where is it now?</summary><div style="display:flex;gap:8px"><span>Design intent</span><span>Concept stage</span></div></details>' },
+      { name: "share image alt", claim: false, head: '<meta property="og:image:alt" content="Lienry Drones. Clean exteriors. Nobody up a ladder.">' },
+      { name: "flex row", claim: false, body: '<div style="display:flex;gap:8px"><span>Design intent</span><span>Pre-launch</span></div>' },
+      { name: "flex row in a closed <details>", claim: false, body: '<details><summary>Where is it now?</summary><div style="display:flex;gap:8px"><span>Design intent</span><span>Pre-launch</span></div></details>' },
       { name: "structured organisation under a prefix", claim: false, head: '<script type="application/ld+json">{"@context":{"s":"https://schema.org/"},"@type":"s:Organization","s:name":"Lienry Drones","s:url":"https://www.lienrydrones.com"}</script>' },
-      { name: "closed <details>, an honest question and answer", claim: false, body: "<details><summary>Where is it now?</summary><p>Lienry is a concept. Nothing is in service.</p></details>" },
+      { name: "closed <details>, an honest question and answer", claim: false, body: "<details><summary>Where is it now?</summary><p>Lienry is pre-launch. Nothing is in service.</p></details>" },
       { name: "tile, its label display:none until hover", claim: false, body: '<style>.fx-tile3 .fx-lbl3 { display: none; } .fx-tile3:hover .fx-lbl3 { display: block; }</style><a href="#x" class="fx-tile3" style="display:flex;flex-direction:column"><span>Six</span><span class="fx-lbl3">surfaces in the design</span></a>' },
       { name: "structured organisation, a term its @context defines", claim: false, head: '<script type="application/ld+json">{"@context":{"@vocab":"https://schema.org/","site":"url"},"@type":"Organization","name":"Lienry Drones","site":"https://www.lienrydrones.com"}</script>' },
     ],
@@ -790,7 +805,7 @@ const SPEC = {
   // judges every scene a visitor could see on every run.
   heroMoments: Array.from({ length: 24 }, (_, k) => k * 500),
   // Where the coded demos are (check 13): the home page carries no window. `screens` is the fewest [data-demo]
-  // screens a route shows at rest at either width, its window or app panel among them (the home page's
+  // screens a route shows at rest at either width, its window or request panel among them (the home page's
   // reasons show theirs only when a card opens).
   demos: {
     "/": { screens: 6 },
@@ -845,6 +860,7 @@ const CHECKS = {
   45: "first-visit intro",
   46: "page entrances",
   47: "notes figures",
+  49: "two ways to clean",
 };
 // Checks that run with the motion passes (--no-motion skips them).
 const MOTION_CHECKS = new Set(["21", "41", "45", "46"]);
@@ -852,7 +868,7 @@ const MOTION_CHECKS = new Set(["21", "41", "45", "46"]);
 function usage() {
   console.log(`Usage: node scripts/check-rules.mjs <baseUrl> [route ...] [options]
 
-Runs the rule checks (5-14, 21-24, 26, 29, 33, 41 and 44 to 47) against a served build.
+Runs the rule checks (5-14, 21-24, 26, 29, 33, 41, 44 to 47 and 49) against a served build.
 
   <baseUrl>          the served build, e.g. http://localhost:3000 (default)
   route              one or more routes (default: every page and note, scripts/routes.mjs, and ${NOT_FOUND}, the 404 page)
@@ -1051,7 +1067,7 @@ function loadContent() {
     approvals: [SPEC.approvalsPhrase, honest].filter(Boolean),
     stats: get(() => [...stats.solarStats, ...stats.australiaStats], "stats.solarStats and stats.australiaStats") ?? [],
     designFacts,
-    appNote: get(() => homes.appPanel.note, "homes.appPanel.note"),
+    appNote: get(() => homes.requestPanel.note, "homes.requestPanel.note"),
     // Check 47: the figures a note's body may carry (each stat's value whole, and the digit-bearing
     // tokens of its label), the blocks a note may quote whole (a stat's detail or source, the
     // calculator's two output labels), and the stat ids notes.ts may name.
@@ -1073,7 +1089,7 @@ function loadContent() {
 // Which checks need which content path (a missing path fails only those checks).
 const NEEDS = [
   [/^faq |^company honest|^stats/, 11],
-  [/^homes\.appPanel/, 13],
+  [/^homes\.requestPanel/, 13],
   [/^site\.(pageTitle|siteUrl)/, 22],
   [/^site\.footer\.tagline/, 6],
   [/^site\.footer\.tagline/, 9],
@@ -2120,12 +2136,12 @@ function pageLib() {
       const readouts = [...wrap.querySelectorAll("details > summary")].find((s) => clean(s.textContent) === "Inspect panel data");
       if (!readouts) add(13, w, 'window without "Inspect panel data"');
     }
-    for (const a of scope.querySelectorAll(`[aria-label="${R.cfg.appPanelLabel}"]`)) {
+    for (const a of scope.querySelectorAll(`[aria-label="${R.cfg.requestPanelLabel}"]`)) {
       if (!present(a)) continue;
       found.apps++;
-      if (a.getAttribute("role") !== "group") add(13, a, 'app panel\'s label is not on a role="group"');
-      if (!leafWithText(a, R.cfg.demoData).length) add(13, a, `app panel without "${R.cfg.demoData}"`);
-      if (R.cfg.appNote && !leafWithText(a, R.cfg.appNote).length) add(13, a, `app panel without "${R.cfg.appNote}"`);
+      if (a.getAttribute("role") !== "group") add(13, a, 'request panel\'s label is not on a role="group"');
+      if (!leafWithText(a, R.cfg.demoData).length) add(13, a, `request panel without "${R.cfg.demoData}"`);
+      if (R.cfg.appNote && !leafWithText(a, R.cfg.appNote).length) add(13, a, `request panel without "${R.cfg.appNote}"`);
     }
     // Every coded product screen: a visible Demo data tag, and an illustrative note in its band.
     for (const s of scope.querySelectorAll("[data-demo]")) {
@@ -2709,6 +2725,16 @@ function pageLib() {
     if (!root) return out;
     const anyCase = new RegExp(R.cfg.referenceText, "i");
     const brand = new RegExp(R.cfg.referenceBrand);
+    // Check 49 reads the same text: what no page says of a house any more and, in the homes page's own bands, the
+    // tower's words.
+    const retired = new RegExp(R.cfg.retiredHome, "i");
+    const tower = new RegExp(R.cfg.towerWords, "i");
+    const own = (el) => location.pathname === R.cfg.homesRoute && el.closest("main") && !el.closest("#onward");
+    const old = (el, place, text) => {
+      if (!text) return;
+      const m = text.match(retired) || (own(el) && text.match(tower));
+      if (m) out.push({ check: 49, where: place, kind: m[0].match(retired) ? "a house with a dock, a tap or an app of its own" : "a tower's word on the homes page", sample: `${R.describe(el)} "…${clean(text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40))}…"` });
+    };
     const hit = (text) => {
       const m = text.match(anyCase) || text.match(brand);
       return m ? `"…${clean(text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40))}…"` : null;
@@ -2718,12 +2744,14 @@ function pageLib() {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const p = n.parentElement;
       if (!p || p.closest("script, style, noscript, template")) continue;
+      old(p, where(p), n.textContent);
       const found = hit(n.textContent);
       if (found) out.push({ check: 44, where: where(p), kind: "text names a reference site (refresh.tech, Legora or ReFresh)", sample: `${R.describe(p)} ${found}` });
     }
     for (const el of [root, ...root.querySelectorAll("*")]) {
       if (el.closest("script, style, noscript, template")) continue;
       for (const attr of TEXT_ATTRS) {
+        old(el, at(el), el.getAttribute(attr));
         const found = el.hasAttribute(attr) ? hit(el.getAttribute(attr)) : null;
         if (found) out.push({ check: 44, where: at(el), kind: `${attr} text names a reference site (refresh.tech, Legora or ReFresh)`, sample: `<${el.tagName.toLowerCase()}> ${found}` });
       }
@@ -2738,6 +2766,7 @@ function pageLib() {
       }
       if (el.closest("head")) continue;
       for (const p of ["::before", "::after"]) {
+        old(el, at(el), pseudoContent(el, p));
         const found = hit(pseudoContent(el, p));
         if (found) out.push({ check: 44, where: at(el), kind: `${p} content names a reference site (refresh.tech, Legora or ReFresh)`, sample: `${R.describe(el)} ${found}` });
       }
@@ -3342,7 +3371,7 @@ const cfg = {
   windowRecordings: SPEC.windowRecordings,
   scrollLinked: SPEC.scrollLinked,
   readoutsNote: SPEC.readoutsNote,
-  appPanelLabel: SPEC.appPanelLabel,
+  requestPanelLabel: SPEC.requestPanelLabel,
   appNote: content.appNote ?? null,
   tagline: content.tagline ?? null,
   radii: SPEC.radii,
@@ -3352,6 +3381,9 @@ const cfg = {
   maxUppercase: SPEC.maxUppercase,
   referenceText: SPEC.referenceText,
   referenceBrand: SPEC.referenceBrand,
+  retiredHome: SPEC.retiredHome,
+  towerWords: SPEC.towerWords,
+  homesRoute: SPEC.homesRoute,
   ldClaims: SPEC.ldClaims,
 };
 
@@ -3781,7 +3813,7 @@ const byCheck = {};
 }
 
 console.log(`check:rules  ${opts.base}`);
-console.log(`Checks 5-14, 21-24, 26, 29, 33, 41 and 44-47 at ${opts.widths.join(" and ")}${opts.sweep ? ", sweeping tabs, stage parts, story beats and filters" : ""}${opts.motion ? ", with the motion passes" : ""}`);
+console.log(`Checks 5-14, 21-24, 26, 29, 33, 41, 44-47 and 49 at ${opts.widths.join(" and ")}${opts.sweep ? ", sweeping tabs, stage parts, story beats and filters" : ""}${opts.motion ? ", with the motion passes" : ""}`);
 if (content.error) console.log(`  note: ${content.error}; the checks that compare against content report it.`);
 if (opts.inject) console.log(`  note: injecting ${path.relative(process.cwd(), opts.inject.file) || opts.inject.file} on every page`);
 for (const e of content.loadErrors ?? []) console.log(`  note: could not load ${e}`);
@@ -3855,7 +3887,7 @@ for (const route of opts.routes) {
       for (const [k, all] of Object.entries(want)) {
         if (k === "phone") continue;
         const n = k === "screens" && width < 768 ? (want.phone ?? all) : all;
-        const name = { windows: "software window", apps: "app panel", screens: "coded screen ([data-demo])" }[k];
+        const name = { windows: "software window", apps: "request panel", screens: "coded screen ([data-demo])" }[k];
         if (k === "screens") {
           if ((found[k] ?? 0) < n) add(13, "page", `${found[k] ?? 0} coded screens ([data-demo]) shown on this route, where SPEC.demos counts ${n}`, "");
         } else if ((found[k] ?? 0) < n) add(13, "page", `no ${name} on this route, where section C puts one`, "");
@@ -4874,7 +4906,7 @@ try {
 } catch {
   console.log("  note  git is unavailable: the public/video and media-src history was not checked");
 }
-// Check 14: scripts/media/masters holds the renders of the owner's model and nothing else: each file there is a
+// Check 14: scripts/media/masters holds the renders of our own 3D model and nothing else: each file there is a
 // manifest repo: source, committed as it stands (the host's build copies it from the checkout, so a
 // staged, changed or new file there would leave the host encoding other bytes), and each repo: source
 // is there.
@@ -4934,6 +4966,9 @@ const baseUtilityNode = (token) => {
 const referenceName = new RegExp(SPEC.referenceText, "i");
 const referenceBrand = new RegExp(SPEC.referenceBrand);
 const namesReference = (text) => text.match(referenceName) || text.match(referenceBrand);
+// Check 49 in source: code and comments alike.
+const retiredHome = new RegExp(SPEC.retiredHome, "i");
+const towerWords = new RegExp(SPEC.towerWords, "i");
 // public/media is generated by media:fetch (gitignored): not the repository's own files.
 const generated = path.join(ROOT, "public/media");
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
@@ -4957,6 +4992,8 @@ for (const file of sourceFiles) {
       const rel = `${relFile}:${i + 1}`;
       if (namesReference(line)) siteAdd(44, "a file names a reference site (refresh.tech, Legora or ReFresh)", `${rel} ${line.trim().slice(0, 100)}`);
       if (!inSrc) return;
+      if (retiredHome.test(line)) siteAdd(49, "a source file gives a house a dock, a tap or an app of its own", `${rel} ${line.trim().slice(0, 100)}`);
+      else if (SPEC.homeFiles.test(relFile) && towerWords.test(line)) siteAdd(49, "a file of the homes page uses a tower's word", `${rel} ${line.trim().slice(0, 100)}`);
       for (const token of line.split(/[\s"'`{},;]+/)) {
         const base = baseUtilityNode(token);
         if (!base.startsWith("rounded-")) continue;

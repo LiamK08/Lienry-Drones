@@ -45,7 +45,7 @@
 //     2px; every transition runs 160 to 240ms ([data-zoom]: 500ms); a primary button's fill or edge
 //     is at least 3:1 against its band, and its hover fill is at least 1.3:1 from its rest fill.
 //     Selected tabs, expanded-and-unavailable and unavailable controls skip the hover assertion. The
-//     coded UI ([data-ui], and the window and app panel before they carry it) keeps its own controls
+//     coded UI ([data-ui], and the window and request panel before they carry it) keeps its own controls
 //     and is not sampled; a primary over a film is left to npm run contrast. Elements that share a
 //     tag, classes and surface are sampled twice at most.
 //
@@ -551,7 +551,7 @@ function pageLib() {
     const out = [];
     document.querySelectorAll("[data-a11y-s]").forEach((e) => e.removeAttribute("data-a11y-s"));
     for (const el of document.querySelectorAll(sel)) {
-      // The header is frozen, and the coded UI ([data-ui], and the window and app panel before they carry
+      // The header is frozen, and the coded UI ([data-ui], and the window and request panel before they carry
       // it) keeps its own controls: the state system is the site's primitives.
       if (el.closest("body > header, [data-ui], [data-software-preview], [role='group'][aria-label$='demo window'], [role='group'][aria-label$='demo data']") || !visible(el) || el.type === "hidden") continue;
       const surface = lum(background(el)) > 0.4 ? "light" : "dark";

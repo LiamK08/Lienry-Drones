@@ -156,7 +156,7 @@ const padFor = (pad, w) => {
 };
 // The page margin below 768 (globals.css --page-margin).
 const PAGE_MARGIN = 20;
-// The coded demos: [data-ui], and the legacy selectors the window and app panel carry until it lands.
+// The coded demos: [data-ui], and the legacy selectors the window and request panel carry until it lands.
 const UI_SEL = "[data-ui], [data-software-preview], [role='group'][aria-label$='demo window'], [role='group'][aria-label$='demo data']";
 const CHECK_NAMES = {
   markers: "markers (every block in <main> is a Band or a film band)",
