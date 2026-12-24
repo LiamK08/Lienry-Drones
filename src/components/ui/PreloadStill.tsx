@@ -7,7 +7,7 @@ import { preload } from "react-dom";
  * same files and sizes as its `<source>`, so the browser fetches one of them once. A client component on purpose: a
  * page that is only prefetched from a link never asks for its picture.
  */
-export function PreloadStill({ files, sizes, media }: { files: string; sizes: string; media?: string }) {
-  if (files) preload(files.split(" ")[0], { as: "image", type: "image/avif", imageSrcSet: files, imageSizes: sizes, fetchPriority: "high", media });
+export function PreloadStill({ files, sizes, media, type = "image/avif" }: { files: string; sizes: string; media?: string; type?: "image/avif" | "image/webp" }) {
+  if (files) preload(files.split(" ")[0], { as: "image", type, imageSrcSet: files, imageSizes: sizes, fetchPriority: "high", media });
   return null;
 }

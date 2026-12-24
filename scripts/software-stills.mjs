@@ -11,7 +11,8 @@ const base = process.argv[2] ?? "http://localhost:3000";
 const out = "public/software";
 /** The moment of each step's still (src/components/three/house/steps.ts). */
 const STEPS = { find: 2.8, outline: 5.35, detect: 8.35, scan: 17.1, clean: 21.95, report: 28.2 };
-// The window at 1440 and at 390, both at two pixels to one. The tall still of the clean is a phone's largest picture.
+// The window at 1440 and at 390, both at two pixels to one. The tall still of the clean is a phone's largest
+// picture on two pages, so it is the lightest (checks 38 and 42).
 const SIZES = [
   { width: 1440, height: 1000, files: [{ name: "2160", width: 2160, quality: 74 }, { name: "1200", width: 1200, quality: 76 }] },
   { width: 390, height: 844, files: [{ name: "tall", width: 780, quality: 68 }] },
@@ -32,7 +33,8 @@ await Promise.all(SIZES.map(async ({ width, height, files }) => {
     await page.waitForTimeout(80);
     const shot = await view.screenshot({ type: "png" });
     for (const f of files) {
-      const { size } = await sharp(shot).resize({ width: f.width }).webp({ quality: f.quality, effort: 6, smartSubsample: true }).toFile(`${out}/step-${id}-${f.name}.webp`);
+      const first = f.name === "tall" && id === "clean";
+      const { size } = await sharp(shot).resize({ width: first ? 700 : f.width }).webp({ quality: first ? 58 : f.quality, effort: 6, smartSubsample: true }).toFile(`${out}/step-${id}-${f.name}.webp`);
       console.log(`step-${id}-${f.name}.webp`, `${Math.round(size / 1024)} KB`);
     }
   }
