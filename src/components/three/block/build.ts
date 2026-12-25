@@ -3,14 +3,15 @@ import { hitsOf } from "../survey/cloud";
 import { buildGarden } from "../survey/garden";
 import { meshOf } from "../survey/land";
 import { buildMarks } from "../survey/marks";
+import { meshOf as solidOf, type Mesh3 } from "../survey/patches";
+import { sprayOf } from "../survey/spray";
 import { buildSuburb } from "../survey/suburb";
-import { buildShape, meshOfShape, type Mesh3 } from "./building";
+import { buildShape } from "./building";
 import { FLIGHT, foundAt } from "./course";
 import { ITEMS, LEAVES } from "./items";
 import { MAP } from "./map";
-import { G0, HEDGES, SUN, TREES, edgeAt, toWorld } from "./site";
+import { FLOORS, G0, HEDGES, STOREY, SUN, TREES, edgeAt, toWorld } from "./site";
 import { buildCloud, buildFaces, landOf, type Faces } from "./solids";
-import { sprayOf } from "./spray";
 
 /** The example apartment block, with every face of its building and the picture of its leaves. */
 export type BlockBuilt = Built & { solid: Mesh3; faces: Faces; spray: Uint8Array };
@@ -28,7 +29,11 @@ export function build(density: number): BlockBuilt {
     marks: buildMarks(ITEMS, LEAVES),
     suburb: buildSuburb(MAP, edgeAt),
     hits: hitsOf(cloud),
-    solid: meshOfShape(shape, toWorld, foundAt),
+    solid: solidOf(shape.patches, toWorld, (x, y, z, { floor }) => {
+      // A face belongs to its own floor, to the last centimetre.
+      const low = G0 + floor * STOREY + 0.01;
+      return foundAt(x, Math.max(low, floor < FLOORS ? Math.min(y, low + STOREY - 0.02) : y), z);
+    }),
     faces: buildFaces(shape, land, density),
     spray: sprayOf(),
   };

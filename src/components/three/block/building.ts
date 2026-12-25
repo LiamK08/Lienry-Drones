@@ -1,4 +1,5 @@
 import { seeded } from "../survey/random";
+import type { Patch } from "../survey/patches";
 import type { P2, P3 } from "../survey/shapes";
 import { BALCONIES, GROUND, WALLS, cells, type Opening, type Side, type Wall } from "./plan";
 import { DOCK, PANELS, UNITS } from "./roof";
@@ -11,8 +12,6 @@ import { FLOORS, G0, OUTLINE, PARAPET, PLANTERS, ROOF, STOREY, TREES, groundAt, 
  */
 export const MAT = { brick: 0, render: 1, frame: 2, tile: 3, roof: 4, paving: 5, unit: 6, grille: 7, cells: 8, stone: 9, plant: 10, rail: 11, pot: 12, dock: 13, bed: 14, cap: 15, bark: 16 } as const;
 
-/** A flat patch: from a corner along two ways, cut into `n` pieces each. It faces `up` × `along`. */
-export type Patch = { o: P3; e: P3; f: P3; n: [number, number]; mat: number; side: number; floor: number; seed: number; /** How many points the scan leaves on it, 1 for a wall. */ dense: number };
 /** One window's glass: its foot at one end, the way along it, its size and what is behind it. */
 export type Pane = { o: P3; way: P2; wide: number; high: number; side: Side; floor: number; seed: number; kind: number; panes: number };
 /** One side of a balcony's rail. */
@@ -25,7 +24,6 @@ export type Shape = { patches: Patch[]; panes: Pane[]; rails: Rail[]; streaks: S
 const STEP = 0.56;
 const BAND = 0.3;
 const BACK = 0.13;
-const LAP = 0.0025;
 const OUT: Record<Side, P2> = { 0: [0, -1], 1: [1, 0], 2: [0, 1], 3: [-1, 0] };
 const KINDS = { window: 0, door: 1, stair: 2, lobby: 3 } as const;
 
@@ -323,51 +321,4 @@ export function buildShape(): Shape {
   box([-2.5, -1.1], [ROOF + 0.1, ROOF + 1.25], [9.5, 11.5], MAT.unit, { step: 0.5, dense: 1.4 });
   box([-2.0, -1.88], [ROOF + 0.07, ROOF + 0.15], [3.2, 9.5], MAT.rail, { step: 1.6 });
   return { patches, panes, rails, streaks };
-}
-
-export type Mesh3 = { position: Float32Array; normal: Int8Array; look: Uint8Array; seen: Float32Array; /** Where each corner's daylight is measured: a little off its face, toward the middle of it. */ probe: Float32Array; index: Uint32Array };
-/** A patch's own way out. */
-export function facing({ e, f }: Pick<Patch, "e" | "f">): P3 {
-  const n: P3 = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
-  const l = Math.hypot(...n);
-  return [n[0] / l, n[1] / l, n[2] / l];
-}
-
-/** The patches as one mesh. `world`: from the building's frame; `seenAt`: when the scan finds a place on a floor. */
-export function meshOfShape({ patches }: Shape, world: (u: number, v: number) => P2, seenAt: (x: number, y: number, z: number) => number): Mesh3 {
-  const count = patches.reduce((s, p) => s + (p.n[0] + 1) * (p.n[1] + 1), 0);
-  const faces = patches.reduce((s, p) => s + p.n[0] * p.n[1], 0);
-  const [position, normal, look, seen, probe, index] = [new Float32Array(count * 3), new Int8Array(count * 4), new Uint8Array(count * 4), new Float32Array(count), new Float32Array(count * 3), new Uint32Array(faces * 6)];
-  let k = 0;
-  let w = 0;
-  for (const p of patches) {
-    const [ni, nj] = p.n;
-    const n = facing(p);
-    // Each patch laps its neighbours by a hair, so no light shows through where their pieces do not line up.
-    const [li, lj] = [LAP / Math.hypot(...p.e), LAP / Math.hypot(...p.f)];
-    for (let i = 0; i <= ni; i++) {
-      for (let j = 0; j <= nj; j++) {
-        const [si, sj] = [i / ni + (i === ni ? li : i ? 0 : -li), j / nj + (j === nj ? lj : j ? 0 : -lj)];
-        const at = [0, 1, 2].map((a) => p.o[a] + p.e[a] * si + p.f[a] * sj);
-        // Off the face, and in from its edges.
-        const [pi, pj] = [Math.min(Math.max(i / ni, 0.07 / Math.hypot(...p.e)), 1 - 0.07 / Math.hypot(...p.e)), Math.min(Math.max(j / nj, 0.07 / Math.hypot(...p.f)), 1 - 0.07 / Math.hypot(...p.f))].map((s) => (s > 0 && s < 1 ? s : 0.5));
-        const off = [0, 1, 2].map((a) => p.o[a] + p.e[a] * pi + p.f[a] * pj + n[a] * 0.06);
-        const [x, z] = world(at[0], at[2]);
-        const [bx, bz] = world(off[0], off[2]);
-        position.set([x, at[1], z], k * 3);
-        probe.set([bx, off[1], bz], k * 3);
-        normal.set([n[0] * 127, n[1] * 127, n[2] * 127, 0], k * 4);
-        look.set([p.mat, p.side, p.floor, p.seed], k * 4);
-        // A face belongs to its own floor, to the last centimetre.
-        const low = G0 + p.floor * STOREY + 0.01;
-        seen[k] = seenAt(x, Math.max(low, p.floor < FLOORS ? Math.min(at[1], low + STOREY - 0.02) : at[1]), z);
-        if (i && j) {
-          index.set([k - nj - 2, k, k - nj - 1, k - nj - 2, k - 1, k], w);
-          w += 6;
-        }
-        k++;
-      }
-    }
-  }
-  return { position, normal, look, seen, probe, index };
 }

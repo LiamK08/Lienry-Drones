@@ -1,4 +1,4 @@
-import { seeded } from "../survey/random";
+import { seeded } from "./random";
 
 export const SPRAY = 128;
 
