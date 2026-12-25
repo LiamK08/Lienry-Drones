@@ -13,6 +13,7 @@
     "check:layout": "node scripts/check-layout.mjs",
     "check:rules": "node scripts/check-rules.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
+    "check:window": "node --experimental-transform-types --no-warnings scripts/check-window.mjs",
     "perf:vitals": "node scripts/perf-vitals.mjs",
     "perf:motion": "node scripts/perf-motion.mjs",
     "media:fetch": "node scripts/media/fetch.mjs",

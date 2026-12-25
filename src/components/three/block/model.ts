@@ -1,14 +1,14 @@
 import { AddEquation, BufferAttribute, CustomBlending, DataTexture, DepthTexture, DoubleSide, FloatType, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NearestFilter, OneFactor, OrthographicCamera, Points, RedFormat, RGBAFormat, Scene, ShaderMaterial, SrcColorFactor, PlaneGeometry, type Texture, Vector2, Vector3, Vector4, WebGLRenderTarget, ZeroFactor } from "three";
 import { smooth } from "../survey/ease";
-import type { Bit, End } from "../survey/lines";
+import { once, type Bit, type End } from "../survey/lines";
 import type { Kit, Model } from "../survey/place";
-import { seeded } from "../survey/random";
 import type { BlockBuilt } from "./build";
 import { FLIGHT } from "./course";
 import { DISCS, REACH, buildCraft } from "./craft";
 import { ACROSS, AWAY, HOSE, KEEP_OUT, ROUTE, SCORES, TIMES, TOP, UP, WASH, endsOf, flightAt, focusOf, hoseAt, washing } from "./dirt";
 import * as glsl from "./shaders";
 import { G0, toFrame, toWorld } from "./site";
+import { SPRAY } from "./spray";
 
 /** How many ways each place looks out for its daylight. */
 const LOOKS = { full: 72, light: 32 } as const;
@@ -17,33 +17,9 @@ const NOZZLE = [1.04, 0.2] as const;
 /** The way it looked as the scan brought it home. */
 const LANDED = FLIGHT.droneAt(99).heading;
 
-/** One spray of leaves, drawn once: how far inside a leaf each place is (0.5 at its edge) and how light that leaf is. */
-function sprayPicture(): DataTexture {
-  const size = 128;
-  const data = new Uint8Array(size * size * 4);
-  const rnd = seeded(7);
-  const all = Array.from({ length: 74 }, (_, i) => {
-    const [turn, far] = [i * 2.39996 + rnd() * 0.5, 0.45 * Math.sqrt((i + 0.5) / 74)];
-    return { x: 0.5 + Math.cos(turn) * far, y: 0.5 + Math.sin(turn) * far, way: turn + (rnd() - 0.5) * 2.4, long: 0.04 + rnd() * 0.02, wide: 0.017 + rnd() * 0.008, tone: rnd() };
-  });
-  for (let j = 0; j < size; j++) {
-    for (let i = 0; i < size; i++) {
-      const [x, y] = [(i + 0.5) / size, (j + 0.5) / size];
-      let [best, tone] = [0, 0.5];
-      for (const l of all) {
-        const [dx, dy] = [x - l.x, y - l.y];
-        const a = (dx * Math.cos(l.way) + dy * Math.sin(l.way)) / l.long;
-        const b = (dy * Math.cos(l.way) - dx * Math.sin(l.way)) / l.wide;
-        // Pointed at both ends, with a rib down the middle.
-        const in1 = 1 - Math.abs(b) / Math.max(0.001, 1 - a * a);
-        if (Math.abs(a) >= 1 || in1 < -1) continue;
-        const k = 0.5 + in1 * 0.5;
-        if (k > best) [best, tone] = [k, l.tone * (0.82 + 0.18 * Math.min(1, Math.abs(b) * 4))];
-      }
-      data.set([tone * 255, 0, 0, Math.min(1, best) * 255], (j * size + i) * 4);
-    }
-  }
-  const picture = new DataTexture(data, size, size, RGBAFormat);
+/** The leaves' picture, as the worker drew it. */
+function leafPicture(data: Uint8Array): DataTexture {
+  const picture = new DataTexture(data as Uint8Array<ArrayBuffer>, SPRAY, SPRAY, RGBAFormat);
   picture.generateMipmaps = true;
   picture.minFilter = LinearMipmapLinearFilter;
   picture.magFilter = LinearFilter;
@@ -52,7 +28,7 @@ function sprayPicture(): DataTexture {
 }
 
 /** The apartment block: its faces with their own light, its glass, and the drone beside it. */
-export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
+export function model(kit: Kit, { solid, faces, spray: drawn }: BlockBuilt): Model {
   const { glsl: shared3, shared, sun, add, shape, line, renderer, density } = kit;
   const value = <T>(v: T) => ({ value: v });
   const uDay: { value: Texture | null } = value(new DataTexture(new Float32Array([0.6, 0.25, 0, 1]), 1, 1, RGBAFormat, FloatType));
@@ -64,13 +40,16 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
   const base = { ...shared, ...sun, ...wash };
 
   const geometry = shape({ position: [solid.position, 3], aNormal: [solid.normal, 4], aLook: [solid.look, 4], aSeen: [solid.seen, 1] });
-  geometry.setIndex(new BufferAttribute(solid.index, 1));
+  geometry.setIndex(once(new BufferAttribute(solid.index, 1)));
+  // The same corners again, each as one place to look out from.
+  const corners = solid.position.length / 3;
+  const lookouts = shape({ position: [solid.probe, 3], aNormal: [solid.normal, 4] });
   const body = new Mesh(geometry, new ShaderMaterial({ uniforms: { ...base, uDay, uGain: value(1) }, vertexShader: glsl.solidVertex(shared3), fragmentShader: glsl.solidFragment(shared3), polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 2 }));
   add(body, 1);
 
   const sheet = (s: BlockBuilt["faces"]["glass"], spot = false) => {
     const g = shape({ position: [s.position, 3], aNormal: [s.normal, 4], [spot ? "aSpot" : "aPane"]: [s.pane, 4], aLook: [s.look, 4], aSeen: [s.seen, 1] });
-    g.setIndex(new BufferAttribute(s.index, 1));
+    g.setIndex(once(new BufferAttribute(s.index, 1)));
     return g;
   };
   const glass = new Mesh(sheet(faces.glass), new ShaderMaterial({ side: DoubleSide, uniforms: base, vertexShader: glsl.glassVertex(shared3), fragmentShader: glsl.glassFragment(shared3), polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: 2 }));
@@ -100,8 +79,8 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
 
   const leaves = faces.leaves;
   const lg = shape({ position: [leaves.position, 3], aCorner: [leaves.corner, 3], aOut: [leaves.out, 3], aSpray: [leaves.spray, 4], aSeen: [leaves.seen, 1] });
-  lg.setIndex(new BufferAttribute(leaves.index, 1));
-  const spray = sprayPicture();
+  lg.setIndex(once(new BufferAttribute(leaves.index, 1)));
+  const spray = leafPicture(drawn);
   const leafage = new Mesh(lg, new ShaderMaterial({ side: DoubleSide, alphaToCoverage: true, uniforms: { ...base, ...kit.photo, uSpray: value(spray) }, vertexShader: glsl.sprayVertex(shared3), fragmentShader: glsl.sprayFragment }));
   add(leafage, 1);
 
@@ -151,11 +130,10 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
   return {
     shadows: [new Mesh(geometry)],
     /** How much of the sky and of the lit ground each corner of the building sees: looked at from all round, once. */
-    async lit() {
+    async lit(stop) {
       const { extensions } = renderer;
       if (!extensions.has("EXT_color_buffer_float") && !extensions.has("EXT_color_buffer_half_float")) return;
-      const count = solid.position.length / 3;
-      const size = new Vector2(256, Math.ceil(count / 256));
+      const size = new Vector2(256, Math.ceil(corners / 256));
       day = new WebGLRenderTarget(size.x, size.y, { type: HalfFloatType, format: RGBAFormat, minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: false });
       const view = new WebGLRenderTarget(640, 640, { depthTexture: new DepthTexture(640, 640), minFilter: NearestFilter, magFilter: NearestFilter });
       const eye = new OrthographicCamera(-26, 26, 26, -26, 1, 90);
@@ -164,14 +142,14 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
       const uWay = value(new Vector3());
       const dark = new ShaderMaterial({ side: DoubleSide, uniforms: { uSun: uEye }, vertexShader: shared3.shadeVertex, fragmentShader: shared3.shadeFragment, colorWrite: false });
       const cast = new Mesh(geometry, dark);
-      const probes = new Points(shape({ position: [solid.probe, 3], aNormal: [solid.normal, 4] }), new ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, uniforms: { uEye, uWay, uSize: value(size), uDepth: value(view.depthTexture) }, vertexShader: glsl.dayVertex, fragmentShader: glsl.dayFragment }));
+      const probes = new Points(lookouts, new ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneFactor, uniforms: { uEye, uWay, uSize: value(size), uDepth: value(view.depthTexture) }, vertexShader: glsl.dayVertex, fragmentShader: glsl.dayFragment }));
       const [outside, inside] = [new Scene(), new Scene()];
       cast.frustumCulled = probes.frustumCulled = false;
       outside.add(cast);
       inside.add(probes);
       const looks = density < 1 ? LOOKS.light : LOOKS.full;
       const clear = renderer.autoClear;
-      for (let i = 0; i < looks; i++) {
+      for (let i = 0; i < looks && !stop.aborted; i++) {
         // Even ways all round, up and down.
         const y = 1 - (2 * i + 1) / looks;
         const flat = Math.sqrt(1 - y * y);
@@ -193,7 +171,7 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
       body.material.uniforms.uGain.value = 4 / looks;
       uDay.value?.dispose();
       uDay.value = day.texture;
-      probes.geometry.dispose();
+      lookouts.dispose();
       (probes.material as ShaderMaterial).dispose();
       dark.dispose();
       view.depthTexture?.dispose();

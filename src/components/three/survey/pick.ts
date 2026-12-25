@@ -13,7 +13,7 @@ export const middleIn = (ring: readonly P3[]): P3 => [0, 1, 2].map((i) => ring.r
 export const circle = (x: number, y: number, z: number, r: number): P3[] => Array.from({ length: 40 }, (_, i) => [x + Math.cos((i / 20) * Math.PI) * r, y, z + Math.sin((i / 20) * Math.PI) * r]);
 
 /** How far along a line of sight it meets a triangle. */
-export function meets(o: P3, d: P3, [a, b, c]: [P3, P3, P3]): number {
+function meets(o: P3, d: P3, [a, b, c]: [P3, P3, P3]): number {
   const e = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const f = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
   const p = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]];
@@ -28,7 +28,7 @@ export function meets(o: P3, d: P3, [a, b, c]: [P3, P3, P3]): number {
 }
 
 /** How far along a line of sight it meets a canopy: a ball, pressed to its height. */
-export function meetsTree([ox, oy, oz]: P3, d: P3, tree: Tree, foot: number): number {
+function meetsTree([ox, oy, oz]: P3, d: P3, tree: Tree, foot: number): number {
   const { high, mid } = canopyOf(tree);
   const k = tree.r / high;
   const o = [ox - tree.x, (oy - foot - mid) * k, oz - tree.z];
@@ -39,10 +39,27 @@ export function meetsTree([ox, oy, oz]: P3, d: P3, tree: Tree, foot: number): nu
   const far = (-b - Math.sqrt(root)) / a;
   return far > 0 ? far : Infinity;
 }
-export const treeHit = (tree: Tree, foot: number): Hit => {
+const treeHit = (tree: Tree, foot: number): Hit => {
   const { high, mid } = canopyOf(tree);
   return { id: `tree-${tree.x}`, name: "Tree", detail: `${tree.h.toFixed(1)} m high`, at: [tree.x, foot + mid + high, tree.z], ring: circle(tree.x, foot + mid, tree.z, tree.r) };
 };
+
+/** The nearest of a scene's flat-sided things and of its trees on the line of sight, and how far off it is. */
+export function nearest<S extends Solid>(o: P3, d: P3, solids: readonly S[], detail: (s: S) => string, trees: readonly Tree[], ground: (x: number, z: number) => number): { far: number; hit: Hit | null } {
+  let best: { far: number; hit: Hit | null } = { far: Infinity, hit: null };
+  for (const s of solids) {
+    for (const tri of s.tris) {
+      const far = meets(o, d, tri);
+      if (far < best.far) best = { far, hit: { id: s.id, name: s.name, detail: detail(s), at: middleIn(s.ring), ring: s.ring } };
+    }
+  }
+  for (const tree of trees) {
+    const foot = ground(tree.x, tree.z);
+    const far = meetsTree(o, d, tree, foot);
+    if (far < best.far) best = { far, hit: treeHit(tree, foot) };
+  }
+  return best;
+}
 
 /** On the flat map: what is lit under a place, or the border itself. */
 export function hitFlat([x, z]: P2, t: number, { items, trees, border, flat: y }: { items: readonly Item[]; trees: readonly Tree[]; border: Border; flat: number }): Hit | null {

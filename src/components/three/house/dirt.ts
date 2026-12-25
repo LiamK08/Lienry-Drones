@@ -1,4 +1,4 @@
-import { smooth } from "../survey/ease";
+import { bandOf, hash, noise } from "../survey/dirt";
 import { triangles, type P2 } from "../survey/shapes";
 import { HOUSES } from "./site";
 
@@ -36,17 +36,6 @@ export const FROM = { u: -16, v: -11 } as const;
 /** A roof pitched like this one has more face than plan. */
 const SLOPE = 1.0925;
 
-const hash = (a: number, b: number) => {
-  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-function noise(x: number, y: number): number {
-  const [i, j] = [Math.floor(x), Math.floor(y)];
-  const [a, b] = [smooth(x - i, 0, 1), smooth(y - j, 0, 1)];
-  const top = hash(i, j) * (1 - a) + hash(i + 1, j) * a;
-  return top * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b;
-}
-
 /** The dirt's score, 0 to 100: heavier where the trees hang over the roof and low down by the gutters. */
 function score(u: number, v: number): number {
   const [x, z] = back(u, v);
@@ -80,14 +69,6 @@ export const SCORES: Uint8Array = (() => {
   }
   return list;
 })();
-
-/** The bands the software names, from its own key. */
-export const BANDS = [
-  { name: "Very dirty", from: 60, ink: "#4a2b15" },
-  { name: "Dirty", from: 35, ink: "#b1752f" },
-  { name: "A little", from: 15, ink: "#ecc77a" },
-  { name: "Clean", from: 0, ink: "#dfe9e7" },
-] as const;
 
 /* ---- the strips ---- */
 
@@ -175,7 +156,7 @@ const DONE: Float32Array[] = (() => {
       const [u, v] = [FROM.u + (i + 0.5) * TILE, FROM.v + (j + 0.5) * TILE];
       if (!roofAt(...back(u, v))) continue;
       const s = SCORES[j * CELLS + i] / 2.55;
-      const band = BANDS.findIndex((b) => s >= b.from);
+      const band = bandOf(s);
       const at = Math.ceil(((washedAt(u, v) - WASH[0]) / (WASH[1] - WASH[0])) * TICKS);
       for (const k of [0, band + 1]) list[k][Math.min(TICKS, Math.max(0, at))] += area;
     }

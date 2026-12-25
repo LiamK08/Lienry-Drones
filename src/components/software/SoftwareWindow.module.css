@@ -154,7 +154,8 @@
 .shot p { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.75rem; line-height: 1rem; color: #55626c; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .shot p b { font-weight: 600; color: #1b242b; }
 .pair, .film { position: relative; min-height: 0; overflow: hidden; }
-.pair canvas, .film canvas { position: absolute; inset: 0; }
+/* Turned or resized, a picture keeps its shape and fills its place. */
+.pair canvas, .film canvas { position: absolute; inset: 0; object-fit: cover; }
 .pair > [data-i] { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; }
 .film > [data-i] { position: absolute; inset: auto 0.5rem 0.5rem; height: 3px; background: rgb(16 16 17 / 0.6); }
 .film > [data-i] > [data-i] { display: block; height: 100%; background: #fff; transform-origin: left; }

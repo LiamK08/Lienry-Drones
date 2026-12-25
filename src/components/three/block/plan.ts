@@ -1,4 +1,4 @@
-import { FLOORS, OUTLINE } from "./site";
+import { OUTLINE } from "./site";
 import type { P2 } from "../survey/shapes";
 
 /** One floor of the building: its walls, what is cut into them, and its balconies. In the building's frame, u and v. */
@@ -84,4 +84,3 @@ export function cells(inside: (u: number, v: number) => boolean, more: { u?: num
   const vs = lines([...OUTLINE.map((p) => p[1]), ...(more.v ?? [])]);
   return us.slice(1).flatMap((u, i) => vs.slice(1).flatMap((v, j) => (inside((us[i] + u) / 2, (vs[j] + v) / 2) ? [{ u: [us[i], u] as [number, number], v: [vs[j], v] as [number, number] }] : [])));
 }
-export const floorOf = (y: number, base: number, storey: number) => Math.max(0, Math.min(FLOORS - 1, Math.floor((y - base) / storey)));

@@ -1,3 +1,4 @@
+import { bandOf, hash, noise } from "../survey/dirt";
 import { clamp, smooth } from "../survey/ease";
 import { distanceTo, grown, type P2, type P3 } from "../survey/shapes";
 import { BALCONIES, GROUND, WALLS, type Side } from "./plan";
@@ -23,16 +24,6 @@ export const ACROSS = 66;
 export const UP = 51;
 export const FIRST = -15;
 
-const hash = (a: number, b: number) => {
-  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-function noise(x: number, y: number): number {
-  const [i, j] = [Math.floor(x), Math.floor(y)];
-  const [a, b] = [smooth(x - i, 0, 1), smooth(y - j, 0, 1)];
-  const top = hash(i, j) * (1 - a) + hash(i + 1, j) * a;
-  return top * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b;
-}
 /** The windows of each side, for what gathers under their sills. */
 const SILLS = Array.from({ length: FLOORS }, (_, floor) => (floor ? WALLS : GROUND).filter((w) => !w.in).flatMap((w) => w.open.map((o) => ({ side: w.side, ...o }))));
 /** The dirt's score, 0 to 100: heavier under every ledge and sill, near the ground, and on the sides that see least of Sydney's sun, the west and the south. */
@@ -55,15 +46,6 @@ export const SCORES: Uint8Array = (() => {
   return list;
 })();
 export const scoreAt = (side: number, along: number, y: number) => SCORES[(side * UP + clamp(Math.floor((y - G0) / CELL), 0, UP - 1)) * ACROSS + clamp(Math.floor((along - FIRST) / CELL), 0, ACROSS - 1)] / 2.55;
-
-/** The bands the software names, from its own key. */
-export const BANDS = [
-  { name: "Very dirty", from: 60, ink: "#4a2b15" },
-  { name: "Dirty", from: 35, ink: "#b1752f" },
-  { name: "A little", from: 15, ink: "#ecc77a" },
-  { name: "Clean", from: 0, ink: "#dfe9e7" },
-] as const;
-export const bandOf = (s: number) => BANDS.findIndex((b) => s >= b.from);
 
 /** The no-go areas: the open sides of the balconies, from the ground to the roof. */
 export const KEEP_OUT = BALCONIES.flatMap(({ u, v, open }) => open.map(([a, b, side]) => {

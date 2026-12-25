@@ -21,7 +21,7 @@ export const PLACE: Place = {
   beam: 0.2,
   marker: () => 1,
   trees: TREES,
-  build: (density) => beside<HouseBuilt>(() => new Worker(new URL("./house.worker.ts", import.meta.url), { type: "module" }), async () => (await import("./build")).build(density), density),
+  build: (density, stop) => beside<HouseBuilt>(() => new Worker(new URL("./house.worker.ts", import.meta.url), { type: "module" }), async () => (await import("./build")).build(density), density, stop),
   model: (kit, built) => model(kit, built as HouseBuilt),
   over: hitSolid,
 };

@@ -1,6 +1,6 @@
 import { insideLeaves, type Item, type Leaves } from "../survey/marks";
 import { areaOf, distanceTo, middleOf, type P2 } from "../survey/shapes";
-import { DOCK, PANELS, UNITS } from "./roof";
+import { PANELS, UNITS } from "./roof";
 import { FOOT, HEDGES, PLANTERS, TREES, edgeAt, toWorld } from "./site";
 
 const rect = ([u0, u1]: readonly number[], [v0, v1]: readonly number[]): P2[] => ([[u0, v0], [u1, v0], [u1, v1], [u0, v1]] as P2[]).map(([u, v]) => toWorld(u, v));
@@ -34,7 +34,6 @@ export const ITEMS: Item[] = [
   { id: "hedges", name: "Hedges", detail: `${Math.round(GROWN.reduce((s, h) => s + Math.hypot(h.to[0] - h.from[0], h.to[1] - h.from[1]), 0))} m`, kind: "tree", at: 1.8, label: [6.8, 22] },
   { id: "near", name: "Neighbours", detail: "Left out", kind: "near", at: 1.95, label: middleOf(NEAR[0]), rings: NEAR },
 ];
-export const DOCK_RING = rect(DOCK.u, DOCK.v);
 
 export const LEAVES: Leaves = {
   inside(x, z) {

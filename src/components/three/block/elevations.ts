@@ -1,4 +1,5 @@
-import { BANDS, CELL, KEEP_OUT, ORDER, TOP, bandOf, scoreAt } from "./dirt";
+import { BANDS, bandOf } from "../survey/dirt";
+import { CELL, KEEP_OUT, ORDER, TOP, scoreAt } from "./dirt";
 import { GROUND, WALLS } from "./plan";
 import { FLOORS, G0, OUTLINE, STOREY } from "./site";
 
@@ -9,8 +10,6 @@ const SPAN = ORDER.map((side) => {
   return { side, from: Math.min(...list), to: Math.max(...list), /** The north and the east run the other way. */ turned: side < 2 };
 });
 const WIDE = SPAN.reduce((s, { from, to }) => s + to - from, 0) + GAP * 3;
-/** How much of the row each side takes, for the names under them. */
-export const SHARES = SPAN.map(({ from, to }) => (to - from) / WIDE);
 
 /** The debris map of each side, drawn flat: every cell in its band's colour, the windows paler, the balconies hatched. */
 export function drawMap(into: HTMLCanvasElement) {

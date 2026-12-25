@@ -47,6 +47,11 @@ export class Line {
   }
 }
 
+/** A list the page can forget once the graphics card has it. */
+export const once = (list: BufferAttribute) => list.onUpload(function (this: BufferAttribute) {
+  (this as { array: unknown }).array = null;
+});
+
 /** The marker of the drone as a map shows it, from above: drawn once, on a canvas. */
 export function markerArt(): { drone: CanvasTexture; shade: CanvasTexture } {
   const paint = (body: string, line: string, disc: string, soft: number) => {

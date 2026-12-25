@@ -1,5 +1,5 @@
-import { meets, meetsTree, middleIn, treeHit, type Hit, type Solid } from "../survey/pick";
-import type { P3 } from "../survey/shapes";
+import { middleIn, nearest, type Hit, type Solid } from "../survey/pick";
+import { distanceTo, type P3 } from "../survey/shapes";
 import { FROM } from "../survey/steps";
 import { DIRTY, KEEP_OUT, ROUTE, SIDES, scoreAt } from "./dirt";
 import { FLOORS, FOOT, G0, OUTLINE, PLANTERS, ROOF, STOREY, TREES, insideBlock, toWorld } from "./site";
@@ -35,34 +35,13 @@ const PIECES: Piece[] = OUTLINE.flatMap((p, i) => {
 /** What the clean makes of it at a moment of the story. */
 const state = (p: Piece, c: number) => (c < DIRTY[0] ? "" : p.balcony ? ", no-go area" : p.washed < 0 ? "" : c > p.washed ? ", washed" : `, dirt ${p.dirt} of 100`);
 
+const OURS = TREES.slice(0, -PLANTERS.length).filter((t) => insideBlock(t.x, t.z, 0));
+const TOP_RING = FOOT.map((p): P3 => [p[0], ROOF, p[1]]);
+
 /** In 3D: the nearest floor, tree or the roof on the line of sight. */
 export function hitSolid(o: P3, d: P3, ground: (x: number, z: number) => number, t: number): Hit | null {
-  let best = Infinity;
-  let hit: Hit | null = null;
-  for (const s of PIECES) {
-    for (const tri of s.tris) {
-      const far = meets(o, d, tri);
-      if (far >= best) continue;
-      best = far;
-      hit = { id: s.id, name: s.name, detail: s.floor + state(s, t - FROM.clean), at: middleIn(s.ring), ring: s.ring };
-    }
-  }
+  const { far, hit } = nearest(o, d, PIECES, (p) => p.floor + state(p, t - FROM.clean), OURS, ground);
   const s = (ROOF - o[1]) / d[1];
-  const [x, z] = [o[0] + d[0] * s, o[2] + d[2] * s];
-  let inside = false;
-  for (let i = 0, j = FOOT.length - 1; i < FOOT.length; j = i++) if (FOOT[i][1] > z !== FOOT[j][1] > z && x < ((FOOT[j][0] - FOOT[i][0]) * (z - FOOT[i][1])) / (FOOT[j][1] - FOOT[i][1]) + FOOT[i][0]) inside = !inside;
-  if (s > 0 && s < best && inside) {
-    best = s;
-    const ring = FOOT.map((p): P3 => [p[0], ROOF, p[1]]);
-    hit = { id: "roof", name: "Roof", detail: `${Math.round(ROOF - G0)} m up`, at: middleIn(ring), ring };
-  }
-  for (const tree of TREES.slice(0, -PLANTERS.length)) {
-    if (!insideBlock(tree.x, tree.z, 0)) continue;
-    const foot = ground(tree.x, tree.z);
-    const far = meetsTree(o, d, tree, foot);
-    if (far >= best) continue;
-    best = far;
-    hit = treeHit(tree, foot);
-  }
-  return hit;
+  if (s <= 0 || s >= far || distanceTo(FOOT, o[0] + d[0] * s, o[2] + d[2] * s) > 0) return hit;
+  return { id: "roof", name: "Roof", detail: `${Math.round(ROOF - G0)} m up`, at: middleIn(TOP_RING), ring: TOP_RING };
 }

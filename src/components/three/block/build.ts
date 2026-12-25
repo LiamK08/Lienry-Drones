@@ -10,9 +10,10 @@ import { ITEMS, LEAVES } from "./items";
 import { MAP } from "./map";
 import { G0, HEDGES, SUN, TREES, edgeAt, toWorld } from "./site";
 import { buildCloud, buildFaces, landOf, type Faces } from "./solids";
+import { sprayOf } from "./spray";
 
-/** The example apartment block, with every face of its building. */
-export type BlockBuilt = Built & { solid: Mesh3; faces: Faces };
+/** The example apartment block, with every face of its building and the picture of its leaves. */
+export type BlockBuilt = Built & { solid: Mesh3; faces: Faces; spray: Uint8Array };
 
 export function build(density: number): BlockBuilt {
   const land = landOf(density);
@@ -29,5 +30,6 @@ export function build(density: number): BlockBuilt {
     hits: hitsOf(cloud),
     solid: meshOfShape(shape, toWorld, foundAt),
     faces: buildFaces(shape, land, density),
+    spray: sprayOf(),
   };
 }

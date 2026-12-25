@@ -22,11 +22,16 @@ export function handed(of: unknown): Transferable[] {
   return of && typeof of === "object" ? Object.values(of).flatMap(handed) : [];
 }
 
-/** Builds a scene in a worker; in the page itself where there is none. */
-export async function beside<T>(worker: () => Worker, here: () => Promise<T>, density: number): Promise<T> {
+/** Builds a scene in a worker; in the page itself where there is none. `stop`: nobody waits for it any more. */
+export async function beside<T>(worker: () => Worker, here: () => Promise<T>, density: number, stop: AbortSignal): Promise<T> {
+  stop.throwIfAborted();
   try {
     return await new Promise<T>((done, failed) => {
       const at = worker();
+      stop.addEventListener("abort", () => {
+        at.terminate();
+        failed(stop.reason);
+      }, { once: true });
       at.onmessage = (e: MessageEvent<T>) => {
         done(e.data);
         at.terminate();
@@ -38,6 +43,7 @@ export async function beside<T>(worker: () => Worker, here: () => Promise<T>, de
       at.postMessage(density);
     });
   } catch {
+    stop.throwIfAborted();
     return here();
   }
 }

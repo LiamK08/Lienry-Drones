@@ -60,6 +60,11 @@ export function SoftwareWindow({ scene, priority = false, beside = false }: Wind
   const root = useRef<HTMLDivElement>(null);
   const player = useRef<Player | null>(null);
   const [step, setStep] = useState(cover);
+  // The step whose still stands in the window until the story plays: the cover's, or the one a visitor asked for.
+  const [held, setHeld] = useState(cover);
+  const asked = useRef<number | null>(null);
+  /** The keyboard pressed the panel's Next, which leaves with its panel: the focus goes on to the new step's. */
+  const follow = useRef(false);
   const [ready, setReady] = useState(false);
   const [paused, setPaused] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -78,7 +83,7 @@ export function SoftwareWindow({ scene, priority = false, beside = false }: Wind
       if (gone) return;
       mine = play(el, { story, still: stills, onStep: setStep, onReady: () => setReady(true), onFail: () => setFailed(true) });
       player.current = mine;
-      if (stills) mine.go(cover);
+      if (stills || asked.current !== null) mine.go(asked.current ?? cover);
     };
     const io = new IntersectionObserver((list) => {
       if (!list[list.length - 1].isIntersecting) return;
@@ -97,17 +102,33 @@ export function SoftwareWindow({ scene, priority = false, beside = false }: Wind
     };
   }, [stills, scene, cover]);
 
+  useEffect(() => {
+    if (!follow.current) return;
+    follow.current = false;
+    const el = root.current!;
+    const next = el.querySelector<HTMLElement>(`[data-panel="${STEPS[step].id}"] [data-next]`);
+    // While the drone is at work there is no way on yet.
+    (next?.offsetParent ? next : el.querySelectorAll<HTMLElement>("ol button")[step]).focus({ preventScroll: true });
+  }, [step]);
+
+  const { id } = STEPS[step];
+  const solid = id === "scan" || id === "clean" || id === "report";
+  const live = ready && !stills;
+  const shown = stills ? step : held;
   const go = (to: number) => {
     if (paused) {
       setPaused(false);
       player.current?.pause(false);
     }
+    asked.current = to;
+    setStep(to);
+    if (!live) setHeld(to);
     player.current?.go(to);
+    // On a phone the names stand well under the picture: what was asked for comes back into view.
+    const view = root.current!.querySelector("[data-view]")!;
+    const { top, bottom, height } = view.getBoundingClientRect();
+    if (Math.min(bottom, window.innerHeight) - Math.max(top, 0) < height * 0.3) view.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
   };
-  const { id } = STEPS[step];
-  const solid = id === "scan" || id === "clean" || id === "report";
-  const shown = stills ? step : cover;
-  const live = ready && !stills;
 
   return (
     <div ref={root} className={styles.root} data-software-preview data-live-view={live ? "" : undefined} data-beside={beside ? "" : undefined}>
@@ -127,7 +148,11 @@ export function SoftwareWindow({ scene, priority = false, beside = false }: Wind
           </span>
         </div>
 
-        <div className={styles.panel} onClick={(e) => { if ((e.target as Element).closest("[data-next]")) go(step + 1); }}><Panel step={id} panels={scene.panels} /></div>
+        <div className={styles.panel} onClick={(e) => {
+          if (!(e.target as Element).closest("[data-next]")) return;
+          follow.current = e.detail === 0;
+          go(step + 1);
+        }}><Panel step={id} panels={scene.panels} /></div>
 
         <div className={styles.tools}>
           <span className={styles.word} data-live="tool-map" data-on={solid ? undefined : ""}>Map</span>
@@ -143,7 +168,6 @@ export function SoftwareWindow({ scene, priority = false, beside = false }: Wind
         </div>
 
         <div className={styles.view} data-view="" data-solid={solid && live ? "" : undefined}>
-          <canvas aria-hidden="true" />
           <Overlay found={scene.found} />
           <span className={styles.cover} data-live="cover" />
           {/* The view itself at one moment of the step: its words are the panel's and the line under the names. */}
@@ -164,7 +188,7 @@ export function SoftwareWindow({ scene, priority = false, beside = false }: Wind
               data-step={STEPS[shown].id}
             />
           </picture>
-          <input className={styles.look} type="range" min={-72} max={72} step={9} defaultValue={0} disabled={!live || !solid} data-look="" aria-label={scene.look} />
+          <input className={styles.look} type="range" min={-72} max={72} step={9} defaultValue={0} disabled={!live} aria-disabled={!solid} data-look="" aria-label={scene.look} />
           <span className={styles.north} data-live="compass">
             <svg data-live="north" style={{ transform: `rotate(${scene.north}deg)` }} width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 13.2 10H6.8Z" fill="#ee5d5d" /><path d="M10 18 13.2 10H6.8Z" fill="#a5a5aa" /></svg>
           </span>

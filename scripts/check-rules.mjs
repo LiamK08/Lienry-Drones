@@ -77,7 +77,7 @@
 //     the caption from every image and film on 26 September 2026.
 // 13  Coded demos: each software window shows "Demo data" and the illustrative-model note beneath it
 //     once, with the aerial photo's credit in the words its owner asks for and a link to them, and names its six
-//     steps under it; the request panel (role="group") shows "Demo data" and its note. Windows on /platform,
+//     steps under it, and stands over the building its page is about (the house or the apartment block); the request panel (role="group") shows "Demo data" and its note. Windows on /platform,
 //     /commercial, /solar and /download, the request panel on /homes-and-rentals. Every coded product screen is marked [data-demo] (the window, the request
 //     panel, every coded panel and card); each one shown (rendered, at
 //     least 5% opaque and not wholly clipped away, as the solution hero's resting cards are) shows a
@@ -152,7 +152,8 @@
 //     hover moves the label copies or arrows inside a pill or a link or button with an icon (each hovered
 //     where the pointer can reach it, its spans and svgs measured against its own box), and
 //     the window draws no 3D and shows a still for each of its six steps, one a press; without it never two videos play at once,
-//     the live window, and the home page's scan story, stop drawing once off screen (judged no sooner than
+//     a step pressed while the live window's picture is off screen brings the picture back, the live window (after that press
+//     too), and the home page's scan story, stop drawing once off screen (judged no sooner than
 //     2.5s after they leave, then 1.5s without a draw call within 8s), nothing is fixed but the header and
 //     the skip link, nothing is sticky but a column in <main> that sticks under the header (top at least
 //     --nav-h): a nav or a block holding a heading, a nav or a form, never a band (a [data-band], a
@@ -802,6 +803,9 @@ const SPEC = {
   // of the photos' licence, so it stands beneath every window.
   windowPhotos: ["example-property.webp", "example-apartment-block.webp"],
   windowSteps: ["Find", "Outline", "Detect", "Scan", "Clean", "Report"],
+  // The building each page's window shows first, by the first part of its stills' names: a house on the homes, solar and shared
+  // pages, the apartment block on /commercial (the owner's brief, 25 December 2026).
+  windowScenes: { "/homes-and-rentals": "step", "/solar": "step", "/commercial": "block", "/platform": "step", "/download": "step" },
   windowStills: ["find", "outline", "detect", "scan", "clean", "report"].flatMap((s) => ["1200", "2160", "tall"].flatMap((w) => [`step-${s}-${w}.webp`, `block-${s}-${w}.webp`])),
   windowCredit: "© State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to spatial.nsw.gov.au",
   // Check 13: moments of the solution hero's story (ms) at which its card is held and audited: every 500ms of
@@ -4117,8 +4121,17 @@ for (const route of opts.routes) {
         await call(page, (y) => window.scrollTo(0, Math.max(0, y - 80)), windows[i].top);
         await page.waitForTimeout(2000);
         const w = (await R(page, "windows"))[i];
-        if (w?.canvas) await stopsOffScreen("window", w);
-        else notes.push(`window in block ${windows[i].where}: not live here (no WebGL canvas), so off-screen drawing was not checked`);
+        if (w && !w.still.includes(`/${SPEC.windowScenes[route]}-`)) add(13, w.where, "the software window shows the other building, or stands on a page that has none", w.still);
+        if (w?.canvas) {
+          await stopsOffScreen("window", w);
+          // A step pressed while its picture is off the screen brings the picture back, and leaves nothing drawing when it is gone again.
+          await R(page, "windowStep", i, "Clean");
+          await page.waitForTimeout(1500);
+          const back = (await R(page, "windows"))[i];
+          const top = await call(page, () => window.scrollY);
+          if (back && (back.top > top + vp.height * 0.7 || back.top < top - 40)) add(21, w.where, "a step pressed off screen does not bring the window's picture back", `its top is ${Math.round(back.top - top)}px from the window's`);
+          await stopsOffScreen("window, after a step was pressed off screen,", w);
+        } else notes.push(`window in block ${windows[i].where}: not live here (no WebGL canvas), so off-screen drawing was not checked`);
       }
       const story = await R(page, "story");
       if (story) {
@@ -4166,11 +4179,12 @@ for (const route of opts.routes) {
           for (const step of SPEC.windowSteps) {
             await R(p, "windowStep", i, step);
             let now = "";
-            for (let t = 0; t < 20 && !new RegExp(`/(step|block)-${step.toLowerCase()}-`).test(now); t++) {
+            const due = `/${SPEC.windowScenes[route]}-${step.toLowerCase()}-`;
+            for (let t = 0; t < 20 && !now.includes(due); t++) {
               await p.waitForTimeout(100);
               now = (await R(p, "windows"))[i]?.still ?? "";
             }
-            if (!new RegExp(`/(step|block)-${step.toLowerCase()}-`).test(now)) add(21, w.where, `pressing ${step} does not show its still under reduced motion`, now);
+            if (!now.includes(due)) add(21, w.where, `pressing ${step} does not show its still under reduced motion`, now);
           }
         }
         await R(p, "discover");
