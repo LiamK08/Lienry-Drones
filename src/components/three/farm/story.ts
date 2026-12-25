@@ -1,10 +1,11 @@
 import { makeBorder } from "../survey/border";
 import { blend, type Camera, type Shots } from "../survey/camera";
-import { glide, smooth, through } from "../survey/ease";
+import { clamp, glide, smooth, through } from "../survey/ease";
 import type { Story } from "../survey/place";
+import type { P2 } from "../survey/shapes";
 import { clockOf } from "../survey/steps";
 import { FLIGHT } from "./course";
-import { AWAY, DIRTY, ROUTE, WASH, washReading } from "./dirt";
+import { AWAY, DIRTY, ROUTE, WASH, flightAt, washReading } from "./dirt";
 import { ITEMS } from "./items";
 import { drawRows } from "./rows";
 import { BLOCK, G0, ROWS } from "./site";
@@ -16,22 +17,33 @@ const wide: Shots = {
   far: { ...flat, x: -150, z: 20, dist: 1900 },
   map: { ...flat, x: 0.4, z: -0.4, dist: 214 },
   model: { x: -2.5, z: -4, y: 11, dist: 172, pol: 0.98, az: -2.36, sx: 0, sy: 0 },
-  clean: { x: 3, z: -22, y: 11.4, dist: 62, pol: 1.17, az: -2.72, sx: 0, sy: 0 },
-  report: { x: 0, z: -3, y: 11, dist: 226, pol: 0.94, az: -3.5, sx: -0.56, sy: 0 },
+  clean: { x: 0, z: -23, y: 11.4, dist: 66, pol: 1.15, az: -2.76, sx: 0, sy: 0 },
+  report: { x: 0, z: -3, y: 11, dist: 292, pol: 0.94, az: -3.5, sx: -0.57, sy: 0 },
 };
 const tall: Shots = {
   far: { ...flat, x: -80, z: 30, dist: 1700 },
   map: { ...flat, x: -1, z: -0.4, dist: 206 },
-  model: { x: -2, z: -3, y: 11, dist: 190, pol: 0.86, az: -2.36, sx: 0, sy: 0 },
-  clean: { x: 1.5, z: -23.5, y: 11.4, dist: 73, pol: 1.14, az: -2.72, sx: 0, sy: 0 },
-  report: { x: 0, z: -1, y: 11, dist: 640, pol: 0.94, az: -3.5, sx: 0, sy: 0.745 },
+  model: { x: -2, z: -3, y: 11, dist: 262, pol: 0.84, az: -2.36, sx: 0, sy: 0 },
+  clean: { x: 0, z: -24, y: 11.4, dist: 78, pol: 1.12, az: -2.76, sx: 0, sy: 0 },
+  report: { x: 0, z: -1, y: 11, dist: 800, pol: 0.94, az: -3.5, sx: 0, sy: 0.745 },
 };
-/** When the last long row is done, and the drone goes on to the short ones. */
-const SHORT = ROUTE[20].t[0];
+/** The end of the first row's second strip, and when the drone goes on from the last long row to the short ones. */
 const FIRST = ROUTE[1].t[1];
+const SHORT = ROUTE[20].t[0];
+/** Where the drone is up to the end of the first row, softly: the camera has its own weight. */
+const followed = (c: number): P2 => {
+  let [u, v] = [0, 0];
+  for (let i = -6; i <= 6; i++) {
+    const at = flightAt(clamp(c + i * 0.07, AWAY[0], FIRST));
+    u += (at.u * (7 - Math.abs(i))) / 49;
+    v += (at.v * (7 - Math.abs(i))) / 49;
+  }
+  return [u, v];
+};
 /**
- * The clean's own move: low beside the first row while its two strips are washed, then up and back while the others go
- * by, turning with them to the east until the trailer stands in the view for the landing.
+ * The clean's own move: over the whole farm while its dirt comes up, down to the trailer as the drone lifts off beside it,
+ * with the drone round the open end and along the first row, then up and back while the others go by, turning with them to
+ * the east until the trailer stands in the view for the landing.
  */
 const camera: Camera = {
   wide, tall, narrow: 0.72,
@@ -45,9 +57,25 @@ const camera: Camera = {
     return { ...at, tilt };
   },
   clean(shot, c) {
-    const up = through([[FIRST - 0.7, 0], [FIRST + 2.6, 0.72], [SHORT, 1], [AWAY[1] + 0.6, 1]], c);
-    const on = through([[2.6, 0], [FIRST, 0.16], [SHORT, 0.86], [AWAY[1] + 1, 1]], c);
-    return { ...shot, x: shot.x - 0.5 * up, z: shot.z + 18.5 * up, y: shot.y + 0.6 * up, dist: shot.dist * (1 + 1.38 * up), pol: shot.pol - 0.27 * up, az: shot.az - 0.92 * on };
+    // A tall view shows less of a row, so it goes further with the drone.
+    const slim = shot.z === tall.clean.z;
+    // Over the farm, then beside the trailer, then with the drone, then up and back.
+    const over = through([[1.5, 1], [AWAY[0] + 0.35, 0], [WASH[0], 0]], c);
+    const row = smooth(c, AWAY[0] + 0.5, WASH[0] + 0.2);
+    const up = through([[FIRST - 0.5, 0], [FIRST + 2.4, 0.72], [SHORT, 1], [AWAY[1] + 0.6, 1]], c);
+    const on = through([[WASH[0], 0], [FIRST, 0.1], [SHORT, 0.86], [AWAY[1] + 1, 1]], c);
+    const [u, v] = followed(c);
+    const by = 1 - smooth(c, FIRST, FIRST + 1.8);
+    const near = { x: (slim ? 0.74 : 0.5) * (u + 1.4) + 4 * (1 - row), z: v + (slim ? 13.5 : 14.5) * row - 2 * (1 - row) };
+    return {
+      ...shot,
+      x: near.x * by * (1 - over) + (shot.x - 2) * over + (shot.x - 0.5) * (1 - by),
+      z: near.z * (1 - over) + (shot.z + 20) * over + 19.5 * up,
+      y: shot.y + 0.6 * (up + over),
+      dist: shot.dist * (1 + (slim ? 1.3 : 1.45) * over - 0.1 * (1 - row) * (1 - over) + (slim ? 1.42 : 1.25) * up),
+      pol: shot.pol - 0.27 * over - 0.2 * (1 - row) * (1 - over) - 0.25 * up,
+      az: shot.az + 0.1 * over - 0.88 * on,
+    };
   },
 };
 const whole = (n: number) => Math.round(n).toLocaleString("en-AU");
@@ -61,11 +89,12 @@ export const FARM: Story = {
   address: "Example solar farm, NSW",
   photo: "/software/example-solar-farm.webp",
   flat: FLAT,
-  clock: clockOf({ clean: Math.round((AWAY[1] + 0.35) * 10) / 10, still: 6.5, read: 5.5 }),
+  clock: clockOf({ clean: Math.round((AWAY[1] + 0.35) * 10) / 10, still: 8.5, read: 5.5 }),
   camera, border,
   sides: [{ id: "north", from: 0, to: 0 }, { id: "east", from: 1, to: 3 }, { id: "south", from: 4, to: 4 }, { id: "west", from: 5, to: 7 }],
   acres: [14, 36],
   items: ITEMS,
+  sizes: "rows by panel area",
   minor: ["pits", "track", "short", "power"],
   flight: FLIGHT,
   dirty: DIRTY,

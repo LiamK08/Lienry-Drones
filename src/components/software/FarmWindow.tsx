@@ -20,8 +20,8 @@ const FOUND: Found[] = [
   { id: "long", name: "Long rows", detail: "2,147 m²", ink: INK.panels },
   { id: "short", name: "Short rows", detail: "215 m²", ink: INK.panels },
   { id: "power", name: "Power unit", detail: "27 m²", ink: INK.plant, aside: [76, -46] },
-  { id: "pits", name: "Cable pits", detail: "2", ink: INK.plant, aside: [-44, 34] },
   { id: "track", name: "Access track", detail: "34 m²", ink: INK.road, aside: [48, 14] },
+  { id: "pits", name: "Cable pits", detail: "2", ink: INK.plant, aside: [-44, 34] },
   { id: "grass", name: "Open grass", detail: "218 m²", ink: INK.grass },
   { id: "trees", name: "Trees", detail: "Left out", ink: INK.near },
   { id: "rest", name: "Other rows", detail: "Left out", ink: INK.near },
@@ -88,7 +88,7 @@ const PANELS: Record<StepId, ReactNode> = {
   ),
   detect: (
     <>
-      <Head title="What is on the farm"><p className={styles.quiet} data-live="detect-count">8 found, sizes on the ground</p></Head>
+      <Head title="What is on the farm"><p className={styles.quiet} data-live="detect-count">8 found, rows by panel area</p></Head>
       <div className={styles.body}>
         <Part>
           <ul className={`${styles.rows} ${styles.found}`}>
@@ -227,7 +227,7 @@ const SCENE: WindowScene = {
   label: "Our software over an example solar farm, demo window",
   look: "Look around the farm",
   cover: 4,
-  north: 0,
+  north: -161,
   says: {
     find: "We type the address and the map goes to the farm.",
     outline: "The border goes round the rows, with every side measured.",

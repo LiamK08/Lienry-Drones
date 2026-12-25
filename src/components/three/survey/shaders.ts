@@ -1,5 +1,5 @@
 /**
- * The shaders both scenes share. Colours are written as they are shown (no tone mapping), like the photo's own.
+ * The shaders every scene shares. Colours are written as they are shown (no tone mapping), like the photo's own.
  * What belongs to one scene comes in as its own GLSL.
  */
 export type SceneGlsl = {

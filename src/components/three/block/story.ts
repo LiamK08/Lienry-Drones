@@ -64,6 +64,7 @@ export const APARTMENTS: Story = {
   sides: [{ id: "north", from: 0, to: 0 }, { id: "street", from: 1, to: 3 }, { id: "south", from: 4, to: 4 }, { id: "back", from: 5, to: 8 }],
   acres: [10.5, 14.4],
   items: ITEMS,
+  sizes: "sizes on the ground",
   minor: ["lift", "air", "solar", "hedges"],
   flight: FLIGHT,
   dirty: DIRTY,

@@ -7,7 +7,7 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 - **25 December, last: /solar has its own solar farm in the software window** (the owner's brief). The example solar farm plays the
   same six steps on the same engine (`src/components/three/farm`, `FarmWindow`), straight after the hero, where the wide still of the
   drone and "Designed for solar wherever it stands" stood; the house left /solar. The drone, its hose and water, the leaves and the
-  daylight moved from the block's folder into the shared engine (`three/survey`: `craft`, `washer`, `light`, `daylight`, `patches`).
+  daylight moved from the block's folder into the shared engine (`three/survey`: `craft`, `washer`, `light`, `daylight`, `patches`, `leaves`, `spray`).
 - **25 December: the software window has two buildings** (the owner's brief; pull request 39). The example
   apartment block plays the same six steps on the same engine as the house (`src/components/three/block`, `BlockWindow`): on
   /commercial, and behind the House or Apartment block switch on /platform and /download. `CLAUDE.md` ("The software window") says what
@@ -539,7 +539,7 @@ What each file does is in its own comment; this is the map (23 December 2026).
 3. A contact email for /privacy, if one should be published. Until then the policy sends people to the
    enquiry form (the owner's call, 7 November: no address is invented). The policy should still be read by
    a legal adviser before launch; that note is off the live page and lives here.
-4. The software window's two aerial photos (the house's and the apartment block's): some 2018 sheets of the same department name a no-derivatives licence, where its
+4. The software window's three aerial photos (the house's, the apartment block's and the solar farm's): some 2018 sheets of the same department name a no-derivatives licence, where its
    terms today name plain attribution. A short email to Spatial Services would settle it.
 5. `c2-commercial-clip`: show it on a page again, or retire it from the manifest?
 6. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking

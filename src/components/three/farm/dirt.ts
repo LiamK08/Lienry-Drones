@@ -1,7 +1,7 @@
 import { bandOf, hash, noise } from "../survey/dirt";
 import { clamp, smooth } from "../survey/ease";
 import type { P2, P3 } from "../survey/shapes";
-import { DEEP, HOME, PANEL, REEL, ROWS, TABLE, byTrailer, groundAt, inRow, placeOn, toFrame, toWorld } from "./site";
+import { HOME, PANEL, REEL, ROWS, TABLE, byTrailer, groundAt, inRow, placeOn, toFrame, toWorld } from "./site";
 
 /**
  * The clean of the farm: how dirty each half of each panel is, and the strips the drone washes, one at a time. A row is
@@ -42,7 +42,8 @@ export const scoreAt = (row: number, along: number, up: number) => SCORES[(row *
 /** The clean's own seconds: the points settle row by row, the finished farm stands a moment, the dirt comes up over it, and the wash runs. */
 export const SETTLE: [number, number] = [-0.1, 1.65];
 export const DIRTY: [number, number] = [1.95, 2.6];
-const START = 2.9;
+/** By then the drone has left the trailer, flown round the open end of the rows and turned to the first of them. */
+const START = 4.9;
 /** The first row is washed slowly enough to follow, and the last one a little; the ones between go by as in a timelapse, still one strip at a time. */
 const SLOW = [2.9, 1.4];
 const FAST = 0.33;
@@ -59,7 +60,7 @@ export const ROUTE: Strip[] = (() => {
   return ROWS.flatMap(({ long }, row) => ([0, 1] as const).map((half): Strip => {
     const run = row === 0 ? SLOW[half] : row === ROWS.length - 1 ? LAST : FAST;
     const strip: Strip = { row, half, from: half ? 0 : long, to: half ? long : 0, t: [at, at + run] };
-    at += run + (half ? NEXT : DROP) * (row === 0 || (half && further(row)) ? 1.8 : 1);
+    at += run + (half ? NEXT : DROP) * (half && further(row) ? 4 : row === 0 ? 1.8 : 1);
     return strip;
   }));
 })();
@@ -72,7 +73,7 @@ export const bandOn = (half: 0 | 1): P2 => (half ? [0, PANEL.long] : [PANEL.long
 /* ---- the flight ---- */
 
 /** Off the grass beside the trailer, and back to it. */
-export const AWAY: [number, number] = [WASH[0] - 1.35, WASH[1] + 1.9];
+export const AWAY: [number, number] = [WASH[0] - 2.35, WASH[1] + 1.9];
 /** Where the drone holds for each half: how far north of the low edge, and how high over it. */
 const HOLD = [[0.35, 2.4], [0.95, 1.95]] as const;
 /** The way it takes along the east of the rows. */
@@ -129,51 +130,22 @@ const flown = (c: number): Spot => {
 const GRASS = groundAt(...HOME) + 0.42;
 const [HU, HV] = toFrame(...HOME);
 
-export type WashFlight = { u: number; v: number; y: number; /** How far it is on its way out, 0 beside the trailer. */ out: number };
-/** Where the drone is at a moment of the clean, from the grass beside the trailer and back to it. */
-export function flightAt(c: number): WashFlight {
-  const at = flown(c);
-  const out = smooth(c, AWAY[0] + 0.25, WASH[0] - 0.02) * (1 - smooth(c, WASH[1] + 0.15, WASH[1] + 1.45));
-  const up = smooth(c, AWAY[0], WASH[0] - 0.65) * (1 - smooth(c, WASH[1] + 0.95, AWAY[1]));
-  // Across the farm it flies well over the rows.
-  const high = GRASS + 5.6;
-  const over = c < WASH[0] ? smooth(c, WASH[0] - 0.5, WASH[0]) : 1 - smooth(c, WASH[1], WASH[1] + 0.6);
-  return { u: HU + (at.u - HU) * out, v: HV + (at.v - HV) * out, y: GRASS + (high + (at.y - high) * over - GRASS) * up, out };
-}
-
-/** The strip being washed and how far along it the water is; nothing while the drone moves on. */
-export function washing(c: number): { strip: Strip; along: number; on: number } | null {
-  const strip = ROUTE.find((r) => c >= r.t[0] && c <= r.t[1]);
-  if (!strip) return null;
-  return { strip, along: strip.from + (strip.to - strip.from) * doneOf(strip, c), on: smooth(c, strip.t[0], strip.t[0] + 0.04) * (1 - smooth(c, strip.t[1] - 0.04, strip.t[1])) };
-}
-/** The two ends of the water on the glass, across a strip. */
-export function endsOf(strip: Strip, along: number): [P3, P3] {
-  const { table, along: at } = inRow(strip.row, along);
-  const [a, b] = bandOn(strip.half);
-  return [placeOn(table, at, a + 0.04, 0.03), placeOn(table, at, b - 0.04, 0.03)];
-}
-
-/* ---- the hose ---- */
-
 export const HOSE = 64;
 const REEL_AT = ((): P3 => {
   const [x, z] = byTrailer(REEL.along, 0);
   const [u, v] = toFrame(x, z);
   return [u, groundAt(x, z) + REEL.up + 0.2, v];
 })();
-/** The hose from its reel over the grass, round the end of the row into the lane north of it, and up to the drone; never over a panel. */
-export function hoseAt(c: number, craft: P3): P3[] {
-  const { lane, gate } = flown(c);
-  const { out } = flightAt(c);
-  const [cu, cv] = toFrame(craft[0], craft[2]);
-  // Past the power unit on the open grass, then along the strip beside the rows.
+/** The way over the grass from the reel to the lane beside a row: round the power unit, up the open strip in the east and round the end of the row, its corners round, as a hose lies. */
+type Way = { long: number; at: (metres: number) => P2 };
+function wayTo({ lane, gate }: Pick<Spot, "lane" | "gate">, leave: number): Way {
   const near = smooth(gate, 4, 20);
   // Each row stands a little further east than the one before it: it goes clear of the last of them.
-  const corner: P2 = [Math.max(gate, 29.4) * near + (gate + 5) * (1 - near), Math.max(lane, 26.9)];
-  const leave = Math.min(gate, cu + 2.4);
-  const lay: P2[] = [[REEL_AT[0] + 0.3, REEL_AT[2] - 1.3], corner, [gate, lane], [leave, lane]];
-  // Its corners are round, as a hose lies.
+  const corner: P2 = [Math.max(gate, 29.6) * near + (gate + 5) * (1 - near), Math.max(lane, 26.9 - 0.8 * near)];
+  const start: P2 = [REEL_AT[0] + 0.3, REEL_AT[2] - 1.3];
+  // To the long rows it first goes north over the open grass, then along the tenth of them, clear of the power unit's slab.
+  const past: P2 = [start[0] + ((corner[0] - start[0]) * (1 - near)) / 2 + 1.6 * near, (start[1] + (corner[1] - start[1]) / 2) * (1 - near) + 26.3 * near];
+  const lay: P2[] = [start, past, corner, [gate, lane], [leave, lane]];
   const soft: P2[] = [];
   lay.forEach((p, i) => {
     const [a, b] = [lay[i - 1], lay[i + 1]];
@@ -191,36 +163,96 @@ export function hoseAt(c: number, craft: P3): P3[] {
   });
   const run = [0];
   soft.slice(1).forEach((p, i) => run.push(run[i] + Math.hypot(p[0] - soft[i][0], p[1] - soft[i][1])));
+  return {
+    long: run[run.length - 1],
+    at(metres) {
+      let j = 1;
+      while (j < run.length - 1 && run[j] < metres) j++;
+      const k = clamp((metres - run[j - 1]) / (run[j] - run[j - 1] || 1));
+      return [soft[j - 1][0] + (soft[j][0] - soft[j - 1][0]) * k, soft[j - 1][1] + (soft[j][1] - soft[j - 1][1]) * k];
+    },
+  };
+}
+/** Out to the first row, the drone flies over the way its hose will lie, and lays it on the grass behind it. */
+const FIRST = flown(WASH[0]);
+const OUTWARD = wayTo(FIRST, FIRST.gate);
+/** How far along that way it is, in metres. */
+const outward = (c: number) => OUTWARD.long * smooth(c, AWAY[0] + 0.3, WASH[0]);
+const spotAlong = (metres: number): P2 => {
+  const [u, v] = OUTWARD.at(metres);
+  const [from, to] = [OUTWARD.at(0), OUTWARD.at(OUTWARD.long)];
+  const [near, end] = [1 - smooth(metres, 0, 10), smooth(metres, OUTWARD.long - 10, OUTWARD.long)];
+  return [u + (HU - from[0]) * near + (FIRST.u - to[0]) * end, v + (HV - from[1]) * near + (FIRST.v - to[1]) * end];
+};
+
+export type WashFlight = { u: number; v: number; y: number; /** How far it is on its way out, 0 beside the trailer. */ out: number; /** The way it looks on its way out, nothing at any other time. */ looks: number | null };
+/** Where the drone is at a moment of the clean, from the grass beside the trailer and back to it. */
+export function flightAt(c: number): WashFlight {
+  if (c < WASH[0]) {
+    const metres = outward(c);
+    const [u, v] = spotAlong(metres);
+    const over = groundAt(...toWorld(u, v)) + 0.42 + 3 * smooth(c, AWAY[0], AWAY[0] + 0.75);
+    const [a, b] = [spotAlong(Math.max(0, metres - 1.5)), spotAlong(Math.min(OUTWARD.long, metres + 1.5))];
+    return { u, v, y: over + (FIRST.y - over) * smooth(metres, OUTWARD.long - 14, OUTWARD.long), out: metres / OUTWARD.long, looks: Math.atan2(b[0] - a[0], a[1] - b[1]) };
+  }
+  const at = flown(c);
+  const out = 1 - smooth(c, WASH[1] + 0.15, WASH[1] + 1.45);
+  const high = GRASS + 2.6;
+  const y = high + (at.y - high) * (1 - smooth(c, WASH[1], WASH[1] + 0.6));
+  return { u: HU + (at.u - HU) * out, v: HV + (at.v - HV) * out, y: GRASS + (y - GRASS) * (1 - smooth(c, WASH[1] + 0.95, AWAY[1])), out, looks: null };
+}
+
+/** The strip being washed and how far along it the water is; nothing while the drone moves on. */
+export function washing(c: number): { strip: Strip; along: number; on: number } | null {
+  const strip = ROUTE.find((r) => c >= r.t[0] && c <= r.t[1]);
+  if (!strip) return null;
+  return { strip, along: strip.from + (strip.to - strip.from) * doneOf(strip, c), on: smooth(c, strip.t[0], strip.t[0] + 0.04) * (1 - smooth(c, strip.t[1] - 0.04, strip.t[1])) };
+}
+/** The two ends of the water on the glass, across a strip. */
+export function endsOf(strip: Strip, along: number): [P3, P3] {
+  const { table, along: at } = inRow(strip.row, along);
+  const [a, b] = bandOn(strip.half);
+  return [placeOn(table, at, a + 0.04, 0.03), placeOn(table, at, b - 0.04, 0.03)];
+}
+
+/* ---- the hose ---- */
+
+/** The hose from its reel over the grass, round the end of the row into the lane north of it, and up to the drone; never over a panel. */
+export function hoseAt(c: number, craft: P3): P3[] {
+  const spot = flown(c);
+  const { out } = flightAt(c);
+  const [cu, cv] = toFrame(craft[0], craft[2]);
+  const going = c < WASH[0];
+  const way = going ? OUTWARD : wayTo(spot, Math.min(spot.gate, cu + 2.4));
+  // On the way out it lies as far as the drone has flown.
+  const laid = going ? Math.max(0.5, outward(c) - 2.4 * (1 - smooth(outward(c), way.long - 8, way.long))) : way.long;
   const HANG = 14;
   const flat = HOSE - 3 - HANG;
   const own: P3[] = [REEL_AT, [REEL_AT[0] + 0.12, REEL_AT[1] - 0.35, REEL_AT[2] - 0.75], [REEL_AT[0] + 0.24, groundAt(...toWorld(REEL_AT[0], REEL_AT[2] - 1.2)) + 0.12, REEL_AT[2] - 1.15]];
-  let j = 1;
   for (let i = 0; i < flat; i++) {
-    const at = (run[run.length - 1] * i) / (flat - 1);
-    while (j < run.length - 1 && run[j] < at) j++;
-    const k = clamp((at - run[j - 1]) / (run[j] - run[j - 1] || 1));
+    const at = (laid * i) / (flat - 1);
     // It never lies quite straight.
-    const [u, v] = [soft[j - 1][0] + (soft[j][0] - soft[j - 1][0]) * k, soft[j - 1][1] + (soft[j][1] - soft[j - 1][1]) * k];
-    const wave = 0.16 * Math.sin(at * 0.55) * Math.min(1, at / 3, (run[run.length - 1] - at) / 3);
+    const [u, v] = way.at(at);
+    const wave = 0.16 * Math.sin(at * 0.55) * Math.min(1, at / 3, (laid - at) / 3);
     own.push([u + wave * 0.7, groundAt(...toWorld(u, v)) + 0.07, v + wave]);
   }
   const from = own[own.length - 1];
   const before = own[own.length - 4];
-  const way = Math.hypot(from[0] - before[0], from[2] - before[2]) || 1;
+  const step = Math.hypot(from[0] - before[0], from[2] - before[2]) || 1;
   // Up from the grass in one long curve, off the way it lies: its own weight has it nearly upright under the drone.
   const on = Math.min(2, Math.hypot(cu - from[0], cv - from[2]) * 0.75);
-  const off: P3 = [from[0] + ((from[0] - before[0]) / way) * on, from[1] - 0.05, from[2] + ((from[2] - before[2]) / way) * on];
+  const off: P3 = [from[0] + ((from[0] - before[0]) / step) * on, from[1] - 0.05, from[2] + ((from[2] - before[2]) / step) * on];
   const under: P3 = [cu, from[1] + (craft[1] - from[1]) * 0.22, cv];
   for (let i = 1; i <= HANG; i++) {
     const k = i / HANG;
     const [a, b, d, e] = [(1 - k) ** 3, 3 * k * (1 - k) ** 2, 3 * k * k * (1 - k), k ** 3];
     own.push([from[0] * a + off[0] * b + under[0] * d + cu * e, from[1] * a + off[1] * b + under[1] * d + craft[1] * e, from[2] * a + off[2] * b + under[2] * d + cv * e]);
   }
-  const k = smooth(out, 0.55, 1);
+  const k = going ? smooth(outward(c), 1, 7) : smooth(out, 0.55, 1);
   return own.map(([u, y, v], i): P3 => {
     const s = i / (own.length - 1);
-    // On the way out and home it hangs from the drone to the trailer.
-    const lift: P3 = [REEL_AT[0] + (cu - REEL_AT[0]) * s, REEL_AT[1] + (craft[1] - REEL_AT[1]) * s - 1.6 * Math.sin(Math.PI * s) * smooth(out, 0, 0.3), REEL_AT[2] + (cv - REEL_AT[2]) * s];
+    // As the drone lifts off and lands, it hangs from it to the trailer.
+    const lift: P3 = [REEL_AT[0] + (cu - REEL_AT[0]) * s, REEL_AT[1] + (craft[1] - REEL_AT[1]) * s - 1.2 * Math.sin(Math.PI * s), REEL_AT[2] + (cv - REEL_AT[2]) * s];
     const at: P3 = [lift[0] + (u - lift[0]) * k, lift[1] + (y - lift[1]) * k, lift[2] + (v - lift[2]) * k];
     const [x, z] = toWorld(at[0], at[2]);
     return [x, Math.max(at[1], groundAt(x, z) + 0.05), z];
@@ -257,6 +289,3 @@ export function washReading(c: number): WashReading {
   const n = Math.max(0, ROUTE.findLastIndex((r) => c >= r.t[0]));
   return { row: ROUTE[n].row, strip: n + 1, share, area: share * AREA, minutes: share * MINUTES, litres: share * LITRES, left: [0, 1, 2].map((b) => BY_BAND.reduce((s, list, i) => s + list[b] * (1 - done[i]), 0)), rows: ROWS.map((_, row) => (done[row * 2] + done[row * 2 + 1]) / 2) };
 }
-/** How wide a strip is, in metres. */
-export const WIDE = PANEL.long;
-export { DEEP };

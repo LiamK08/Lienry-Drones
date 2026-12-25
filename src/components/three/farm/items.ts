@@ -22,11 +22,11 @@ const REST: P2[][] = [
 
 /** What the software finds on the farm, in the order it lights up. */
 export const ITEMS: Item[] = [
-  { id: "long", name: "Long rows", detail: metres(glass(LONG)), kind: "house", at: 0.3, label: toWorld(-1, -14.9), rings: LONG.map(ringOf) },
+  { id: "long", name: "Long rows", detail: metres(glass(LONG)), kind: "house", at: 0.3, label: toWorld(-1, -12.3), rings: LONG.map(ringOf) },
   { id: "short", name: "Short rows", detail: metres(glass(SHORT)), kind: "house", at: 0.7, label: toWorld(-15, 32.6), rings: SHORT.map(ringOf) },
   { id: "power", name: "Power unit", detail: metres(POWER.long * POWER.wide), kind: "plant", at: 1, label: [22.2, 31.2], ring: turned(POWER) },
-  { id: "pits", name: "Cable pits", detail: String(PITS.length), kind: "plant", at: 1.25, label: [22.8, 37.6], rings: PITS },
-  { id: "track", name: "Access track", detail: metres(areaOf(TRACK)), kind: "road", at: 1.45, label: [28.2, 33.4], ring: TRACK },
+  { id: "track", name: "Access track", detail: metres(areaOf(TRACK)), kind: "road", at: 1.25, label: [28.2, 33.4], ring: TRACK },
+  { id: "pits", name: "Cable pits", detail: String(PITS.length), kind: "plant", at: 1.45, label: [22.8, 37.6], rings: PITS },
   { id: "grass", name: "Open grass", detail: metres(areaOf(GRASS)), kind: "tree", at: 1.65, label: [8.6, 33.8], ring: GRASS },
   { id: "trees", name: "Trees", detail: "Left out", kind: "near", at: 1.85, label: [42.6, -18], ring: TREES },
   { id: "rest", name: "Other rows", detail: "Left out", kind: "near", at: 2, label: [-52, -6], rings: REST },

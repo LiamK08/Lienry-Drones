@@ -175,7 +175,7 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   /solar straight after the hero). /platform and
   /download show the house first, with a House or Apartment block switch over the window (`SoftwareScenes`): only the chosen scene is
   loaded, never both at once, and both windows are as tall. Each solution page shows its own property and no other.
-  Six steps play as one story and loop, the house's in about 29s, the block's in about 41, for it has four sides to wash, and the farm's in about 44, for its twelve rows
+  Six steps play as one story and loop, the house's in about 29s, the block's in about 41, for it has four sides to wash, and the farm's in about 47, for its twelve rows
   (`survey/steps.ts` holds the clock): Find (an address types itself in and a drawn suburb map glides down to the photo), Outline
   (the border draws itself with its lengths and area), Detect (what is there lights up; power lines are never shown as detected), Scan
   (the drone flies its laps, points rise into the building and the camera tilts from flat to 3D in one move), Clean and Report.
