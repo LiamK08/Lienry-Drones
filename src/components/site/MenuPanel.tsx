@@ -37,7 +37,7 @@ const DEMO_CLEAN = Float32Array.from(CELLS, (c) => {
   return fromTop === 0 ? 1 : fromTop === 1 && c.bay < 5 ? 0.5 : 0;
 });
 
-/** The fit check's first questions, for the Solutions card's tray (the rest fall under its foot). */
+/** The fit check's first questions, for the Solutions card's tray. */
 const FIRST_QUESTIONS = fitCheck.groups.flatMap((g) => g.questions).slice(0, 4);
 
 /** The panel's feature card: the Resources list on night, the Platform accent card or the Solutions tint card. */
@@ -93,16 +93,17 @@ function Feature({ feature: f, onPick }: { feature: MenuFeature; onPick: () => v
       <Button href={f.link.href} onClick={onPick} variant="tertiary" arrow className="self-start">
         {f.link.label}
       </Button>
-      {/* A tray of the fit check as it opens, its first questions with their answers not yet picked, cut
-          off by the card's foot: decorative, so hidden from assistive technology. */}
-      <div aria-hidden="true" className="mt-4 min-h-[7.5rem] flex-1 basis-0 overflow-hidden rounded-t-[0.625rem] bg-white px-3 pt-3">
+      {/* A tray of the fit check as it opens, its first questions with their answers not yet picked, as
+          many as stand whole over the card's foot (the rest wrap out of sight): decorative, so hidden from
+          assistive technology. */}
+      <div aria-hidden="true" className="mt-4 flex min-h-[7.5rem] flex-1 basis-0 flex-col overflow-hidden rounded-t-[0.625rem] bg-white px-3 pt-3">
         <div className="flex items-center justify-between gap-3">
           <span className="text-caption font-medium leading-none text-ink">Fit check</span>
           <span className="shrink-0 text-[0.6875rem] leading-none text-muted">{fitCheck.panel.answered.replace("{n}", "0")}</span>
         </div>
-        <ul className="mt-3 border-t border-line">
+        <ul className="mt-3 flex min-h-0 flex-1 flex-col flex-wrap overflow-hidden border-t border-line">
           {FIRST_QUESTIONS.map((q) => (
-            <li key={q.id} className="border-b border-line py-2.5">
+            <li key={q.id} className="w-full border-b border-line py-2.5">
               <span className="block text-caption leading-snug text-ink">{q.text}</span>
               <span className="mt-1.5 flex gap-1">
                 {fitCheck.answers.map((a) => (

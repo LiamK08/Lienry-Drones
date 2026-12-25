@@ -36,7 +36,7 @@ Tagline, used on the home page, in the share image and in the metadata: **Clean 
 | --- | --- | --- |
 | `/` | Home | Both ways in one scroll. The scan story is a tower's: from the dock to the report and back. The reasons, the setting cards and the questions show a house beside it. Closes on "Clean glass. Feet on the ground." |
 | `/platform` | Platform | Six parts: Dock, Tether, Drone, Scan, Software, Automation. Then the scan, the surfaces, when it cleans, the two ways side by side (`#systems`), what the building provides, and safety |
-| `/commercial` | Commercial buildings | The roof dock, the height tool, the re-scan, our software over the example apartment block, safety |
+| `/commercial` | Apartments and offices | The roof dock, the height tool, the re-scan, our software over the example apartment block, safety |
 | `/homes-and-rentals` | Homes and rentals | "Your property, cleaned by drone. We bring everything." Our software over the example house, the trailer, the pressures, and a landlord overseas who asks us to clean their Sydney rental |
 | `/solar` | Solar | Our software over the example solar farm, the solar pressure, the cited figures on a hundred panels, rows planned and tracked, once or on regular visits, with the trailer at the head of the rows |
 | `/company` | Company | From Sydney, pre-launch, the founder's statement, how we work, the pre-seed round, the pilot |

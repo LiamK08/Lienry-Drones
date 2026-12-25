@@ -21,7 +21,7 @@ export const brand = {
 export const pageTitles = {
   "/": "Cleaning drones for buildings and homes",
   "/platform": "How the platform works",
-  "/commercial": "Window cleaning for commercial buildings",
+  "/commercial": "Window cleaning for apartments and offices",
   "/homes-and-rentals": "Exterior cleaning for homes and rentals",
   "/solar": "Solar panel cleaning",
   "/company": "About the company",
@@ -143,10 +143,9 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         tone: "teal",
         muted: true,
         links: [
-          { href: "/commercial", label: "Office buildings", note: "Glass and render under 70 metres", icon: "building" },
-          { href: "/commercial", label: "Apartment blocks", note: "Facades and balcony glass", icon: "apartments" },
-          { href: "/homes-and-rentals", label: "Homes", note: "Windows, walls and driveways", icon: "home" },
-          { href: "/homes-and-rentals", label: "Rental properties", note: "Cleaned between tenants", icon: "key" },
+          // One entry a page, under the page's one name (the owner, 25 December 2026).
+          { href: "/commercial", label: "Apartments and offices", note: "Glass and render under 70 metres", icon: "building" },
+          { href: "/homes-and-rentals", label: "Homes and rentals", note: "Windows, walls and driveways", icon: "home" },
           { href: "/solar", label: "Solar", note: "Rooftops and solar farm rows", icon: "sun" },
         ],
       },
@@ -209,8 +208,8 @@ export const navAbout = { href: "/company", label: "About" } as const;
 /** @deprecated The old flat list, kept for the phone menu's order and the sitemap. */
 export const nav = [
   { href: "/platform", label: "Platform" },
-  { href: "/commercial", label: "Commercial" },
-  { href: "/homes-and-rentals", label: "Homes and Rentals" },
+  { href: "/commercial", label: "Apartments and offices" },
+  { href: "/homes-and-rentals", label: "Homes and rentals" },
   { href: "/solar", label: "Solar" },
   { href: "/company", label: "Company" },
 ] as const;
@@ -239,7 +238,7 @@ export const footer = {
       id: "solutions",
       heading: "Solutions",
       links: [
-        { href: "/commercial", label: "Commercial buildings" },
+        { href: "/commercial", label: "Apartments and offices" },
         { href: "/homes-and-rentals", label: "Homes and rentals" },
         { href: "/solar", label: "Solar" },
         { href: "/download", label: "The software" },

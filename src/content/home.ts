@@ -299,14 +299,14 @@ export const systems = {
   cards: [
     {
       id: "commercial",
-      name: "Commercial",
+      name: "Apartments and offices",
       statement: "A dock on the roof, and software that runs the whole building.",
       figures: [
         { value: "<70", unit: "m", label: "Building height" },
         { value: "2", unit: "days", label: "Re-scan interval" },
         { value: "0", label: "People at height" },
       ],
-      link: { label: "See the commercial system", href: "/commercial" },
+      link: { label: "See apartments and offices", href: "/commercial" },
     },
     {
       id: "homes",
@@ -317,7 +317,7 @@ export const systems = {
         { value: "1", label: "Trailer" },
         { value: "0", label: "Things to install" },
       ],
-      link: { label: "See home cleaning", href: "/homes-and-rentals" },
+      link: { label: "See homes and rentals", href: "/homes-and-rentals" },
     },
     {
       id: "solar",
@@ -333,7 +333,7 @@ export const systems = {
   ],
   // Under the row: the commercial and home cards' note opens on commercial.ts designFacts' own, word for word
   // (check 11 looks for it beside each figure); solar's is the cited note (StatBand's CITED_NOTE).
-  designNote: "Design intent. Concept stage. The commercial and home figures are what the system is designed for, not results.",
+  designNote: "Design intent. Concept stage. The figures for apartments, offices and homes are what the system is designed for, not results.",
 };
 
 /**
@@ -366,8 +366,8 @@ export const explore = {
   actions: { Solutions: "See the system", Platform: "Open the part", Tools: "Try the tool", Notes: "Read the note", Company: "Read our story" } as Record<string, string>,
   all: ["company", "note-costs", "platform", "commercial", "fit-check", "homes"],
   cards: [
-    { id: "commercial", kind: "Solutions", tag: "Commercial", title: "A dock on the roof, and nobody on a rope", href: "/commercial", image: { id: "c1-commercial-hero", focus: [0.48, 0.42], zoom: 1 } },
-    { id: "homes", kind: "Solutions", tag: "Homes", title: "Homes and rentals, cleaned by drone", href: "/homes-and-rentals", image: { id: "ho1-homes-hero", focus: [0.475, 0.55], zoom: 1.75 } },
+    { id: "commercial", kind: "Solutions", tag: "Apartments and offices", title: "A dock on the roof, and nobody on a rope", href: "/commercial", image: { id: "c1-commercial-hero", focus: [0.48, 0.42], zoom: 1 } },
+    { id: "homes", kind: "Solutions", tag: "Homes and rentals", title: "Homes and rentals, cleaned by drone", href: "/homes-and-rentals", image: { id: "ho1-homes-hero", focus: [0.475, 0.55], zoom: 1.75 } },
     { id: "solar", kind: "Solutions", tag: "Solar", action: "See solar", title: "Solar panels at the right pressure", href: "/solar", image: { id: "so2-solar-closeup", focus: [0.55, 0.42], zoom: 1 } },
     { id: "soiling", kind: "Solutions", tag: "Soiling", action: "See the figures", title: "What dust costs a solar array", href: "/solar#soiling", image: { id: "so1-solar-hero", focus: [0.48, 0.45], zoom: 1.35 } },
     { id: "platform", kind: "Platform", tag: "Six parts", action: "See the platform", title: "Six parts of one platform", href: "/platform", image: { id: "f2-camera", focus: [0.54, 0.3], zoom: 1 } },

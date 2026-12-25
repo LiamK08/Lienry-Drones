@@ -7,7 +7,7 @@ import type { TileProps } from "@/components/home/ExploreTile";
 type SolutionPage = "commercial" | "homes" | "solar";
 
 const tiles: Record<SolutionPage | "platform" | "calculator", TileProps> = {
-  commercial: { id: "commercial", kind: "Solutions", title: "A dock on the roof, and nobody on a rope", href: "/commercial", action: "Commercial buildings", image: { id: "c1-commercial-hero", focus: [0.47, 0.44], zoom: 1.12 } },
+  commercial: { id: "commercial", kind: "Solutions", title: "A dock on the roof, and nobody on a rope", href: "/commercial", action: "Apartments and offices", image: { id: "c1-commercial-hero", focus: [0.47, 0.44], zoom: 1.12 } },
   homes: { id: "homes", kind: "Solutions", title: "Homes and rentals, cleaned by drone", href: "/homes-and-rentals", action: "Homes and rentals", image: { id: "ho1-homes-hero", focus: [0.475, 0.52], zoom: 1.5 } },
   solar: { id: "solar", kind: "Solutions", title: "Clean panels, once or on regular visits", href: "/solar", action: "Solar", image: { id: "so1-solar-hero", focus: [0.48, 0.45], zoom: 1.25 } },
   platform: { id: "platform", kind: "Platform", title: "The dock, the tether, the drone and the software", href: "/platform", action: "The platform", image: { id: "f1-tether", focus: [0.55, 0.58], zoom: 1.7 } },
