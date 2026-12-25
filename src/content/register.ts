@@ -12,7 +12,7 @@ export const registerPage = {
   types: {
     homeowner: {
       line: "Tell us about your house. We reply ourselves with what the drone is designed to clean, and keep you posted as we get ready for our first cleans.",
-      link: { label: "Cleaning for homes", href: "/homes-and-rentals" },
+      link: { label: "Homes and rentals", href: "/homes-and-rentals" },
       image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its hose trailing along the terrace", position: "20% 100%", zoom: 1.25, positionSm: "46% 100%", zoomSm: 1.4, lift: 1.25 },
     },
     landlord: {
@@ -22,7 +22,7 @@ export const registerPage = {
     },
     commercial: {
       line: "We are preparing a pilot with a small number of commercial buildings under 70 metres in Sydney. If yours could be one, we set up a conversation.",
-      link: { label: "The commercial system", href: "/commercial" },
+      link: { label: "Apartments and offices", href: "/commercial" },
       image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof", position: "0% 21%", zoom: 1.1, positionSm: "72% 17%", zoomSm: 1.15, lift: 1 },
     },
     investor: {

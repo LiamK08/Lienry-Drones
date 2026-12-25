@@ -103,7 +103,9 @@ trailing phrase, at most one per band and only in the heading that labels it (ch
 light bands, the night's pale glass blue on night panels and the heading's white on the accent close (the
 owner, 7 November 2026); a home bento card's title may end on one of its own (`h3[data-card-title]`, 23 December
 2026). A section's h2 set at the page-title step drops to 36px on phones. No eyebrows: headings stand alone,
-with no label above them (the owner's call, 21 October 2026). The header carries no pills.
+with no label above them (the owner's call, 21 October 2026). The header carries no pills. Each solution page has one name and one
+entry under By property (the owner, 25 December 2026): "Apartments and offices" (/commercial), "Homes and rentals" (/homes-and-rentals) and
+"Solar" (/solar); the footer, the cards and the links that name a page use the same words.
 
 Logo (the owner's own, 16 November 2026): the LIENRY wordmark with DRONES under its right-hand end, and
 the round badge that sets it in a ring. Both are traced from the owner's files (`docs/brand`) into

@@ -83,7 +83,7 @@ export const platformPage = {
         lead: "A dock on the roof",
         fact: "Under 70\u00a0metres",
         ticks: ["A weatherproof dock", "The tether fed from above", "A re-scan every two days, adjustable", "Two passes a floor, down the facade"],
-        action: { label: "See the commercial system", href: "/commercial" },
+        action: { label: "See apartments and offices", href: "/commercial" },
         image: { id: "c1-commercial-hero", alt: "The Lienry dock open on a rooftop deck, the drone lifting off above it", position: "50% 40%" },
       },
       {
@@ -91,7 +91,7 @@ export const platformPage = {
         lead: "A trailer for homes and solar",
         fact: "Nothing to install",
         ticks: ["We bring the drone, hose and pump", "We fly the clean and stay on site", "Water up the hose, power from batteries", "Photos and a video after"],
-        action: { label: "See home cleaning", href: "/homes-and-rentals" },
+        action: { label: "See homes and rentals", href: "/homes-and-rentals" },
         image: { id: "y3-story-driveway", alt: "The Lienry drone washing the brick path in front of a house", position: "40% 42%" },
       },
     ],

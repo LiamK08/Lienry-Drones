@@ -7,7 +7,7 @@ const zone = (id: string) => zones.find((z) => z.id === id)!;
 
 export const commercialPage = {
   hero: {
-    eyebrow: "Commercial buildings",
+    eyebrow: "Apartments and offices",
     headline: "Window cleaning that lives on the roof. Nobody on a rope.",
     emphasis: "Nobody on a rope.",
     lead: {
