@@ -437,6 +437,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
       view.prepend(canvas);
       const made = new Made(canvas, place, { dpr: Math.min(2, window.devicePixelRatio), density: window.innerWidth < 768 ? 0.5 : 1 });
       leave3d = () => {
+        leave3d = () => {};
         made.dispose();
         canvas.remove();
       };
