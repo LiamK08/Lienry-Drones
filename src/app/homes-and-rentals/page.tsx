@@ -8,6 +8,7 @@ import { FaqCentered } from "@/components/blocks/FaqCentered";
 import { OnwardCards } from "@/components/blocks/OnwardCards";
 import { FeatureRows } from "@/components/blocks/FeatureRows";
 import { SafetyBlock } from "@/components/blocks/SafetyBlock";
+import { SoftwareBand } from "@/components/blocks/SoftwareBand";
 import { SplitHero } from "@/components/blocks/SplitHero";
 import { WideStill } from "@/components/blocks/WideStill";
 import { RequestStory } from "@/components/solutions/RequestStory";
@@ -19,16 +20,18 @@ export const metadata: Metadata = pageMetadata(
 
 /**
  * /homes-and-rentals: the solutions template. The split hero with its two paths and the page's own still,
- * the widest render edge to edge, the trailer and the materials rows, the page's own section (RequestStory:
- * a clean request and the house that follows it, #request, then the two cited figures), safety on night, the
- * onward cards, the questions, then the closing panel with its lighter step to the fit check.
+ * the widest render edge to edge, our software over the example house (SoftwareBand), the trailer and the materials
+ * rows, the page's own section (RequestStory: a clean request and the house that follows it, #request, then the two
+ * cited figures), safety on night, the onward cards, the questions, then the closing panel with its lighter step to
+ * the fit check.
  */
 export default function HomesPage() {
-  const { hero, strip, rows, safety, close } = homesPage;
+  const { hero, strip, software, rows, safety, close } = homesPage;
   return (
     <>
       <SplitHero phoneLines={{ 420: 3, 768: 2 }} lines={3} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
       <WideStill {...strip} />
+      <SoftwareBand id="software" tone="plaster" {...software} />
       <FeatureRows id="features" variant="solutions" items={rows} />
       <RequestStory />
       <SafetyBlock {...safety} pad="attached" />

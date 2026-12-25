@@ -167,7 +167,7 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   drawing with six numbered points, one open at a time: with a mouse it walks through them once, held by the pointer or
   focus, and a choice ends the walk. The questions' drone hangs in the heading's sticky block and is home in its dock as the
   column ends.
-- The software window (`HouseWindow`, the owner's brief, 24 December 2026; /platform, /commercial, /solar and /download) shows our own
+- The software window (`HouseWindow`, the owner's brief, 24 December 2026; /platform, /homes-and-rentals, /solar and /download) shows our own
   software over one example house from above, in the app's own dark look: a slim bar, one docked panel, the map tools and the
   map edge to edge. No glass frame, window dots, capital labels or glow. Six steps play as one story of about 29s and loop:
   Find (an address types itself in and a drawn suburb map glides down to the photo), Outline (the border draws itself with its

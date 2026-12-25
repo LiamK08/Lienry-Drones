@@ -46,7 +46,7 @@ The same script runs in two other places. As a `prebuild` step it runs in soft m
 
 ## The software window
 
-`/platform`, `/commercial`, `/solar` and `/download` show our own software over one example house: `src/components/software/HouseWindow.tsx`, its panels in `HousePanels.tsx`, its clock and pointer work in `play.ts` and its 3D in `src/components/three/house` (plain three.js, built in a worker). `CLAUDE.md` says what each step shows; the photo's source and credit are in `docs/MEDIA.md`. Our own team runs the software, so the site offers no download.
+`/platform`, `/homes-and-rentals`, `/solar` and `/download` show our own software over one example house: `src/components/software/HouseWindow.tsx`, its panels in `HousePanels.tsx`, its clock and pointer work in `play.ts` and its 3D in `src/components/three/house` (plain three.js, built in a worker). `CLAUDE.md` says what each step shows; the photo's source and credit are in `docs/MEDIA.md`. Our own team runs the software, so the site offers no download.
 
 ## Header and type
 

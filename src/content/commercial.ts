@@ -82,13 +82,6 @@ export const commercialPage = {
       panel: { id: "rescan-week" as const, side: "end" as const },
     },
   ],
-  // Our software over the example house (SoftwareBand).
-  software: {
-    title: "Planned on screen before anything flies",
-    emphasis: "before anything flies",
-    text: "Our own team runs the software. Here it is over an example house. A tower takes the same steps, with the drone working from its dock on the roof.",
-    link: { label: "See the software", href: "/download" },
-  },
   // The night panel: what is designed in, as four fact tiles (the honest stand-in for badges).
   safety: {
     headline: "Safety designed in from the dock up",

@@ -160,7 +160,7 @@
 //     parts of the one pinned scene (23 Dec 2026): each [data-scan-stage] in the home page's one
 //     [data-scan-story], under the header too. Nothing moves with the scroll (what an infinite animation
 //     moves, by transform, translate, offset, inset or margin, is not sampled, nor is a part of a drawing
-//     that stands elsewhere when the page comes back to the same place: that is the drawing's own clock) but the three effects
+//     or of the software window's screen that stands elsewhere when the page comes back to the same place: that is the drawing's own clock) but the three effects
 //     SPEC.scrollLinked names, each by the marker on what moves and only by the properties it lists: a
 //     statement's words lighting in place, the home hero as it leaves, a wide picture settling in its
 //     frame; and none of them moves anything under reduced motion. No figure counts up. The form clause is
@@ -813,8 +813,8 @@ const SPEC = {
     "/": { screens: 6 },
     // One small card of the second chapter is left out on phones.
     "/platform": { windows: 1, screens: 10, phone: 9 },
-    "/commercial": { windows: 1, screens: 4 },
-    "/homes-and-rentals": { apps: 1, screens: 4 },
+    "/commercial": { screens: 3 },
+    "/homes-and-rentals": { windows: 1, apps: 1, screens: 5 },
     "/solar": { windows: 1, screens: 4 },
     // The two rows leave a card out each on phones.
     "/download": { windows: 1, screens: 8, phone: 6 },
@@ -3063,23 +3063,25 @@ function pageLib() {
     R.posPrev = pos;
     return pos.length;
   };
-  // Where every sampled box stands now, kept in the order it was read (null: gone from the page).
+  // Where every sampled box stands now, kept in the order it was read (null: gone from the page, or no longer laid out).
   R.seePlaces = () => {
-    (R.posSeen ??= []).push(R.posEls.map((el) => (el.isConnected ? el.getBoundingClientRect().top + scrollY : null)));
+    (R.posSeen ??= []).push(R.posEls.map((el) => (el.getClientRects().length ? el.getBoundingClientRect().top + scrollY : null)));
     return R.posSeen.length;
   };
   const near = (a, b) => a !== null && b !== null && Math.abs(a - b) <= 3;
-  R.drawingsMoved = () => R.posEls.some((el, i) => el.ownerSVGElement && !near(R.posSeen[0][i], R.posPrev[i]));
+  const clocked = (el) => el.ownerSVGElement || el.parentElement?.closest("[data-software-preview] > [data-demo]");
+  R.drawingsMoved = () => R.posEls.some((el, i) => clocked(el) && !near(R.posSeen[0][i], R.posPrev[i]));
   // A drawing run from code keeps a clock of its own (the height tool's drone, the hose drawn after it). What follows
   // the scroll stands where it stood each time the page comes back to the same place; what follows a clock does not.
-  // Only a part inside an svg is given that second look: the svg, and every box around it, is held to the page.
+  // Only a part inside an svg, or inside the software window's screen, whose story plays while it is in view, is given that
+  // second look: the svg, the screen, and every box around them, is held to the page.
   R.positionChanges = () => {
     const moved = [];
     const drifting = drifts();
     const [there, back, again] = R.posSeen;
     R.posEls.forEach((el, i) => {
       if (there[i] === null || near(there[i], R.posPrev[i]) || drifting.some((t) => t.contains(el))) return;
-      if (back && el.ownerSVGElement && !(near(back[i], R.posPrev[i]) && near(again[i], there[i]))) return;
+      if (back && clocked(el) && !(near(back[i], R.posPrev[i]) && near(again[i], there[i]))) return;
       if (!moved.some((m) => m.el.contains(el))) moved.push({ el, delta: Math.round(there[i] - R.posPrev[i]) });
     });
     return moved.slice(0, 5).map((m) => ({ where: where(m.el), sample: `${R.describe(m.el)} moved ${m.delta}px` }));

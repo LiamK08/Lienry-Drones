@@ -4,6 +4,8 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 
 ## Where things stand
 
+- **25 December: the house window stands with the homes** (the owner's brief). /homes-and-rentals has it straight after the wide
+  picture, with words for homeowners; /commercial no longer shows a house; /solar keeps it for now.
 - **24 December, last: the framed film is off the home page** (the owner). The dark card after the scan story, with its picture, its
   line and "Play the film", is gone, with `FilmFrame`, `FilmPlayer` and their words. The hero's own film stays as it was.
 - **24 December, later: the software window is our own software over an example house** (the owner's brief). The coded tower in a mock
