@@ -97,11 +97,11 @@ export const faqItems: readonly FaqEntry[] = [
     q: "What do I get after a clean?",
     a: "At a house or a solar site, photos and a video of the clean, with a record of what we washed and when. There is nothing for you to install.",
   },
-  { id: "site", q: "What do you need on the day?", a: "Room to park a trailer nearby, and a way to reach the areas you want cleaned. The water and power we need on site are still being finalised, and so is how much water a clean uses." },
+  { id: "site", q: "What do you need on the day?", a: "Room to park a trailer nearby, and a way to reach the areas you want cleaned. The water and power we need on site are still being finalised, and so is how much water a clean uses. The litres in our software demo are an example." },
   { id: "weather", q: "What happens in bad weather?", a: "Between cleans it shelters in its weatherproof dock. Its weather limits are still being finalised." },
   { id: "weather-visit", q: "What happens in bad weather?", a: "We pick another day. The drone's weather limits are still being finalised." },
   { id: "weather-both", q: "What happens in bad weather?", a: "On a tower the drone waits in its weatherproof dock. At a house or a solar site we pick another day. Its weather limits are still being finalised." },
-  { id: "water", q: "How much water does it use?", a: "On the roof system the tether is fed from above. Water use per clean is still being finalised." },
+  { id: "water", q: "How much water does it use?", a: "On the roof system the tether is fed from above. Water use per clean is still being finalised. The litres in our software demo are an example." },
   { id: "roof", q: "Does it need rooftop access?", a: "On commercial buildings it lives in a dock on the roof. What the roof needs is still being finalised." },
   { id: "approvals", q: "What permissions will it need?", a: "We do not claim any approvals. Lienry is at concept stage, and what each site will need is still being finalised." },
   {

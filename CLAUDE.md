@@ -174,17 +174,20 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   /homes-and-rentals straight after the wide picture, and /solar) and the apartment block (`BlockWindow`, /commercial). /platform and
   /download show the house first, with a House or Apartment block switch over the window (`SoftwareScenes`): only the chosen scene is
   loaded, never both at once, and both windows are as tall. No house stands on /commercial, and no block on /homes-and-rentals or /solar.
-  Six steps play as one story and loop, the house's in about 29s and the block's in about 38, for it has four sides to wash
+  Six steps play as one story and loop, the house's in about 29s and the block's in about 41, for it has four sides to wash
   (`survey/steps.ts` holds the clock): Find (an address types itself in and a drawn suburb map glides down to the photo), Outline
   (the border draws itself with its lengths and area), Detect (what is there lights up; power lines are never shown as detected), Scan
   (the drone flies its laps, points rise into the building and the camera tilts from flat to 3D in one move), Clean and Report.
   - The house: the houses, pools and trees are found; two laps; walls and roof settle, the dirt shows as a heat map and clears strip
     by strip along the route; the pack has before and after, the debris map and a timelapse. No dock and no hose show.
-  - The block: the roof, lift room, air conditioning, solar panels, driveway, trees and neighbours are found; four laps from low to high
-    build it floor by floor, and glass returns far fewer points than walls. The dirt is heavier under ledges, near the ground and on the
-    shaded sides. The drone takes one side at a time and one strip at a time, top to bottom, its hose running down from the dock on the
-    roof; the balconies are hatched as no-go areas and it goes round them, while the camera goes once round the building. Its pack is
-    a building manager's: before and after, a debris map of each side, floors, time, water and the timelapse. `three/block/dirt.ts`
+  - The block: the roof, lift room, air conditioning, solar panels, driveway, trees, hedges and neighbours are found; four laps from low
+    to high build it floor by floor, a thin ring keeps the drone in sight, and glass returns far fewer points than walls. A tower's drone is
+    tethered, so its panel shows metres flown and never a battery. The dirt is heavier under ledges, near the ground and on the west and the
+    south, and none shows before it is mapped. The drone takes one side at a time and one strip at a time, top to bottom, its hose running
+    down from the dock on the roof: one strip a side slowly enough to follow, the rest as in a timelapse, while the camera all but rests on
+    that side and the other sides' dirt steps back. It turns the corner with the drone, once round the building. The balconies are hatched
+    as no-go areas, the drone goes round them and the report counts them as left out. Its pack is a building manager's: before and after, a
+    debris map of each side, floors, time, water and the timelapse. `three/block/dirt.ts`
     holds the strips, and every figure of the panel and the pack comes from them: a strip no wider than 3.4 metres, 5.1 seconds and
     0.62 litres a square metre. Change none of them by hand. We have cleaned no building like it, and no page says so.
   Each is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`, `three/block`); the walls of the

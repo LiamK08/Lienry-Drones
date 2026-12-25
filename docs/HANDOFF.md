@@ -532,7 +532,7 @@ What each file does is in its own comment; this is the map (23 December 2026).
 3. A contact email for /privacy, if one should be published. Until then the policy sends people to the
    enquiry form (the owner's call, 7 November: no address is invented). The policy should still be read by
    a legal adviser before launch; that note is off the live page and lives here.
-4. The software window's aerial photo: some 2018 sheets of the same department name a no-derivatives licence, where its
+4. The software window's two aerial photos (the house's and the apartment block's): some 2018 sheets of the same department name a no-derivatives licence, where its
    terms today name plain attribution. A short email to Spatial Services would settle it.
 5. `c2-commercial-clip`: show it on a page again, or retire it from the manifest?
 6. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking
