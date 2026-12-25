@@ -415,13 +415,14 @@ const SPEC = {
   retiredCaption: "Concept render",
   demoData: "Demo data",
   // The window's own note, the house's and the apartment block's.
-  windowNotes: ["Model is illustrative. The software will render each property from its scan.", "Model is illustrative: the walls and rooftop are drawn in. The software will render each building from its scan."],
+  windowNotes: ["Model is illustrative. The software will render each property from its scan.", "Model is illustrative: the walls and rooftop are drawn in. The software will render each building from its scan.", "Model is illustrative: the panels, power unit and trailer are drawn in. The software will render each farm from its scan."],
   requestPanelLabel: "Illustrative clean request, demo data",
   // Check 13: the illustrative notes a coded screen's band may carry (the window's own note, the request
   // panel's, and the notes under the coded panels and cards: CLAUDE.md "The rules this site is built on").
   demoNotes: [
     "Model is illustrative. The software will render each property from its scan.",
     "Model is illustrative: the walls and rooftop are drawn in. The software will render each building from its scan.",
+    "Model is illustrative: the panels, power unit and trailer are drawn in. The software will render each farm from its scan.",
     "Illustrative clean request.",
     "The panels are illustrative interfaces with demo data.",
     "The cards are illustrative interfaces with demo data.",
