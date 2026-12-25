@@ -8,7 +8,6 @@ import { FaqCentered } from "@/components/blocks/FaqCentered";
 import { OnwardCards } from "@/components/blocks/OnwardCards";
 import { FeatureRows } from "@/components/blocks/FeatureRows";
 import { SafetyBlock } from "@/components/blocks/SafetyBlock";
-import { SoftwareBand } from "@/components/blocks/SoftwareBand";
 import { SplitHero } from "@/components/blocks/SplitHero";
 import { WideStill } from "@/components/blocks/WideStill";
 import { HeightTower } from "@/components/solutions/HeightTower";
@@ -21,12 +20,12 @@ export const metadata: Metadata = pageMetadata(
 /**
  * /commercial: the solutions template. The split hero with its two paths and the page's own still, the
  * widest render edge to edge, the dock row, the page's own section (HeightTower: set your building's
- * height), the scan row, our software over the example house (SoftwareBand), safety on night, the onward
+ * height), the scan row, safety on night, the onward
  * cards, the questions, then the closing panel with its lighter step to the fit check. The cost calculator
  * has its own page; the cost answer and an onward card link to it.
  */
 export default function CommercialPage() {
-  const { hero, strip, rows, software, safety, close } = commercialPage;
+  const { hero, strip, rows, safety, close } = commercialPage;
   return (
     <>
       <SplitHero phoneLines={{ 324: 4, 447: 3, 768: 2 }} lines={3} headline={hero.headline} emphasis={hero.emphasis} lead={hero.lead} ticks={hero.ticks} primary={hero.primary} secondary={hero.secondary} image={hero.image} cards={hero.cards} place={hero.place} />
@@ -34,7 +33,6 @@ export default function CommercialPage() {
       <FeatureRows id="features" variant="solutions" items={rows.slice(0, 1)} />
       <HeightTower />
       <FeatureRows id="more" variant="solutions" startSide="left" items={rows.slice(1)} />
-      <SoftwareBand id="software" tone="plaster" {...software} />
       <SafetyBlock {...safety} />
       <OnwardCards id="onward" tone="paper" headline={onwardHead.headline} items={onwardFor("commercial")} />
       <FaqCentered items={faqFor("commercial")} spacing="page" />

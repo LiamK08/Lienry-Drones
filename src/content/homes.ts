@@ -36,6 +36,13 @@ export const homesPage = {
     items: ["windows", "solar panels", "rendered walls", "roofing", "driveways"],
     image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its hose trailing along the terrace", position: "50% 50%" },
   },
+  // Our software over the example house (SoftwareBand), straight after the wide picture.
+  software: {
+    title: "We plan it on screen. You get the video.",
+    emphasis: "You get the video.",
+    text: "Our own team runs the software. Here it is over an example house. We scan it, map the dirt and wash the roof, then send you the video and the\u00a0report.",
+    link: { label: "See how you ask for a clean", href: "#request" },
+  },
   // Each row is a band of its own (FeatureRows). A picture is brought in on its subject by `position` and
   // `zoom` (GlassScene), with a coded Demo data card on the glass, on the side away from the drone. The first
   // row's picture is a scene drawn in code (TrailerScene): no render shows the trailer.
