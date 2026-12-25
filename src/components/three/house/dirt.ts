@@ -1,5 +1,6 @@
-import { HOUSES, triangles, type P2 } from "./site";
-import { smooth } from "./ease";
+import { smooth } from "../survey/ease";
+import { triangles, type P2 } from "../survey/shapes";
+import { HOUSES } from "./site";
 
 /**
  * The clean of the main house's roof: where the dirt lies, tile by tile, and the strips the drone flies over it.

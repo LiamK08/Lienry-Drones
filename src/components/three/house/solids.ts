@@ -1,105 +1,30 @@
-import { seenAt } from "./flight";
-import { STONES, lumpOf } from "./garden";
-import { seeded } from "./random";
-import { HEDGE, HOUSES, LAND, SUN, TREES, groundAt, insideBlock, triangles, wallsOf, windowsOf, type House, type P2, type P3 } from "./site";
+import { Points, type Cloud } from "../survey/cloud";
+import { scatterGarden } from "../survey/garden";
+import { axis, Land } from "../survey/land";
+import { triangles, type P2, type P3 } from "../survey/shapes";
+import { FLIGHT } from "./course";
+import { HEDGE, HOUSES, LAND, SUN, TREES, groundAt, insideBlock, wallsOf, windowsOf, type House } from "./site";
+import { STONES } from "./stones";
 
 /** The kinds of point the shader colours. */
 const KIND = { ground: 0, roof: 1, wall: 2, glass: 3, tree: 4, edge: 5, stone: 6 } as const;
 
-/** The lines of the land's mesh along one side: close together over the property, wide apart round it. */
-function axis(from: number, a: number, b: number, to: number, fine: number, wide = 4): number[] {
-  const list: number[] = [];
-  const span = (x0: number, x1: number, step: number) => {
-    const n = Math.max(1, Math.round((x1 - x0) / step));
-    for (let i = 0; i < n; i++) list.push(x0 + ((x1 - x0) * i) / n);
-  };
-  span(from, a, wide);
-  span(a, b, fine);
-  span(b, to, wide);
-  list.push(to);
-  return list;
-}
-/** The line before a place, and how far it is on to the next. */
-function find(lines: number[], x: number): [number, number] {
-  let [i, j] = [0, lines.length - 1];
-  while (j - i > 1) {
-    const m = (i + j) >> 1;
-    if (lines[m] <= x) i = m;
-    else j = m;
-  }
-  return [i, Math.min(1, Math.max(0, (x - lines[i]) / (lines[j] - lines[i])))];
-}
-
-/** The ground as the land's own mesh has it, so nothing on it floats or sinks. */
-export class Land {
-  constructor(readonly xs: number[], readonly zs: number[], readonly y: Float32Array) {}
-  static of(fine: number): Land {
-    const xs = axis(LAND.x0, -46, 61, LAND.x1, fine);
-    const zs = axis(LAND.z0, -53, 55, LAND.z1, fine);
-    const y = new Float32Array(xs.length * zs.length);
-    zs.forEach((z, j) => xs.forEach((x, i) => (y[j * xs.length + i] = groundAt(x, z))));
-    return new Land(xs, zs, y);
-  }
-  at(x: number, z: number): number {
-    const [i, a] = find(this.xs, x);
-    const [j, b] = find(this.zs, z);
-    const n = this.xs.length;
-    const k = j * n + i;
-    return (this.y[k] * (1 - a) + this.y[k + 1] * a) * (1 - b) + (this.y[k + n] * (1 - a) + this.y[k + n + 1] * a) * b;
-  }
-  /** Metres up for each metre along. */
-  steep(x: number, z: number): number {
-    return Math.hypot(this.at(x + 0.5, z) - this.at(x - 0.5, z), this.at(x, z + 0.5) - this.at(x, z - 0.5));
-  }
-}
-
-export type Cloud = { position: Float32Array; info: Float32Array; count: number };
+export const landOf = (density: number) => {
+  const fine = density < 1 ? 0.8 : 0.55;
+  return Land.of(axis(LAND.x0, -46, 61, LAND.x1, fine), axis(LAND.z0, -53, 55, LAND.z1, fine), groundAt);
+};
+const seenAt = FLIGHT.seenAt;
 
 /** Every point of the scan. density: 1 on a computer; less on a phone. */
 export function buildCloud(land: Land, density: number): Cloud {
-  const rnd = seeded(11);
-  const position: number[] = [];
-  const info: number[] = [];
+  const points = new Points(land, (x, _, z, rnd) => seenAt(x, z, rnd() < 0.62 ? 0 : 1));
+  const { rnd } = points;
   const gap = 1 / Math.sqrt(density);
-  const put = (x: number, y: number, z: number, kind: number, light: number) => {
-    const lap = rnd() < 0.62 ? 0 : 1;
-    const ground = land.at(x, z);
-    position.push(x, ground, z);
-    info.push(y - ground, seenAt(x, z, lap), light, kind + rnd() * 0.98);
-  };
+  const put = points.put.bind(points);
   const roofs: { x: [number, number]; z: [number, number]; ring: House["outline"] }[] = HOUSES.map((h) => ({ ring: h.outline, x: [Math.min(...h.outline.map((p) => p[0])), Math.max(...h.outline.map((p) => p[0]))], z: [Math.min(...h.outline.map((p) => p[1])), Math.max(...h.outline.map((p) => p[1]))] }));
   const underRoof = (x: number, z: number) => roofs.some((r) => x > r.x[0] && x < r.x[1] && z > r.z[0] && z < r.z[1] && within(r.ring, x, z));
 
-  // The trees: the outside of each canopy, uneven as leaves are.
-  for (const tree of TREES) {
-    const base = land.at(tree.x, tree.z);
-    const high = Math.min(tree.h * 0.5, tree.r * (tree.squash ?? 0.92));
-    const mid = tree.h - high;
-    const n = Math.round((tree.r * (tree.r + high) * 3.3 * density) / 0.044);
-    const shape = lumpOf(tree);
-    for (let i = 0; i < n; i++) {
-      const up = 1 - ((i + rnd()) / n) * 1.42;
-      const turn = i * 2.39996 + rnd() * 0.3;
-      const flat = Math.sqrt(Math.max(0, 1 - up * up));
-      const lump = shape(turn, up) + 0.03 - rnd() * 0.1;
-      const x = tree.x + Math.cos(turn) * flat * tree.r * lump;
-      const z = tree.z + Math.sin(turn) * flat * tree.r * lump;
-      if (!insideBlock(x, z, 0.8) || underRoof(x, z)) continue;
-      const sun = Math.max(0, Math.cos(turn) * flat * SUN[0] + up * SUN[1] + Math.sin(turn) * flat * SUN[2]);
-      put(x, base + Math.max(0.2, mid + high * up * lump), z, KIND.tree, 0.62 + 0.42 * sun);
-    }
-  }
-  const [hx, hz] = [HEDGE.to[0] - HEDGE.from[0], HEDGE.to[1] - HEDGE.from[1]];
-  const long = Math.hypot(hx, hz);
-  for (let i = 0, n = Math.round((long * (HEDGE.wide + 2 * HEDGE.h) * density) / 0.036); i < n; i++) {
-    const t = rnd();
-    const round = rnd() * (HEDGE.wide + 2 * HEDGE.h);
-    const side = round < HEDGE.h ? -1 : round > HEDGE.h + HEDGE.wide ? 1 : ((round - HEDGE.h) / HEDGE.wide) * 2 - 1;
-    const y = round < HEDGE.h ? round : round > HEDGE.h + HEDGE.wide ? HEDGE.wide + 2 * HEDGE.h - round : HEDGE.h - rnd() * 0.16;
-    const x = HEDGE.from[0] + hx * t - (hz / long) * side * HEDGE.wide * 0.5;
-    const z = HEDGE.from[1] + hz * t + (hx / long) * side * HEDGE.wide * 0.5;
-    if (insideBlock(x, z, 0.6)) put(x, land.at(x, z) + y, z, KIND.tree, 0.66 + (0.36 * y) / HEDGE.h);
-  }
+  scatterGarden(points, land, density, KIND.tree, { trees: TREES, hedges: [HEDGE], sun: SUN, clear: (x, z) => insideBlock(x, z, 0.8) && !underRoof(x, z), clearHedge: (x, z) => insideBlock(x, z, 0.6) });
 
   for (const house of HOUSES) {
     // The roof, in rows along its eaves, and a finer line along every edge of a face.
@@ -186,8 +111,7 @@ export function buildCloud(land: Land, density: number): Cloud {
     }
   }
 
-  const count = position.length / 3;
-  return { position: new Float32Array(position), info: new Float32Array(info), count };
+  return points.done();
 }
 
 function within(ring: House["outline"], x: number, z: number): boolean {

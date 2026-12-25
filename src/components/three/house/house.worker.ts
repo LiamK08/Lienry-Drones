@@ -1,4 +1,5 @@
-import { build, handed } from "./build";
+import { handed } from "../survey/build";
+import { build } from "./build";
 
 /** Builds the example property beside the page, so the page never waits for it. */
 self.onmessage = (e: MessageEvent<number>) => {
