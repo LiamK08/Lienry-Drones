@@ -237,7 +237,7 @@ const SCENE: WindowScene = {
   label: "Our software over an example apartment block, demo window",
   look: "Look around the building",
   cover: 4,
-  north: 80,
+  north: 48,
   says: {
     find: "We type the address and the map goes to the building.",
     outline: "The border goes round the block, with every side measured.",
