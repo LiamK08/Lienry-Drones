@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * The software window's figures stand in its served page as text (src/components/software/HouseWindow.tsx and
- * BlockWindow.tsx), so the panel reads right before its story plays. This holds each of them to the numbers the story
+ * The software window's figures stand in its served page as text (src/components/software/HouseWindow.tsx,
+ * BlockWindow.tsx and FarmWindow.tsx), so the panel reads right before its story plays. This holds each of them to the numbers the story
  * itself works out (src/components/three): a change to a scene's flight, border or dirt that leaves one behind fails.
  *
  * Usage: npm run check:window -- [base url]   (default http://localhost:3000; the site has to be served there)
@@ -18,7 +18,7 @@ registerHooks({
   },
 });
 const three = (file) => import(new URL(`../src/components/three/${file}.ts`, import.meta.url).href);
-const [{ HOUSE }, { APARTMENTS }, steps, { BANDS, bandOf }, dirt, site] = await Promise.all(["house/story", "block/story", "survey/steps", "survey/dirt", "block/dirt", "block/site"].map(three));
+const [{ HOUSE }, { APARTMENTS }, { FARM }, steps, { BANDS, bandOf }, dirt, site, rows, farm] = await Promise.all(["house/story", "block/story", "farm/story", "survey/steps", "survey/dirt", "block/dirt", "block/site", "farm/dirt", "farm/site"].map(three));
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const whole = (n) => Math.round(n).toLocaleString("en-AU");
@@ -90,6 +90,20 @@ await check("/commercial", APARTMENTS, ({ sheets, says, bad }) => {
   says("report", `Dirt before ${Math.round(mean)} of 100`);
   says("report", `Balconies left out ${whole(KEEP_OUT.reduce((s, k) => s + k.to - k.from, 0) * (TOP - site.G0))} m²`);
   says("report", `Floors cleaned ${site.FLOORS} of ${site.FLOORS}`);
+});
+await check("/solar", FARM, ({ sheets, says, bad }) => {
+  const { ROW_DIRT } = rows;
+  // Every row in its dirt's own colour, from the north, and as long as it stands.
+  const bars = [...sheets.clean.matchAll(/<span data-i=""( data-short="")? style="background:\s*(#[0-9a-f]{6})"><span data-i="" data-live="row-(\d+)-track"/g)];
+  if (bars.length !== ROW_DIRT.length) bad(`clean: ${bars.length} rows stand in the panel`);
+  for (const [, short, ink, row] of bars) {
+    const { ink: due, name } = BANDS[bandOf(ROW_DIRT[row])];
+    if (ink !== due) bad(`clean: row ${Number(row) + 1} stands in ${ink}, its dirt is "${name}" (${due})`);
+    if (Boolean(short) !== farm.ROWS[row].tables.length < 2) bad(`clean: row ${Number(row) + 1} is not drawn as long as it stands`);
+  }
+  const long = farm.ROWS.reduce((s, r) => s + r.long, 0);
+  says("report", `Dirt before ${Math.round(ROW_DIRT.reduce((s, d, i) => s + d * farm.ROWS[i].long, 0) / long)} of 100`);
+  says("report", `Rows cleaned ${farm.ROWS.length} of ${farm.ROWS.length}`);
 });
 console.log(failed ? `check:window: ${failed} figure${failed > 1 ? "s" : ""} left behind` : "check:window: PASS");
 process.exit(failed ? 1 : 0);

@@ -21,6 +21,8 @@ export type Work = {
   nozzle: readonly [number, number];
   /** How many places the hose is drawn through. */
   hose: number;
+  /** How thick it is drawn, in pixels: its dark edge and the hose in it. */
+  thick?: [number, number];
   /** How far the water arches on its way. */
   arch?: number;
   /** The scene's light, and the clean's clock. */
@@ -29,7 +31,7 @@ export type Work = {
 };
 
 /** The drone at its true size, a ring that keeps it in sight while it scans, its hose and its water. */
-export function makeWasher({ sun, add, shape, line }: Kit, { away: AWAY, lance, nozzle, hose: many, arch = 0.3, light, uC }: Work) {
+export function makeWasher({ sun, add, shape, line }: Kit, { away: AWAY, lance, nozzle, hose: many, thick = [4, 1.75], arch = 0.3, light, uC }: Work) {
   const craft = new Group();
   const { body: hull, blades } = buildCraft(lance);
   const seen = value(0);
@@ -55,7 +57,7 @@ export function makeWasher({ sun, add, shape, line }: Kit, { away: AWAY, lance, 
   // The hose: a pale line on a dark one, so it reads on brick, on grass and on sky.
   const none = (): End => [0, 0, 0, 0];
   const pieces = () => Array.from({ length: many - 1 }, (): Bit => ({ a: none(), b: none(), run: [0, 0], long: [0, 0] }));
-  const [sheath, hose] = [line(pieces(), "#12222e", 4, 7), line(pieces(), "#a9cfe8", 1.75, 8)];
+  const [sheath, hose] = [line(pieces(), "#12222e", thick[0], 7), line(pieces(), "#a9cfe8", thick[1], 8)];
   const water = { uOn: value(0), uC, uFrom: value(new Vector3()), uA: value(new Vector3()), uB: value(new Vector3()), uOff: value(new Vector3()), uPart: value(new Vector3(0, 1, 0)), uArch: value(arch) };
   const RAYS = 20;
   const net = (rows: number[], sheet = 0) => rows.slice(1).flatMap((_, j) => Array.from({ length: RAYS }, (__, i) => [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]].flatMap(([x, y]) => [x / RAYS, rows[y], sheet])).flat());

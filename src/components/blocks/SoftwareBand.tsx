@@ -1,14 +1,17 @@
 import type { Action } from "@/lib/types";
 import { BlockWindow } from "@/components/software/BlockWindow";
+import { FarmWindow } from "@/components/software/FarmWindow";
 import { HouseWindow } from "@/components/software/HouseWindow";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
 
-export type SoftwareBandProps = { id: string; tone: "plaster" | "tint"; /** The example building the window shows. */ scene?: "house" | "block"; title: string; emphasis?: string; text: string; link: Action };
+const WINDOWS = { house: HouseWindow, block: BlockWindow, farm: FarmWindow };
+export type SoftwareBandProps = { id: string; tone: "plaster" | "tint"; /** The example property the window shows. */ scene?: keyof typeof WINDOWS; title: string; emphasis?: string; text: string; link: Action };
 
 /** Our software on a solution page: a heading beside two lines and a link, and under them the screen on the wide rail. */
 export function SoftwareBand({ id, tone, scene = "house", title, emphasis, text, link }: SoftwareBandProps) {
+  const Window = WINDOWS[scene];
   return (
     <Band id={id} tone={tone} labelledBy={`${id}-heading`} className="scroll-mt-(--nav-h)">
       <Container>
@@ -25,7 +28,7 @@ export function SoftwareBand({ id, tone, scene = "house", title, emphasis, text,
         </div>
       </Container>
       <div data-rail="wide" className="mx-auto mt-10 w-full max-w-wide lg:mt-14">
-        {scene === "block" ? <BlockWindow /> : <HouseWindow />}
+        <Window />
       </div>
     </Band>
   );

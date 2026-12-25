@@ -229,5 +229,5 @@ const SCENE: WindowScene = {
   story: () => import("@/components/three/house/story").then((m) => m.HOUSE),
 };
 
-/** Our software over the example house (/homes-and-rentals, /solar, and the house's tab on /platform and /download). */
+/** Our software over the example house (/homes-and-rentals, and the house's tab on /platform and /download). */
 export const HouseWindow = (props: WindowProps) => <SoftwareWindow scene={SCENE} {...props} />;

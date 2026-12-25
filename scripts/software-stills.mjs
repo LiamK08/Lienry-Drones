@@ -1,8 +1,8 @@
 // The software window's stills: one of the view for each of its six steps, wide and tall, into public/software.
-//   node scripts/software-stills.mjs http://localhost:3000 [step|block]
-// For both example buildings, the house (step-*) and the apartment block (block-*), or for the one that is named.
+//   node scripts/software-stills.mjs http://localhost:3000 [step|block|farm]
+// For every example property, the house (step-*), the apartment block (block-*) and the solar farm (farm-*), or for the one that is named.
 // They are the window's own frames, taken from the page as it runs (`?capture=1`), so run this again after a change to
-// a scene (src/components/three/house, src/components/three/block), its labels or its pack. A still stands in the window until the story plays,
+// a scene (src/components/three/house, block or farm), its labels or its pack. A still stands in the window until the story plays,
 // and in its place under reduced motion, with Save-Data on and where there is no 3D.
 import { createRequire } from "node:module";
 import sharp from "sharp";
@@ -10,8 +10,8 @@ import sharp from "sharp";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
 const out = "public/software";
-/** Each building's own page: the only window on it. */
-const SCENES = { step: "/homes-and-rentals", block: "/commercial" };
+/** Each property's own page: the only window on it. */
+const SCENES = { step: "/homes-and-rentals", block: "/commercial", farm: "/solar" };
 const STEPS = ["find", "outline", "detect", "scan", "clean", "report"];
 const only = process.argv[3];
 // The window at 1440 and at 390, both at two pixels to one. The tall still of the clean is a phone's largest

@@ -17,6 +17,8 @@ export type SuburbMap = {
   seed: number;
   /** No house stands past this line. */
   west: number;
+  /** In the country only this share of them stand. */
+  few?: number;
 };
 const INK = { water: "#131d1f", shore: "#2a383c", land: "#232427", park: "#26302a", oval: "#2e3a31", road: "#3b3c41", main: "#4a4b51", house: "#323338", roof: "#3a3b41" };
 
@@ -39,7 +41,7 @@ function curve(points: readonly P2[], step = 9): P2[] {
 export type Drawn = { position: Float32Array; colour: Float32Array };
 
 /** The whole drawing as one flat shape, painted in order. `edgeAt`: how far a place is outside the border, which stays clear. */
-export function buildSuburb({ coast, sea, roads: ways, park, reserves, oval, seed, west }: SuburbMap, edgeAt: (x: number, z: number) => number): Drawn {
+export function buildSuburb({ coast, sea, roads: ways, park, reserves, oval, seed, west, few }: SuburbMap, edgeAt: (x: number, z: number) => number): Drawn {
   const position: number[] = [];
   const colour: number[] = [];
   const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -101,6 +103,7 @@ export function buildSuburb({ coast, sea, roads: ways, park, reserves, oval, see
         run += l;
         if (run < 17 + rnd() * 5) continue;
         run = 0;
+        if (few !== undefined && rnd() > few) continue;
         const turn = Math.atan2(b[1] - a[1], b[0] - a[0]);
         for (const side of [-1, 1]) {
           const set = back + r.wide / 2 - 4 + rnd() * 5;
