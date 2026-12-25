@@ -45,8 +45,8 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     say(`${name}-share`, `${Math.round(share * 100)}%`);
   };
   const fills = [...root.querySelectorAll<HTMLElement>("[data-fill]")];
-  const corners = [...part("corners").children] as SVGElement[];
-  const lengths = [...part("lengths").children] as SVGElement[];
+  const corners = ([...part("corners").children] as SVGElement[]).slice(0, story.border.sides.length);
+  const lengths = ([...part("lengths").children] as SVGElement[]).slice(0, story.border.sides.length);
   const names = [...part("names").children] as SVGElement[];
   const put = (el: SVGElement, at: readonly [number, number] | null, on: number) => {
     const seen = at ? on : 0;
@@ -417,7 +417,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
       prepare();
       if (isCapture()) {
         while (jobs.length) jobs.shift()!();
-        Object.assign(window, { __house: { show: (at: number) => { t = at; looked = true; draw(); } } });
+        Object.assign(window, { __house: { show: (at: number) => { t = at; looked = true; draw(); }, stage: made } });
         return onReady?.();
       }
       // One frame under the still, so everything is on the graphics card before the story starts.

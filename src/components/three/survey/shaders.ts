@@ -3,8 +3,8 @@
  * What belongs to one scene comes in as its own GLSL.
  */
 export type SceneGlsl = {
-  /** float standing(vec3 at): how far a thing there stands up as the view tilts, from `uGrow`; 0 on the photo, 1 at its height. */
-  standing: string;
+  /** float risen(float since, vec3 at): how far a thing there stands up, that long after it was seen and as the view tilts (`uGrow`); 0 on the photo, 1 at its height. */
+  risen: string;
   /** float outward(vec3 at): how late a place settles from points into faces, 0 to 1. */
   outward: string;
   /** vec4 tint(float kind, vec3 photo): a point's colour and its size in metres. */
@@ -12,18 +12,13 @@ export type SceneGlsl = {
 };
 
 /** Every height is the ground's, which lies flat on the map and takes its shape as the view tilts, and what stands on it. */
-const placing = (standing: string) => /* glsl */ `
+const placing = (risen: string) => /* glsl */ `
 uniform float uT;
 uniform float uRelief;
 uniform float uFlat;
 uniform float uGrow;
 float lie(float ground) { return uFlat + (ground - uFlat) * uRelief; }
-/** What is found lies on the photo first; as the view tilts it stands up. */
-${standing}
-float risen(float since, vec3 at) {
-  float k = clamp(since / 1.1, 0.0, 1.0);
-  return (1.0 - pow(1.0 - k, 3.0)) * standing(at);
-}
+${risen}
 `;
 /** The points settle into faces. */
 const settling = (outward: string) => /* glsl */ `
@@ -73,8 +68,8 @@ float lit(float slack) {
 }`;
 
 export type Shaders = ReturnType<typeof makeShaders>;
-export function makeShaders({ standing, outward, tint }: SceneGlsl) {
-const place = placing(standing);
+export function makeShaders({ risen, outward, tint }: SceneGlsl) {
+const place = placing(risen);
 const settle = settling(outward);
 
 const landVertex = /* glsl */ `

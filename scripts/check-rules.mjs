@@ -144,8 +144,8 @@
 //     reason, reported as a note, and a failure once it is placed again so the list stays true); no id shows in two frames on a route in any
 //     state (a [data-hover-clip] frame's still and clip are one figure; media inside aria-hidden, the
 //     footer's picture loop and the bubble hero, are not frames); public/media holds only manifest
-//     files and nothing is added to public/video or media-src; public/software holds the one aerial photo the
-//     owner allowed and the window's six stills made from it (SPEC.windowPhoto, SPEC.windowStills, made by
+//     files and nothing is added to public/video or media-src; public/software holds the two aerial photos the
+//     owner allowed and the window's six stills made from the first (SPEC.windowPhotos, SPEC.windowStills, made by
 //     scripts/software-stills.mjs; CLAUDE.md says so), none carrying any metadata; scripts/media/masters
 //     holds only the renders of the owner's model that manifest repo: sources name, each committed as it stands (CLAUDE.md).
 // 21  Motion: under reduced motion no video plays, nothing reveals, crossfades or snaps smoothly, no
@@ -798,7 +798,7 @@ const SPEC = {
   // Checks 13, 14 and 21: the software window (24 December 2026). It stands over one aerial photo, the only
   // photograph the owner has allowed, with six steps and a still for each at three sizes. Its credit is a term
   // of the photo's licence, so it stands beneath every window.
-  windowPhoto: "example-property.webp",
+  windowPhotos: ["example-property.webp", "example-apartment-block.webp"],
   windowSteps: ["Find", "Outline", "Detect", "Scan", "Clean", "Report"],
   windowStills: ["find", "outline", "detect", "scan", "clean", "report"].flatMap((s) => ["1200", "2160", "tall"].map((w) => `step-${s}-${w}.webp`)),
   windowCredit: "© State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to spatial.nsw.gov.au",
@@ -4898,13 +4898,13 @@ try {
 // Check 14: the one aerial photo and its stills, all there, nothing beside them, and none with metadata (which
 // could say where the example property is).
 {
-  const own = new Set([SPEC.windowPhoto, ...SPEC.windowStills]);
+  const own = new Set([...SPEC.windowPhotos, ...SPEC.windowStills]);
   const dir = path.join(ROOT, "public/software");
   const there = existsSync(dir) ? readdirSync(dir) : [];
   for (const f of there) {
-    if (!own.has(f)) siteAdd(14, "a file in public/software that is not the window's photo or one of its stills", f);
+    if (!own.has(f)) siteAdd(14, "a file in public/software that is not one of the window's photos or its stills", f);
     const bytes = readFileSync(path.join(dir, f)).toString("latin1");
-    if (bytes.includes("EXIF") || bytes.includes("XMP ")) siteAdd(14, "a picture of the example property carries metadata", f);
+    if (bytes.includes("EXIF") || bytes.includes("XMP ")) siteAdd(14, "a picture of an example property carries metadata", f);
   }
   for (const f of own) if (!there.includes(f)) siteAdd(14, "a picture of the software window is missing", f);
 }

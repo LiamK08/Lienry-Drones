@@ -59,13 +59,14 @@ moves, or waiting out its delay with nothing of it shown), judged where it stand
 card at moments through its story to judge those too, where none of its text may show without its tag
 readable beside it); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
-No new or replacement media without the user's instructions. One photograph of a real place is allowed, and nothing else
-(the owner's instruction, 24 December 2026): the aerial photo of the example property under the software window
-(`public/software/example-property.webp`, NSW Spatial Services, docs/MEDIA.md), cropped to one block with everything past
-its border blurred, and the window's own eighteen stills of its six steps made from it (`step-*`, by
-`scripts/software-stills.mjs`; run it again after a change to the scene). It stands in that window only. Its credit is a term
-of its licence, so it shows beneath every window, whole and linked. The place is always "Example property, Sydney": its
-address, suburb and map coordinates are written nowhere, in the site, a file name, a picture's metadata, a commit or a pull
+No new or replacement media without the user's instructions. Two photographs of real places are allowed, and nothing else
+(the owner's instructions, 24 and 25 December 2026): the aerial photos under the software window, of the example property
+(`public/software/example-property.webp`) and of the example apartment block (`public/software/example-apartment-block.webp`,
+with the roof of our own model drawn in), both from NSW Spatial Services (docs/MEDIA.md), each cropped to one block with everything past
+its border blurred, and the window's own eighteen stills of its six steps made from the first (`step-*`, by
+`scripts/software-stills.mjs`; run it again after a change to the scene). They stand in that window only. Their credit is a term
+of their licence, so it shows beneath every window, whole and linked. The places are always "Example property, Sydney" and
+"Example apartment block, Sydney": an address, suburb and map coordinates are written nowhere, in the site, a file name, a picture's metadata, a commit or a pull
 request. Check 13 holds the credit and check 14 the files.
 `scripts/media/masters` holds only the renders of that model which the manifest's `repo:` sources name, each
 committed, so the host's build can encode them (check 14).

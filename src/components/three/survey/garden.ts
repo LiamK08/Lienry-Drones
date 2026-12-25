@@ -3,8 +3,8 @@ import type { Land } from "./land";
 import type { P2, P3 } from "./shapes";
 
 /** Each canopy: its middle, how far it reaches and how high it stands. */
-export type Tree = { x: number; z: number; r: number; h: number; squash?: number; /** Its foot stands this high over the ground: a plant in a planter. */ up?: number };
-export type Hedge = { from: P2; to: P2; wide: number; h: number };
+export type Tree = { x: number; z: number; r: number; h: number; squash?: number; /** Its foot stands this high over the ground: a plant in a planter. */ up?: number; /** A shrub, whose leaves come down to its foot. */ full?: boolean };
+export type Hedge = { from: P2; to: P2; wide: number; h: number; /** Its ends are closed with leaves. */ round?: boolean };
 
 /** How far a canopy swells in each direction: a few large lumps and the smaller ones on them, its own for every tree. */
 export function lumpOf(tree: { x: number; z: number }): (turn: number, up: number) => number {
@@ -32,7 +32,7 @@ export type Garden = {
 };
 
 /** The leaves the points settle into: every canopy and hedge, in as many pieces as the machine is given. */
-export function buildGarden(land: Land, density: number, { trees, hedges, sun: toSun, seenAt }: { trees: readonly Tree[]; hedges: readonly Hedge[]; sun: P3; seenAt: (x: number, z: number) => number }): Garden {
+export function buildGarden(land: Land, density: number, { trees, hedges, sun: toSun, seenAt }: { trees: readonly Tree[]; hedges: readonly Hedge[]; sun: P3; seenAt: (x: number, z: number, up?: number) => number }): Garden {
   const position: number[] = [];
   const stand: number[] = [];
   const core: number[] = [];
@@ -74,11 +74,11 @@ export function buildGarden(land: Land, density: number, { trees, hedges, sun: t
     const { high, mid: over } = canopyOf(tree);
     const mid = base + over;
     const lump = lumpOf(tree);
-    const seen = 0.1 + Math.max(...Array.from({ length: 10 }, (_, i) => seenAt(tree.x + Math.cos(i * 0.628) * tree.r, tree.z + Math.sin(i * 0.628) * tree.r)));
+    const seen = 0.1 + Math.max(...Array.from({ length: 10 }, (_, i) => seenAt(tree.x + Math.cos(i * 0.628) * tree.r, tree.z + Math.sin(i * 0.628) * tree.r, tree.up)));
     const size = Math.min(1, 0.55 + tree.r * 0.1) * fine;
     const [rows, cols] = [Math.round(15 * size), Math.round(28 * size)];
     sheet(rows, cols, true, (i, j) => {
-      const angle = (i / rows) * Math.PI * 0.76;
+      const angle = (i / rows) * Math.PI * (tree.full ? 0.94 : 0.76);
       const turn = (j / cols) * Math.PI * 2;
       const [up, flat] = [Math.cos(angle), Math.sin(angle)];
       const k = lump(turn, up);
@@ -97,9 +97,11 @@ export function buildGarden(land: Land, density: number, { trees, hedges, sun: t
       const s = i / lengths;
       const swell = 1 + 0.09 * Math.sin(i * 1.3 + j * 2.1) + 0.06 * Math.sin(i * 0.47 + j);
       const [x, z] = line(s);
-      const across = side * hedge.wide * 0.52 * swell;
+      // Toward its ends it draws in.
+      const end = hedge.round ? Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - Math.min(s, 1 - s) * long / (hedge.wide * 0.5)) ** 2)) : 1;
+      const across = side * hedge.wide * 0.52 * swell * end;
       const [px, pz] = [x - (hz / long) * across, z + (hx / long) * across];
-      return [px, land.at(x, z) + hedge.h * up * (1 + 0.045 * Math.sin(i * 0.9)), pz];
+      return [px, land.at(x, z) + hedge.h * up * (1 + 0.045 * Math.sin(i * 0.9)) * (0.35 + 0.65 * end), pz];
     }, (i) => {
       const [x, z] = line(i / lengths);
       return [x, land.at(x, z) + hedge.h * 0.45, z];
