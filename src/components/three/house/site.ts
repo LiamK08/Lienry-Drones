@@ -1,14 +1,13 @@
 import { BLOCK, GROUND_DM } from "./ground";
-import { triangulate } from "./shapes";
+import type { Hedge, Tree } from "../survey/garden";
+import { heights } from "../survey/land";
+import { distanceTo, grown, type P2, type P3 } from "../survey/shapes";
 
 /**
  * The example property: an illustration drawn over one aerial photo. Metres throughout, from the middle of
  * the main house: x to the east, z to the south, y above the sea. The photo's own shadows give the sun, and
  * the length of the house's shadow gives the height of its eaves.
  */
-export type P2 = readonly [number, number];
-export type P3 = readonly [number, number, number];
-
 /** What the photo covers. */
 export const PHOTO = { x0: -80, x1: 120, z0: -64, z1: 63.5 } as const;
 /** How far the land is drawn: past the photo's own edges it runs on as the photo in a mirror, all of it out of focus. */
@@ -17,25 +16,10 @@ export const LAND = { x0: -140, x1: 150, z0: -120, z1: 120 } as const;
 export const SUN: P3 = [0.72, 0.669, -0.184];
 export { BLOCK };
 
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
-
-function cubic(a: number, b: number, c: number, d: number, k: number) {
-  return b + 0.5 * k * (c - a + k * (2 * a - 5 * b + 4 * c - d + k * (3 * (b - c) + d - a)));
-}
-
 /** The land itself, smoothly between the measured heights. */
-function land(x: number, z: number): number {
-  const u = clamp((x + 80) / 5, 0, 39.999);
-  const v = clamp((z + 64) / 5, 0, 25.999);
-  const i = Math.floor(u);
-  const j = Math.floor(v);
-  const row = (n: number) => {
-    const r = GROUND_DM[clamp(n, 0, 26)];
-    return cubic(r[clamp(i - 1, 0, 40)], r[i], r[i + 1], r[clamp(i + 2, 0, 40)], u - i);
-  };
-  return Math.max(0, cubic(row(j - 1), row(j), row(j + 1), row(j + 2), v - j)) / 10;
-}
+const measured = heights(GROUND_DM, -80, -64, 5);
+const land = (x: number, z: number) => Math.max(0, measured(x, z)) / 10;
 
 /** Level places in the slope: pools, courts, terraces and the houses' floors. Most reach a little way out (`flat`) and end
  *  at a stone wall; the lawns run out softly (`edge`). */
@@ -57,37 +41,6 @@ const LEVELS: Level[] = [
 /** The level places that end at a wall. */
 export const STEPS_IN_LAND = LEVELS.flatMap(({ y, at, flat }) => (flat === undefined ? [] : [{ y, at, flat }]));
 
-/** A ring with every side moved out by a distance. */
-export function grown(ring: readonly P2[], by: number): P2[] {
-  const n = ring.length;
-  const turn = Math.sign(ring.reduce((s, [x, z], i) => s + x * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * z, 0));
-  const out = ring.map(([x, z], i) => {
-    const [nx, nz] = ring[(i + 1) % n];
-    const l = Math.hypot(nx - x, nz - z);
-    return [((nz - z) / l) * turn, (-(nx - x) / l) * turn] as const;
-  });
-  return ring.map(([x, z], i): P2 => {
-    const [a, b] = [out[(i + n - 1) % n], out[i]];
-    const k = by / Math.max(0.45, 1 + a[0] * b[0] + a[1] * b[1]);
-    return [x + (a[0] + b[0]) * k, z + (a[1] + b[1]) * k];
-  });
-}
-
-export function distanceTo(ring: readonly P2[], x: number, z: number): number {
-  let inside = false;
-  let best = Infinity;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [ax, az] = ring[j];
-    const [bx, bz] = ring[i];
-    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
-    const dx = bx - ax;
-    const dz = bz - az;
-    const k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
-    best = Math.min(best, Math.hypot(ax + dx * k - x, az + dz * k - z));
-  }
-  return inside ? -best : best;
-}
-
 /** How far a place is outside the border (negative: inside it). */
 export const edgeAt = (x: number, z: number) => distanceTo(BLOCK, x, z);
 export const insideBlock = (x: number, z: number, margin = 0) => distanceTo(BLOCK, x, z) < margin;
@@ -100,7 +53,7 @@ export function groundAt(x: number, z: number): number {
     const d = distanceTo(level.at, x, z);
     // Between the lines of the mesh a step is a slope as wide as they are apart: it lies under the wall and behind it.
     if (level.flat !== undefined) { if (d < level.flat + (y > level.y ? 0.5 : -0.1)) y = level.y; }
-    else if (level.edge && d < level.edge) y += (level.y - y) * smooth(1 - clamp(d / level.edge, 0, 1));
+    else if (level.edge && d < level.edge) y += (level.y - y) * smooth(1 - Math.min(1, Math.max(0, d / level.edge)));
   }
   return y;
 }
@@ -191,11 +144,6 @@ const second: House = {
 
 export const HOUSES: House[] = [main, pool, second, garage];
 
-/** The corners of a flat face as triangles. */
-export function triangles(face: readonly P3[]): [number, number, number][] {
-  return triangulate(face.map((p): P2 => [p[0], p[2]]));
-}
-
 export type Wall = { a: P2; b: P2; /** Out of the house. */ n: P2; length: number; top: number };
 
 /** The walls stand in from the edge of the roof. */
@@ -229,8 +177,7 @@ export function windowsOf(wall: Wall, storeys: number): { from: number; to: numb
 
 /* ---- the garden ---- */
 
-/** Each canopy: its middle, how far it reaches and how high it stands. */
-export const TREES: { x: number; z: number; r: number; h: number; squash?: number }[] = [
+export const TREES: Tree[] = [
   { x: -23, z: 15.6, r: 6.1, h: 9.6 }, { x: -22.6, z: 23.6, r: 4.9, h: 8.6 }, { x: -21.4, z: 37, r: 4.4, h: 8 }, { x: -22, z: 45.4, r: 6, h: 10.4 },
   { x: -27.8, z: 31.8, r: 4.3, h: 6 }, { x: -12.2, z: 15.8, r: 5.4, h: 7.6 }, { x: -4, z: 33.6, r: 6.4, h: 10.2 }, { x: -13.4, z: 38, r: 6, h: 9.4 },
   { x: 2.6, z: 29.4, r: 4.6, h: 7.8 }, { x: 10.4, z: 24.6, r: 3.7, h: 5.4 }, { x: 15.6, z: 17.2, r: 3.9, h: 4.6 }, { x: 22, z: 15.4, r: 3.8, h: 5.4 },
@@ -244,7 +191,4 @@ export const TREES: { x: number; z: number; r: number; h: number; squash?: numbe
 ];
 
 /** The tall hedge along the north west side. */
-export const HEDGE: { from: P2; to: P2; wide: number; h: number } = { from: [7.4, -37.2], to: [-27.6, 12.4], wide: 1.5, h: 2.9 };
-
-/** The round court, where the drone takes off and lands. */
-export const PAD: P3 = [2.2, groundAt(2.2, 20.2), 20.2];
+export const HEDGE: Hedge = { from: [7.4, -37.2], to: [-27.6, 12.4], wide: 1.5, h: 2.9 };

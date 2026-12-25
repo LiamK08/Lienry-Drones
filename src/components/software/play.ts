@@ -1,13 +1,11 @@
 import { isCapture } from "@/lib/clock";
-import { FLAT, isTall, pixelsIn, viewAt } from "@/components/three/house/camera";
-import { DIRTY, STRIPS, WASH, washReading } from "@/components/three/house/dirt";
-import { clamp, glide, smooth } from "@/components/three/house/ease";
-import { scanReading } from "@/components/three/house/flight";
-import { ITEMS } from "@/components/three/house/items";
-import type { HouseStage } from "@/components/three/house/stage";
-import { ADDRESS, AROUND, DIP, END, FOUND, FROM, LEAVE, SIDES, STEPS, outlineAt, playedOf, pointsAt, sideRun, stepAt, typedAt } from "@/components/three/house/story";
+import { isTall, pixelsIn, viewOf } from "@/components/three/survey/camera";
+import type { Outline } from "@/components/three/survey/border";
+import { clamp, glide, smooth } from "@/components/three/survey/ease";
+import type { Story } from "@/components/three/survey/place";
+import type { Stage } from "@/components/three/survey/stage";
+import { DIP, END, FOUND, FROM, LEAVE, STEPS, playedOf, stepAt, typedAt } from "@/components/three/survey/steps";
 
-const PHOTO = "/software/example-property.webp";
 const whole = (n: number) => Math.round(n).toLocaleString("en-AU");
 
 export type Player = {
@@ -17,6 +15,8 @@ export type Player = {
   dispose: () => void;
 };
 export type PlayerOptions = {
+  /** The building it plays over. */
+  story: Story;
   /** Six stills to step through: no 3D and no clock. */
   still: boolean;
   onStep: (step: number) => void;
@@ -27,7 +27,7 @@ export type PlayerOptions = {
 };
 
 /** Runs the story in the window: one clock for the map, the panel, the labels and the line under each step's name. */
-export function play(root: HTMLElement, { still, onStep, onReady, onFail }: PlayerOptions): Player {
+export function play(root: HTMLElement, { story, still, onStep, onReady, onFail }: PlayerOptions): Player {
   const view = root.querySelector<HTMLElement>("[data-view]")!;
   const live = new Map([...root.querySelectorAll<HTMLElement | SVGElement>("[data-live]")].map((el) => [el.dataset.live!, el]));
   const part = (name: string) => live.get(name) as HTMLElement;
@@ -54,7 +54,8 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     if (seen && at) el.setAttribute("transform", `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`);
   };
 
-  let stage: HouseStage | null = null;
+  const { items: ITEMS, border, flight, dirty: DIRTY, wash: WASH } = story;
+  let stage: Stage | null = null;
   let size = { width: view.clientWidth, height: view.clientHeight };
   let t = 0;
   let step = -1;
@@ -67,24 +68,22 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     if (now !== step) onStep((step = now));
     fills.forEach((el, i) => (el.style.transform = `scaleX(${still ? (i === now ? 1 : 0) : playedOf(i, t).toFixed(4)})`));
 
-    const typed = typedAt(t);
-    say("address", ADDRESS.slice(0, typed));
+    say("address", story.address.slice(0, typedAt(t, story.address.length)));
     show("caret", t < FOUND + 0.3 ? 1 : 0);
     show("match", t < FOUND ? 0 : 1);
     say("photo", t < 2.7 ? "Loading" : "Ready");
     show("find-foot", t < 2.7 ? 0.55 : 1);
 
     const o = t - FROM.outline;
-    const line = outlineAt(o);
+    const line = border.at(o);
     say("outline-title", line.done ? "Border drawn" : "Drawing the border");
-    track("outline", line.done ? 1 : line.around / AROUND);
+    track("outline", line.done ? 1 : line.around / border.around);
     say("area", whole(line.area));
     say("around", whole(line.around));
-    const drawn = (from: number, to: number) => SIDES.reduce((s, side, i) => s + (i < from || i > to ? 0 : i < line.side ? side.length : i === line.side ? side.length * line.part : 0), 0);
-    say("side-street", `${drawn(0, 0).toFixed(1)} m`);
-    say("side-south", `${drawn(1, 1).toFixed(1)} m`);
-    say("side-water", `${drawn(2, SIDES.length - 2).toFixed(1)} m`);
-    say("side-north", `${drawn(SIDES.length - 1, SIDES.length - 1).toFixed(1)} m`);
+    for (const { id, from, to } of story.sides) {
+      const drawn = border.sides.reduce((s, side, i) => s + (i < from || i > to ? 0 : i < line.side ? side.length : i === line.side ? side.length * line.part : 0), 0);
+      say(`side-${id}`, `${drawn.toFixed(1)} m`);
+    }
     show("outline-foot", line.done ? 1 : 0.55);
 
     const d = t - FROM.detect;
@@ -99,22 +98,16 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     show("detect-foot", seen === ITEMS.length ? 1 : 0.55);
 
     const s = Math.max(0, t - FROM.scan);
-    const scan = scanReading(s);
+    const scan = flight.read(s);
     say("scan-title", scan.title);
     track("scan", scan.share);
     say("height", scan.height.toFixed(1));
     say("battery", String(scan.battery));
-    say("points", whole(pointsAt(s)));
+    say("points", whole(scan.points));
 
     const c = t - FROM.clean;
-    const wash = washReading(c);
-    say("clean-title", c < DIRTY[0] ? "Building the 3D map" : c < WASH[0] ? "Dirt found on the roof" : c < WASH[1] ? `Cleaning strip ${wash.strip} of ${STRIPS}` : "Clean finished");
-    track("clean", wash.share);
+    story.clean(c, { say, show, track });
     root.toggleAttribute("data-done", c < 0 ? scan.done : c >= WASH[1]);
-    say("cleaned", whole(wash.area));
-    say("minutes", whole(wash.minutes));
-    say("litres", whole(wash.litres));
-    wash.left.forEach((m, i) => say(`dirt-${i}`, `${whole(m)} m²`));
 
     const r = t - FROM.report;
     const into = glide(r, 0.15, 1.35) * (1 - glide(t, ...LEAVE));
@@ -129,7 +122,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     say("film-time", `0:${String(Math.min(59, Math.round(film * 60))).padStart(2, "0")} of 1:00`);
     frame(film);
 
-    const at = viewAt(t, aspect());
+    const at = viewOf(story.camera, t, aspect());
     const north = ((at.az + (stage?.turned.az ?? 0) * at.tilt) * 180) / Math.PI;
     style("north", "transform", `rotate(${north.toFixed(2)}deg)`);
     // The pack comes in over the north point on a wide view.
@@ -153,16 +146,16 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
 
   /** A name never lies under the key at the foot of the view, nor against an edge. */
   const clear = ([x, y]: readonly [number, number]) => x > 24 && x < size.width - 24 && y > 24 && y < size.height - (x < 250 ? 60 : 24);
-  const label = (o: number, d: number, s: number, line: ReturnType<typeof outlineAt>, tall: boolean) => {
+  const label = (o: number, d: number, s: number, line: Outline, tall: boolean) => {
     put(part("pin") as unknown as SVGElement, stage!.place(0, 1), smooth(t, FOUND, FOUND + 0.15) * (1 - smooth(t, 2.3, 2.75)));
     const drawing = o > 0 ? 1 - smooth(d, -0.15, 0.25) : 0;
     const near = Math.hypot(...minus(stage!.place(10, 0), stage!.place(0, 0))) / 10;
     corners.forEach((el, i) => {
-      const [t0] = sideRun(i);
-      put(el, drawing ? stage!.place(...SIDES[i].a) : null, drawing * smooth(o, t0, t0 + 0.05));
+      const [t0] = border.runs[i];
+      put(el, drawing ? stage!.place(...border.sides[i].a) : null, drawing * smooth(o, t0, t0 + 0.05));
     });
     lengths.forEach((el, i) => {
-      const { a, b, length } = SIDES[i];
+      const { a, b, length } = border.sides[i];
       const now = i < line.side || line.done ? 1 : i === line.side ? line.part : 0;
       if (!drawing || !now || length * near < (tall ? 60 : 38)) return put(el, null, 0);
       const words = `${(length * now).toFixed(1)} m`;
@@ -180,11 +173,11 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     const acres = part("acres");
     const words = `${whole(line.area)} m²`;
     if (acres.textContent !== words) acres.textContent = words;
-    put(acres as unknown as SVGElement, stage!.place(-10, 26.4), drawing * smooth(line.area, 40, 500));
+    put(acres as unknown as SVGElement, stage!.place(...story.acres), drawing * smooth(line.area, 40, 500));
     names.forEach((el, i) => {
       const item = ITEMS[i];
       const at = stage!.place(...item.label);
-      const small = tall && ["garage", "small pool", "hedge"].includes(item.id);
+      const small = tall && story.minor.includes(item.id);
       const lit = smooth(d, item.at + 0.08, item.at + 0.3) * (1 - smooth(s, -0.1, 0.35));
       // What the pointer is on has its own name up; the rest step back.
       put(el, at, small || hovered?.id === item.id || !clear(at) ? 0 : lit * (hovered ? 0.4 : 1));
@@ -219,12 +212,11 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
       el.height = Math.max(2, Math.round(el.clientHeight * sharp));
     }
     const wide = shots.get("before")!;
-    const close = { x: -1.6, z: 2.4, y: 31.2, dist: wide.width / wide.height > 2 ? 52 : 57, pol: 0.68, az: 1 };
-    const above = { x: -1.6, z: 1.8, y: FLAT, dist: 74, pol: 0.0012, az: 0 };
-    const lapse = { x: -1.4, z: 1.8, y: 30.6, dist: 62, pol: 0.5, az: 0.7 };
+    const { close, above, lapse } = story.pack;
+    const near = close(wide.width / wide.height > 2);
     jobs.push(
-      () => stage!.picture(wide, close, 1.3, 0, 0),
-      () => stage!.picture(shots.get("after")!, close, 9, 0, 0),
+      () => stage!.picture(wide, near, 1.3, 0, 0),
+      () => stage!.picture(shots.get("after")!, near, 9, 0, 0),
       () => stage!.picture(shots.get("map")!, above, 1.3, 1, 0),
     );
     const to = shots.get("film")!;
@@ -254,7 +246,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
   let dirty = true;
   let slow = 0;
   let frames = 0;
-  let hovered: ReturnType<HouseStage["over"]> = null;
+  let hovered: ReturnType<Stage["over"]> = null;
   let pointer: [number, number] = [0, 0];
 
   const draw = () => {
@@ -311,7 +303,7 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
 
   /* ---- the visitor's hand ---- */
 
-  const tilted = () => viewAt(t, aspect()).tilt > 0.9;
+  const tilted = () => viewOf(story.camera, t, aspect()).tilt > 0.9;
   const slider = root.querySelector<HTMLInputElement>("[data-look]")!;
   const degrees = () => String(Math.round((stage!.turned.az * 180) / Math.PI));
   const turn = (dx: number, dy: number) => {
@@ -407,10 +399,10 @@ export function play(root: HTMLElement, { still, onStep, onReady, onFail }: Play
     document.addEventListener("visibilitychange", tab);
     for (const [name, fn] of listen) view.addEventListener(name, fn as EventListener);
     (async () => {
-      const { HouseStage: Stage } = await import("@/components/three/house/stage");
+      const [{ Stage: Made }, place] = await Promise.all([import("@/components/three/survey/stage"), story.place()]);
       if (gone) return;
       const canvas = view.querySelector("canvas")!;
-      const made = new Stage(canvas, { dpr: Math.min(2, window.devicePixelRatio), density: window.innerWidth < 768 ? 0.5 : 1, photo: PHOTO });
+      const made = new Made(canvas, place, { dpr: Math.min(2, window.devicePixelRatio), density: window.innerWidth < 768 ? 0.5 : 1 });
       made.resize(size.width, size.height);
       canvas.addEventListener("webglcontextlost", () => onFail?.());
       try {
