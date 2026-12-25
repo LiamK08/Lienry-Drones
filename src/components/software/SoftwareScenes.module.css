@@ -1,0 +1,40 @@
+/* House or Apartment block: a white pill glides under the chosen one, as on the enquiry card. */
+.switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 20rem;
+  max-width: 100%;
+  margin: 0 auto 1.5rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background-color: rgb(17 26 34 / 0.07);
+}
+.pill {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc(50% - 0.25rem);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-white);
+  box-shadow: 0 1px 3px rgb(17 26 34 / 0.14);
+  transition: translate 250ms var(--ease-instrument);
+}
+.switch[data-scene="block"] .pill { translate: 100% 0; }
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  letter-spacing: var(--text-small--letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms var(--ease-instrument);
+}
+.tab:hover, .tab[aria-selected="true"] { color: var(--color-ink); }
+@media (forced-colors: active) { .pill { border: 2px solid Highlight; } }
+@media (scripting: none) { .switch { display: none; } }
