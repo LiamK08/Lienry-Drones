@@ -6,7 +6,8 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 
 - **25 December, last of all: one name for each solution page** (the owner). The Solutions menu listed four properties that led to two
   pages. It now lists "Apartments and offices" (/commercial), "Homes and rentals" (/homes-and-rentals) and "Solar", and the footer,
-  the cards and the links use the same names. The addresses did not change.
+  the cards and the links use the same names. The addresses did not change. The By role list left the menu the same day: its links
+  went to the same pages. The three pages are now large rows (`Rows` in `src/components/site/MenuPanel.tsx`), with no heading.
 - **25 December: /solar has its own solar farm in the software window** (the owner's brief). The example solar farm plays the
   same six steps on the same engine (`src/components/three/farm`, `FarmWindow`), straight after the hero, where the wide still of the
   drone and "Designed for solar wherever it stands" stood; the house left /solar. The drone, its hose and water, the leaves and the
