@@ -1,11 +1,14 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, CylinderGeometry, Euler, Matrix4, Quaternion, SphereGeometry, Vector3 } from "three";
+import type { P3 } from "./shapes";
 
 /** The drone at its true size, a little under two metres across its blades: one small mesh, and its four discs. */
 const ARMS = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const;
 const DARK = [0.03, 0.032, 0.036] as const;
 const SHELL = [0.62, 0.63, 0.63] as const;
+const LEVEL = [[0, 0.12, 0.1], [0, 0.2, -1.02]] as const;
 
-export function buildCraft(): { body: BufferGeometry; blades: BufferGeometry } {
+/** `lance`: where the boom that carries the nozzle starts and ends, x, y and z; level and out in front for a wall, down toward a panel. */
+export function buildCraft([from, to]: readonly [P3, P3] = LEVEL): { body: BufferGeometry; blades: BufferGeometry } {
   const position: number[] = [];
   const normal: number[] = [];
   const ink: number[] = [];
@@ -36,8 +39,8 @@ export function buildCraft(): { body: BufferGeometry; blades: BufferGeometry } {
   }
   for (const s of [-1, 1]) tube(new Vector3(s * 0.29, -0.4, -0.38), new Vector3(s * 0.29, -0.4, 0.38), 0.016, DARK);
   // The boom that carries the nozzle, out in front of the blades.
-  tube(new Vector3(0, 0.12, 0.1), new Vector3(0, 0.2, -1.02), 0.017, SHELL);
-  add(new BoxGeometry(0.2, 0.035, 0.05), DARK, move(0, 0.2, -1.04));
+  tube(new Vector3(...from), new Vector3(...to), 0.017, SHELL);
+  add(new BoxGeometry(0.2, 0.035, 0.05), DARK, move(to[0], to[1], to[2] - 0.02));
   const body = new BufferGeometry();
   body.setAttribute("position", new BufferAttribute(new Float32Array(position), 3));
   body.setAttribute("normal", new BufferAttribute(new Float32Array(normal), 3));
