@@ -163,7 +163,7 @@ export class Stage {
 
     const g = shape({ position: [built.mesh.position, 3], aSeen: [built.mesh.seen, 1], aEdge: [built.mesh.edge, 1] });
     g.setIndex(once(new BufferAttribute(built.mesh.index, 1)));
-    this.ground = new Mesh(g, new ShaderMaterial({ transparent: true, uniforms: { ...shared, ...photo, uFade: value(0), uAround: value(0.55), uDim: value(0), uShow: value(1), uRim: value(1), uClean: value(0), uFirst: value(new Vector3(flight.middle[0], flight.middle[1], flight.first)), uJoin: value(0) }, vertexShader: glsl.landVertex, fragmentShader: glsl.landFragment }));
+    this.ground = new Mesh(g, new ShaderMaterial({ transparent: true, uniforms: { ...shared, ...photo, ...this.sun, uC: value(-1), uFade: value(0), uAround: value(0.55), uDim: value(0), uShow: value(1), uRim: value(1), uClean: value(0), uFirst: value(new Vector3(flight.middle[0], flight.middle[1], flight.first)), uJoin: value(0) }, vertexShader: glsl.landVertex, fragmentShader: glsl.landFragment }));
     this.add(this.ground, 2);
 
     const spots = built.marks.patch;
@@ -330,6 +330,7 @@ export class Stage {
     this.suburb.material.uniforms.uOn.value = 1 - smooth(k, 0.02, 0.3);
     this.suburb.visible = k < 0.3;
     const land = this.ground.material.uniforms;
+    land.uC.value = m.clean;
     land.uFade.value = smooth(k, 0.08, 0.8);
     land.uShow.value = smooth(m.find, 1.45, 2.85);
     land.uRim.value = 1 - smooth(k, 0, 0.1);

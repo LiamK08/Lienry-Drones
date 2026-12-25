@@ -59,14 +59,14 @@ moves, or waiting out its delay with nothing of it shown), judged where it stand
 card at moments through its story to judge those too, where none of its text may show without its tag
 readable beside it); a header menu's small
 decorative tray (`data-demo="tray"`) carries the tag.
-No new or replacement media without the user's instructions. Two photographs of real places are allowed, and nothing else
+No new or replacement media without the user's instructions. Three photographs of real places are allowed, and nothing else
 (the owner's instructions, 24 and 25 December 2026): the aerial photos under the software window, of the example property
-(`public/software/example-property.webp`) and of the example apartment block (`public/software/example-apartment-block.webp`,
-with the roof of our own model drawn in), both from NSW Spatial Services (docs/MEDIA.md), each cropped to one block with everything past
-its border blurred, and the window's own thirty-six stills of its six steps made from them (`step-*` for the house, `block-*` for the
-apartment block, by `scripts/software-stills.mjs`; run it again after a change to a scene). They stand in that window only. Their credit is a term
-of their licence, so it shows beneath every window, whole and linked. The places are always "Example property, Sydney" and
-"Example apartment block, Sydney": an address, suburb and map coordinates are written nowhere, in the site, a file name, a picture's metadata, a commit or a pull
+(`public/software/example-property.webp`), of the example apartment block (`public/software/example-apartment-block.webp`,
+with the roof of our own model drawn in) and of the example solar farm (`public/software/example-solar-farm.webp`), all from NSW Spatial Services (docs/MEDIA.md), each cropped to one property with everything past
+its border blurred, and the window's own fifty-four stills of its six steps made from them (`step-*` for the house, `block-*` for the
+apartment block, `farm-*` for the solar farm, by `scripts/software-stills.mjs`; run it again after a change to a scene). They stand in that window only. Their credit is a term
+of their licence, so it shows beneath every window, whole and linked. The places are always "Example property, Sydney",
+"Example apartment block, Sydney" and "Example solar farm, NSW": an address, suburb and map coordinates are written nowhere, in the site, a file name, a picture's metadata, a commit or a pull
 request. Check 13 holds the credit and check 14 the files.
 `scripts/media/masters` holds only the renders of that model which the manifest's `repo:` sources name, each
 committed, so the host's build can encode them (check 14).
@@ -168,13 +168,14 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   drawing with six numbered points, one open at a time: with a mouse it walks through them once, held by the pointer or
   focus, and a choice ends the walk. The questions' drone hangs in the heading's sticky block and is home in its dock as the
   column ends.
-- The software window (`SoftwareWindow`, the owner's briefs, 24 and 25 December 2026) shows our own software over one example building
+- The software window (`SoftwareWindow`, the owner's briefs, 24 and 25 December 2026) shows our own software over one example property
   from above, in the app's own dark look: a slim bar, one docked panel, the map tools and the map edge to edge. No glass frame,
-  window dots, capital labels or glow. There are two scenes on one engine (`three/survey`): the house (`HouseWindow`,
-  /homes-and-rentals straight after the wide picture, and /solar) and the apartment block (`BlockWindow`, /commercial). /platform and
+  window dots, capital labels or glow. There are three scenes on one engine (`three/survey`): the house (`HouseWindow`,
+  /homes-and-rentals straight after the wide picture), the apartment block (`BlockWindow`, /commercial) and the solar farm (`FarmWindow`,
+  /solar straight after the hero). /platform and
   /download show the house first, with a House or Apartment block switch over the window (`SoftwareScenes`): only the chosen scene is
-  loaded, never both at once, and both windows are as tall. No house stands on /commercial, and no block on /homes-and-rentals or /solar.
-  Six steps play as one story and loop, the house's in about 29s and the block's in about 41, for it has four sides to wash
+  loaded, never both at once, and both windows are as tall. Each solution page shows its own property and no other.
+  Six steps play as one story and loop, the house's in about 29s, the block's in about 41, for it has four sides to wash, and the farm's in about 44, for its twelve rows
   (`survey/steps.ts` holds the clock): Find (an address types itself in and a drawn suburb map glides down to the photo), Outline
   (the border draws itself with its lengths and area), Detect (what is there lights up; power lines are never shown as detected), Scan
   (the drone flies its laps, points rise into the building and the camera tilts from flat to 3D in one move), Clean and Report.
@@ -191,14 +192,23 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
     holds the strips, and every figure of the panel and the pack comes from them: a strip no wider than 3.4 metres, 5.1 seconds and
     0.62 litres a square metre. Change none of them by hand: `npm run check:window` holds every figure in the served panel and pack, the house's too, to
     what the scenes themselves work out. We have cleaned no building like it, and no page says so.
+  - The farm: twelve rows of panels, the power unit, the cable pits, the track and the open grass are found, and the trees and the farm's
+    other rows are left out; two laps, flown from beside our trailer. The panels' frames come back in full and their glass thinly. The rows
+    stand where the photo has them, on the real ground, and the grass under them is cut from the photo's own; the panels, posts, power unit and
+    trailer are our model. The dirt is heavier along the lower edge of each panel, beside the track, at the open field and under the trees. The
+    drone lifts off beside the trailer on batteries, its hose runs from the reel round the open end of the rows (never over a panel), and it
+    washes one row at a time, the upper half of the slope out and the lower half back: the first row slowly enough to follow, the rest as in a
+    timelapse. It lands beside the trailer. `three/farm/dirt.ts` holds the strips, at the block's own pace and water for each square metre. The
+    panel shows the twelve rows as bars. It talks of rows and square metres: no count of panels, no energy gained and no result, and we have
+    cleaned no farm like it. The window shows none of the tower's words (check 49).
   A step can be pressed before the 3D is there: its still stands, and the story starts from it. A step pressed while the picture is off the
   screen brings the picture back, and the keyboard keeps its place as the panels change.
-  Each is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`, `three/block`); the walls of the
+  Each is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`, `three/block`, `three/farm`); the walls of the
   block are our own design, so it cannot be recognised. The 3D loads only when the window is near, over a sharp still, and starts when
   a third of it is on screen. The six names under it jump to a step and their lines fill, and the panel's own Next goes to the next one;
-  a drag looks round the 3D steps (a hidden slider does it for the keyboard), pointing at an outline, a wall or a balcony names it, and both
+  a drag looks round the 3D steps (a hidden slider does it for the keyboard), pointing at an outline, a wall, a balcony or a row names it, and both
   pause it, as the button does. On a phone the map runs the full width with the panel as a short sheet under it; the block's view is
-  taller there, and its panel shows its four sides and their floors. Under reduced motion, with Save-Data on, on a small machine or
+  taller there, and its panel shows its four sides and their floors, as the farm's shows its rows. Under reduced motion, with Save-Data on, on a small machine or
   without WebGL the six names step through six stills. It shows only what the software does: no scheduled cleans, panel counts or skylights.
 - /platform: the hub (`#parts`, `PartsHub`) is a
   tablist of six tiles on the tether round the badge: the hose fills once, then a droplet runs to the next tile about every six
@@ -210,7 +220,7 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   below 1024 the text is centred and short and the still follows at the window's full width. One coded Demo data card
   stands on it and plays one 12s story (a re-scan or a clean request, the choice, the wash), whose first frame is its finished
   state: held under the pointer or its button's focus, with a pause button. Under it one serif sentence says what the system is
-  designed for, over the widest still (`WideStill`).
+  designed for, over the widest still (`WideStill`); /solar has its software window there instead (the owner, 25 December 2026).
 - /commercial: the height tool (`#height`) is a drawn tower the visitor sets from 7 to 90 metres with a slider, three
   picks or the handle on its ruler (pointer only and aria-hidden: the slider is the control). The drone washes it on a
   loop with a pause control; from 70 metres the part above the line turns to an amber outline and the wash stops there. The number is

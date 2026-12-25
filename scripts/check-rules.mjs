@@ -466,7 +466,7 @@ const SPEC = {
   towerWords:
     "(?<![\\w-])(?:un)?dock(?:s|ed|ing)?\\b|\\bcapsules?\\b|(?<![\\w-])pods?\\b|(?<![\\w-])tether(?:s|ed)?\\b|\\bnobody\\s+on\\s+site\\b|\\bresident\\s+(?:cleaning|drones?)\\b|\\bre-?scans?\\s+(?:[a-z]+\\s+){0,3}every\\b|\\bevery\\s+two\\s+days\\b|\\bfrom\\s+anywhere\\b",
   visitRoutes: ["/homes-and-rentals", "/solar"],
-  visitFiles: /^src\/(?:content\/(?:homes|solar)\.ts|app\/(?:homes-and-rentals|solar)\/|components\/(?:request\/|solutions\/(?:Request|PanelArray|panel)|drawings\/(?:House|TrailerScene)|three\/(?:solar\/|trailer\.ts|software\/(?:Trailer|hose)\.)|software\/ArrayMap))/,
+  visitFiles: /^src\/(?:content\/(?:homes|solar)\.ts|app\/(?:homes-and-rentals|solar)\/|components\/(?:request\/|solutions\/(?:Request|PanelArray|panel)|drawings\/(?:House|TrailerScene)|three\/(?:solar\/|trailer\.ts|farm\/)|software\/(?:ArrayMap|FarmWindow)))/,
   // E2 check 11: whole words, case-insensitive.
   banned: [
     ["customer", /\bcustomers?\b/gi],
@@ -798,15 +798,15 @@ const SPEC = {
   },
   // Check 47: words that turn a qualifier round when they stand up to three words before it.
   statNegators: ["not", "no", "never", "unlike", "rather than", "instead of", "beyond", "above", "below", "except", "excluding", "more than", "less than", "over", "under"],
-  // Checks 13, 14 and 21: the software window (24 December 2026). It stands over one of two aerial photos, the only
+  // Checks 13, 14 and 21: the software window (24 December 2026). It stands over one of three aerial photos, the only
   // photographs the owner has allowed, with six steps and a still for each at three sizes. Its credit is a term
   // of the photos' licence, so it stands beneath every window.
-  windowPhotos: ["example-property.webp", "example-apartment-block.webp"],
+  windowPhotos: ["example-property.webp", "example-apartment-block.webp", "example-solar-farm.webp"],
   windowSteps: ["Find", "Outline", "Detect", "Scan", "Clean", "Report"],
-  // The building each page's window shows first, by the first part of its stills' names: a house on the homes, solar and shared
-  // pages, the apartment block on /commercial (the owner's brief, 25 December 2026).
-  windowScenes: { "/homes-and-rentals": "step", "/solar": "step", "/commercial": "block", "/platform": "step", "/download": "step" },
-  windowStills: ["find", "outline", "detect", "scan", "clean", "report"].flatMap((s) => ["1200", "2160", "tall"].flatMap((w) => [`step-${s}-${w}.webp`, `block-${s}-${w}.webp`])),
+  // The property each page's window shows first, by the first part of its stills' names: a house on the homes and shared
+  // pages, the apartment block on /commercial and the solar farm on /solar (the owner's briefs, 25 December 2026).
+  windowScenes: { "/homes-and-rentals": "step", "/solar": "farm", "/commercial": "block", "/platform": "step", "/download": "step" },
+  windowStills: ["find", "outline", "detect", "scan", "clean", "report"].flatMap((s) => ["1200", "2160", "tall"].flatMap((w) => [`step-${s}-${w}.webp`, `block-${s}-${w}.webp`, `farm-${s}-${w}.webp`])),
   windowCredit: "© State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to spatial.nsw.gov.au",
   // Check 13: moments of the solution hero's story (ms) at which its card is held and audited: every 500ms of
   // its 12s loop, from the finished state it opens on, through the scan, the choice and the wash, so the gate
@@ -4121,7 +4121,7 @@ for (const route of opts.routes) {
         await call(page, (y) => window.scrollTo(0, Math.max(0, y - 80)), windows[i].top);
         await page.waitForTimeout(2000);
         const w = (await R(page, "windows"))[i];
-        if (w && !w.still.includes(`/${SPEC.windowScenes[route]}-`)) add(13, w.where, "the software window shows the other building, or stands on a page that has none", w.still);
+        if (w && !w.still.includes(`/${SPEC.windowScenes[route]}-`)) add(13, w.where, "the software window shows another property, or stands on a page that has none", w.still);
         if (w?.canvas) {
           await stopsOffScreen("window", w);
           // A step pressed while its picture is off the screen brings the picture back, and leaves nothing drawing when it is gone again.
@@ -4911,7 +4911,7 @@ try {
 } catch {
   console.log("  note  git is unavailable: the public/video and media-src history was not checked");
 }
-// Check 14: the two aerial photos and their stills, all there, nothing beside them, and none with metadata (which
+// Check 14: the three aerial photos and their stills, all there, nothing beside them, and none with metadata (which
 // could say where the example property is).
 {
   const own = new Set([...SPEC.windowPhotos, ...SPEC.windowStills]);

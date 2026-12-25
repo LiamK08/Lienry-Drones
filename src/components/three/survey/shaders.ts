@@ -9,7 +9,7 @@ export type SceneGlsl = {
   outward: string;
   /** vec4 tint(float kind, vec3 photo): a point's colour and its size in metres. */
   tint: string;
-  /** float RIM: how far past the border the photo takes to step back; vec3 land(vec3 photo, vec2 at, float in3d): the photo as the ground of the 3D. */
+  /** float RIM: how far past the border the photo takes to step back; vec3 land(vec3 photo, vec2 at, float in3d): the photo as the ground of the 3D, `vHigh` high. It may read the sun and its shadows, and the clean's clock `uC`. */
   land?: string;
 };
 
@@ -79,10 +79,12 @@ ${place}
 attribute float aSeen;
 attribute float aEdge;
 varying vec2 vAt;
+varying float vHigh;
 varying float vSeen;
 varying float vEdge;
 void main() {
   vAt = position.xz;
+  vHigh = position.y;
   vSeen = aSeen;
   vEdge = aEdge;
   gl_Position = projectionMatrix * viewMatrix * vec4(position.x, lie(position.y), position.z, 1.0);
@@ -102,6 +104,8 @@ uniform float uClean;
 uniform vec3 uFirst;
 uniform float uJoin;
 varying vec2 vAt;
+/** The ground's own height. */
+varying float vHigh;
 varying float vSeen;
 varying float vEdge;
 ${land}

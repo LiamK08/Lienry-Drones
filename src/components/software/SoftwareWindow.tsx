@@ -16,7 +16,7 @@ const BAR = ["Details", "Scan", "Areas", "Clean", "Results", "Export"];
 const IN_BAR: Record<StepId, string> = { find: "Details", outline: "Details", detect: "Details", scan: "Scan", clean: "Clean", report: "Export" };
 
 type Key = { name: string; ink: string };
-/** One building in the window: its words, its stills and where its story comes from. */
+/** One property in the window: its words, its stills and where its story comes from. */
 export type WindowScene = {
   /** The first part of its stills' names in public/software. */
   id: string;
@@ -36,6 +36,8 @@ export type WindowScene = {
   note: string;
   /** The building is a tall one: on a phone its view uses the height of the screen. */
   tower?: boolean;
+  /** A farm: on a phone its panel has room for its rows. */
+  rows?: boolean;
   story: () => Promise<Story>;
 };
 const SIZES = "(min-width: 1440px) 1080px, calc(100vw - 22.5rem)";
@@ -48,7 +50,7 @@ export type WindowProps = {
 };
 
 /**
- * Our software over one example building, from the address to the pack: a slim bar, one docked panel, the map, and
+ * Our software over one example property, from the address to the pack: a slim bar, one docked panel, the map, and
  * under the screen the six steps' names. The 3D is only fetched when the window is about to be seen; until then,
  * without WebGL and with less data asked for, stills stand in its place, and under reduced motion the names step
  * through them.
@@ -132,7 +134,7 @@ export function SoftwareWindow({ scene, priority = false, beside = false }: Wind
 
   return (
     <div ref={root} className={styles.root} data-software-preview data-live-view={live ? "" : undefined} data-beside={beside ? "" : undefined}>
-      <div className={styles.app} role="group" aria-label={scene.label} data-ui="" data-demo="" data-step={id} data-tower={scene.tower ? "" : undefined}>
+      <div className={styles.app} role="group" aria-label={scene.label} data-ui="" data-demo="" data-step={id} data-tower={scene.tower ? "" : undefined} data-rows={scene.rows ? "" : undefined}>
         <div className={styles.bar}>
           <span className={styles.mark}>
             <svg viewBox="0 0 4895 740" fill="currentColor" aria-hidden="true">{LOGO_LETTERS.slice(0, 6).map((d) => <path key={d.slice(0, 12)} d={d} />)}</svg>

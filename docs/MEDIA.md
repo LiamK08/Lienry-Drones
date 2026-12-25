@@ -25,7 +25,7 @@ Every still is rendered with Cycles on the CPU (64 to 128 samples a pixel, adapt
 | h0-hero-still | Street-level look up a nine-storey glass office tower, the drone washing a lane high on the face, its reflection and shadow on the glass | HDRI `docklands_02` | `tower.py` | /platform (hub), /company (founder's statement, blurred), /download (night scene) |
 | c1-commercial-hero | The owner's dock open on a rooftop deck in low sun, the drone lifting off above it on its hose | `rooftop_day` backplate IMG_6246 and HDRI | `dk_roof.py` | Home (Explore), /platform (systems), /commercial (hero), /company (mission window), /register-interest (first screen), Keep exploring tiles |
 | ho1-homes-hero | The drone washing the glass doors of a white gabled house on an overcast day, its hose trailing to the terrace | Poly Haven `lythwood_terrace` backplate DSC08801 and HDRI | `house_bay.py` | Home (Explore), /homes-and-rentals (widest still), /company (mission window), /register-interest (first screen), Keep exploring tiles, footer row |
-| so1-solar-hero | The drone washing fixed-tilt solar farm rows in low sun, a clean band behind the fan, its shadow on the glass | HDRI `dry_field` (sky, light and ground); `grass_ground` texture | `farm.py` | Home (Explore), /solar (widest still), /company (opening), Keep exploring tiles |
+| so1-solar-hero | The drone washing fixed-tilt solar farm rows in low sun, a clean band behind the fan, its shadow on the glass | HDRI `dry_field` (sky, light and ground); `grass_ground` texture | `farm.py` | Home (Explore), /company (opening), Keep exploring tiles |
 | co1-company | Street-level look up the glass tower, the drone mid-wash with its reflection | HDRI `docklands_02` | `tower.py` | Home (Explore), /commercial (widest still), /company (story), footer row |
 | m1-drone-master | The drone washing a glass curtain wall, three-quarter, 100 mm | HDRI `docklands_02` | `m1.py` | /company (story) |
 | m2-capsule-master | The owner's dock open on a roof deck, the drone parked on its pad (a fire-hose sign and reel behind the glass toned out) | Poly Haven `rooftop_day` backplate IMG_6240 and HDRI | `dk_roof.py` | Kept, not shown since 23 December 2026 (brighter, closer dock renders stand in its places) |
@@ -278,7 +278,7 @@ No images or videos were generated or replaced. At the owner's request the plain
 
 ## The example apartment block's aerial photo
 
-`public/software/example-apartment-block.webp` is the second and last photograph of a real place (the owner's instruction,
+`public/software/example-apartment-block.webp` is the second photograph of a real place (the owner's instruction,
 25 December 2026). It belongs to the same window's second building, as the map and as the ground its 3D stands on.
 
 - Source, licence and credit: as the example property's. Saved once; the live page calls no map service.
@@ -289,3 +289,17 @@ No images or videos were generated or replaced. At the owner's request the plain
 - The outline of the roof, the border and the ground heights (`src/components/three/block/site.ts`, `ground.ts`) come from
   the photo and the same department's open data, in metres from the middle of the roof. The walls, the windows and the
   balconies are our own design. The address and the place on the map are written nowhere in this repository.
+
+## The example solar farm's aerial photo
+
+`public/software/example-solar-farm.webp` is the third and last photograph of a real place (the owner's instruction,
+25 December 2026). It belongs to the same window's third property, on /solar.
+
+- Source, licence and credit: as the example property's. Saved once; the live page calls no map service.
+- Changed: cropped to one group of twelve rows, everything outside its border blurred, the shadows lifted. No sign, person
+  or vehicle is in it.
+- Stills: `public/software/farm-*`, made as the house's are.
+- Where each row stands, the border and the ground heights (`src/components/three/farm/site.ts`, `ground.ts`) come from the
+  photo and the same department's open data, in metres from the middle of the rows. The panels, their frames and posts, the
+  power unit and our trailer are our own 3D model, and so is the grass between the rows. The address and the place on the map
+  are written nowhere in this repository.

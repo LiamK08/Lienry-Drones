@@ -29,11 +29,12 @@ export const solarPage = {
       done: { text: "Rows C and D washed", note: "Photos and video sent" },
     },
   },
-  // The widest render, edge to edge under the hero (WideStill), closing on what the service is designed for.
-  strip: {
-    label: "Designed for solar wherever it stands",
-    items: ["rooftop arrays", "solar farm rows", "commercial roofs", "rental rooftops"],
-    image: { id: "so1-solar-hero", alt: "The Lienry drone washing a row of ground-mounted solar panels in low sun, a clean band behind its spray", position: "50% 50%" },
+  // Our software over the example solar farm (SoftwareBand), straight after the hero.
+  software: {
+    title: "We map the dirt, then wash it row by row",
+    emphasis: "row by row",
+    text: "Our own team runs the software. Here it is over an example solar farm. A rooftop array takes the same steps. You get the before and after, a map of every row and a\u00a0timelapse.",
+    link: { label: "The software", href: "/platform#software" },
   },
   // The cited figures on the night panel, with the cited note.
   stats: {
@@ -74,13 +75,6 @@ export const solarPage = {
       panel: { id: "row-visits" as const, side: "start" as const },
     },
   ],
-  // Our software over the example house (SoftwareBand).
-  software: {
-    title: "We map the dirt, then wash it strip by strip",
-    emphasis: "strip by strip",
-    text: "Our own team runs the software. Here it is over an example house. A solar array takes the same steps, and you get the before and after, the debris map and a timelapse.",
-    link: { label: "The software", href: "/platform#software" },
-  },
   close: {
     headline: "Rooftop or solar farm, tell us about it",
     action: { label: "Register interest", href: "/register-interest" },

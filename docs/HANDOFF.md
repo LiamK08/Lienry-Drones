@@ -1,9 +1,13 @@
-# Handoff, 24 December 2026
+# Handoff, 25 December 2026
 
 Read this first in a new session, then `CLAUDE.md`. Update this file at the end of each session.
 
 ## Where things stand
 
+- **25 December, last: /solar has its own solar farm in the software window** (the owner's brief). The example solar farm plays the
+  same six steps on the same engine (`src/components/three/farm`, `FarmWindow`), straight after the hero, where the wide still of the
+  drone and "Designed for solar wherever it stands" stood; the house left /solar. The drone, its hose and water, the leaves and the
+  daylight moved from the block's folder into the shared engine (`three/survey`: `craft`, `washer`, `light`, `daylight`, `patches`).
 - **25 December: the software window has two buildings** (the owner's brief; pull request 39). The example
   apartment block plays the same six steps on the same engine as the house (`src/components/three/block`, `BlockWindow`): on
   /commercial, and behind the House or Apartment block switch on /platform and /download. `CLAUDE.md` ("The software window") says what
@@ -12,7 +16,7 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
   Open: the window washes a tower in upright strips, while the height tool and /platform's third chapter show two sideways
   passes a floor. The owner has yet to say which is right.
 - **25 December: the house window stands with the homes** (the owner's brief). /homes-and-rentals has it straight after the wide
-  picture, with words for homeowners; /commercial no longer shows a house (it has the apartment block); /solar keeps the house for now.
+  picture, with words for homeowners; /commercial no longer shows a house (it has the apartment block).
 - **24 December, last: the framed film is off the home page** (the owner). The dark card after the scan story, with its picture, its
   line and "Play the film", is gone, with `FilmFrame`, `FilmPlayer` and their words. The hero's own film stays as it was.
 - **24 December, later: the software window is our own software over an example house** (the owner's brief). The coded tower in a mock
