@@ -25,6 +25,7 @@ export type Shape = { patches: Patch[]; panes: Pane[]; rails: Rail[]; streaks: S
 const STEP = 0.56;
 const BAND = 0.3;
 const BACK = 0.13;
+const LAP = 0.0025;
 const OUT: Record<Side, P2> = { 0: [0, -1], 1: [1, 0], 2: [0, 1], 3: [-1, 0] };
 const KINDS = { window: 0, door: 1, stair: 2, lobby: 3 } as const;
 
@@ -342,9 +343,12 @@ export function meshOfShape({ patches }: Shape, world: (u: number, v: number) =>
   for (const p of patches) {
     const [ni, nj] = p.n;
     const n = facing(p);
+    // Each patch laps its neighbours by a hair, so no light shows through where their pieces do not line up.
+    const [li, lj] = [LAP / Math.hypot(...p.e), LAP / Math.hypot(...p.f)];
     for (let i = 0; i <= ni; i++) {
       for (let j = 0; j <= nj; j++) {
-        const at = [0, 1, 2].map((a) => p.o[a] + (p.e[a] * i) / ni + (p.f[a] * j) / nj);
+        const [si, sj] = [i / ni + (i === ni ? li : i ? 0 : -li), j / nj + (j === nj ? lj : j ? 0 : -lj)];
+        const at = [0, 1, 2].map((a) => p.o[a] + p.e[a] * si + p.f[a] * sj);
         // Off the face, and in from its edges.
         const [pi, pj] = [Math.min(Math.max(i / ni, 0.07 / Math.hypot(...p.e)), 1 - 0.07 / Math.hypot(...p.e)), Math.min(Math.max(j / nj, 0.07 / Math.hypot(...p.f)), 1 - 0.07 / Math.hypot(...p.f))].map((s) => (s > 0 && s < 1 ? s : 0.5));
         const off = [0, 1, 2].map((a) => p.o[a] + p.e[a] * pi + p.f[a] * pj + n[a] * 0.06);
