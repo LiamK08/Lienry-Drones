@@ -3,11 +3,12 @@ import { STRIPS } from "./dirt";
 
 /** The house's own part in the shaders both scenes share. */
 export const GLSL: SceneGlsl = {
-  // The main house stands up first, and then all round it.
-  standing: /* glsl */ `
-float standing(vec3 at) {
+  // What is found lies on the photo first; as the view tilts it stands up, the main house first and then all round it.
+  risen: /* glsl */ `
+float risen(float since, vec3 at) {
+  float k = clamp(since / 1.1, 0.0, 1.0);
   float g = clamp(uGrow * 1.5 - smoothstep(13.0, 48.0, length(at.xz)) * 0.5, 0.0, 1.0);
-  return g * g * (3.0 - 2.0 * g);
+  return (1.0 - pow(1.0 - k, 3.0)) * (g * g * (3.0 - 2.0 * g));
 }`,
   // From the middle of the main house outward.
   outward: /* glsl */ `float outward(vec3 at) { return smoothstep(0.0, 46.0, length(at.xz)); }`,

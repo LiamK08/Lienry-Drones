@@ -10,7 +10,7 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
   line and "Play the film", is gone, with `FilmFrame`, `FilmPlayer` and their words. The hero's own film stays as it was.
 - **24 December, later: the software window is our own software over an example house** (the owner's brief). The coded tower in a mock
   desktop window, its solar twin, their recordings and the download buttons are gone. `CLAUDE.md` ("The software window") says
-  what the six steps show; the code is `src/components/software` and `src/components/three/house`; the photo's source and
+  what the six steps show; the code is `src/components/software`, `src/components/three/survey` (the shared engine) and `src/components/three/house`; the photo's source and
   credit are in `docs/MEDIA.md`. Our own team runs the software, so /download is a page about it ("The software behind every
   clean") with nothing to download. After any change to the scene run `npm run software:stills -- http://localhost:3000`.
   Notes below about `SoftwareWindow`, `record-software-view` and `three/solar` are history.

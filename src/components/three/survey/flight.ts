@@ -13,6 +13,8 @@ export type Course = {
   /** The height of each lap over `base`. */
   heights: readonly number[];
   base: number;
+  /** The least height over `base` at a place on the way, where something stands under it. */
+  clear?: (x: number, z: number) => number;
   /** Where the drone stands: x, its height over `base`, z. */
   home: P3;
   up: [number, number];
@@ -60,6 +62,24 @@ function even(lap: readonly P2[]): P2[] {
   return list;
 }
 
+/** A line of heights with no step steeper than a drone climbs beside a building, and no corner in it. */
+function even3(list: number[], way: readonly P2[]): number[] {
+  const pace = Math.hypot(way[1][0] - way[0][0], way[1][1] - way[0][1]);
+  const reach = Math.ceil(9 / pace);
+  const at = (i: number) => list[((i % STEPS) + STEPS) % STEPS];
+  const climbed = list.map((_, i) => {
+    let h = -Infinity;
+    for (let j = -reach; j <= reach; j++) h = Math.max(h, at(i + j) - Math.max(0, Math.abs(j) * pace - 2.4) * 1.1);
+    return h;
+  });
+  const soft = Math.ceil(3 / pace);
+  return climbed.map((_, i) => {
+    let sum = 0;
+    for (let j = -soft; j <= soft; j++) sum += climbed[(((i + j) % STEPS) + STEPS) % STEPS];
+    return sum / (2 * soft + 1);
+  });
+}
+
 export function makeFlight(course: Course) {
   const { middle, heights, fly, up, down, out, home, done } = course;
   const laps = heights.length;
@@ -94,7 +114,18 @@ export function makeFlight(course: Course) {
     return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   };
   /** The height of the flight after this many laps: it climbs as one lap runs into the next. */
-  const heightAt = (n: number) => heights.reduce((h, to, i) => (i ? h + (to - heights[i - 1]) * smooth(n, i - 0.14, i + 0.12) : to), 0);
+  const level = (n: number) => heights.reduce((h, to, i) => (i ? h + (to - heights[i - 1]) * smooth(n, i - 0.14, i + 0.12) : to), 0);
+  /** What it has to clear at each step, climbing in good time and coming down as gently. */
+  const least = course.clear && even3(way.map(([x, z]) => course.clear!(x, z)), way);
+  const heightAt = (n: number) => {
+    const h = level(n);
+    if (!least) return h;
+    const s = (((n % 1) + 1) % 1) * STEPS;
+    const i = Math.min(STEPS - 1, Math.floor(s));
+    const c = least[i] + (least[i + 1] - least[i]) * (s - i);
+    const near = Math.max(0, 1 - Math.abs(h - c) / 2.4);
+    return Math.max(h, c) + near * near * 0.6;
+  };
 
   const bearing = (p: P2) => Math.atan2(p[0] - middle[0], -(p[1] - middle[1]));
   /** The bearing the laps start on. */

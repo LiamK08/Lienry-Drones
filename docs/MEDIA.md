@@ -1,6 +1,6 @@
 # Media log
 
-Every image and film on the site, but for one aerial photo (see "The example property's aerial photo", at the end), is a Blender render of our own 3D model of the drone: the 24 stills (27 were made on 10 November 2026, see "Stills (Blender, 10 November 2026)", below) and the home hero film (see "Home hero film"). Their masters are in `scripts/media/masters`, listed in the manifest as `repo:` sources; `scripts/media/fetch.mjs` encodes them (locally, as the `prebuild` step on the host, or via the "Fetch and optimise media" GitHub Actions workflow) into `public/media/`. No image or film on the site carries a Concept render caption: the owner removed them on 26 September 2026. One AI-generated asset is left in the manifest, unplaced: the commercial clip (`c2-commercial-clip`). The sections on the Higgsfield set below are its record, kept for history.
+Every image and film on the site, but for two aerial photos (see the last two sections), is a Blender render of our own 3D model of the drone: the 24 stills (27 were made on 10 November 2026, see "Stills (Blender, 10 November 2026)", below) and the home hero film (see "Home hero film"). Their masters are in `scripts/media/masters`, listed in the manifest as `repo:` sources; `scripts/media/fetch.mjs` encodes them (locally, as the `prebuild` step on the host, or via the "Fetch and optimise media" GitHub Actions workflow) into `public/media/`. No image or film on the site carries a Concept render caption: the owner removed them on 26 September 2026. One AI-generated asset is left in the manifest, unplaced: the commercial clip (`c2-commercial-clip`). The sections on the Higgsfield set below are its record, kept for history.
 
 **24 December 2026.** At a house we bring the drone on a trailer now, and nothing lives there. So the three stills that showed a dock at a house (`m3-pod-master`, `y1-story-before`, `y5-story-done`) left the site, the manifest and the masters, with the script that rendered them (`dk_home.py`). Nothing was generated to replace them: their places went to stills already here, or to scenes drawn in code (`src/components/drawings`: `HouseScene`, `TrailerScene`). The stills of the roof dock stay, because a tower keeps its dock.
 
@@ -261,7 +261,7 @@ No images or videos were generated or replaced. At the owner's request the plain
 
 ## The example property's aerial photo
 
-`public/software/example-property.webp` is the one photograph of a real place on the site (the owner's instruction,
+`public/software/example-property.webp` is a photograph of a real place (the owner's instruction,
 24 December 2026). It stands in the software window only, as the map and as the colour of the 3D scan.
 
 - Source: the NSW Imagery web service of Spatial Services, a business unit of the Department of Customer Service NSW,
@@ -275,3 +275,16 @@ No images or videos were generated or replaced. At the owner's request the plain
 - Stills: `public/software/step-*` are the window's own frames, one for each of its six steps at three sizes, made from the
   running page by `scripts/software-stills.mjs`. Neither they nor the photo carry any metadata.
 - The house, its windows and the garden in 3D are an illustration over the photo, so the window keeps its Demo data tag.
+
+## The example apartment block's aerial photo
+
+`public/software/example-apartment-block.webp` is the second and last photograph of a real place (the owner's instruction,
+25 December 2026). It belongs to the same window's second building, as the map and as the ground its 3D stands on.
+
+- Source, licence and credit: as the example property's. Saved once; the live page calls no map service.
+- Changed: cropped to one block, everything outside its border blurred, cars past the border taken out, the deepest
+  shadows lifted, and the roof drawn in from our own 3D model: its surface, the lift room, the air conditioning units, the
+  solar panels and the dock are ours, not the photo's. The note beneath the window says so.
+- The outline of the roof, the border and the ground heights (`src/components/three/block/site.ts`, `ground.ts`) come from
+  the photo and the same department's open data, in metres from the middle of the roof. The walls, the windows and the
+  balconies are our own design. The address and the place on the map are written nowhere in this repository.
