@@ -413,12 +413,14 @@ const SPEC = {
   // E2 check 12: the caption the owner removed, which must not come back.
   retiredCaption: "Concept render",
   demoData: "Demo data",
-  windowNote: "Model is illustrative. The software will render each property from its scan.",
+  // The window's own note, the house's and the apartment block's.
+  windowNotes: ["Model is illustrative. The software will render each property from its scan.", "Model is illustrative: the walls and rooftop are drawn in. The software will render each building from its scan."],
   requestPanelLabel: "Illustrative clean request, demo data",
   // Check 13: the illustrative notes a coded screen's band may carry (the window's own note, the request
   // panel's, and the notes under the coded panels and cards: CLAUDE.md "The rules this site is built on").
   demoNotes: [
     "Model is illustrative. The software will render each property from its scan.",
+    "Model is illustrative: the walls and rooftop are drawn in. The software will render each building from its scan.",
     "Illustrative clean request.",
     "The panels are illustrative interfaces with demo data.",
     "The cards are illustrative interfaces with demo data.",
@@ -2133,7 +2135,7 @@ function pageLib() {
       found.windows++;
       const wrap = w.closest("[data-software-preview]") || w.parentElement;
       if (!leafWithText(w, R.cfg.demoData).length) add(13, w, `window without "${R.cfg.demoData}" in its title bar`);
-      const notes = leafWithText(wrap, R.cfg.windowNote);
+      const notes = R.cfg.windowNotes.flatMap((n) => leafWithText(wrap, n));
       if (!notes.length) add(13, w, "window without the illustrative-model note");
       else if (notes.length > 1) add(13, w, `illustrative-model note shown ${notes.length} times`);
       else if (notes[0].getBoundingClientRect().top < w.getBoundingClientRect().bottom - 1) add(13, notes[0], "illustrative-model note is not beneath the window");
@@ -3358,7 +3360,7 @@ try {
 const cfg = {
   retiredCaption: SPEC.retiredCaption,
   demoData: SPEC.demoData,
-  windowNote: SPEC.windowNote,
+  windowNotes: SPEC.windowNotes,
   demoNotes: SPEC.demoNotes,
   windowCredit: SPEC.windowCredit,
   windowSteps: SPEC.windowSteps,
@@ -4164,11 +4166,11 @@ for (const route of opts.routes) {
           for (const step of SPEC.windowSteps) {
             await R(p, "windowStep", i, step);
             let now = "";
-            for (let t = 0; t < 20 && !now.includes(`/step-${step.toLowerCase()}-`); t++) {
+            for (let t = 0; t < 20 && !new RegExp(`/(step|block)-${step.toLowerCase()}-`).test(now); t++) {
               await p.waitForTimeout(100);
               now = (await R(p, "windows"))[i]?.still ?? "";
             }
-            if (!now.includes(`/step-${step.toLowerCase()}-`)) add(21, w.where, `pressing ${step} does not show its still under reduced motion`, now);
+            if (!new RegExp(`/(step|block)-${step.toLowerCase()}-`).test(now)) add(21, w.where, `pressing ${step} does not show its still under reduced motion`, now);
           }
         }
         await R(p, "discover");

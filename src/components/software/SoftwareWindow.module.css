@@ -186,6 +186,13 @@
 .room { width: 2.75rem; height: 2.75rem; flex: none; }
 .says { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.5rem; color: var(--s-fg); text-align: left; }
 .note { margin-top: 0.5rem; max-width: 60rem; font-size: 0.8125rem; line-height: 1.25rem; color: var(--s-muted); text-align: left; text-wrap: balance; }
+/* Behind the switch both notes take the room of the longer one, so choosing a building never moves the page. */
+.root[data-beside] .note { min-height: 2.5rem; }
+@media (max-width: 1023px) { .root[data-beside] .note { min-height: 3.75rem; } }
+@media (max-width: 639px) { .root[data-beside] .note { min-height: 5rem; } }
+@media (max-width: 499px) { .root[data-beside] .note { min-height: 6.25rem; } }
+@media (max-width: 411px) { .root[data-beside] .note { min-height: 7.5rem; } }
+@media (max-width: 339px) { .root[data-beside] .note { min-height: 8.75rem; } }
 
 /* The panel keeps to what fits: the last part of a flight's panel goes first. */
 @media (max-width: 1299px) { .part[data-spare] { display: none; } }
