@@ -63,8 +63,8 @@ No new or replacement media without the user's instructions. Two photographs of 
 (the owner's instructions, 24 and 25 December 2026): the aerial photos under the software window, of the example property
 (`public/software/example-property.webp`) and of the example apartment block (`public/software/example-apartment-block.webp`,
 with the roof of our own model drawn in), both from NSW Spatial Services (docs/MEDIA.md), each cropped to one block with everything past
-its border blurred, and the window's own eighteen stills of its six steps made from the first (`step-*`, by
-`scripts/software-stills.mjs`; run it again after a change to the scene). They stand in that window only. Their credit is a term
+its border blurred, and the window's own thirty-six stills of its six steps made from them (`step-*` for the house, `block-*` for the
+apartment block, by `scripts/software-stills.mjs`; run it again after a change to a scene). They stand in that window only. Their credit is a term
 of their licence, so it shows beneath every window, whole and linked. The places are always "Example property, Sydney" and
 "Example apartment block, Sydney": an address, suburb and map coordinates are written nowhere, in the site, a file name, a picture's metadata, a commit or a pull
 request. Check 13 holds the credit and check 14 the files.
@@ -168,19 +168,32 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   drawing with six numbered points, one open at a time: with a mouse it walks through them once, held by the pointer or
   focus, and a choice ends the walk. The questions' drone hangs in the heading's sticky block and is home in its dock as the
   column ends.
-- The software window (`HouseWindow`, the owner's brief, 24 December 2026; /platform, /homes-and-rentals, /solar and /download) shows our own
-  software over one example house from above, in the app's own dark look: a slim bar, one docked panel, the map tools and the
-  map edge to edge. No glass frame, window dots, capital labels or glow. Six steps play as one story of about 29s and loop:
-  Find (an address types itself in and a drawn suburb map glides down to the photo), Outline (the border draws itself with its
-  lengths and area), Detect (the houses, pools and trees light up), Scan (the drone flies two laps, points rise out of the photo
-  into the house and the camera tilts from flat to 3D in one move), Clean (walls and roof settle, the dirt shows as a heat map
-  and clears strip by strip along the route) and Report (the pack slides in: before and after, debris map, timelapse). The house
-  is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`); the 3D loads only when
-  the window is near, over a sharp still, and starts when a third of it is on screen. The six names under it jump to a step and
-  their lines fill, and the panel's own Next goes to the next one; a drag looks round the 3D steps (a hidden slider does it for the keyboard), pointing at an outline names it,
-  and both pause it, as the button does. On a phone the map runs the full width with the panel as a short sheet under it. Under
-  reduced motion, with Save-Data on, on a small machine or without WebGL the six names step through six stills. It shows only what
-  the software does: no scheduled cleans, panel counts or skylights.
+- The software window (`SoftwareWindow`, the owner's briefs, 24 and 25 December 2026) shows our own software over one example building
+  from above, in the app's own dark look: a slim bar, one docked panel, the map tools and the map edge to edge. No glass frame,
+  window dots, capital labels or glow. There are two scenes on one engine (`three/survey`): the house (`HouseWindow`,
+  /homes-and-rentals straight after the wide picture, and /solar) and the apartment block (`BlockWindow`, /commercial). /platform and
+  /download show the house first, with a House or Apartment block switch over the window (`SoftwareScenes`): only the chosen scene is
+  loaded, never both at once, and both windows are as tall. No house stands on /commercial, and no block on /homes-and-rentals or /solar.
+  Six steps play as one story and loop, the house's in about 29s and the block's in about 38, for it has four sides to wash
+  (`survey/steps.ts` holds the clock): Find (an address types itself in and a drawn suburb map glides down to the photo), Outline
+  (the border draws itself with its lengths and area), Detect (what is there lights up; power lines are never shown as detected), Scan
+  (the drone flies its laps, points rise into the building and the camera tilts from flat to 3D in one move), Clean and Report.
+  - The house: the houses, pools and trees are found; two laps; walls and roof settle, the dirt shows as a heat map and clears strip
+    by strip along the route; the pack has before and after, the debris map and a timelapse. No dock and no hose show.
+  - The block: the roof, lift room, air conditioning, solar panels, driveway, trees and neighbours are found; four laps from low to high
+    build it floor by floor, and glass returns far fewer points than walls. The dirt is heavier under ledges, near the ground and on the
+    shaded sides. The drone takes one side at a time and one strip at a time, top to bottom, its hose running down from the dock on the
+    roof; the balconies are hatched as no-go areas and it goes round them, while the camera goes once round the building. Its pack is
+    a building manager's: before and after, a debris map of each side, floors, time, water and the timelapse. `three/block/dirt.ts`
+    holds the strips, and every figure of the panel and the pack comes from them: a strip no wider than 3.4 metres, 5.1 seconds and
+    0.62 litres a square metre. Change none of them by hand. We have cleaned no building like it, and no page says so.
+  Each is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`, `three/block`); the walls of the
+  block are our own design, so it cannot be recognised. The 3D loads only when the window is near, over a sharp still, and starts when
+  a third of it is on screen. The six names under it jump to a step and their lines fill, and the panel's own Next goes to the next one;
+  a drag looks round the 3D steps (a hidden slider does it for the keyboard), pointing at an outline, a wall or a balcony names it, and both
+  pause it, as the button does. On a phone the map runs the full width with the panel as a short sheet under it; the block's view is
+  taller there, and its panel shows its four sides and their floors. Under reduced motion, with Save-Data on, on a small machine or
+  without WebGL the six names step through six stills. It shows only what the software does: no scheduled cleans, panel counts or skylights.
 - /platform: the hub (`#parts`, `PartsHub`) is a
   tablist of six tiles on the tether round the badge: the hose fills once, then a droplet runs to the next tile about every six
   seconds and its landing turns the card; a choice (press, arrow keys, a link to a part) sends it there and stops the

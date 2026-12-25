@@ -10,6 +10,13 @@ const AIR = UNITS.v.flatMap((v) => Array.from({ length: UNITS.count }, (_, i) =>
 const SOLAR = Array.from({ length: PANELS.rows }, (_, r) => rect([PANELS.u + r * PANELS.step[0], PANELS.u + r * PANELS.step[0] + PANELS.long], [PANELS.v, PANELS.v + PANELS.each * PANELS.step[1]]));
 /** The drive, from the street round the lawn to the door and out again. */
 export const DRIVE: P2[] = [[13.4, -20.4], [15, -21.4], [15.4, -16.6], [15.2, -11.6], [16.4, -8.8], [16.4, 3.8], [15, 4.6], [12.4, 2.2], [10, 1.4], [8.4, -0.4], [11.4, -3.2], [12.4, -6], [12.6, -9.6], [9.2, -15.2], [8.6, -16.4], [12.6, -17.6]];
+/** The buildings beside the border, as the photo has them out of focus. */
+const NEAR: P2[][] = [
+  [[-21, -30.5], [-12.6, -21.4], [-29.6, -4.6], [-38.6, -13.2]],
+  [[-42, -51], [-33.4, -45], [-51.6, -27], [-59.6, -35.4]],
+  [[-5, 26.8], [5.4, 26.4], [7.4, 29.6], [20.4, 28.8], [19.8, 37], [14.4, 40.4], [16.6, 47.4], [9.4, 49.4], [0.4, 40.6]],
+  [[-43.6, 29.4], [-37.6, 34.8], [-59.4, 54.6], [-66, 48.6]],
+];
 const OURS = TREES.slice(0, -PLANTERS.length);
 
 /** What the software finds on the block, in the order it lights up. */
@@ -20,6 +27,7 @@ export const ITEMS: Item[] = [
   { id: "solar", name: "Solar panels", detail: String(PANELS.rows * PANELS.each), kind: "plant", at: 1.1, label: toWorld(11.4, -2.6), rings: SOLAR },
   { id: "drive", name: "Driveway", detail: metres(areaOf(DRIVE)), kind: "road", at: 1.35, label: [14.6, -1], ring: DRIVE },
   { id: "trees", name: "Trees", detail: String(OURS.length), kind: "tree", at: 1.6, label: [-20.5, 12] },
+  { id: "near", name: "Neighbours", detail: `${NEAR.length} buildings`, kind: "near", at: 1.95, label: middleOf(NEAR[0]), rings: NEAR },
 ];
 export const DOCK_RING = rect(DOCK.u, DOCK.v);
 

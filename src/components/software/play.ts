@@ -4,7 +4,7 @@ import type { Outline } from "@/components/three/survey/border";
 import { clamp, glide, smooth } from "@/components/three/survey/ease";
 import type { Story } from "@/components/three/survey/place";
 import type { Stage } from "@/components/three/survey/stage";
-import { DIP, END, FOUND, FROM, LEAVE, STEPS, playedOf, stepAt, typedAt } from "@/components/three/survey/steps";
+import { DIP, FOUND, FROM, playedOf, stepAt, typedAt } from "@/components/three/survey/steps";
 
 const whole = (n: number) => Math.round(n).toLocaleString("en-AU");
 
@@ -54,7 +54,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     if (seen && at) el.setAttribute("transform", `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)})`);
   };
 
-  const { items: ITEMS, border, flight, dirty: DIRTY, wash: WASH } = story;
+  const { items: ITEMS, border, flight, clock, dirty: DIRTY, wash: WASH } = story;
   let stage: Stage | null = null;
   let size = { width: view.clientWidth, height: view.clientHeight };
   let t = 0;
@@ -64,9 +64,9 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
 
   const aspect = () => size.width / size.height;
   const paint = () => {
-    const now = stepAt(t);
+    const now = stepAt(clock, t);
     if (now !== step) onStep((step = now));
-    fills.forEach((el, i) => (el.style.transform = `scaleX(${still ? (i === now ? 1 : 0) : playedOf(i, t).toFixed(4)})`));
+    fills.forEach((el, i) => (el.style.transform = `scaleX(${still ? (i === now ? 1 : 0) : playedOf(clock, i, t).toFixed(4)})`));
 
     say("address", story.address.slice(0, typedAt(t, story.address.length)));
     show("caret", t < FOUND + 0.3 ? 1 : 0);
@@ -78,7 +78,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     const line = border.at(o);
     say("outline-title", line.done ? "Border drawn" : "Drawing the border");
     track("outline", line.done ? 1 : line.around / border.around);
-    say("area", whole(line.area));
+    say("area", whole(Math.min(line.area, border.area)));
     say("around", whole(line.around));
     for (const { id, from, to } of story.sides) {
       const drawn = border.sides.reduce((s, side, i) => s + (i < from || i > to ? 0 : i < line.side ? side.length : i === line.side ? side.length * line.part : 0), 0);
@@ -109,8 +109,8 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     story.clean(c, { say, show, track });
     root.toggleAttribute("data-done", c < 0 ? scan.done : c >= WASH[1]);
 
-    const r = t - FROM.report;
-    const into = glide(r, 0.15, 1.35) * (1 - glide(t, ...LEAVE));
+    const r = t - clock.report;
+    const into = glide(r, 0.15, 1.35) * (1 - glide(t, ...clock.leave));
     const tall = isTall(aspect());
     style("pack", "transform", into >= 1 ? "none" : `translate${tall ? "Y" : "X"}(${((1 - into) * 102).toFixed(2)}%)`);
     part("pack").style.visibility = into > 0 && stage ? "visible" : "hidden";
@@ -122,7 +122,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     say("film-time", `0:${String(Math.min(59, Math.round(film * 60))).padStart(2, "0")} of 1:00`);
     frame(film);
 
-    const at = viewOf(story.camera, t, aspect());
+    const at = viewOf(story, t, aspect());
     const north = ((at.az + (stage?.turned.az ?? 0) * at.tilt) * 180) / Math.PI;
     style("north", "transform", `rotate(${north.toFixed(2)}deg)`);
     // The pack comes in over the north point on a wide view.
@@ -140,7 +140,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     show("keys-model", clamp((at.tilt - 0.1) * 6) * (1 - smooth(c, 0.4, 0.9)));
     show("keys-dirt", smooth(c, DIRTY[0], DIRTY[1]) * (1 - smooth(r, 0, 0.4)));
     show("hint", stage && !looked ? clamp((at.tilt - 0.9) * 10) * (1 - smooth(r, 0, 0.4)) : 0);
-    show("cover", still ? 0 : Math.max(1 - smooth(t, 0, DIP), smooth(t, END - DIP, END), jump));
+    show("cover", still ? 0 : Math.max(1 - smooth(t, 0, DIP), smooth(t, clock.end - DIP, clock.end), jump));
     if (stage) label(o, d, s, line, tall);
   };
 
@@ -171,7 +171,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
       el.setAttribute("transform", `translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${turn.toFixed(2)})`);
     });
     const acres = part("acres");
-    const words = `${whole(line.area)} m²`;
+    const words = `${whole(Math.min(line.area, border.area))} m²`;
     if (acres.textContent !== words) acres.textContent = words;
     put(acres as unknown as SVGElement, stage!.place(...story.acres), drawing * smooth(line.area, 40, 500));
     names.forEach((el, i) => {
@@ -212,19 +212,21 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
       el.height = Math.max(2, Math.round(el.clientHeight * sharp));
     }
     const wide = shots.get("before")!;
-    const { close, above, lapse } = story.pack;
+    const { close, map, lapse } = story.pack;
+    // As the points have settled, before any dirt is marked; and with the last strip dry.
+    const [first, done] = [DIRTY[0] - 0.05, WASH[1] + 3];
     const near = close(wide.width / wide.height > 2);
     jobs.push(
-      () => stage!.picture(wide, near, 1.3, 0, 0),
-      () => stage!.picture(shots.get("after")!, near, 9, 0, 0),
-      () => stage!.picture(shots.get("map")!, above, 1.3, 1, 0),
+      () => stage!.picture(wide, near, first, 0, 0),
+      () => stage!.picture(shots.get("after")!, near, done, 0, 0),
+      () => (typeof map === "function" ? map(shots.get("map")!) : stage!.picture(shots.get("map")!, map, first, 1, 0)),
     );
     const to = shots.get("film")!;
     for (let i = 0; i < FRAMES; i++) {
       jobs.push(() => {
         const c = document.createElement("canvas");
         [c.width, c.height] = [to.width, to.height];
-        stage!.picture(c, lapse, WASH[0] - 0.02 + ((WASH[1] - WASH[0] + 0.5) * i) / (FRAMES - 1), 0, 20);
+        stage!.picture(c, lapse(i / (FRAMES - 1)), WASH[0] - 0.02 + ((WASH[1] - WASH[0] + 0.5) * i) / (FRAMES - 1), 0, 20);
         film.push(c);
       });
     }
@@ -261,7 +263,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     const held = paused || dragging || hovered !== null || now < look;
     if (!held) {
       t += dt;
-      if (t >= END) t = 0;
+      if (t >= clock.end) t = 0;
     }
     jump = Math.max(0, jump - dt / 0.3);
     if (!dragging && now >= look) {
@@ -303,7 +305,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
 
   /* ---- the visitor's hand ---- */
 
-  const tilted = () => viewOf(story.camera, t, aspect()).tilt > 0.9;
+  const tilted = () => viewOf(story, t, aspect()).tilt > 0.9;
   const slider = root.querySelector<HTMLInputElement>("[data-look]")!;
   const degrees = () => String(Math.round((stage!.turned.az * 180) / Math.PI));
   const turn = (dx: number, dy: number) => {
@@ -417,7 +419,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
       prepare();
       if (isCapture()) {
         while (jobs.length) jobs.shift()!();
-        Object.assign(window, { __house: { show: (at: number) => { t = at; looked = true; draw(); }, stage: made } });
+        Object.assign(window, { __scene: { show: (at: number) => { t = at; looked = true; draw(); }, stage: made, stills: clock.still } });
         return onReady?.();
       }
       // One frame under the still, so everything is on the graphics card before the story starts.
@@ -428,7 +430,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
 
   return {
     go(to) {
-      t = still ? STEPS[to].still : STEPS[to].from + (to ? 0.001 : 0);
+      t = still ? clock.still[to] : clock.from[to] + (to ? 0.001 : 0);
       if (still) return paint();
       if (stage) {
         near = true;

@@ -82,6 +82,13 @@ export const commercialPage = {
       panel: { id: "rescan-week" as const, side: "end" as const },
     },
   ],
+  // Our software over the example apartment block (SoftwareBand).
+  software: {
+    title: "Every side of the building, on one screen",
+    emphasis: "on one screen",
+    text: "Our own team runs the software. Here it is over an example apartment block. It maps the dirt on each side, and the drone washes one side at a time from the top. You get the before and after, the debris map and a\u00a0timelapse.",
+    link: { label: "The software", href: "/platform#software" },
+  },
   // The night panel: what is designed in, as four fact tiles (the honest stand-in for badges).
   safety: {
     headline: "Safety designed in from the dock up",

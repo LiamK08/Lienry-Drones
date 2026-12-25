@@ -2,6 +2,7 @@ import { beside } from "../survey/build";
 import { smooth } from "../survey/ease";
 import type { Place } from "../survey/place";
 import type { BlockBuilt } from "./build";
+import { SETTLE } from "./dirt";
 import { model } from "./model";
 import { hitSolid } from "./pick";
 import { GLSL } from "./shaders";
@@ -17,7 +18,7 @@ export const PLACE: Place = {
   edgeAt,
   glsl: GLSL,
   grow: [0, 0.1],
-  settle: [-0.1, 1.75],
+  settle: SETTLE,
   beam: 1,
   // A mark on the map; beside the building the drone itself, at its true size.
   marker: (k) => 1 - smooth(k, 0.2, 0.5),

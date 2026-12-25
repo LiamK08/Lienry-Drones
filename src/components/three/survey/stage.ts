@@ -247,7 +247,7 @@ export class Stage {
     this.t = t;
     if (!this.ready) return;
     const { story } = this.of;
-    const view = viewOf(story.camera, t, this.width / this.height);
+    const view = viewOf(story, t, this.width / this.height);
     view.az += this.turned.az * view.tilt;
     view.pol = clamp(view.pol + this.turned.pol * view.tilt, 0.0012, 1.36);
     const clean = t - FROM.clean;
@@ -288,7 +288,9 @@ export class Stage {
     this.shared.uRelief.value = relief;
     this.shared.uGrow.value = smooth(m.scan, ...this.of.grow);
     this.shared.uSettle.value = settle;
-    this.view.value.set(width, height);
+    // A small picture has finer lines, as if it were seen from further off.
+    const fine = Math.min(1, height / this.height);
+    this.view.value.set(width / fine, height / fine);
     const px = (height * dpr) / (2 * Math.tan((FOV * Math.PI) / 360));
 
     this.suburb.material.uniforms.uOn.value = 1 - smooth(k, 0.02, 0.3);

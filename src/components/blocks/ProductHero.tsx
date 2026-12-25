@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Band, Container } from "@/components/ui/Band";
 import { Headline } from "@/components/ui/SectionHead";
-import { HouseWindow } from "@/components/software/HouseWindow";
+import { SoftwareScenes } from "@/components/software/SoftwareScenes";
 import { holdLines, type HoldBands } from "@/components/blocks/holdLines";
 
 export type ProductHeroProps = {
@@ -22,8 +22,8 @@ export type ProductHeroProps = {
 
 /**
  * A product page's first screen (/platform, /download): a centred column of the h1 with its accent italic, the lead
- * (608px at most) and the actions; and under it, on the wide rail, our software at work over the example house
- * (HouseWindow), on a plain wash of light.
+ * (608px at most) and the actions; and under it, on the wide rail, our software at work over an example house or
+ * an example apartment block (SoftwareScenes, whose switch stands over the window), on a plain wash of light.
  *
  * The window's still is the page's largest picture (`priority`), so nothing fades it in. The h1 and the lead hold the
  * larger of their fallback-font and web-font line counts (holdLines), so the web fonts arriving never move the window.
@@ -51,7 +51,7 @@ export function ProductHero({ headingId = "hero-heading", headline, emphasis, le
         </div>
       </Container>
       <div data-rail="wide" className="mx-auto mt-9 w-full max-w-wide md:mt-11">
-        <HouseWindow priority />
+        <SoftwareScenes priority />
       </div>
     </Band>
   );

@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata("/download", d.meta.description);
 
 /**
  * /download: the software our own team runs. The product hero (the h1, the lead and two steps over our software at work
- * on the example house); then the same software on a tower, as two rows with the night scene between them; then the
+ * on the example house or the example apartment block); then the same software on a tower, as two rows with the night scene between them; then the
  * parts of the platform it works with, the questions, and the closing panel with its two steps. The address is from
  * when the page offered the software for download; nothing on it does now.
  */

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { LOGO_LETTERS } from "@/components/ui/Wordmark";
 import type { StepId } from "@/components/three/survey/steps";
 import { Foot, Head, Live, Next, Num, Part, Row, Track, type Found } from "./panel";
@@ -9,11 +9,11 @@ import styles from "./SoftwareWindow.module.css";
 
 const ADDRESS = "Example apartment block, Sydney";
 /** The colours of what is found on the map, and of the dirt, as the software has them. */
-const INK = { building: "#7cc0ff", plant: "#f2c46b", tree: "#9ed170", road: "#ccccd4" } as const;
+const INK = { building: "#7cc0ff", plant: "#f2c46b", tree: "#9ed170", road: "#ccccd4", near: "#9e9ea8" } as const;
 const DIRT = [
-  { name: "Very dirty", ink: "#4a2b15" },
-  { name: "Dirty", ink: "#b1752f" },
-  { name: "A little", ink: "#ecc77a" },
+  { name: "Very dirty", ink: "#4a2b15", left: 360 },
+  { name: "Dirty", ink: "#b1752f", left: 723 },
+  { name: "A little", ink: "#ecc77a", left: 368 },
 ] as const;
 
 const FOUND: Found[] = [
@@ -23,7 +23,33 @@ const FOUND: Found[] = [
   { id: "solar", name: "Solar panels", detail: "24", ink: INK.plant },
   { id: "drive", name: "Driveway", detail: "113 m²", ink: INK.road },
   { id: "trees", name: "Trees", detail: "19", ink: INK.tree },
+  { id: "near", name: "Neighbours", detail: "4 buildings", ink: INK.near },
 ];
+
+/** The four sides in the order they are washed: each floor's dirt before the clean, from the ground up, as a place in DIRT, and how much of each floor is washed in the still. */
+const SIDES = [
+  { id: 2, name: "South", floors: "01111121", share: [0.26, 0.26, 0.26, 0.27, 0.46, 0.46, 0.46, 0.46] },
+  { id: 3, name: "West", floors: "00111111", share: null },
+  { id: 0, name: "North", floors: "01111111", share: null },
+  { id: 1, name: "East", floors: "11111222", share: null },
+] as const;
+/** Each side of the building as a column of its floors: in its dirt's colour, and pale from the left as its strips are washed. */
+function Floors() {
+  return (
+    <div className={styles.floors}>
+      <span />
+      {SIDES.map((s) => <span key={s.id} data-live={`side-${s.id}-name`}>{s.name}</span>)}
+      {[7, 6, 5, 4, 3, 2, 1, 0].map((k) => (
+        <Fragment key={k}>
+          <span>{k || "G"}</span>
+          {SIDES.map((s) => (
+            <span key={s.id} data-i="" style={{ background: DIRT[Number(s.floors[k])].ink }}><span data-i="" data-live={`floor-${s.id}-${k}-track`} style={{ transform: `scaleX(${s.share?.[k] ?? 0})` }} /></span>
+          ))}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
 
 const PANELS: Record<StepId, ReactNode> = {
   find: (
@@ -70,7 +96,7 @@ const PANELS: Record<StepId, ReactNode> = {
   ),
   detect: (
     <>
-      <Head title="What is on the block"><p className={styles.quiet} data-live="detect-count">6 found, sizes on the ground</p></Head>
+      <Head title="What is on the block"><p className={styles.quiet} data-live="detect-count">7 found, sizes on the ground</p></Head>
       <div className={styles.body}>
         <Part>
           <ul className={`${styles.rows} ${styles.found}`}>
@@ -86,8 +112,8 @@ const PANELS: Record<StepId, ReactNode> = {
       <Head title="Scan complete" live="scan-title"><Track is="scan" share={100} /></Head>
       <div className={`${styles.body} ${styles.during}`}>
         <dl className={styles.nums}>
-          <Num name="Height" is="height" unit="m">26.5</Num>
-          <Num name="Battery" is="battery" unit="%">66</Num>
+          <Num name="Height" is="height" unit="m">25.8</Num>
+          <Num name="Battery" is="battery" unit="%">69</Num>
           <Num name="Points" is="points" wide>4,962,300</Num>
         </dl>
         <Part title="This flight">
@@ -119,17 +145,64 @@ const PANELS: Record<StepId, ReactNode> = {
       <div className={styles.after}><Next to="3D map" /></div>
     </>
   ),
-  clean: <Head title="Building the 3D map" live="clean-title"><Track is="clean" share={0} /></Head>,
-  report: <Head title="Ready to send" />,
+  clean: (
+    <>
+      <Head title="Cleaning the south side" live="clean-title">
+        <p className={styles.quiet} data-live="strip">Strip 3 of 25</p>
+        <Track is="clean" share={9} />
+      </Head>
+      <div className={styles.body}>
+        <dl className={`${styles.nums} ${styles.three}`}>
+          <Num name="Area cleaned" is="cleaned" unit="of 1,657 m²" wide>146</Num>
+          <Num name="Time" is="minutes" unit="h">0:12</Num>
+          <Num name="Water" is="litres" unit="L">90</Num>
+        </dl>
+        <Part title="Sides and floors"><Floors /></Part>
+        <Part title="Dirt left" spare>
+          <ul className={styles.rows}>
+            {DIRT.map((d, i) => <Row key={d.name} name={d.name} ink={d.ink} is={`dirt-${i}`}>{d.left} m²</Row>)}
+          </ul>
+        </Part>
+      </div>
+      <div className={styles.during}><Foot keys={["Hold here", "Come home", "Land here"]} /></div>
+      <div className={styles.after}><Next to="report" /></div>
+    </>
+  ),
+  report: (
+    <>
+      <Head title="Ready to send"><p className={styles.quiet}>1,657 m² cleaned in 2 h 21 min.</p></Head>
+      <div className={styles.body}>
+        <Part title="In the pack">
+          <ul className={`${styles.rows} ${styles.files}`}>
+            <Row name="Before and after">8 photos</Row>
+            <Row name="Debris map">4 sides</Row>
+            <Row name="Timelapse">1:00</Row>
+            <Row name="Report">4 pages</Row>
+          </ul>
+        </Part>
+        <Part title="Whole building">
+          <ul className={`${styles.rows} ${styles.files}`}>
+            <Row name="Floors cleaned">8 of 8</Row>
+            <Row name="Sides cleaned">4 of 4</Row>
+            <Row name="Dirt before">46 of 100</Row>
+            <Row name="Dirt after">4 of 100</Row>
+            <Row name="Water">1,027 L</Row>
+            <Row name="Balconies">Left out</Row>
+          </ul>
+        </Part>
+      </div>
+      <Foot keys={["Open email"]} />
+    </>
+  ),
 };
 
-/** The pack that comes out of the clean, on the paper it is read on. Its pictures are drawn from the map itself. */
+/** The pack the building manager gets, on the paper it is read on. Its pictures are drawn from the map itself. */
 function Pack() {
   return (
-    <div className={styles.pack} data-live="pack">
+    <div className={`${styles.pack} ${styles.tower}`} data-live="pack">
       <div className={styles.packHead}>
         <svg viewBox="0 0 4895 740" fill="currentColor" aria-hidden="true">{LOGO_LETTERS.slice(0, 6).map((d) => <path key={d.slice(0, 12)} d={d} />)}</svg>
-        <p className={styles.packTitle}>Your clean</p>
+        <p className={styles.packTitle}>Clean report</p>
         <p>{ADDRESS}</p>
       </div>
       <div className={styles.shot}>
@@ -140,19 +213,24 @@ function Pack() {
         </span>
         <p><b>Before</b><b>After</b></p>
       </div>
-      <div className={styles.shot}>
-        <canvas data-shot="map" />
-        <p><b>Debris map</b><span>Before the clean</span></p>
-      </div>
+      <dl className={styles.facts}>
+        {[["Floors cleaned", "8 of 8"], ["Area", "1,657 m²"], ["Time", "2 h 21 min"], ["Water", "1,027 L"]].map(([name, is]) => <div key={name}><dt>{name}</dt><dd>{is}</dd></div>)}
+      </dl>
       <div className={styles.shot}>
         <span className={styles.film}><canvas data-shot="film" /><span data-i=""><span data-i="" data-live="film-bar" /></span></span>
         <p><b>Timelapse</b><span data-live="film-time">0:24 of 1:00</span></p>
+      </div>
+      <div className={styles.shot}>
+        <canvas data-shot="map" />
+        <p className={styles.sides}><b>North</b><b>East</b><b>South</b><b>West</b></p>
+        <p><b>Debris map</b><span>Before the clean, balconies left out</span></p>
       </div>
     </div>
   );
 }
 
 const SCENE: WindowScene = {
+  tower: true,
   id: "block",
   name: ADDRESS,
   label: "Our software over an example apartment block, demo window",
@@ -162,15 +240,15 @@ const SCENE: WindowScene = {
   says: {
     find: "We type the address and the map goes to the building.",
     outline: "The border goes round the block, with every side measured.",
-    detect: "The roof, what stands on it, the driveway and the trees are picked out and named.",
+    detect: "The roof, what stands on it, the driveway, the trees and the neighbours are picked out and named.",
     scan: "The drone flies four laps, from low to high, and builds the building in 3D.",
-    clean: "The map shows where the dirt is on each side, and the drone washes one side at a time.",
-    report: "The building manager gets the pack: before and after, the debris map and a timelapse.",
+    clean: "The drone washes one side at a time, top to bottom, on a hose from the dock on the roof. It goes round the balconies.",
+    report: "The building manager gets the pack: before and after, a debris map of each side and a timelapse.",
   },
   keys: {
     map: [{ name: "Building", ink: INK.building }, { name: "On the roof", ink: INK.plant }, { name: "Tree", ink: INK.tree }],
     model: [{ name: "Wall", ink: "#ccbba7" }, { name: "Glass", ink: "#66859e" }, { name: "Balcony", ink: "#f5f2ec" }, { name: "Tree", ink: "#5f7f45" }],
-    dirt: [...DIRT, { name: "Clean", ink: "#dfe9e7" }],
+    dirt: [...DIRT, { name: "Clean", ink: "#dfe9e7" }, { name: "No-go", ink: "#ee5d5d" }],
   },
   found: FOUND,
   panels: PANELS,
@@ -179,5 +257,5 @@ const SCENE: WindowScene = {
   story: () => import("@/components/three/block/story").then((m) => m.APARTMENTS),
 };
 
-/** Our software over the example apartment block. */
+/** Our software over the example apartment block (/commercial, and the block's tab on /platform and /download). */
 export const BlockWindow = (props: WindowProps) => <SoftwareWindow scene={SCENE} {...props} />;

@@ -9,6 +9,7 @@ import type { Bit, Line } from "./lines";
 import type { Item } from "./marks";
 import type { Hit } from "./pick";
 import type { SceneGlsl, Shaders } from "./shaders";
+import type { Clock } from "./steps";
 import type { P3 } from "./shapes";
 
 /** What the page itself needs of a scene: its words, its numbers and its views. No 3D is loaded with it. */
@@ -18,6 +19,7 @@ export type Story = {
   photo: string;
   /** The height that lies still while the land takes its shape. */
   flat: number;
+  clock: Clock;
   camera: Camera;
   border: Border;
   /** The panel's rows for the border: which of its sides each one adds up. */
@@ -33,8 +35,8 @@ export type Story = {
   wash: readonly [number, number];
   /** What the panel says at a moment of the clean. */
   clean: (c: number, panel: Panel) => void;
-  /** The pictures of the pack. */
-  pack: { close: (wide: boolean) => Look; above: Look; lapse: Look };
+  /** The pictures of the pack: the building before and after, its debris map, and the frames of the timelapse from its start to its end. */
+  pack: { close: (wide: boolean) => Look; /** Seen from here, or drawn by the scene itself. */ map: Look | ((into: HTMLCanvasElement) => void); lapse: (share: number) => Look };
   /** The 3D itself, fetched when the window is near. */
   place: () => Promise<Place>;
 };

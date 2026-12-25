@@ -1,5 +1,5 @@
 import { clamp, glide, smooth } from "./ease";
-import { FROM } from "./steps";
+import { FROM, type Clock } from "./steps";
 
 /** The camera's angle from top to bottom, in degrees. */
 export const FOV = 26;
@@ -17,17 +17,26 @@ export const blend = (a: Shot, b: Shot, k: number): Shot => ({
 /** A view that is nearly square or taller has shots of its own. */
 export const isTall = (aspect: number) => aspect < 1.1;
 
-/** What a scene gives its camera: its shots on a wide and on a tall view, and its own move through the scan. */
+/** What a scene gives its camera: its shots on a wide and on a tall view, and its own moves through the scan and the clean. */
 export type Camera = {
   wide: Shots;
   tall: Shots;
+  /** The shape of view the tall shots are framed for, width over height: a narrower one stands further back. */
+  narrow: number;
   /** The scan, in its own seconds, from the map as the step finds it. */
   scan: (map: Shot, shots: Shots, s: number) => View;
+  /** The clean, in its own seconds. */
+  clean: (shot: Shot, c: number) => Shot;
 };
 
+const further = (shot: Shot, by: number): Shot => ({ ...shot, dist: shot.dist * by });
+
 /** Where the camera is at a moment of the story, on a view of this shape. */
-export function viewOf({ wide, tall, scan }: Camera, t: number, aspect: number): View {
-  const of = isTall(aspect) ? tall : wide;
+export function viewOf({ camera, clock }: { camera: Camera; clock: Clock }, t: number, aspect: number): View {
+  const { wide, tall, narrow, scan } = camera;
+  const back = isTall(aspect) ? Math.max(1, narrow / aspect) : 1;
+  const own = isTall(aspect) ? tall : wide;
+  const of = back === 1 ? own : { ...own, model: further(own.model, back), clean: further(own.clean, back), report: further(own.report, back) };
   // The map always holds the whole border, however narrow it is.
   const shots = { ...of, map: { ...of.map, dist: of.map.dist * Math.max(1, (isTall(aspect) ? 0.96 : 1.02) / aspect) } };
   if (t < FROM.outline) {
@@ -41,9 +50,9 @@ export function viewOf({ wide, tall, scan }: Camera, t: number, aspect: number):
   const found = scan(map, shots, t - FROM.scan);
   if (t < FROM.clean - 0.6) return found;
   const c = t - FROM.clean;
-  const clean = { ...shots.clean, az: shots.clean.az + 0.03 * Math.max(0, c) };
+  const clean = camera.clean(shots.clean, c);
   const near = blend(found, clean, glide(c, -0.6, 2.3));
-  const r = t - FROM.report;
+  const r = t - clock.report;
   return { ...blend(near, { ...shots.report, az: shots.report.az + 0.018 * Math.max(0, r) }, glide(r, -0.35, 2.1)), tilt: 1 };
 }
 
