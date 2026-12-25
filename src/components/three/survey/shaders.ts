@@ -9,6 +9,8 @@ export type SceneGlsl = {
   outward: string;
   /** vec4 tint(float kind, vec3 photo): a point's colour and its size in metres. */
   tint: string;
+  /** float RIM: how far past the border the photo takes to step back; vec3 land(vec3 photo, vec2 at, float in3d): the photo as the ground of the 3D. */
+  land?: string;
 };
 
 /** Every height is the ground's, which lies flat on the map and takes its shape as the view tilts, and what stands on it. */
@@ -68,7 +70,7 @@ float lit(float slack) {
 }`;
 
 export type Shaders = ReturnType<typeof makeShaders>;
-export function makeShaders({ risen, outward, tint }: SceneGlsl) {
+export function makeShaders({ risen, outward, tint, land = "const float RIM = 1.4;\nvec3 land(vec3 c, vec2 at, float in3d) { return c; }" }: SceneGlsl) {
 const place = placing(risen);
 const settle = settling(outward);
 
@@ -102,14 +104,16 @@ uniform float uJoin;
 varying vec2 vAt;
 varying float vSeen;
 varying float vEdge;
+${land}
 void main() {
   // Past the photo's own edges it runs on in a mirror, far out of focus.
   vec2 past = max(uCover.xz - vAt, vAt - uCover.yw);
   vec3 c = texture2D(uPhoto, onPhoto(vAt), 5.5 * smoothstep(-7.0, 3.0, max(past.x, past.y))).rgb;
+  c = land(c, vAt, uFade);
   float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
   float clean = settled(vec3(vAt.x, 0.0, vAt.y));
   // Round the property the photo steps back; inside it, it dims where the scan has passed, until the points settle.
-  float around = smoothstep(-0.2, 1.4, vEdge);
+  float around = smoothstep(-0.2, mix(1.4, RIM, uFade), vEdge);
   float seen = smoothstep(0.0, 0.7, uT - vSeen) * (1.0 - around) * (1.0 - clean);
   if (seen > 0.0 && uJoin < 1.0) {
     // The first lap opens softly, so the dimmed ground never has a straight edge.

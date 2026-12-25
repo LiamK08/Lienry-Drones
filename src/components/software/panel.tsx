@@ -70,8 +70,8 @@ export function Overlay({ found }: { found: readonly Found[] }) {
       <text data-live="acres" className={styles.big} opacity="0" />
       <g data-live="names">{found.map(({ id, name, detail, aside: [x, y] = [0, 0] }) => (
         <g key={id} opacity="0">
-          {x ? <path d={`M0 0 ${x + 4} ${y}`} /> : null}
-          <text x={x} y={y} className={x ? styles.end : undefined}><tspan x={x} dy="-0.5em">{name}</tspan><tspan x={x} dy="1.25em" className={styles.dim}>{detail}</tspan></text>
+          {x ? <path d={`M0 0 ${x - Math.sign(x) * 4} ${y}`} /> : null}
+          <text x={x} y={y} className={x < 0 ? styles.end : x ? styles.start : undefined}><tspan x={x} dy="-0.5em">{name}</tspan><tspan x={x} dy="1.25em" className={styles.dim}>{detail}</tspan></text>
         </g>
       ))}</g>
       <text data-live="hover" opacity="0"><tspan x="0" /><tspan x="0" dy="1.250em" className={styles.dim} /></text>

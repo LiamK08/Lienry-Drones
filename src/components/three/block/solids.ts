@@ -203,19 +203,19 @@ export function buildFaces(shape: Shape, land: Land, density: number): Faces {
     return { o: [r.a[0] - n[0] * 0.06, r.a[1] + 0.09, r.a[2] - n[1] * 0.06] as P3, way: [(r.b[0] - r.a[0]) / long, (r.b[2] - r.a[2]) / long] as P2, wide: long, high: 0.955, n };
   }));
   const streak = sheet(shape.streaks.map((s) => ({ o: s.o, way: s.way, wide: s.wide, high: s.long, n: OUT[s.side], hang: true, pane: (a, b) => [a, b, s.seed / 255, s.heavy] as [number, number, number, number] })));
-  // A dark floor closes what is built so far, two floors at a time.
+  // A dark floor closes what is built so far, two floors at a time; the first of them lies on the ground, over the photo's own roof.
   const position: number[] = [];
   const seen: number[] = [];
   const inside = (u: number, v: number) => distanceTo(OUTLINE, u, v) < 0;
   const lines = (a: number, b: number) => Array.from({ length: Math.round((b - a) / 0.9) + 1 }, (_, i) => a + ((b - a) * i) / Math.round((b - a) / 0.9));
   const tiles = cells(inside, { u: lines(-14, 16.15), v: lines(-8.1, 14.6) });
-  for (let lap = 0; lap < LAPS; lap++) {
-    const y = G0 + (lap + 1) * 2 * STOREY - (lap === LAPS - 1 ? 0.05 : 0.2);
+  for (let lap = -1; lap < LAPS; lap++) {
+    const y = lap < 0 ? G0 + 0.06 : G0 + (lap + 1) * 2 * STOREY - (lap === LAPS - 1 ? 0.05 : 0.2);
     for (const { u, v } of tiles) {
       for (const [a, b] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
         const [x, z] = toWorld(u[a], v[b]);
         position.push(x, y, z);
-        seen.push(FLIGHT.seenAt(x, z, lap) + 0.3);
+        seen.push(lap < 0 ? Math.max(1.35, FLIGHT.seenAt(x, z, 0) - 0.5) : FLIGHT.seenAt(x, z, lap) + 0.3);
       }
     }
   }

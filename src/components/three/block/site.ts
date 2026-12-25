@@ -63,10 +63,15 @@ const planter = (u: number, v: number, floor: number, r: number): Tree => {
 export const PLANTERS: { u: number; v: number; floor: number; r: number }[] = [
   { u: 15.6, v: 1.35, floor: 3, r: 0.34 }, { u: 15.6, v: 0.55, floor: 3, r: 0.3 }, { u: 10.5, v: 1.4, floor: 5, r: 0.3 }, { u: 6.1, v: 14.05, floor: 2, r: 0.36 }, { u: 6.1, v: 11, floor: 6, r: 0.33 }, { u: -2.95, v: 14.05, floor: 4, r: 0.32 }, { u: 14, v: 1.35, floor: 6, r: 0.36 },
 ];
+/** Low enough to see the lowest floors over, and for the first lap to pass above. */
+const low = (t: { x: number; z: number; r: number; h: number }): Tree => {
+  const h = t.h * 0.62;
+  return { ...t, h, squash: (h - 1.3) / 2 / t.r };
+};
 export const TREES: Tree[] = [
-  { x: 6.8, z: -20.9, r: 3.7, h: 9.8, squash: 0.98 }, { x: 1.4, z: -17.4, r: 3.4, h: 9.4, squash: 1.02 }, { x: 11, z: -21.6, r: 2.2, h: 8.5, squash: 1.43 }, { x: -3.4, z: -13.4, r: 2.4, h: 8.4, squash: 1.3 },
-  { x: -10.6, z: -10, r: 2.4, h: 9.2, squash: 1.42 }, { x: -15.8, z: -5.4, r: 3.5, h: 9.8, squash: 1.04 }, { x: -14.2, z: -0.6, r: 1.9, h: 8.2, squash: 1.6 }, { x: -20.6, z: 1.4, r: 3, h: 10, squash: 1.23 }, { x: -25.6, z: 5, r: 2.4, h: 11, squash: 1.7 },
-  { x: -24, z: 9, r: 3.4, h: 13.5, squash: 1.47 }, { x: -25, z: 14.4, r: 3.3, h: 13, squash: 1.46 }, { x: -18.8, z: 13.6, r: 3.6, h: 10.4, squash: 1.07 }, { x: -13.2, z: 16.4, r: 3.4, h: 10, squash: 1.09 }, { x: -20.8, z: 17.2, r: 2.2, h: 9.5, squash: 1.6 },
+  low({ x: 6.8, z: -20.9, r: 3.7, h: 9.8 }), low({ x: 1.4, z: -17.4, r: 3.4, h: 9.4 }), low({ x: 11, z: -21.6, r: 2.2, h: 8.5 }), low({ x: -3.4, z: -13.4, r: 2.4, h: 8.4 }),
+  low({ x: -10.6, z: -10, r: 2.4, h: 9.2 }), low({ x: -15.8, z: -5.4, r: 3.5, h: 9.8 }), low({ x: -14.2, z: -0.6, r: 1.9, h: 8.2 }), low({ x: -20.6, z: 1.4, r: 3, h: 10 }), low({ x: -25.6, z: 5, r: 2.4, h: 11 }),
+  low({ x: -24, z: 9, r: 3.4, h: 13.5 }), low({ x: -25, z: 14.4, r: 3.3, h: 13 }), low({ x: -18.8, z: 13.6, r: 3.6, h: 10.4 }), low({ x: -13.2, z: 16.4, r: 3.4, h: 10 }), low({ x: -20.8, z: 17.2, r: 2.2, h: 9.5 }),
   { x: 17.6, z: -18.9, r: 1.6, h: 3, full: true }, { x: 16.4, z: -13.8, r: 1.6, h: 2.8, full: true }, { x: 7.2, z: 15.6, r: 1.8, h: 2.7, full: true }, { x: 21, z: 8.6, r: 1.2, h: 2.1, full: true }, { x: 21.2, z: 13.4, r: 1.2, h: 2.2, full: true },
   ...PLANTERS.map((p) => planter(p.u, p.v, p.floor, p.r)),
 ];

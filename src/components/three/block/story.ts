@@ -4,7 +4,7 @@ import { glide, smooth, through } from "../survey/ease";
 import type { Story } from "../survey/place";
 import { clockOf } from "../survey/steps";
 import { FLIGHT } from "./course";
-import { DIRTY, SIDES, STRIPS, WASH, washReading } from "./dirt";
+import { DIRTY, SIDES, STRIPS, TURNS, WASH, washReading } from "./dirt";
 import { drawMap } from "./elevations";
 import { ITEMS } from "./items";
 import { BLOCK, G0, toWorld } from "./site";
@@ -22,12 +22,19 @@ const wide: Shots = {
 const tall: Shots = {
   far: { ...flat, x: -60, z: 40, dist: 1420 },
   map: { ...flat, x: -4.6, z: -0.6, dist: 140 },
-  model: { x: 1, z: 0.6, y: 22.8, dist: 110, pol: 1.17, az: 1.36, sx: 0, sy: 0 },
-  clean: { x: 2, z: 0, y: 23.4, dist: 97, pol: 1.22, az: 1.5, sx: 0, sy: 0 },
+  model: { x: 1, z: 0.6, y: 22.8, dist: 119, pol: 1.17, az: 1.36, sx: 0, sy: 0 },
+  clean: { x: 2, z: 0, y: 23.4, dist: 105, pol: 1.22, az: 1.5, sx: 0, sy: 0 },
   report: { x: 1, z: 0.6, y: 23, dist: 350, pol: 1.12, az: 1.62 - 2 * Math.PI, sx: 0, sy: 0.77 },
 };
-/** Once round the building while it is washed: a little behind the drone, so each side comes into view as its last strips go down. */
-const ROUND: [number, number][] = [[0, 0], [2.6, -0.12], [4.7, -0.62], [7.25, -1.75], [9.85, -3.15], [12.25, -4.35], [14.2, -5.45], [16, -6.12], [18.5, -6.4]];
+/**
+ * Once round the building while it is washed. The view all but rests on a side while its strips go down, drifting with
+ * them, and turns to the next one as the drone goes round the corner. How far round it has gone, at each side's start and end.
+ */
+const [NORTH, EAST, SOUTH, WEST] = TURNS;
+const ROUND: [number, number][] = [
+  [0.4, 0], [SOUTH[0] + 0.1, -0.46], [SOUTH[1] - 0.2, -1], [WEST[0] + 0.25, -1.95], [WEST[1] - 0.2, -2.42],
+  [NORTH[0] + 0.25, -3.42], [NORTH[1] - 0.2, -4], [EAST[0] + 0.25, -5], [EAST[1] - 0.1, -5.72], [EAST[1] + 2.2, -6.4],
+];
 const camera: Camera = {
   wide, tall, narrow: 0.72,
   scan(map, shots, s) {
@@ -52,25 +59,26 @@ export const APARTMENTS: Story = {
   photo: "/software/example-apartment-block.webp",
   flat: FLAT,
   // Four sides to wash, one after another.
-  clock: clockOf({ clean: 15.95, still: 4.67 }),
+  clock: clockOf({ clean: 18.4, still: 4.55, read: 5.5 }),
   camera, border,
   sides: [{ id: "north", from: 0, to: 0 }, { id: "street", from: 1, to: 3 }, { id: "south", from: 4, to: 4 }, { id: "back", from: 5, to: 8 }],
   acres: [10.5, 14.4],
   items: ITEMS,
-  minor: ["lift"],
+  minor: ["lift", "air", "solar", "hedges"],
   flight: FLIGHT,
   dirty: DIRTY,
   wash: WASH,
   clean(c, { say, track }) {
     const wash = washReading(c);
     const on = c >= WASH[0] && c < WASH[1];
+    const found = c >= DIRTY[0] + 0.25;
     say("clean-title", c < DIRTY[0] ? "Building the 3D map" : c < WASH[0] ? "Dirt found on every side" : on ? `Cleaning the ${SIDES[wash.side].toLowerCase()} side` : "Clean finished");
     track("clean", wash.share);
-    say("strip", on ? `Strip ${wash.strip} of ${STRIPS}` : c < WASH[0] ? `${STRIPS} strips planned` : `${STRIPS} strips washed`);
+    say("strip", on ? `Strip ${wash.strip} of ${STRIPS}` : c < WASH[0] ? found ? `${STRIPS} strips planned` : "Then the dirt, and the strips" : `${STRIPS} strips washed`);
     say("cleaned", whole(wash.area));
     say("minutes", clock(wash.minutes));
     say("litres", whole(wash.litres));
-    wash.left.forEach((m, i) => say(`dirt-${i}`, `${whole(m)} m²`));
+    wash.left.forEach((m, i) => say(`dirt-${i}`, found ? `${whole(m)} m²` : "Not mapped yet"));
     wash.floors.forEach((floors, side) => {
       floors.forEach((share, k) => track(`floor-${side}-${k}`, share));
       say(`side-${side}`, `${Math.floor(floors.reduce((s, x) => s + (x > 0.995 ? 1 : 0), 0))} of ${floors.length}`);
@@ -78,7 +86,7 @@ export const APARTMENTS: Story = {
   },
   pack: {
     // Square on to the sunny wall between the two wings.
-    close: () => { const [x, z] = toWorld(5.45, 5.7); return { x, z, y: 18.6, dist: 23, pol: 1.5, az: 2.16 }; },
+    close: () => { const [x, z] = toWorld(5.45, 5.7); return { x, z, y: 16.6, dist: 20, pol: 1.5, az: 2.16 }; },
     map: drawMap,
     lapse: (share) => ({ x: 1, z: 0, y: 23, dist: 90, pol: 1.15, az: 1.4 + through(ROUND, WASH[0] + (WASH[1] - WASH[0]) * share) }),
   },

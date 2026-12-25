@@ -1,4 +1,4 @@
-import { AddEquation, BufferAttribute, CustomBlending, DataTexture, DepthTexture, DoubleSide, FloatType, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NearestFilter, OneFactor, OrthographicCamera, Points, RedFormat, RGBAFormat, Scene, ShaderMaterial, SrcColorFactor, type Texture, Vector2, Vector3, Vector4, WebGLRenderTarget, ZeroFactor } from "three";
+import { AddEquation, BufferAttribute, CustomBlending, DataTexture, DepthTexture, DoubleSide, FloatType, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, NearestFilter, OneFactor, OrthographicCamera, Points, RedFormat, RGBAFormat, Scene, ShaderMaterial, SrcColorFactor, PlaneGeometry, type Texture, Vector2, Vector3, Vector4, WebGLRenderTarget, ZeroFactor } from "three";
 import { smooth } from "../survey/ease";
 import type { Bit, End } from "../survey/lines";
 import type { Kit, Model } from "../survey/place";
@@ -6,7 +6,7 @@ import { seeded } from "../survey/random";
 import type { BlockBuilt } from "./build";
 import { FLIGHT } from "./course";
 import { DISCS, REACH, buildCraft } from "./craft";
-import { ACROSS, AWAY, HOSE, KEEP_OUT, ROUTE, SCORES, TIMES, TOP, UP, WASH, endsOf, flightAt, hoseAt, washing } from "./dirt";
+import { ACROSS, AWAY, HOSE, KEEP_OUT, ROUTE, SCORES, TIMES, TOP, UP, WASH, endsOf, flightAt, focusOf, hoseAt, washing } from "./dirt";
 import * as glsl from "./shaders";
 import { G0, toFrame, toWorld } from "./site";
 
@@ -60,7 +60,7 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
   const score = new DataTexture(SCORES, ACROSS, UP * 4, RedFormat);
   const times = new DataTexture(TIMES.list, TIMES.across, 4, RGBAFormat, FloatType);
   score.needsUpdate = times.needsUpdate = true;
-  const wash = { uC: value(-1), uHeat: value(0), uScore: value(score), uTimes: value(times), uDrone: value(new Vector4()) };
+  const wash = { uC: value(-1), uHeat: value(0), uFocus: value(new Vector4(1, 1, 1, 1)), uGrime: value(0), uScore: value(score), uTimes: value(times), uDrone: value(new Vector4()) };
   const base = { ...shared, ...sun, ...wash };
 
   const geometry = shape({ position: [solid.position, 3], aNormal: [solid.normal, 4], aLook: [solid.look, 4], aSeen: [solid.seen, 1] });
@@ -87,14 +87,15 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
   const hatched = KEEP_OUT.flatMap(({ side, from, to, wall }) => {
     const out = wall + (side === 1 || side === 2 ? 0.1 : -0.1);
     const [low, high] = [G0 + 0.1, TOP - 1.27];
+    const [nx, nz] = toWorld(side % 2 ? 2 - side : 0, side % 2 ? 0 : side - 1);
     return [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].map(([s, t]) => {
       const along = from + (to - from) * s;
       const [x, z] = side % 2 ? toWorld(out, along) : toWorld(along, out);
-      return { at: [x, low + (high - low) * t, z], pane: [(to - from) * s, (high - low) * t, to - from, high - low] };
+      return { at: [x, low + (high - low) * t, z], pane: [(to - from) * s, (high - low) * t, to - from, high - low], out: [nx, nz, side] };
     });
   });
   const uHatch = value(0);
-  const hatch = new Mesh(shape({ position: [new Float32Array(hatched.flatMap((p) => p.at)), 3], aPane: [new Float32Array(hatched.flatMap((p) => p.pane)), 4] }), new ShaderMaterial({ side: DoubleSide, transparent: true, depthWrite: false, uniforms: { uOn: uHatch }, vertexShader: glsl.hatchVertex, fragmentShader: glsl.hatchFragment }));
+  const hatch = new Mesh(shape({ position: [new Float32Array(hatched.flatMap((p) => p.at)), 3], aPane: [new Float32Array(hatched.flatMap((p) => p.pane)), 4], aOut: [new Float32Array(hatched.flatMap((p) => p.out)), 3] }), new ShaderMaterial({ side: DoubleSide, transparent: true, depthWrite: false, uniforms: { uOn: uHatch, uFocus: wash.uFocus }, vertexShader: glsl.hatchVertex, fragmentShader: glsl.hatchFragment }));
   add(hatch, 6);
 
   const leaves = faces.leaves;
@@ -122,6 +123,9 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
   for (const part of [frame, ...discs]) part.frustumCulled = false;
   craft.add(frame, ...discs);
   add(craft, 9);
+  const halo = { uAt: value(new Vector3()), uSize: value(1), uOn: value(0) };
+  const ring = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: halo, vertexShader: glsl.ringVertex, fragmentShader: glsl.ringFragment }));
+  add(ring, 11);
 
   // The hose: a pale line on a dark one, so it reads on brick and on sky.
   const none = (): End => [0, 0, 0, 0];
@@ -202,6 +206,9 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
       streak.visible = leafage.visible = settle > 0;
       wash.uC.value = m.clean;
       wash.uHeat.value = m.heat;
+      // The pack's own pictures of a wall are taken close by, where the dirt shows as heavy as it is.
+      wash.uGrime.value = m.lines ? 0.25 : 1;
+      (wash.uFocus.value as Vector4).fromArray(focusOf(m.clean));
       // The balconies stay marked until the drone is on its way home.
       uHatch.value = m.heat * (1 - smooth(m.clean, WASH[1] + 0.2, WASH[1] + 1));
       hatch.visible = uHatch.value > 0;
@@ -215,7 +222,7 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
       const [dx, dz] = [Math.sin(LANDED) * (1 - out) + lx * out, -Math.cos(LANDED) * (1 - out) + lz * out];
       return { x, h: y - G0, z, heading: Math.atan2(dx, -dz) };
     },
-    fly(m, { k }, { x, y, z, heading }) {
+    fly(m, { k, px, dpr, eye }, { x, y, z, heading }) {
       const near = smooth(m.scan, -0.35, 0.05);
       seen.value = near * smooth(k, 0.12, 0.4);
       craft.visible = seen.value > 0.004;
@@ -227,6 +234,11 @@ export function model(kit: Kit, { solid, faces }: BlockBuilt): Model {
       turn.value = (away ? m.clean : m.scan) * 41;
       spin.value = away ? smooth(m.clean, AWAY[0], AWAY[0] + 0.3) * (1 - smooth(m.clean, AWAY[1] - 0.25, AWAY[1])) : smooth(m.scan, 0.1, 0.45) * (1 - smooth(m.scan, 9.1, 9.5));
       wash.uDrone.value.set(x, y, z, away ? 1 : 0);
+
+      halo.uAt.value.set(x, y, z);
+      halo.uSize.value = (eye.position.distanceTo(craft.position) * 13 * dpr) / px;
+      halo.uOn.value = m.lines ? 0.9 * smooth(k, 0.2, 0.5) * (1 - smooth(m.scan, 7.9, 8.6)) : 0;
+      ring.visible = halo.uOn.value > 0;
 
       const on = m.lines && away ? 1 : 0;
       route.on = (m.lines ? 0.5 : 0) * smooth(m.clean, 2.5, 2.9) * (1 - smooth(m.clean, WASH[0] + 0.2, WASH[0] + 1));
