@@ -240,10 +240,10 @@ const SCENE: WindowScene = {
   says: {
     find: "We type the address and the map goes to the building.",
     outline: "The border goes round the block, with every side measured.",
-    detect: "The roof, what stands on it, the driveway, the trees and the neighbours are picked out and named.",
-    scan: "The drone flies four laps, from low to high, and builds the building in 3D.",
-    clean: "The drone washes one side at a time, top to bottom, on a hose from the dock on the roof. It goes round the balconies.",
-    report: "The building manager gets the pack: before and after, a debris map of each side and a timelapse.",
+    detect: "The roof, driveway, trees and neighbours are picked out and named.",
+    scan: "The drone flies four laps, low to high, and builds it in 3D.",
+    clean: "The drone works down from the roof dock and goes round the balconies.",
+    report: "The manager gets before and after, a map of each side and a timelapse.",
   },
   keys: {
     map: [{ name: "Building", ink: INK.building }, { name: "On the roof", ink: INK.plant }, { name: "Tree", ink: INK.tree }],
@@ -253,7 +253,7 @@ const SCENE: WindowScene = {
   found: FOUND,
   panels: PANELS,
   pack: <Pack />,
-  note: "Model is illustrative: the walls and what stands on the roof are drawn in. The software will render each building from its scan.",
+  note: "Model is illustrative: the walls and rooftop are drawn in. The software will render each building from its scan.",
   story: () => import("@/components/three/block/story").then((m) => m.APARTMENTS),
 };
 
