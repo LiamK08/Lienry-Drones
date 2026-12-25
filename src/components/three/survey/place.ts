@@ -27,6 +27,8 @@ export type Story = {
   /** Where the area is written on the map. */
   acres: readonly [x: number, z: number];
   items: readonly Item[];
+  /** What the sizes in the panel are. */
+  sizes: string;
   /** Names a narrow view leaves out. */
   minor: readonly string[];
   flight: Flight;
@@ -98,6 +100,8 @@ export type Place = {
   settle: [number, number];
   /** How much of a point's height its beam reaches for. */
   beam: number;
+  /** How many times finer the pack's pictures are drawn before they are made as small as they are; once where nothing is said. */
+  fine?: number;
   /** How wide the drone's marker is as the view tilts, 1 on the map. */
   marker: (k: number) => number;
   trees: readonly Tree[];

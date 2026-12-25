@@ -8,7 +8,7 @@ export function drawRows(into: HTMLCanvasElement) {
   const [west, east] = [Math.min(...ROWS.map((r) => r.u)), Math.max(...ROWS.map((r) => r.u + r.long))];
   /** A row's own height on the picture, wider than from above so its cells can be read. */
   const [pitch, high] = [into.height / (ROWS.length + 0.5), (into.height / (ROWS.length + 0.5)) * 0.74];
-  const k = Math.min((into.width * 0.97) / (east - west), Infinity);
+  const k = (into.width * 0.97) / (east - west);
   const left = (into.width - (east - west) * k) / 2;
   g.fillStyle = "#fbfcfc";
   g.fillRect(0, 0, into.width, into.height);

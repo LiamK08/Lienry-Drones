@@ -97,8 +97,8 @@ export function painted(x: number, z: number): boolean {
 /** The slab the power unit stands on: its middle, the way its length runs, and its size. */
 export const POWER = { at: [22.9, 31.9] as P2, way: [Math.SQRT1_2, -Math.SQRT1_2] as P2, long: 8.2, wide: 3.3 } as const;
 /** Our trailer for the day: the middle of its axle, the way it is drawn, and where the drone stands beside it. */
-export const TRAILER = { at: [12.6, 32.4] as P2, way: [Math.cos(0.32), Math.sin(0.32)] as P2 } as const;
-export const HOME: P2 = [11.2, 28.6];
+export const TRAILER = { at: [13.2, 33.8] as P2, way: [Math.cos(0.32), Math.sin(0.32)] as P2 } as const;
+export const HOME: P2 = [9.2, 30.4];
 /** A place beside or along the trailer: forward, to its right, in the world. */
 export const byTrailer = (along: number, right: number): P2 => [TRAILER.at[0] + TRAILER.way[0] * along - TRAILER.way[1] * right, TRAILER.at[1] + TRAILER.way[1] * along + TRAILER.way[0] * right];
 /** The reel on the trailer, where the hose starts. */

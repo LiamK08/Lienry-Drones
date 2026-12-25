@@ -73,9 +73,12 @@ vec3 grassAt(vec2 at) {
   return MEAN + (sum - MEAN) / sqrt(dot(w, w));
 }
 float boxed(vec2 p, vec2 a, vec2 b) { vec2 d = max(a - p, p - b); return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)); }
-vec3 land(vec3 c, vec2 at, float in3d) {
+vec3 land(vec3 c, vec2 at, float tilted) {
+  if (tilted <= 0.0) return c;
+  if (vEdge > 0.6) return c * mix(1.0, 0.60, tilted * smoothstep(0.6, 3.5, vEdge));
+  // The photo stays until the scan has found what stands there.
+  float in3d = tilted * smoothstep(0.2, 0.6, uT - vSeen);
   if (in3d <= 0.0) return c;
-  if (vEdge > 0.6) return c * mix(1.0, 0.60, in3d * smoothstep(0.6, 3.5, vEdge));
   vec2 p = toFrame(at);
   // Where the photo has rows, the power unit or their shadows, a little uneven at its edge.
   float ragged = 0.7 * (blot(at * 0.9) - 0.5) + 0.5 * (blot(at * 2.7) - 0.5);
@@ -173,6 +176,8 @@ attribute vec3 aOut;
 /** Along its table and up it in metres, its row, and which table of the row it is. */
 attribute vec4 aPane;
 attribute float aSeen;
+/** The ground under it: while the land still lies flat on the map, it stands as much lower. */
+attribute float aFoot;
 varying float vSince;
 varying vec3 vAt;
 varying vec3 vOut;
@@ -184,7 +189,7 @@ void main() {
   vOut = aOut;
   vPane = aPane.xy;
   vRow = aPane.zw;
-  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(position.x, position.y + lie(aFoot) - aFoot, position.z, 1.0);
 }`;
 export const glassFragment = ({ settle }: Shaders) => /* glsl */ `
 ${settle}
@@ -225,7 +230,7 @@ void main() {
     float grid = max((1.0 - smoothstep(0.013, 0.013 + cw.x, d.x)) * clamp(0.030 / cw.x, 0.0, 1.0), (1.0 - smoothstep(0.013, 0.013 + cw.y, d.y)) * clamp(0.030 / cw.y, 0.0, 1.0));
     float cut2 = (1.0 - smoothstep(0.105 - blur * 0.5, 0.105 + blur, d.x + d.y)) * clamp(0.16 / blur, 0.0, 1.0);
     float side = 1.0 - step(0.0, min(min(cell.x, 6.0 - cell.x), min(cell.y, 12.0 - cell.y)));
-    vec3 c = vec3(0.0085, 0.0215, 0.058) * (0.78 + 0.44 * a) * mix(0.88 + 0.24 * chance2(floor(cell) + own * 13.0), 1.0, clamp(blur * 2.0, 0.0, 1.0));
+    vec3 c = vec3(0.0075, 0.0165, 0.042) * (0.78 + 0.44 * a) * mix(0.88 + 0.24 * chance2(floor(cell) + own * 13.0), 1.0, clamp(blur * 2.0, 0.0, 1.0));
     c = mix(c, vec3(0.30, 0.32, 0.35), max(max(grid * 0.72, cut2 * 0.9), side * 0.8) * mix(1.0, 0.52, smoothstep(0.05, 0.5, blur)));
     c = mix(c, vec3(0.53, 0.54, 0.55), frame);
     c = mix(c, vec3(0.04), gap * 0.75);
@@ -256,7 +261,7 @@ void main() {
     // A few droppings, each on its own panel.
     vec2 spot = vec2(0.2 + 0.6 * chance2(own + 8.8), 0.3 + 1.4 * chance2(own + 5.5));
     vec2 off2 = in2 - spot;
-    float drop = step(0.93, b) * (1.0 - smoothstep(0.03, 0.05 + w.x, length(off2 * vec2(1.0, off2.y < 0.0 ? 0.35 : 1.0)) + 0.03 * blot(in2 * 40.0))) * left;
+    float drop = step(0.93, b) * (1.0 - smoothstep(0.03, 0.05 + w.x, length(off2 * vec2(1.0, off2.y < 0.0 ? 0.35 : 1.0)) + 0.03 * blot(in2 * 40.0))) * (1.0 - smoothstep(0.03, 0.075, w.x)) * left;
 
     float wet = smoothstep(0.0, 0.03, since) * (1.0 - smoothstep(0.45, 1.5, since + 0.7 * (blot(g * vec2(1.1, 0.8)) - 0.3)));
     wet = max(wet, 0.8 * streak * left);
@@ -269,9 +274,12 @@ void main() {
     vec3 back = reflect(look, bent);
     float straight = max(0.02, -dot(look, n));
     float glass = (1.0 - frame) * (1.0 - film);
-    float glance = (0.030 + 0.970 * pow(1.0 - straight, 5.0)) * mix(0.25, 1.0, glass) * (1.0 + 0.35 * wet);
+    // What the glass shows of the sky: open blue between a few high clouds, and they drift over the rows as the view moves.
+    vec2 up2 = vAt.xz + back.xz / max(0.25, back.y) * 420.0;
+    float veil = smoothstep(0.34, 0.80, blot(up2 * 0.017 + 4.0) * 0.62 + blot(up2 * 0.041 + 19.0) * 0.38);
+    float glance = (0.042 + 0.958 * pow(1.0 - straight, 5.0)) * mix(0.25, 1.0, glass) * (1.0 + 0.35 * wet);
     vec3 lit3 = c * sum * (1.0 - 0.25 * wet);
-    lit3 = mix(lit3, sky(back, 14.0) * vec3(0.72, 0.98, 1.06), clamp(glance, 0.0, 1.0));
+    lit3 = mix(lit3, sky(back, 14.0) * mix(vec3(0.50, 0.72, 0.86), vec3(1.55, 1.75, 1.80), veil), clamp(glance, 0.0, 1.0));
     // The sun in the glass, spread a little by what is left on it.
     float shine = max(0.0, dot(back, uToSun));
     lit3 += SUNLIGHT * sun * glass * (1.6 * pow(shine, 900.0) + 0.10 * pow(shine, 40.0));
@@ -280,7 +288,7 @@ void main() {
     lit3 = mix(lit3, vec3(0.62, 0.61, 0.56) * sum, drop * 0.85);
     vec3 seen3 = shown(lit3);
     // The dirt map over it: the frames still read through.
-    float hot = 0.74 * heatAt(vAt.z) * left * (1.0 - 0.62 * frame) * (1.0 - 0.35 * streak);
+    float hot = 0.86 * heatAt(vAt.z) * left * (1.0 - 0.62 * frame) * (1.0 - 0.35 * streak);
     if (hot > 0.0) {
       float lightness = dot(shown(vec3(0.42) * sum), vec3(0.3333));
       seen3 = mix(seen3, band(score) * (0.60 + 0.50 * lightness) * (0.95 + 0.1 * a), hot);
@@ -297,6 +305,7 @@ attribute vec4 aNormal;
 /** What it is made of, and a chance of its own. */
 attribute vec4 aLook;
 attribute float aSeen;
+attribute float aFoot;
 uniform sampler2D uDay;
 uniform float uGain;
 varying float vSince;
@@ -310,7 +319,7 @@ void main() {
   vOut = aNormal.xyz;
   vLook = aLook.xw;
   vDay = texelFetch(uDay, ivec2(gl_VertexID % 256, gl_VertexID / 256), 0).rg * uGain;
-  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(position.x, position.y + lie(aFoot) - aFoot, position.z, 1.0);
 }`;
 export const solidFragment = ({ settle }: Shaders) => /* glsl */ `
 ${settle}

@@ -52,6 +52,7 @@ export const HOUSE: Story = {
   sides: [{ id: "street", from: 0, to: 0 }, { id: "south", from: 1, to: 1 }, { id: "water", from: 2, to: border.sides.length - 2 }, { id: "north", from: border.sides.length - 1, to: border.sides.length - 1 }],
   acres: [-10, 26.4],
   items: ITEMS,
+  sizes: "sizes on the ground",
   minor: ["garage", "small pool", "hedge"],
   flight: FLIGHT,
   dirty: DIRTY,

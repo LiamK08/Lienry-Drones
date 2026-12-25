@@ -293,7 +293,7 @@ export class Stage {
   picture(into: HTMLCanvasElement, view: Look, clean: number, heat: number, drone: number) {
     if (!this.ready) return;
     const { dpr } = this.options;
-    const wide = Math.min(1, this.canvas.width / into.width, this.canvas.height / into.height);
+    const wide = Math.min(this.of.fine ?? 1, this.canvas.width / into.width, this.canvas.height / into.height);
     const [w, h] = [Math.floor(into.width * wide), Math.floor(into.height * wide)];
     this.renderer.setViewport(0, 0, w / dpr, h / dpr);
     this.draw({ ...view, sx: 0, sy: 0, tilt: 1 }, { find: 99, outline: 99, detect: 99, scan: 99, clean, heat, drone, lines: drone > 0 }, w / dpr, h / dpr);

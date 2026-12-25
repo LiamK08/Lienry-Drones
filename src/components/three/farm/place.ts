@@ -20,6 +20,8 @@ export const PLACE: Place = {
   grow: [0, 0.1],
   settle: SETTLE,
   beam: 1,
+  // The frames of so many panels are thinner than a pixel there.
+  fine: 2,
   // A mark on the map; over the rows the drone itself, at its true size.
   marker: (k) => 1 - smooth(k, 0.2, 0.5),
   trees: [],

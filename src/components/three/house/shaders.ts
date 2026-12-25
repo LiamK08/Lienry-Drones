@@ -1,7 +1,7 @@
 import { leaf, lit, noise, photo, type SceneGlsl, type Shaders } from "../survey/shaders";
 import { STRIPS } from "./dirt";
 
-/** The house's own part in the shaders both scenes share. */
+/** The house's own part in the shaders every scene shares. */
 export const GLSL: SceneGlsl = {
   // What is found lies on the photo first; as the view tilts it stands up, the main house first and then all round it.
   risen: /* glsl */ `

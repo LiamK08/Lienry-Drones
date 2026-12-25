@@ -7,7 +7,7 @@ import { G0, OUTLINE, ROOF, STOREY, TURN } from "./site";
 
 const f = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
 
-/** The block's own part in the shaders both scenes share. */
+/** The block's own part in the shaders every scene shares. */
 export const GLSL: SceneGlsl = {
   // What the scan finds stands where it is at once: the building goes up floor by floor as the laps climb.
   risen: /* glsl */ `float risen(float since, vec3 at) { return 1.0; }`,

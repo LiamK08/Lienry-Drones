@@ -16,6 +16,8 @@ import { G0, ROWS, TABLES, placeOn, toWorld } from "./site";
 const LANDED = FLIGHT.droneAt(99).heading;
 /** South, up the slope of the panels. */
 const FACING = Math.PI;
+/** Part of the way round from one heading to another, by the shorter side. */
+const toward = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 /** The way out of a panel's face, and the way along a row. */
 const OUT = ((): P3 => {
   const [a, b] = [placeOn(TABLES[12], 9, 1), placeOn(TABLES[12], 9, 1, 1)];
@@ -35,14 +37,14 @@ export function model(kit: Kit, { solid, glass, turf }: FarmBuilt): Model {
   const washer = makeWasher(kit, { away: AWAY, lance: [[0, -0.1, -0.22], [0, -0.62, -0.84]], nozzle: [0.86, -0.64], hose: HOSE, thick: [3.2, 1.5], arch: 0.1, light: lightOf(2048), uC: wash.uC });
   const base = { ...shared, ...sun, ...wash, uDrone: value(washer.at) };
 
-  const geometry = shape({ position: [solid.position, 3], aNormal: [solid.normal, 4], aLook: [solid.look, 4], aSeen: [solid.seen, 1] });
+  const geometry = shape({ position: [solid.position, 3], aNormal: [solid.normal, 4], aLook: [solid.look, 4], aSeen: [solid.seen, 1], aFoot: [solid.foot, 1] });
   geometry.setIndex(once(new BufferAttribute(solid.index, 1)));
   // The same corners again, each as one place to look out from.
   const corners = solid.position.length / 3;
   const lookouts = shape({ position: [solid.probe, 3], aNormal: [solid.normal, 4] });
   const body = new Mesh(geometry, new ShaderMaterial({ side: DoubleSide, uniforms: { ...base, uDay, uGain: value(1) }, vertexShader: glsl.solidVertex(shared3), fragmentShader: glsl.solidFragment(shared3) }));
   add(body, 1);
-  const pane = shape({ position: [glass.position, 3], aOut: [glass.normal, 3], aPane: [glass.pane, 4], aSeen: [glass.seen, 1] });
+  const pane = shape({ position: [glass.position, 3], aOut: [glass.normal, 3], aPane: [glass.pane, 4], aSeen: [glass.seen, 1], aFoot: [glass.foot, 1] });
   pane.setIndex(once(new BufferAttribute(glass.index, 1)));
   const panels = new Mesh(pane, new ShaderMaterial({ side: DoubleSide, uniforms: base, vertexShader: glsl.glassVertex(shared3), fragmentShader: glsl.glassFragment(shared3) }));
   add(panels, 1);
@@ -59,17 +61,15 @@ export function model(kit: Kit, { solid, glass, turf }: FarmBuilt): Model {
     return placeOn(t, k * long - t.at * 27.55, (a + b) / 2, 0.25);
   };
   const end = ([x, y, z]: P3): [number, number, number, number] => [x, G0, z, y - G0];
-  const route = line(ROUTE.flatMap(({ from, to, row }, i): Bit[] => {
+  const route = line(ROUTE.flatMap(({ from, to }, i): Bit[] => {
     const bits: Bit[] = [];
     const many = 6;
-    for (let k = 0; k < many; k++) {
-      const [a, b] = [from + ((to - from) * k) / many, from + ((to - from) * (k + 1)) / many];
-      bits.push({ a: end(middle(i, a)), b: end(middle(i, b)), run: [i, i], long: [Math.abs(a - from), Math.abs(b - from)] });
-    }
+    const join = (a: P3, b: P3) => bits.push({ a: end(a), b: end(b), run: [i, i], long: [0, 0] });
+    for (let k = 0; k < many; k++) join(middle(i, from + ((to - from) * k) / many), middle(i, from + ((to - from) * (k + 1)) / many));
     const next = ROUTE[i + 1];
-    if (next && next.row === row) bits.push({ a: end(middle(i, to)), b: end(middle(i + 1, next.from)), run: [i, i], long: [0, 1.2] });
+    if (next) join(middle(i, to), middle(i + 1, next.from));
     return bits;
-  }), "#ffffff", 1.25, 6, { dash: 2 });
+  }), "#ffffff", 1.25, 6);
   let day: Day | null = null;
 
   return {
@@ -91,10 +91,11 @@ export function model(kit: Kit, { solid, glass, turf }: FarmBuilt): Model {
     },
     washing(m) {
       if (m.clean <= AWAY[0]) return null;
-      const { u, v, y, out } = flightAt(m.clean);
+      const { u, v, y, out, looks } = flightAt(m.clean);
       const [x, z] = toWorld(u, v);
-      const turn = Math.atan2(Math.sin(FACING - LANDED), Math.cos(FACING - LANDED));
-      return { x, h: y - G0, z, heading: LANDED + turn * smooth(out, 0, 0.8) };
+      // Out along the open strip it looks where it flies, and turns to the panels as it comes to the first row.
+      const heading = looks === null ? toward(LANDED, FACING, smooth(out, 0, 0.8)) : toward(toward(LANDED, looks, smooth(out, 0, 0.1)), FACING, smooth(out, 0.8, 1));
+      return { x, h: y - G0, z, heading };
     },
     fly(m, frame, at) {
       route.on = (m.lines ? 0.5 : 0) * smooth(m.clean, 2.5, 2.9) * (1 - smooth(m.clean, WASH[0] + 0.2, WASH[0] + 1));

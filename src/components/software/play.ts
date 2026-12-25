@@ -88,7 +88,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
 
     const d = t - FROM.detect;
     const seen = ITEMS.filter((item) => d >= item.at).length;
-    say("detect-count", seen ? `${seen} found, sizes on the ground` : "Looking");
+    say("detect-count", seen ? `${seen} found, ${story.sizes}` : "Looking");
     for (const item of ITEMS) {
       const on = smooth(d, item.at, item.at + 0.22);
       show(`item-${item.id}-row`, on > 0 ? 0.8 + 0.2 * on : 0); // never too faint to read

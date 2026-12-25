@@ -58,7 +58,7 @@ async function check(route, story, more) {
   same("outline", "area", whole(border.area));
   same("outline", "around", whole(border.around));
   for (const { id, from: a, to: b } of story.sides) same("outline", `side-${id}`, `${border.sides.slice(a, b + 1).reduce((s, side) => s + side.length, 0).toFixed(1)} m`);
-  same("detect", "detect-count", `${items.length} found, sizes on the ground`);
+  same("detect", "detect-count", `${items.length} found, ${story.sizes}`);
   for (const item of items) same("detect", `item-${item.id}`, item.detail);
   const scan = flight.read(still.scan);
   for (const [name, words] of [["scan-title", scan.title], ["height", scan.height.toFixed(1)], ["battery", String(scan.battery)], ["flown", whole(scan.flown)], ["points", whole(scan.points)], ["total", whole(scan.points)]]) same("scan", name, words);

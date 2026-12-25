@@ -144,7 +144,7 @@
 //     reason, reported as a note, and a failure once it is placed again so the list stays true); no id shows in two frames on a route in any
 //     state (a [data-hover-clip] frame's still and clip are one figure; media inside aria-hidden, the
 //     footer's picture loop and the bubble hero, are not frames); public/media holds only manifest
-//     files and nothing is added to public/video or media-src; public/software holds the two aerial photos the
+//     files and nothing is added to public/video or media-src; public/software holds the three aerial photos the
 //     owner allowed and the window's six stills made from the first (SPEC.windowPhotos, SPEC.windowStills, made by
 //     scripts/software-stills.mjs; CLAUDE.md says so), none carrying any metadata; scripts/media/masters
 //     holds only the renders of the owner's model that manifest repo: sources name, each committed as it stands (CLAUDE.md).
@@ -414,7 +414,7 @@ const SPEC = {
   // E2 check 12: the caption the owner removed, which must not come back.
   retiredCaption: "Concept render",
   demoData: "Demo data",
-  // The window's own note, the house's and the apartment block's.
+  // The window's own note: the house's, the apartment block's and the solar farm's.
   windowNotes: ["Model is illustrative. The software will render each property from its scan.", "Model is illustrative: the walls and rooftop are drawn in. The software will render each building from its scan.", "Model is illustrative: the panels, power unit and trailer are drawn in. The software will render each farm from its scan."],
   requestPanelLabel: "Illustrative clean request, demo data",
   // Check 13: the illustrative notes a coded screen's band may carry (the window's own note, the request
