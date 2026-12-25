@@ -1,4 +1,4 @@
-import { middleIn, meets, meetsTree, treeHit, type Hit, type Solid } from "../survey/pick";
+import { middleIn, nearest, type Hit, type Solid } from "../survey/pick";
 import { distanceTo, triangles, type P3 } from "../survey/shapes";
 import { FROM } from "../survey/steps";
 import { CELLS, DIRTY, FROM as TILES, SCORES, TILE, WASH, roofAt } from "./dirt";
@@ -38,27 +38,12 @@ const SOLIDS: Side[] = HOUSES.flatMap((h, n) => {
   return [...roofs, ...walls];
 });
 
+const OURS = TREES.filter((t) => insideBlock(t.x, t.z, 0));
+
 /** In 3D: the nearest roof, wall, tree or pool on the line of sight. */
 export function hitSolid(o: P3, d: P3, ground: (x: number, z: number) => number, t: number): Hit | null {
-  let best = Infinity;
-  let hit: Hit | null = null;
-  for (const s of SOLIDS) {
-    for (const tri of s.tris) {
-      const far = meets(o, d, tri);
-      if (far >= best) continue;
-      best = far;
-      const washed = t < FROM.clean + DIRTY[0] ? "" : s.face === undefined ? ", not washed" : t > FROM.clean + WASH[1] ? ", washed" : `, dirt ${DIRT[s.face]} of 100`;
-      hit = { id: s.id, name: s.name, detail: s.detail + washed, at: middleIn(s.ring), ring: s.ring };
-    }
-  }
-  for (const tree of TREES) {
-    if (!insideBlock(tree.x, tree.z, 0)) continue;
-    const foot = ground(tree.x, tree.z);
-    const far = meetsTree(o, d, tree, foot);
-    if (far >= best) continue;
-    best = far;
-    hit = treeHit(tree, foot);
-  }
+  const washed = (s: Side) => (t < FROM.clean + DIRTY[0] ? "" : s.face === undefined ? ", not washed" : t > FROM.clean + WASH[1] ? ", washed" : `, dirt ${DIRT[s.face]} of 100`);
+  let { far: best, hit } = nearest(o, d, SOLIDS, (s) => s.detail + washed(s), OURS, ground);
   for (const pool of POOLS) {
     const far = (pool.y - o[1]) / d[1];
     if (far <= 0 || far >= best || distanceTo(pool.ring, o[0] + d[0] * far, o[2] + d[2] * far) > 0) continue;

@@ -69,8 +69,8 @@ export type Kit = {
 export type Model = {
   /** What throws shadows besides the leaves, drawn once as the sun sees it. */
   shadows: Mesh[];
-  /** Called once the shadows are drawn. */
-  lit?: () => Promise<void> | void;
+  /** Called once the shadows are drawn; it stops where it is when nobody waits for it any more. */
+  lit?: (stop: AbortSignal) => Promise<void> | void;
   show: (m: Moment, frame: Frame) => void;
   /** Where the drone is while it washes; nothing at any other time. */
   washing: (m: Moment) => Flying | null;
@@ -101,7 +101,7 @@ export type Place = {
   /** How wide the drone's marker is as the view tilts, 1 on the map. */
   marker: (k: number) => number;
   trees: readonly Tree[];
-  build: (density: number) => Promise<Built>;
+  build: (density: number, stop: AbortSignal) => Promise<Built>;
   model: (kit: Kit, built: Built) => Model;
   over: (o: P3, d: P3, ground: (x: number, z: number) => number, t: number) => Hit | null;
 };

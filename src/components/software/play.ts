@@ -4,12 +4,12 @@ import type { Outline } from "@/components/three/survey/border";
 import { clamp, glide, smooth } from "@/components/three/survey/ease";
 import type { Story } from "@/components/three/survey/place";
 import type { Stage } from "@/components/three/survey/stage";
-import { DIP, FOUND, FROM, playedOf, stepAt, typedAt } from "@/components/three/survey/steps";
+import { DIP, FOUND, FROM, STEPS, playedOf, stepAt, typedAt } from "@/components/three/survey/steps";
 
 const whole = (n: number) => Math.round(n).toLocaleString("en-AU");
 
 export type Player = {
-  /** Goes to a step: from its start and on, or to its still. */
+  /** Goes to a step: from its start and on, or to its still. Before the 3D is there, the story starts from it when it is. */
   go: (step: number) => void;
   pause: (on: boolean) => void;
   dispose: () => void;
@@ -107,7 +107,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     say("points", whole(scan.points));
 
     const c = t - FROM.clean;
-    story.clean(c, { say, show, track });
+    if (STEPS[now].id === "clean") story.clean(c, { say, show, track });
     // Before its dirt is found a building has none to show.
     root.toggleAttribute("data-unmapped", c < DIRTY[0] + 0.25);
     root.toggleAttribute("data-done", c < 0 ? scan.done : c >= WASH[1]);
@@ -250,7 +250,11 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
   let jump = 0;
   let dirty = true;
   let slow = 0;
+  let lighter = false;
   let frames = 0;
+  /** How long this screen takes over a frame when there is nothing to draw: a phone that saves power shows half as many. */
+  let beat = 1000 / 60;
+  let leave3d = () => {};
   let hovered: ReturnType<Stage["over"]> = null;
   let pointer: [number, number] = [0, 0];
 
@@ -261,7 +265,8 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
   const tick = (now: number) => {
     raf = 0;
     if (gone || !stage) return;
-    const dt = Math.min(64, now - last) / 1000;
+    // A frame is stamped with when it began, which can be before the clock was set going.
+    const dt = clamp(now - last, 0, 64) / 1000;
     last = now;
     const held = paused || dragging || hovered !== null || now < look;
     if (!held) {
@@ -279,18 +284,36 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     }
     if (!held || dirty || jump) {
       dirty = false;
-      if (frames > 4 && jobs.length && (frames % 3 === 0 || t > FROM.clean)) jobs.shift()!();
+      // Before the picture is drawn: a new size wipes the one that is there.
+      if (lighter) stage.ease();
+      lighter = false;
+      if (frames > 4 && jobs.length && (frames % 3 === 0 || t > clock.report)) jobs.shift()!();
       draw();
-      pace(dt);
+      pace(dt * 1000);
     }
     run();
   };
   /** A machine that cannot keep up gets fewer pixels, not fewer frames. */
-  const pace = (dt: number) => {
+  const pace = (took: number) => {
     frames++;
     if (frames < 20 || jobs.length) return;
-    slow = slow * 0.95 + (dt > 0.024 ? 0.05 : 0);
-    if (slow > 0.6 && stage!.ease()) slow = 0;
+    slow = slow * 0.95 + (took > beat * 1.45 ? 0.05 : 0);
+    if (slow > 0.6) [slow, lighter] = [0, true];
+  };
+  /** Reads the screen's own pace while the 3D is made ready. */
+  const listenFor = () => {
+    const took: number[] = [];
+    let was = 0;
+    let at = requestAnimationFrame(function count(now) {
+      if (was) took.push(now - was);
+      was = now;
+      at = requestAnimationFrame(count);
+    });
+    return () => {
+      cancelAnimationFrame(at);
+      // The page is busy too, so the quicker frames tell.
+      if (took.length > 7) beat = clamp(took.sort((a, b) => a - b)[took.length >> 2], 1000 / 60, 1000 / 30);
+    };
   };
   const run = () => {
     if (raf || gone || !stage || !near || !visible || isCapture()) return;
@@ -370,6 +393,8 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
   };
   const slide = () => {
     if (!stage) return;
+    // Flat, there is nothing to turn; the slider stays, so the keyboard keeps its place.
+    if (!tilted()) return void (slider.value = degrees());
     looked = true;
     stage.turned.az = (slider.valueAsNumber * Math.PI) / 180;
     look = performance.now() + 2600;
@@ -383,7 +408,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     size = { width: view.clientWidth, height: view.clientHeight };
     view.toggleAttribute("data-tall", isTall(aspect()));
     stage?.resize(size.width, size.height);
-    if (still || (stage && !raf)) paint();
+    if (still || (stage && started && !raf)) paint();
   });
   fit.observe(view);
   // The story starts from the top when a good part of the view is on screen, and then runs while any of it is.
@@ -406,18 +431,27 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     (async () => {
       const [{ Stage: Made }, place] = await Promise.all([import("@/components/three/survey/stage"), story.place()]);
       if (gone) return;
-      const canvas = view.querySelector("canvas")!;
+      // A canvas of its own: once let go, a canvas has no 3D left in it.
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      view.prepend(canvas);
       const made = new Made(canvas, place, { dpr: Math.min(2, window.devicePixelRatio), density: window.innerWidth < 768 ? 0.5 : 1 });
+      leave3d = () => {
+        made.dispose();
+        canvas.remove();
+      };
       made.resize(size.width, size.height);
-      canvas.addEventListener("webglcontextlost", () => onFail?.());
+      canvas.addEventListener("webglcontextlost", () => gone || onFail?.());
+      const heard = listenFor();
       try {
         await made.load();
       } catch {
-        made.dispose();
-        if (!gone) onFail?.();
-        return;
+        if (gone) return;
+        leave3d();
+        return onFail?.();
+      } finally {
+        heard();
       }
-      if (gone) return made.dispose();
       stage = made;
       prepare();
       if (isCapture()) {
@@ -425,21 +459,26 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
         Object.assign(window, { __scene: { show: (at: number) => { t = at; looked = true; draw(); }, stage: made, stills: clock.still } });
         return onReady?.();
       }
-      // One frame under the still, so everything is on the graphics card before the story starts.
-      stage.show(0);
       wake();
     })().catch(() => onFail?.());
   }
 
   return {
     go(to) {
-      t = still ? clock.still[to] : clock.from[to] + (to ? 0.001 : 0);
+      const start = clock.from[to] + (to ? 0.001 : 0);
+      t = still || !stage ? clock.still[to] : start;
       if (still) return paint();
-      if (stage) {
-        near = true;
-        stage.turned.az = stage.turned.pol = 0;
-        hover(null);
+      if (!stage) {
+        // The step's still stands in the view until the story starts from there.
+        paint();
+        t = start;
+        return;
       }
+      // Off the screen it waits for the observer to see it.
+      const box = view.getBoundingClientRect();
+      near = box.bottom > 0 && box.top < window.innerHeight;
+      stage.turned.az = stage.turned.pol = 0;
+      hover(null);
       look = 0;
       jump = to ? 1 : 0;
       wake();
@@ -456,7 +495,7 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
       seen.disconnect();
       document.removeEventListener("visibilitychange", tab);
       for (const [name, fn] of listen) view.removeEventListener(name, fn as EventListener);
-      stage?.dispose();
+      leave3d();
     },
   };
 }

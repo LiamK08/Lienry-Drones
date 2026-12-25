@@ -23,7 +23,7 @@ export const PLACE: Place = {
   // A mark on the map; beside the building the drone itself, at its true size.
   marker: (k) => 1 - smooth(k, 0.2, 0.5),
   trees: TREES,
-  build: (density) => beside<BlockBuilt>(() => new Worker(new URL("./block.worker.ts", import.meta.url), { type: "module" }), async () => (await import("./build")).build(density), density),
+  build: (density, stop) => beside<BlockBuilt>(() => new Worker(new URL("./block.worker.ts", import.meta.url), { type: "module" }), async () => (await import("./build")).build(density), density, stop),
   model: (kit, built) => model(kit, built as BlockBuilt),
   over: hitSolid,
 };

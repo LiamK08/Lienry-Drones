@@ -81,7 +81,6 @@ export const APARTMENTS: Story = {
     wash.left.forEach((m, i) => say(`dirt-${i}`, found ? `${whole(m)} m²` : "Not mapped yet"));
     wash.floors.forEach((floors, side) => {
       floors.forEach((share, k) => track(`floor-${side}-${k}`, share));
-      say(`side-${side}`, `${Math.floor(floors.reduce((s, x) => s + (x > 0.995 ? 1 : 0), 0))} of ${floors.length}`);
     });
   },
   pack: {

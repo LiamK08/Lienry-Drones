@@ -189,7 +189,10 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
     as no-go areas, the drone goes round them and the report counts them as left out. Its pack is a building manager's: before and after, a
     debris map of each side, floors, time, water and the timelapse. `three/block/dirt.ts`
     holds the strips, and every figure of the panel and the pack comes from them: a strip no wider than 3.4 metres, 5.1 seconds and
-    0.62 litres a square metre. Change none of them by hand. We have cleaned no building like it, and no page says so.
+    0.62 litres a square metre. Change none of them by hand: `npm run check:window` holds every figure in the served panel and pack, the house's too, to
+    what the scenes themselves work out. We have cleaned no building like it, and no page says so.
+  A step can be pressed before the 3D is there: its still stands, and the story starts from it. A step pressed while the picture is off the
+  screen brings the picture back, and the keyboard keeps its place as the panels change.
   Each is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`, `three/block`); the walls of the
   block are our own design, so it cannot be recognised. The 3D loads only when the window is near, over a sharp still, and starts when
   a third of it is on screen. The six names under it jump to a step and their lines fill, and the panel's own Next goes to the next one;
@@ -243,7 +246,7 @@ Book a call (`?mode=call` or `#book` opens the call); both are in the served pag
 (`sendEnquiry`, through the same route as the rest; check 24 holds the form in the served HTML). The line over What to
 expect fills once behind a small drone.
 
-Checks: `check:a11y`, `perf:vitals`, `check:layout` and `check:rules` gate every route. Since
+Checks: `check:a11y`, `perf:vitals`, `check:layout`, `check:rules` and, for the software window's figures, `check:window` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
 the token sizes, no eyebrows, centred heads centred where they sit,
 content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px phone margins, the band palette and Band's pads,

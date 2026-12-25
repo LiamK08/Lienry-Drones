@@ -1,12 +1,12 @@
 import {
-  BufferAttribute, BufferGeometry, Color, DepthTexture, DoubleSide, ImageBitmapLoader, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, NoColorSpace,
-  type Object3D, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, Raycaster, Scene, ShaderMaterial, Texture, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
+  BufferAttribute, BufferGeometry, Color, DepthTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, Matrix4, Mesh, MeshBasicMaterial, MirroredRepeatWrapping, NoColorSpace,
+  type Object3D, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, Raycaster, RedFormat, Scene, ShaderMaterial, Sphere, Texture, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer,
 } from "three";
 import { landIn, type Built } from "./build";
 import { FOV, viewOf, type View } from "./camera";
 import { clamp, smooth } from "./ease";
 import type { Land } from "./land";
-import { Line, markerArt, type Bit, type End } from "./lines";
+import { Line, markerArt, once, type Bit, type End } from "./lines";
 import { hitFlat, type Hit } from "./pick";
 import type { Flying, Frame, Kit, Look, Model, Moment, Place } from "./place";
 import { makeShaders, type Shaders } from "./shaders";
@@ -51,7 +51,8 @@ export class Stage {
   private width = 1;
   private height = 1;
   private ready = false;
-  private disposed = false;
+  private loading = false;
+  private readonly stop = new AbortController();
   private t = 0;
   /** How far the visitor has turned the view, in radians. */
   readonly turned = { az: 0, pol: 0 };
@@ -70,13 +71,28 @@ export class Stage {
     this.renderer.outputColorSpace = LinearSRGBColorSpace;
   }
 
-  /** Has the property built beside the page and reads the photo, then compiles the shaders. */
+  /** Makes everything ready to draw. Let go on the way, it stops where it is, lets go of what it has and throws. */
   async load(): Promise<void> {
-    const loader = new ImageBitmapLoader();
-    loader.setOptions({ imageOrientation: "flipY", colorSpaceConversion: "none" });
-    const [picture, built] = await Promise.all([loader.loadAsync(this.of.story.photo), this.of.build(this.options.density)]);
-    if (this.disposed) return;
+    this.loading = true;
+    try {
+      await this.fetch(this.stop.signal);
+    } finally {
+      this.loading = false;
+      if (this.stop.signal.aborted) this.free();
+    }
+  }
+  /** Has the property built beside the page and reads the photo, then compiles the shaders. */
+  private async fetch(signal: AbortSignal): Promise<void> {
+    const photo = async () => {
+      const file = await fetch(this.of.story.photo, { signal });
+      if (!file.ok) throw new Error(`No photo: ${file.status}`);
+      return createImageBitmap(await file.blob(), { imageOrientation: "flipY", colorSpaceConversion: "none" });
+    };
+    const [picture, built] = await Promise.all([photo(), this.of.build(this.options.density, signal)]);
+    signal.throwIfAborted();
     const texture = new Texture(picture);
+    // Once on the graphics card, the page needs no copy of its own.
+    texture.onUpdate = () => picture.close();
     texture.flipY = false;
     texture.colorSpace = NoColorSpace;
     texture.wrapS = texture.wrapT = MirroredRepeatWrapping;
@@ -89,12 +105,31 @@ export class Stage {
     this.hits = built.hits;
     this.make(built);
     await new Promise<void>((done) => setTimeout(done, 0));
-    if (this.disposed) return;
-    await this.model.lit?.();
-    if (this.disposed) return;
+    signal.throwIfAborted();
+    await this.model.lit?.(signal);
+    signal.throwIfAborted();
     await this.renderer.compileAsync(this.scene, this.camera);
-    if (this.disposed) return;
+    signal.throwIfAborted();
     this.ready = true;
+    this.warm();
+  }
+
+  /** Draws everything there is once, in a corner, so no step waits for its points or its marks to reach the graphics card. */
+  private warm() {
+    this.show(this.t);
+    const hidden: Object3D[] = [];
+    this.scene.traverse((o) => {
+      if (o.visible) return;
+      hidden.push(o);
+      o.visible = true;
+    });
+    this.renderer.setScissor(0, 0, 8, 8);
+    this.renderer.setScissorTest(true);
+    this.renderer.setViewport(0, 0, 8, 8);
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.setViewport(0, 0, this.width, this.height);
+    this.renderer.setScissorTest(false);
+    for (const o of hidden) o.visible = false;
     this.show(this.t);
   }
 
@@ -111,7 +146,9 @@ export class Stage {
     const ink = (hex: string) => ({ value: new Color().setStyle(hex, LinearSRGBColorSpace) });
     const shape = (parts: Record<string, [ArrayLike<number>, number]>) => {
       const g = new BufferGeometry();
-      for (const [name, [list, size]] of Object.entries(parts)) g.setAttribute(name, new BufferAttribute(list as Float32Array, size));
+      for (const [name, [list, size]] of Object.entries(parts)) g.setAttribute(name, once(new BufferAttribute(list as Float32Array, size)));
+      // Nothing is left out for being out of view, so nobody measures it.
+      g.boundingSphere = new Sphere();
       return g;
     };
 
@@ -121,11 +158,11 @@ export class Stage {
     const photo = { uPhoto: this.uPhoto, uCover: this.uCover };
     const { garden } = built;
     const gg = shape({ position: [garden.position, 3], aStand: [garden.stand, 4], aCore: [garden.core, 3], aOut: [garden.out, 3] });
-    gg.setIndex(new BufferAttribute(garden.index, 1));
+    gg.setIndex(once(new BufferAttribute(garden.index, 1)));
     this.garden = new Mesh(gg, new ShaderMaterial({ side: DoubleSide, uniforms: { ...shared, ...photo, ...this.sun, uDeep: value(0.6) }, vertexShader: glsl.leafVertex, fragmentShader: glsl.leafFragment }));
 
     const g = shape({ position: [built.mesh.position, 3], aSeen: [built.mesh.seen, 1], aEdge: [built.mesh.edge, 1] });
-    g.setIndex(new BufferAttribute(built.mesh.index, 1));
+    g.setIndex(once(new BufferAttribute(built.mesh.index, 1)));
     this.ground = new Mesh(g, new ShaderMaterial({ transparent: true, uniforms: { ...shared, ...photo, uFade: value(0), uAround: value(0.55), uDim: value(0), uShow: value(1), uRim: value(1), uClean: value(0), uFirst: value(new Vector3(flight.middle[0], flight.middle[1], flight.first)), uJoin: value(0) }, vertexShader: glsl.landVertex, fragmentShader: glsl.landFragment }));
     this.add(this.ground, 2);
 
@@ -209,7 +246,7 @@ export class Stage {
     eye.updateMatrixWorld();
     this.sun.uSun.value.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
     const side = Math.min(2048, this.renderer.capabilities.maxTextureSize);
-    this.sunlit = new WebGLRenderTarget(side, side, { depthTexture: new DepthTexture(side, side) });
+    this.sunlit = new WebGLRenderTarget(side, side, { format: RedFormat, depthTexture: new DepthTexture(side, side) });
     const scene = new Scene();
     const flat = new ShaderMaterial({ side: DoubleSide, uniforms: { uSun: this.sun.uSun }, vertexShader: this.glsl.shadeVertex, fragmentShader: this.glsl.shadeFragment });
     for (const cast of casters) {
@@ -232,14 +269,12 @@ export class Stage {
     if (this.ready) this.show(this.t);
   }
 
-  /** Draws fewer pixels from now on. False when there is nothing left to give. */
-  ease(): boolean {
+  /** Draws fewer pixels from the next picture on: it wipes the one that is there. */
+  ease() {
     const next = this.options.dpr > 1.5 ? 1.5 : this.options.dpr > 1.15 ? 1.15 : 0;
-    if (!next) return false;
+    if (!next) return;
     this.options.dpr = next;
     this.renderer.setPixelRatio(next);
-    this.renderer.setSize(this.width, this.height, false);
-    return true;
   }
 
   /** Draws the story at a moment, in seconds. */
@@ -254,7 +289,7 @@ export class Stage {
     this.draw(view, { find: t, outline: t - FROM.outline, detect: t - FROM.detect, scan: t - FROM.scan, clean, heat: smooth(clean, ...story.dirty), drone: 42, lines: true }, this.width, this.height);
   }
 
-  /** One picture of the clean for the pack, drawn into a small canvas of its own. `drone`: how wide its marker is, or 0. */
+  /** One picture of the clean for the pack, drawn into a small canvas of its own; the view has to be drawn again after it. `drone`: how wide its marker is, or 0. */
   picture(into: HTMLCanvasElement, view: Look, clean: number, heat: number, drone: number) {
     if (!this.ready) return;
     const { dpr } = this.options;
@@ -264,7 +299,6 @@ export class Stage {
     this.draw({ ...view, sx: 0, sy: 0, tilt: 1 }, { find: 99, outline: 99, detect: 99, scan: 99, clean, heat, drone, lines: drone > 0 }, w / dpr, h / dpr);
     into.getContext("2d")!.drawImage(this.canvas, 0, this.canvas.height - h, w, h, 0, 0, into.width, into.height);
     this.renderer.setViewport(0, 0, this.width, this.height);
-    this.show(this.t);
   }
 
   private draw(view: View, m: Moment, width: number, height: number) {
@@ -430,8 +464,13 @@ export class Stage {
     over.changed();
   }
 
+  /** Lets everything go, the graphics card's memory with it. A load that is under way stops first. */
   dispose() {
-    this.disposed = true;
+    this.stop.abort();
+    if (!this.loading) this.free();
+  }
+  private free() {
+    this.ready = false;
     this.scene.traverse((o) => {
       if (o instanceof Mesh || o instanceof Points) {
         o.geometry.dispose();
@@ -445,6 +484,7 @@ export class Stage {
     this.sunlit?.depthTexture?.dispose();
     this.sunlit?.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
   }
 }
 
