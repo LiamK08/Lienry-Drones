@@ -103,10 +103,13 @@ export function play(root: HTMLElement, { story, still, onStep, onReady, onFail 
     track("scan", scan.share);
     say("height", scan.height.toFixed(1));
     say("battery", String(scan.battery));
+    say("flown", whole(scan.flown));
     say("points", whole(scan.points));
 
     const c = t - FROM.clean;
     story.clean(c, { say, show, track });
+    // Before its dirt is found a building has none to show.
+    root.toggleAttribute("data-unmapped", c < DIRTY[0] + 0.25);
     root.toggleAttribute("data-done", c < 0 ? scan.done : c >= WASH[1]);
 
     const r = t - clock.report;

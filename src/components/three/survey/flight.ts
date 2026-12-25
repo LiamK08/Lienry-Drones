@@ -29,7 +29,7 @@ export type Course = {
   points: number;
   battery: [number, number];
 };
-export type ScanReading = { title: string; share: number; height: number; battery: number; points: number; done: boolean };
+export type ScanReading = { title: string; share: number; height: number; battery: number; /** Metres flown on its laps. */ flown: number; points: number; done: boolean };
 export type Flight = ReturnType<typeof makeFlight>;
 
 const STEPS = 720;
@@ -84,6 +84,7 @@ export function makeFlight(course: Course) {
   const { middle, heights, fly, up, down, out, home, done } = course;
   const laps = heights.length;
   const way = even(course.track);
+  const long = STEPS * Math.hypot(way[1][0] - way[0][0], way[1][1] - way[0][1]);
 
   /** How many laps are flown at a moment: a soft start and end round a steady pace. */
   const lapsAt = (t: number): number => {
@@ -184,7 +185,7 @@ export function makeFlight(course: Course) {
       const n = lapsAt(t);
       const title = t < fly[0] ? "Taking off" : n < laps - 0.0005 ? `Scanning lap ${Math.min(laps, Math.floor(n) + 1)} of ${laps}` : t < done ? course.coming : "Scan complete";
       const [full, used] = course.battery;
-      return { title, share: n / laps, height: droneAt(t).at[1], battery: Math.round(full - used * clamp(t / down[1])), points: Math.round(course.points * clamp(n / laps) ** 0.92), done: t >= done };
+      return { title, share: n / laps, height: droneAt(t).at[1], battery: Math.round(full - used * clamp(t / down[1])), flown: long * n, points: Math.round(course.points * clamp(n / laps) ** 0.92), done: t >= done };
     },
   };
 }

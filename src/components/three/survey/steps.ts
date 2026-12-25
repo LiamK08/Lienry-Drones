@@ -24,10 +24,10 @@ export type Clock = {
   end: number;
   leave: readonly [number, number];
 };
-/** A bigger building takes longer to clean. `clean`: how long that step plays; `still`: the moment of it that stands as its still. */
-export function clockOf({ clean = 7.1, still = 4.55 } = {}): Clock {
+/** A bigger building takes longer to clean. `clean`: how long that step plays; `still`: the moment of it that stands as its still; `read`: how long the report stands. */
+export function clockOf({ clean = 7.1, still = 4.55, read = 4.9 } = {}): Clock {
   const report = FROM.clean + clean;
-  const end = report + 4.9;
+  const end = report + read;
   return { from: [...Object.values(FROM), report], still: [2.8, 5.35, 8.35, 17.1, FROM.clean + still, report + 3.7], report, end, leave: [end - 0.92, end - 0.4] };
 }
 /** The view goes dark for a moment on either side of the end. */

@@ -2,7 +2,7 @@ import { leaf, noise, photo, type SceneGlsl, type Shaders } from "../survey/shad
 import { ACROSS, CELL, FINE, FIRST, TOP, UP } from "./dirt";
 import { BALCONIES } from "./plan";
 import { DOCK, PANELS, UNITS } from "./roof";
-import { G0, ROOF, STOREY, TURN } from "./site";
+import { G0, OUTLINE, ROOF, STOREY, TURN } from "./site";
 
 const f = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
 
@@ -24,6 +24,20 @@ vec4 tint(float kind, vec3 c) {
   if (kind < 7.5) return vec4(0.25, 0.33, 0.47, 0.099);                                // solar panels
   return vec4(0.66, 0.64, 0.61, 0.1035);                                               // stone and paving
 }`,
+  // Paving loses its blotches and the building's own shade shows its grass: near by, the photo has both far too hard.
+  land: /* glsl */ `
+const float RIM = 0.5;
+vec3 land(vec3 c, vec2 at, float in3d) {
+  if (in3d <= 0.0) return c;
+  const vec3 LIGHT = vec3(0.2126, 0.7152, 0.0722);
+  vec3 wide = texture2D(uPhoto, onPhoto(at), 3.5).rgb;
+  float light = dot(wide, LIGHT);
+  float pale = smoothstep(0.40, 0.58, light) * (1.0 - smoothstep(0.02, 0.1, wide.g - max(wide.r, wide.b)));
+  vec3 own = mix(c, mix(wide, vec3(light) * vec3(1.03, 1.0, 0.95), 0.4) * 0.94, 0.62 * pale);
+  float dark = 1.0 - smoothstep(0.10, 0.27, light);
+  own = mix(own, vec3(0.168, 0.196, 0.166) + (c - wide) * 1.3 + 0.05 * (blot(at * 2.3) - 0.5) + 0.03 * (blot(at * 9.0) - 0.5), 0.8 * dark);
+  return mix(c, own, in3d);
+}`,
 };
 
 /** The building's own frame, from the world's. */
@@ -44,8 +58,8 @@ const vec3 SKYLIGHT = vec3(0.50, 0.61, 0.78);
 const vec3 GROUNDLIGHT = vec3(0.34, 0.31, 0.26);
 float sunOn(vec3 at, vec3 n) {
   vec3 p = (uSun * vec4(at + n * 0.05, 1.0)).xyz * 0.5 + 0.5;
-  // Sixteen looks at what the sun sees, each weighed by where it falls: an edge a hand wide.
-  const float size = 2048.0;
+  // Sixteen looks at what the sun sees, each weighed by where it falls: an edge as soft as the sun's own.
+  const float size = 1160.0;
   vec2 g = p.xy * size - 0.5;
   vec2 i = floor(g);
   vec2 w = g - i;
@@ -78,6 +92,9 @@ const washing = /* glsl */ `
 /** The clean's clock, and how much of the dirt shows as the map's colours. */
 uniform float uC;
 uniform float uHeat;
+/** How strongly each side's part of the map shows, and how much heavier the dirt itself is drawn close by. */
+uniform vec4 uFocus;
+uniform float uGrime;
 /** Each cell's score, and when its strip starts and ends. */
 uniform sampler2D uScore;
 uniform sampler2D uTimes;
@@ -106,17 +123,17 @@ float softScore(float side, vec2 cell) {
   vec2 k = smoothstep(0.0, 1.0, q - i);
   return mix(mix(scoreAt(side, max(i, 0.0)), scoreAt(side, max(i + vec2(1.0, 0.0), 0.0)), k.x), mix(scoreAt(side, max(i + vec2(0.0, 1.0), 0.0)), scoreAt(side, max(i + 1.0, 0.0)), k.x), k.y);
 }
-vec3 band(float s) { return s >= 0.6 ? vec3(0.29, 0.168, 0.082) : s >= 0.35 ? vec3(0.694, 0.459, 0.184) : s >= 0.15 ? vec3(0.925, 0.78, 0.478) : vec3(0.874, 0.914, 0.906); }
+/** The map's own colours, each running softly into the next. */
+vec3 band(float s) {
+  vec3 c = mix(vec3(0.874, 0.914, 0.906), vec3(0.925, 0.78, 0.478), smoothstep(0.13, 0.17, s));
+  c = mix(c, vec3(0.694, 0.459, 0.184), smoothstep(0.31, 0.39, s));
+  return mix(c, vec3(0.29, 0.168, 0.082), smoothstep(0.55, 0.63, s));
+}
 /** The map's colours come down over the building from the top. */
 float heatAt(float y) { return clamp((uHeat * 1.3 - (${f(TOP)} - y) / ${f(TOP - G0)}) / 0.3, 0.0, 1.0); }
-/** A cell of the map in its own colour, parted from the next by a fine line. */
-vec3 mapped(float side, vec3 p) {
-  vec2 cell = cellOf(side, p);
-  vec2 edge = abs(fract(cell) - 0.5);
-  vec2 w = fwidth(cell);
-  vec2 line = smoothstep(0.5 - w * 1.1 - 0.012, 0.5 - w * 0.2, edge) * clamp(0.1 / w, 0.0, 1.0);
-  return band(scoreAt(side, cell)) * (1.0 - 0.2 * max(line.x, line.y));
-}
+vec3 mapped(float side, vec3 p) { return band(softScore(side, cellOf(side, p))); }
+/** How much of the map shows over what it lies on: the wall still reads through it. */
+float overlay(float side, vec3 p) { return 0.74 * heatAt(p.y) * uFocus[int(side + 0.5)]; }
 /** Dark runs of water that go down ahead of the wash. */
 float runs(float side, vec3 p, float since) {
   float along = alongOf(side, p);
@@ -205,8 +222,10 @@ vec3 brick(vec2 p, out vec2 tip) {
   // The joint is set back: its edges turn a little toward and away from the light.
   tip = (1.0 - far) * vec2(smoothstep(gap.x + 0.03, gap.x - 0.01, in2.x) - smoothstep(gap.x + 0.03, gap.x - 0.01, 1.0 - in2.x), smoothstep(gap.y + 0.08, gap.y - 0.02, in2.y) - smoothstep(gap.y + 0.08, gap.y - 0.02, 1.0 - in2.y));
   // Darker and lighter bricks still gather in patches when they are too small to see one by one.
-  float patch3 = blot(p / vec2(0.3, 0.11)) * 0.55 + blot(p / vec2(0.9, 0.42) + 7.0) * 0.45;
-  vec3 middle = vec3(0.292, 0.228, 0.171) * (0.88 + 0.24 * patch3);
+  float patch3 = blot(p / vec2(0.5, 0.36)) * 0.6 + blot(p / vec2(1.5, 1.1) + 7.0) * 0.4;
+  vec3 middle = vec3(0.292, 0.228, 0.171) * (0.94 + 0.12 * patch3);
+  // The courses show for as long as there is a pixel to show them in.
+  middle *= 1.0 - 0.1 * (1.0 - face) * (1.0 - smoothstep(0.5, 0.95, wide.y));
   return mix(near, middle, far);
 }
 /** A line every \`step\` metres, \`wide\` across, that thins out from far off. */
@@ -305,16 +324,17 @@ void main() {
       since = sinceOf(side, vIn);
       float left = 1.0 - smoothstep(0.0, 0.05, since);
       float film = softScore(side, cellOf(side, vIn));
-      dirt = min(1.0, dirt * 1.2 + 0.85 * smoothstep(0.1, 0.8, film) * (0.35 + 1.1 * blot(vec2(p.x * 2.6, p.y * 0.16)))) * left;
-      c *= mix(1.16, 1.0, left);
+      float run = blot(vec2(p.x * 2.6, p.y * 0.16));
+      dirt = min(1.0, dirt * (1.2 + 0.9 * uGrime) + 0.85 * smoothstep(0.1, 0.8, film) * (0.35 + 1.1 * run) + uGrime * smoothstep(0.22, 0.6, film) * (0.25 + 0.75 * smoothstep(0.3, 0.7, blot(vec2(p.x * 5.5, p.y * 0.35 + 7.0))))) * left;
+      c *= mix(1.0 + 0.13 * smoothstep(${f(TOP)}, ${f(TOP - 0.7)}, vIn.y), 1.0, left);
       float wet = smoothstep(0.0, 0.04, since) * (1.0 - smoothstep(0.3, 1.25, since + 0.35 * blot(p * 0.8)));
       wet = max(wet, 0.8 * runs(side, vIn, since));
       c *= 1.0 - 0.42 * wet;
       shine = max(shine, 0.34 * wet);
       // The frames keep their own colour, so every window still reads.
-      hot = heatAt(vIn.y) * left * (mat > 1.5 && mat < 2.5 ? 0.25 : mat > 14.5 && mat < 15.5 ? 0.0 : 1.0);
+      hot = overlay(side, vIn) * left * (mat > 1.5 && mat < 2.5 ? 0.25 : mat > 14.5 && mat < 15.5 ? 0.0 : 1.0);
     }
-    c *= mix(vec3(1.0), vec3(0.42, 0.385, 0.315), dirt);
+    c *= mix(vec3(1.0), mix(vec3(0.42, 0.385, 0.315), vec3(0.27, 0.24, 0.185), uGrime), dirt);
     vec3 bent = n;
     if (mat < 0.5) bent = normalize(n + (abs(n.x) > 0.7 ? vec3(0.0, tip.y, tip.x) : vec3(tip.x, tip.y, 0.0)) * vec3(0.5, -0.55, 0.5));
     vec3 out3 = toWorld(bent);
@@ -333,7 +353,7 @@ void main() {
     vec3 seen3 = shown(lit3);
     if (hot > 0.0) {
       float lightness = dot(shown(vec3(0.42) * sum), vec3(0.3333));
-      vec3 map = mapped(side, vIn) * (0.58 + 0.52 * lightness) * (1.0 - 0.25 * runs(side, vIn, since));
+      vec3 map = mapped(side, vIn) * (0.62 + 0.52 * lightness) * (1.0 - 0.25 * runs(side, vIn, since));
       seen3 = mix(seen3, map, hot);
     }
     found = mix(found, seen3, s);
@@ -434,8 +454,9 @@ void main() {
       }
     } else if (kind < 2.5) {
       // The stair behind its tall window: the edges of the landings.
-      float step1 = abs(q.y - 1.35 - q.x * 0.18);
-      behind = mix(behind, vec3(0.20, 0.20, 0.19) * (SKYLIGHT * 0.22 + SUNLIGHT * shade * 0.2), 1.0 - smoothstep(0.08, 0.1, step1));
+      float way = fract(seed * 5.7);
+      float step1 = abs(q.y - 0.5 - 1.7 * way - (q.x - 0.5) * (way > 0.5 ? 0.62 : -0.62));
+      behind = mix(behind, vec3(0.20, 0.20, 0.19) * (SKYLIGHT * 0.22 + SUNLIGHT * shade * 0.2), 0.7 * step(0.35, fract(seed * 3.3)) * (1.0 - smoothstep(0.07, 0.1, step1)));
     } else behind = mix(vec3(0.05, 0.046, 0.04), vec3(0.10, 0.092, 0.08), smoothstep(1.6, 0.0, q.y)) * day * 1.2;
     float glance = 0.13 + 0.87 * pow(1.0 - straight, 5.0);
     vec3 c = mix(behind, sky(back, vAt.y - ${f(G0)}) * 0.92, glance * 1.35);
@@ -444,7 +465,7 @@ void main() {
     float edge = min(min(vPane.x, vPane.z - vPane.x), min(vPane.y * 0.7, vPane.w - vPane.y));
     float dust = (1.0 - smoothstep(0.0, 0.34, edge)) * 0.5 + 0.35 * smoothstep(0.5, 0.95, blot(vec2(vPane.x * 5.0 + seed * 60.0, vPane.y * 0.7)));
     float film = ours ? softScore(side, cellOf(side, vIn)) : 0.2;
-    c = mix(c, vec3(0.34, 0.32, 0.28) * (SKYLIGHT * 0.4 + SUNLIGHT * shade * 0.7), (dust * 0.16 + 0.2 * film * film) * left);
+    c = mix(c, vec3(0.34, 0.32, 0.28) * (SKYLIGHT * 0.4 + SUNLIGHT * shade * 0.7), (dust * (0.16 + 0.3 * uGrime) + 0.2 * film * film + 0.34 * uGrime * film) * left);
     // Water runs down a pane in its own ripples while it is wet.
     float wet = smoothstep(0.0, 0.04, since) * (1.0 - smoothstep(0.2, 0.9, since));
     c *= 1.0 + wet * 0.7 * (blot(vec2(vPane.x * 9.0, vPane.y * 1.4 + since * 7.0)) - 0.35);
@@ -452,7 +473,7 @@ void main() {
     if (ours) {
       float lightness = dot(shown(vec3(0.42) * (SKYLIGHT * 0.75 + SUNLIGHT * shade)), vec3(0.3333));
       // The map lies thinner over glass: the windows stay windows.
-      seen3 = mix(seen3, mapped(side, vIn) * (0.5 + 0.46 * lightness), 0.72 * heatAt(vIn.y) * left);
+      seen3 = mix(seen3, mapped(side, vIn) * (0.5 + 0.46 * lightness), 0.72 * overlay(side, vIn) * left);
     }
     found = mix(found, seen3, s);
   }
@@ -543,7 +564,7 @@ void main() {
   float s = settled(vAt);
   float wall = sideOf(vWay);
   if (!leftOut(vIn, wall)) {
-    s *= (1.0 - smoothstep(0.0, 0.05, sinceOf(wall, vIn))) * (1.0 - heatAt(vIn.y));
+    s *= (1.0 - smoothstep(0.0, 0.05, sinceOf(wall, vIn))) * (1.0 - overlay(wall, vIn));
   }
   vec2 p = vSpot.xy;
   float side = 1.0 - smoothstep(0.25, 1.0, abs(p.x * 2.0 - 1.0));
@@ -552,28 +573,49 @@ void main() {
   float run = smoothstep(0.2, 0.8, blot(vec2(lane, p.y * 0.9)) * 0.6 + blot(vec2(lane * 2.7, p.y * 1.6)) * 0.4);
   float down = (1.0 - smoothstep(0.1, 1.0, p.y + 0.3 * blot(vec2(p.x * 9.0 + vSpot.z * 33.0, 1.0)))) * smoothstep(0.0, 0.03, p.y + 0.02);
   float a = side * mix(0.3, 1.0, run) * down * vSpot.w * s;
-  gl_FragColor = vec4(mix(vec3(1.0), vec3(0.56, 0.52, 0.46), a * 0.85), 1.0);
+  gl_FragColor = vec4(mix(vec3(1.0), mix(vec3(0.56, 0.52, 0.46), vec3(0.42, 0.385, 0.33), uGrime), a * 0.85), 1.0);
 }`;
 
-/** The floors the building has reached, dark, while it goes up: nobody looks down into it. */
+/** What the laps have closed off so far. A laser going round a building sees the edge of each floor and nothing further in: a few points along the walls, and the dark. */
 export const capVertex = ({ place }: Shaders) => /* glsl */ `
 ${place}
+${frame}
 attribute float aSeen;
 varying float vSince;
-varying vec3 vAt;
+varying vec3 vIn;
 void main() {
   vSince = uT - aSeen - 0.35;
-  vAt = position;
+  vec2 p = toFrame(position.xz);
+  vIn = vec3(p.x, position.y, p.y);
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
 }`;
 export const capFragment = /* glsl */ `
+${noise}
 varying float vSince;
-varying vec3 vAt;
+varying vec3 vIn;
+const vec2 RING[${OUTLINE.length}] = vec2[${OUTLINE.length}](${OUTLINE.map(([u, v]) => `vec2(${f(u)}, ${f(v)})`).join(", ")});
+float inside(vec2 p) {
+  float best = 99.0;
+  for (int i = 0; i < ${OUTLINE.length}; i++) {
+    vec2 a = RING[i];
+    vec2 way = RING[(i + 1) % ${OUTLINE.length}] - a;
+    best = min(best, length(p - a - way * clamp(dot(p - a, way) / dot(way, way), 0.0, 1.0)));
+  }
+  return best;
+}
 void main() {
-  if (vSince < 0.0) discard;
-  gl_FragColor = vec4(vec3(0.135, 0.14, 0.15), 1.0);
+  vec2 q = vIn.xz / 0.26;
+  vec2 cell = floor(q);
+  // It closes point by point, never along a line.
+  if (vSince < 0.7 * chance2(cell + vIn.y)) discard;
+  float d = inside(vIn.xz);
+  vec2 off = 0.3 * (vec2(chance2(cell + 3.1), chance2(cell + 8.7)) - 0.5);
+  float point = 1.0 - smoothstep(0.17, 0.3, length(fract(q) - 0.5 - off));
+  float many = 0.7 * exp(-max(0.0, d - 0.25) / 0.75) + 0.05 * exp(-d / 4.0);
+  vec3 c = mix(vec3(0.158, 0.163, 0.172), vec3(0.108, 0.112, 0.12), smoothstep(0.0, 3.2, d));
+  c = mix(c, vec3(0.60, 0.585, 0.56), 0.85 * point * step(chance2(cell + 17.0), many) * step(${f(G0 + 1)}, vIn.y));
+  gl_FragColor = vec4(c, 1.0);
 }`;
-
 /** One look at the building from one way: whether each corner can see out that way, added up over many. */
 export const dayVertex = /* glsl */ `
 ${frame}
@@ -703,24 +745,53 @@ void main() {
 export const hatchVertex = /* glsl */ `
 /** Along it and up it in metres, and its size. */
 attribute vec4 aPane;
+/** The way it looks out, and its side. */
+attribute vec3 aOut;
+uniform vec4 uFocus;
 varying vec4 vPane;
+varying float vShow;
 void main() {
   vPane = aPane;
+  // Only where it is seen from outside, and stepped back with its side.
+  vShow = smoothstep(0.05, 0.3, dot(aOut.xy, normalize(cameraPosition.xz - position.xz))) * uFocus[int(aOut.z + 0.5)];
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
 }`;
 export const hatchFragment = /* glsl */ `
 uniform float uOn;
 varying vec4 vPane;
+varying float vShow;
 void main() {
   // It comes down over the building with the map's own colours.
-  float on = clamp((uOn * 1.3 - 1.0 + vPane.y / vPane.w) / 0.3, 0.0, 1.0);
+  float on = clamp((uOn * 1.3 - 1.0 + vPane.y / vPane.w) / 0.3, 0.0, 1.0) * vShow;
   float d = (vPane.x + vPane.y) * 0.7071;
   float w = fwidth(d);
-  float line = 1.0 - smoothstep(0.025, 0.025 + w * 1.2, abs(fract(d / 0.8 + 0.5) - 0.5) * 0.8);
+  float line = 1.0 - smoothstep(0.025, 0.025 + w * 1.2, abs(fract(d / 1.2 + 0.5) - 0.5) * 1.2);
   vec2 rim = min(vPane.xy, vPane.zw - vPane.xy);
   vec2 e = fwidth(vPane.xy);
   float edge = max(1.0 - smoothstep(0.02, 0.02 + e.x * 1.4, rim.x), 1.0 - smoothstep(0.02, 0.02 + e.y * 1.4, rim.y));
-  gl_FragColor = vec4(vec3(0.933, 0.365, 0.365), on * max(0.03 + 0.36 * line * clamp(0.1 / w, 0.0, 1.0), 0.55 * edge));
+  gl_FragColor = vec4(vec3(0.933, 0.365, 0.365), on * max(0.34 * line * clamp(0.15 / w, 0.0, 1.0), 0.6 * edge));
+}`;
+
+/** A thin ring round the drone while it scans, one size on the screen: beside a building at its true size it is easily lost. */
+export const ringVertex = /* glsl */ `
+uniform vec3 uAt;
+uniform float uSize;
+varying vec2 vRing;
+void main() {
+  vRing = position.xy;
+  vec4 mv = viewMatrix * vec4(uAt, 1.0);
+  mv.xy += position.xy * uSize;
+  gl_Position = projectionMatrix * mv;
+}`;
+export const ringFragment = /* glsl */ `
+uniform float uOn;
+varying vec2 vRing;
+void main() {
+  float r = length(vRing);
+  float w = fwidth(r);
+  float light = 1.0 - smoothstep(0.05, 0.05 + w, abs(r - 0.84));
+  float dark = 1.0 - smoothstep(0.14, 0.14 + w * 1.5, abs(r - 0.84));
+  gl_FragColor = vec4(mix(vec3(0.05, 0.055, 0.06), vec3(1.0), light), uOn * max(light, 0.5 * dark));
 }`;
 
 /** The water: a flat fan from the nozzle to the strip on the wall. */

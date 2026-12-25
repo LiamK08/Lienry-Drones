@@ -1,12 +1,12 @@
-import { BANDS, CELL, KEEP_OUT, TOP, bandOf, scoreAt } from "./dirt";
-import { GROUND, WALLS, type Side } from "./plan";
+import { BANDS, CELL, KEEP_OUT, ORDER, TOP, bandOf, scoreAt } from "./dirt";
+import { GROUND, WALLS } from "./plan";
 import { FLOORS, G0, OUTLINE, STOREY } from "./site";
 
-/** The four sides laid out one beside the other, as someone standing before each sees it, all to one scale. */
+/** The four sides laid out one beside the other in the order they are washed, as someone standing before each sees it, all to one scale. */
 const GAP = 4;
-const SPAN = ([0, 1, 2, 3] as const).map((side) => {
+const SPAN = ORDER.map((side) => {
   const list = OUTLINE.map((p) => p[side % 2]);
-  return { side: side as Side, from: Math.min(...list), to: Math.max(...list), /** The north and the east run the other way. */ turned: side < 2 };
+  return { side, from: Math.min(...list), to: Math.max(...list), /** The north and the east run the other way. */ turned: side < 2 };
 });
 const WIDE = SPAN.reduce((s, { from, to }) => s + to - from, 0) + GAP * 3;
 /** How much of the row each side takes, for the names under them. */

@@ -10,9 +10,9 @@ export const DECK = ROOF + 0.32;
 
 /** Off the dock on the roof, down beside the stem, and up round the building in four laps four metres and more from its walls, well inside the border. */
 export const FLIGHT = makeFlight({
-  track: ([[12.4, 7.4], [11.6, 13.6], [7.8, 19], [-1.5, 19.6], [-9.2, 16.2], [-10.6, 8.4], [-17.9, 5.6], [-18.7, -3.4], [-15.4, -9.6], [-4.5, -11.9], [7, -10.9], [19.6, -10.8], [21, -3.4], [19.8, 3.6]] as [number, number][]).map(([u, v]) => toWorld(u, v)),
+  track: ([[12.4, 7.4], [11.6, 13.6], [7.8, 19], [-1.5, 19.6], [-9.2, 16.2], [-10.6, 8.4], [-17.4, 5.2], [-18.1, -3.2], [-15.4, -9.6], [-4.5, -11.9], [7, -10.9], [19.6, -10.8], [21, -3.4], [19.8, 3.6]] as [number, number][]).map(([u, v]) => toWorld(u, v)),
   middle: toWorld(1, 3),
-  heights: [5.5, 12, 18, 26.5],
+  heights: [5.5, 13, 19.5, 26.5],
   base: G0,
   // Beside the trees the lowest lap goes over them.
   clear: (x, z) => TREES.reduce((h, t) => (t.up || Math.hypot(t.x - x, t.z - z) > t.r + 1.4 ? h : Math.max(h, groundAt(t.x, t.z) - G0 + t.h + 0.9)), 0),

@@ -11,27 +11,28 @@ const ADDRESS = "Example apartment block, Sydney";
 /** The colours of what is found on the map, and of the dirt, as the software has them. */
 const INK = { building: "#7cc0ff", plant: "#f2c46b", tree: "#9ed170", road: "#ccccd4", near: "#9e9ea8" } as const;
 const DIRT = [
-  { name: "Very dirty", ink: "#4a2b15", left: 360 },
-  { name: "Dirty", ink: "#b1752f", left: 723 },
-  { name: "A little", ink: "#ecc77a", left: 368 },
+  { name: "Very dirty", ink: "#4a2b15", left: 134 },
+  { name: "Dirty", ink: "#b1752f", left: 702 },
+  { name: "A little", ink: "#ecc77a", left: 662 },
 ] as const;
 
 const FOUND: Found[] = [
   { id: "roof", name: "Roof", detail: "403 m²", ink: INK.building },
   { id: "lift", name: "Lift room", detail: "38 m²", ink: INK.building },
-  { id: "air", name: "Air conditioning", detail: "8 units", ink: INK.plant },
-  { id: "solar", name: "Solar panels", detail: "24", ink: INK.plant },
-  { id: "drive", name: "Driveway", detail: "113 m²", ink: INK.road },
+  { id: "air", name: "Air conditioning", detail: "8 units", ink: INK.plant, aside: [-34, 46] },
+  { id: "solar", name: "Solar panels", detail: "42 m²", ink: INK.plant, aside: [128, -40] },
+  { id: "drive", name: "Driveway", detail: "220 m²", ink: INK.road },
   { id: "trees", name: "Trees", detail: "19", ink: INK.tree },
-  { id: "near", name: "Neighbours", detail: "4 buildings", ink: INK.near },
+  { id: "hedges", name: "Hedges", detail: "33 m", ink: INK.tree },
+  { id: "near", name: "Neighbours", detail: "Left out", ink: INK.near },
 ];
 
 /** The four sides in the order they are washed: each floor's dirt before the clean, from the ground up, as a place in DIRT, and how much of each floor is washed in the still. */
 const SIDES = [
-  { id: 2, name: "South", floors: "01111121", share: [0.26, 0.26, 0.26, 0.27, 0.46, 0.46, 0.46, 0.46] },
-  { id: 3, name: "West", floors: "00111111", share: null },
-  { id: 0, name: "North", floors: "01111111", share: null },
-  { id: 1, name: "East", floors: "11111222", share: null },
+  { id: 2, name: "South", floors: "01112222", share: [0.26, 0.26, 0.42, 0.46, 0.46, 0.46, 0.46, 0.46] },
+  { id: 3, name: "West", floors: "01111211", share: null },
+  { id: 0, name: "North", floors: "11222111", share: null },
+  { id: 1, name: "East", floors: "12122222", share: null },
 ] as const;
 /** Each side of the building as a column of its floors: in its dirt's colour, and pale from the left as its strips are washed. */
 function Floors() {
@@ -96,7 +97,7 @@ const PANELS: Record<StepId, ReactNode> = {
   ),
   detect: (
     <>
-      <Head title="What is on the block"><p className={styles.quiet} data-live="detect-count">7 found, sizes on the ground</p></Head>
+      <Head title="What is on the block"><p className={styles.quiet} data-live="detect-count">8 found, sizes on the ground</p></Head>
       <div className={styles.body}>
         <Part>
           <ul className={`${styles.rows} ${styles.found}`}>
@@ -113,14 +114,14 @@ const PANELS: Record<StepId, ReactNode> = {
       <div className={`${styles.body} ${styles.during}`}>
         <dl className={styles.nums}>
           <Num name="Height" is="height" unit="m">25.8</Num>
-          <Num name="Battery" is="battery" unit="%">69</Num>
+          <Num name="Flown" is="flown" unit="m">487</Num>
           <Num name="Points" is="points" wide>4,962,300</Num>
         </dl>
         <Part title="This flight">
           <ul className={styles.rows}>
             <Row name="Laps">4, from 6 m up to 27 m</Row>
             <Row name="Floors a lap">2</Row>
-            <Row name="Hose">Not connected</Row>
+            <Row name="Flies from">The roof dock</Row>
           </ul>
         </Part>
         <Part spare><p className={styles.quiet}>Hold here stops the scan and holds where the drone is. The pilot&rsquo;s mode switch takes over at any time.</p></Part>
@@ -129,14 +130,14 @@ const PANELS: Record<StepId, ReactNode> = {
         <dl className={styles.nums}>
           <Num name="Points" is="total" wide>4,962,300</Num>
           <div className={styles.phone}><dt>Flight time</dt><dd><b>11:20</b> min</dd></div>
-          <div className={styles.phone}><dt>Battery</dt><dd><b>66</b> %</dd></div>
+          <div className={styles.phone}><dt>Flown</dt><dd><b>487</b> m</dd></div>
         </dl>
         <Part>
           <ul className={styles.rows}>
             <Row name="Flight time">11 min 20 s</Row>
             <Row name="Floors found">8</Row>
             <Row name="Laps left out">0</Row>
-            <Row name="Battery left">66%</Row>
+            <Row name="Flown">487 m</Row>
           </ul>
         </Part>
         <Part spare><p className={styles.quiet}>The scan stays with this building. The next step turns its points into walls, glass and balconies.</p></Part>
@@ -149,13 +150,13 @@ const PANELS: Record<StepId, ReactNode> = {
     <>
       <Head title="Cleaning the south side" live="clean-title">
         <p className={styles.quiet} data-live="strip">Strip 3 of 25</p>
-        <Track is="clean" share={9} />
+        <Track is="clean" share={10} />
       </Head>
       <div className={styles.body}>
         <dl className={`${styles.nums} ${styles.three}`}>
-          <Num name="Area cleaned" is="cleaned" unit="of 1,657 m²" wide>146</Num>
-          <Num name="Time" is="minutes" unit="h">0:12</Num>
-          <Num name="Water" is="litres" unit="L">90</Num>
+          <Num name="Area cleaned" is="cleaned" unit="of 1,657 m²" wide>162</Num>
+          <Num name="Time" is="minutes" unit="h">0:14</Num>
+          <Num name="Water" is="litres" unit="L">100</Num>
         </dl>
         <Part title="Sides and floors"><Floors /></Part>
         <Part title="Dirt left" spare>
@@ -180,14 +181,14 @@ const PANELS: Record<StepId, ReactNode> = {
             <Row name="Report">4 pages</Row>
           </ul>
         </Part>
-        <Part title="Whole building">
+        <Part title="Walls and windows">
           <ul className={`${styles.rows} ${styles.files}`}>
             <Row name="Floors cleaned">8 of 8</Row>
             <Row name="Sides cleaned">4 of 4</Row>
-            <Row name="Dirt before">46 of 100</Row>
+            <Row name="Dirt before">39 of 100</Row>
             <Row name="Dirt after">4 of 100</Row>
             <Row name="Water">1,027 L</Row>
-            <Row name="Balconies">Left out</Row>
+            <Row name="Balconies left out">971 m²</Row>
           </ul>
         </Part>
       </div>
@@ -214,16 +215,16 @@ function Pack() {
         <p><b>Before</b><b>After</b></p>
       </div>
       <dl className={styles.facts}>
-        {[["Floors cleaned", "8 of 8"], ["Area", "1,657 m²"], ["Time", "2 h 21 min"], ["Water", "1,027 L"]].map(([name, is]) => <div key={name}><dt>{name}</dt><dd>{is}</dd></div>)}
+        {[["Floors cleaned", "8 of 8"], ["Area", "1,657 m²"], ["Time", "2 h 21 min"], ["Water", "1,027 L"], ["Balconies left out", "971 m²"]].map(([name, is]) => <div key={name}><dt>{name}</dt><dd>{is}</dd></div>)}
       </dl>
       <div className={styles.shot}>
         <span className={styles.film}><canvas data-shot="film" /><span data-i=""><span data-i="" data-live="film-bar" /></span></span>
         <p><b>Timelapse</b><span data-live="film-time">0:24 of 1:00</span></p>
       </div>
       <div className={styles.shot}>
-        <canvas data-shot="map" />
-        <p className={styles.sides}><b>North</b><b>East</b><b>South</b><b>West</b></p>
-        <p><b>Debris map</b><span>Before the clean, balconies left out</span></p>
+        <span className={styles.levels}><canvas data-shot="map" /><b>7</b><b>G</b></span>
+        <p className={styles.sides}>{SIDES.map((s) => <b key={s.id}>{s.name}</b>)}</p>
+        <p><b>Debris map</b><span className={styles.key}>{[...DIRT].reverse().map((d) => <span key={d.name}><span data-i="" style={{ background: d.ink }} />{d.name}</span>)}<span><span data-i="" data-hatch="" />Left out</span></span></p>
       </div>
     </div>
   );
