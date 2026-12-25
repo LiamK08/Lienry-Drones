@@ -75,8 +75,8 @@ export function pageMetadata(route: Route, description: string): Metadata {
 /** One link in a header panel: its icon (a glyph of src/components/site/menuGlyphs.ts, drawn by MenuTile), title and one-line note. */
 export type MenuLink = { href: string; label: string; note: string; icon: MenuGlyphName };
 
-/** A column of a header panel: a heading, a tone (no longer read: every tile is the one night tile), and its links (in 1 or 2 columns). */
-export type MenuGroup = { heading: string; tone: "teal" | "sand" | "green"; cols?: 1 | 2; muted?: boolean; links: readonly MenuLink[] };
+/** A column of a header panel: a heading (none where the panel has one list: its links are then large rows), a tone (no longer read: every tile is the one night tile), and its links (in 1 or 2 columns). */
+export type MenuGroup = { heading?: string; tone: "teal" | "sand"; cols?: 1 | 2; muted?: boolean; links: readonly MenuLink[] };
 
 /**
  * The card that opens a header panel (src/components/site/MenuPanel.tsx), one of three kinds:
@@ -139,25 +139,14 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
     },
     groups: [
       {
-        heading: "By property",
+        // The menu's only list, so it needs no heading: one entry a page, under the page's one name
+        // (the owner, 25 December 2026).
         tone: "teal",
         muted: true,
         links: [
-          // One entry a page, under the page's one name (the owner, 25 December 2026).
           { href: "/commercial", label: "Apartments and offices", note: "Glass and render under 70 metres", icon: "building" },
           { href: "/homes-and-rentals", label: "Homes and rentals", note: "Windows, walls and driveways", icon: "home" },
           { href: "/solar", label: "Solar", note: "Rooftops and solar farm rows", icon: "sun" },
-        ],
-      },
-      {
-        heading: "By role",
-        tone: "green",
-        muted: true,
-        links: [
-          { href: "/commercial", label: "Facilities managers", note: "One system for the whole building", icon: "person" },
-          { href: "/commercial", label: "Strata and owners", note: "Nobody at height on your facade", icon: "shield" },
-          { href: "/homes-and-rentals", label: "Homeowners", note: "We bring everything", icon: "trailer" },
-          { href: "/company", label: "Investors", note: "We are raising a pre-seed round", icon: "chart" },
         ],
       },
     ],

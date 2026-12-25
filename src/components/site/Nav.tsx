@@ -118,7 +118,7 @@ function PanelBody({ id, reduce, children }: { id: MenuId; reduce: boolean; chil
  * content's 75rem rail, as the reference's bar is. An open
  * panel dims the page under it; one panel serves the three menus, resizing between them. Below 1024 the bar holds the logo and the burger, which drops a
  * short white sheet under the bar with the four sections as 56px rows on hairlines (each opens in place on
- * the tint, by height: its groups under their heads, then its panel's feature as a text link) over the dimmed page;
+ * the tint, by height: its groups under their heads (one list has none), then its panel's feature as a text link) over the dimmed page;
  * a tap outside or Escape closes it. It
  * sits outside <main>, so it holds still while a new page fades in under it (PageTransition.tsx).
  */
@@ -457,8 +457,8 @@ export function Nav() {
                       <div id={`m-${m.id}`} data-menu-group="" data-open={expanded ? "" : undefined} inert={!expanded}>
                         <div className="pb-3">
                           {m.groups.map((g) => (
-                            <div key={g.heading} className="mt-2 first:mt-0">
-                              <p className="py-1 text-caption font-medium text-muted">{g.heading}</p>
+                            <div key={g.heading ?? m.id} className="mt-2 first:mt-0">
+                              {g.heading ? <p className="py-1 text-caption font-medium text-muted">{g.heading}</p> : null}
                               <ul>
                                 {g.links.map((l) => (
                                   <li key={`${l.href}-${l.label}`}>

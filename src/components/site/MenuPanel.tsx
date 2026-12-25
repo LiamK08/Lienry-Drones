@@ -24,6 +24,28 @@ function Item({ href, label, note, icon, onPick }: MenuLink & { onPick: () => vo
   );
 }
 
+/** A panel's only list (Solutions): one large row a page, the rows sharing the card's height on hairlines. */
+function Rows({ links, onPick }: { links: readonly MenuLink[]; onPick: () => void }) {
+  return (
+    <ul className="grid auto-rows-fr divide-y divide-line">
+      {links.map((l) => (
+        <li key={l.href} className="py-1">
+          <Link href={l.href} onClick={onPick} className="group/row flex h-full min-h-20 items-center gap-4 rounded-[0.625rem] px-4 py-3 transition-[background-color] duration-200 hover:bg-tint motion-reduce:transition-none">
+            <MenuTile name={l.icon} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[1.0625rem] font-medium leading-snug text-ink">{l.label}</span>
+              <span className="mt-0.5 block text-small leading-[1.45] text-muted">{l.note}</span>
+            </span>
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 text-accent transition-transform duration-200 ease-instrument motion-safe:group-hover/row:translate-x-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" />
+            </svg>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
  * The demo building partway through a clean, for the Platform card's map (the software's own facade
  * map, src/components/software; it plays in to this state once each time the panel opens, then rests): from the top, the roof glazing and the top floors washed, the
@@ -123,7 +145,8 @@ function Feature({ feature: f, onPick }: { feature: MenuFeature; onPick: () => v
 /**
  * A header panel: its feature card (22.5rem) beside one column per group under a small Inter heading,
  * its links as an icon tile (one tone), a label and a one-line note, all in Inter (the serif is for
- * headings, not menus); a link hovers on the tint. Platform opens on the accent card with the coded
+ * headings, not menus); a link hovers on the tint. A panel with one list (Solutions) sets it as large rows
+ * with no heading (Rows). Platform opens on the accent card with the coded
  * facade map (its clean plays in once per opening), Solutions on the fit check's tint card, Resources on the dark list card with its pill.
  */
 export function MenuPanel({ groups, feature, onPick }: { groups: readonly MenuGroup[]; feature: MenuFeature; onPick: () => void }) {
@@ -131,18 +154,22 @@ export function MenuPanel({ groups, feature, onPick }: { groups: readonly MenuGr
   return (
     <div className="grid grid-cols-[22.5rem_1fr] gap-6">
       <Feature feature={feature} onPick={onPick} />
-      <div className="grid content-start gap-x-6 gap-y-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {groups.map((g) => (
-          <div key={g.heading} style={{ gridColumn: `span ${g.cols ?? 1}` }}>
-            <p className="px-2 pb-2 pt-1 text-caption font-medium text-muted">{g.heading}</p>
-            <ul className={`grid gap-x-6 gap-y-1 ${g.cols === 2 ? "grid-cols-2" : ""}`}>
-              {g.links.map((l) => (
-                <Item key={`${l.href}-${l.label}`} {...l} onPick={onPick} />
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      {groups.length === 1 ? (
+        <Rows links={groups[0].links} onPick={onPick} />
+      ) : (
+        <div className="grid content-start gap-x-6 gap-y-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+          {groups.map((g) => (
+            <div key={g.heading} style={{ gridColumn: `span ${g.cols ?? 1}` }}>
+              <p className="px-2 pb-2 pt-1 text-caption font-medium text-muted">{g.heading}</p>
+              <ul className={`grid gap-x-6 gap-y-1 ${g.cols === 2 ? "grid-cols-2" : ""}`}>
+                {g.links.map((l) => (
+                  <Item key={`${l.href}-${l.label}`} {...l} onPick={onPick} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
