@@ -34,6 +34,8 @@ export type WindowScene = {
   panels: Record<StepId, ReactNode>;
   pack: ReactNode;
   note: string;
+  /** The building is a tall one: on a phone its view uses the height of the screen. */
+  tower?: boolean;
   story: () => Promise<Story>;
 };
 const SIZES = "(min-width: 1440px) 1080px, calc(100vw - 22.5rem)";
@@ -41,6 +43,8 @@ const SIZES = "(min-width: 1440px) 1080px, calc(100vw - 22.5rem)";
 export type WindowProps = {
   /** The window is in the first screen: its still is the page's largest picture, so it loads at once. */
   priority?: boolean;
+  /** It takes turns with another scene in one place (SoftwareScenes), so both stand as tall: on a phone a house's panel has the room a tower's view has over its own. */
+  beside?: boolean;
 };
 
 /**
@@ -49,7 +53,7 @@ export type WindowProps = {
  * without WebGL and with less data asked for, stills stand in its place, and under reduced motion the names step
  * through them.
  */
-export function SoftwareWindow({ scene, priority = false }: WindowProps & { scene: WindowScene }) {
+export function SoftwareWindow({ scene, priority = false, beside = false }: WindowProps & { scene: WindowScene }) {
   const { cover } = scene;
   const still = (step: number, size: 1200 | 2160 | "tall") => `/software/${scene.id}-${STEPS[step].id}-${size}.webp`;
   const files = (step: number) => `${still(step, 1200)} 1200w, ${still(step, 2160)} 2160w`;
@@ -106,8 +110,8 @@ export function SoftwareWindow({ scene, priority = false }: WindowProps & { scen
   const live = ready && !stills;
 
   return (
-    <div ref={root} className={styles.root} data-software-preview data-live-view={live ? "" : undefined}>
-      <div className={styles.app} role="group" aria-label={scene.label} data-ui="" data-demo="" data-step={id}>
+    <div ref={root} className={styles.root} data-software-preview data-live-view={live ? "" : undefined} data-beside={beside ? "" : undefined}>
+      <div className={styles.app} role="group" aria-label={scene.label} data-ui="" data-demo="" data-step={id} data-tower={scene.tower ? "" : undefined}>
         <div className={styles.bar}>
           <span className={styles.mark}>
             <svg viewBox="0 0 4895 740" fill="currentColor" aria-hidden="true">{LOGO_LETTERS.slice(0, 6).map((d) => <path key={d.slice(0, 12)} d={d} />)}</svg>
@@ -146,7 +150,7 @@ export function SoftwareWindow({ scene, priority = false }: WindowProps & { scen
           {priority ? <PreloadStill files={`${still(cover, "tall")} 1x`} sizes="" type="image/webp" media="(max-width: 899px)" /> : null}
           {priority ? <PreloadStill files={files(cover)} sizes={SIZES} type="image/webp" media="(min-width: 900px)" /> : null}
           <picture className={styles.still} data-off={live ? "" : undefined}>
-            <source media="(max-width: 899px)" srcSet={still(shown, "tall")} width={780} height={796} />
+            <source media="(max-width: 899px)" srcSet={still(shown, "tall")} width={780} height={scene.tower ? 998 : 796} />
             <img
               src={still(shown, 1200)}
               srcSet={files(shown)}

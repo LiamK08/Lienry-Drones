@@ -795,12 +795,12 @@ const SPEC = {
   },
   // Check 47: words that turn a qualifier round when they stand up to three words before it.
   statNegators: ["not", "no", "never", "unlike", "rather than", "instead of", "beyond", "above", "below", "except", "excluding", "more than", "less than", "over", "under"],
-  // Checks 13, 14 and 21: the software window (24 December 2026). It stands over one aerial photo, the only
-  // photograph the owner has allowed, with six steps and a still for each at three sizes. Its credit is a term
-  // of the photo's licence, so it stands beneath every window.
+  // Checks 13, 14 and 21: the software window (24 December 2026). It stands over one of two aerial photos, the only
+  // photographs the owner has allowed, with six steps and a still for each at three sizes. Its credit is a term
+  // of the photos' licence, so it stands beneath every window.
   windowPhotos: ["example-property.webp", "example-apartment-block.webp"],
   windowSteps: ["Find", "Outline", "Detect", "Scan", "Clean", "Report"],
-  windowStills: ["find", "outline", "detect", "scan", "clean", "report"].flatMap((s) => ["1200", "2160", "tall"].map((w) => `step-${s}-${w}.webp`)),
+  windowStills: ["find", "outline", "detect", "scan", "clean", "report"].flatMap((s) => ["1200", "2160", "tall"].flatMap((w) => [`step-${s}-${w}.webp`, `block-${s}-${w}.webp`])),
   windowCredit: "© State of New South Wales (Spatial Services, a business unit of the Department of Customer Service NSW). For current information go to spatial.nsw.gov.au",
   // Check 13: moments of the solution hero's story (ms) at which its card is held and audited: every 500ms of
   // its 12s loop, from the finished state it opens on, through the scan, the choice and the wash, so the gate
@@ -813,7 +813,7 @@ const SPEC = {
     "/": { screens: 6 },
     // One small card of the second chapter is left out on phones.
     "/platform": { windows: 1, screens: 10, phone: 9 },
-    "/commercial": { screens: 3 },
+    "/commercial": { windows: 1, screens: 4 },
     "/homes-and-rentals": { windows: 1, apps: 1, screens: 5 },
     "/solar": { windows: 1, screens: 4 },
     // The two rows leave a card out each on phones.
@@ -4895,7 +4895,7 @@ try {
 } catch {
   console.log("  note  git is unavailable: the public/video and media-src history was not checked");
 }
-// Check 14: the one aerial photo and its stills, all there, nothing beside them, and none with metadata (which
+// Check 14: the two aerial photos and their stills, all there, nothing beside them, and none with metadata (which
 // could say where the example property is).
 {
   const own = new Set([...SPEC.windowPhotos, ...SPEC.windowStills]);

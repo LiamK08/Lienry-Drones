@@ -36,11 +36,11 @@ Tagline, used on the home page, in the share image and in the metadata: **Clean 
 | --- | --- | --- |
 | `/` | Home | Both ways in one scroll. The scan story is a tower's: from the dock to the report and back. The reasons, the setting cards and the questions show a house beside it. Closes on "Clean glass. Feet on the ground." |
 | `/platform` | Platform | Six parts: Dock, Tether, Drone, Scan, Software, Automation. Then the scan, the surfaces, when it cleans, the two ways side by side (`#systems`), what the building provides, and safety |
-| `/commercial` | Commercial buildings | The roof dock, the height tool, the re-scan, safety. As it was before 24 December, but for the software window: the example house is a home's story and stands on /homes-and-rentals |
+| `/commercial` | Commercial buildings | The roof dock, the height tool, the re-scan, our software over the example apartment block, safety |
 | `/homes-and-rentals` | Homes and rentals | "Your property, cleaned by drone. We bring everything." Our software over the example house, the trailer, the pressures, and a landlord overseas who asks us to clean their Sydney rental |
 | `/solar` | Solar | The solar pressure, the cited figures on a hundred panels, rows planned and tracked, once or on regular visits, with the trailer at the head of the rows |
 | `/company` | Company | From Sydney, pre-launch, the founder's statement, how we work, the pre-seed round, the pilot |
-| `/download` | The software | The software our own team runs, over an example building, and the same software on a tower |
+| `/download` | The software | The software our own team runs, over an example house or apartment block, and the same software on a tower |
 | `/fit-check` | Fit check | Seven statements about the building, scored out of 100 (weights 20, 20, 20, 10, 10, 10 and 10; a Partly counts half), with the building drawn from the answers |
 | `/calculator` | Cost calculator | The visitor's own spend on outsourced cleaning, over five and ten years |
 | `/notes` | Notes | Four short explainers, every figure from `stats.ts` |

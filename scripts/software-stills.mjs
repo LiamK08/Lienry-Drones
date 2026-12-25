@@ -1,7 +1,8 @@
 // The software window's stills: one of the view for each of its six steps, wide and tall, into public/software.
-//   node scripts/software-stills.mjs http://localhost:3000
+//   node scripts/software-stills.mjs http://localhost:3000 [step|block]
+// For both example buildings, the house (step-*) and the apartment block (block-*), or for the one that is named.
 // They are the window's own frames, taken from the page as it runs (`?capture=1`), so run this again after a change to
-// the scene (src/components/three/house), its labels or its pack. A still stands in the window until the story plays,
+// a scene (src/components/three/house, src/components/three/block), its labels or its pack. A still stands in the window until the story plays,
 // and in its place under reduced motion, with Save-Data on and where there is no 3D.
 import { createRequire } from "node:module";
 import sharp from "sharp";
@@ -9,8 +10,10 @@ import sharp from "sharp";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] ?? "http://localhost:3000";
 const out = "public/software";
-/** The moment of each step's still (src/components/three/house/steps.ts). */
-const STEPS = { find: 2.8, outline: 5.35, detect: 8.35, scan: 17.1, clean: 21.95, report: 28.2 };
+/** Each building's own page: the only window on it. */
+const SCENES = { step: "/homes-and-rentals", block: "/commercial" };
+const STEPS = ["find", "outline", "detect", "scan", "clean", "report"];
+const only = process.argv[3];
 // The window at 1440 and at 390, both at two pixels to one. The tall still of the clean is a phone's largest
 // picture on two pages, so it is the lightest (checks 38 and 42).
 const SIZES = [
@@ -19,24 +22,26 @@ const SIZES = [
 ];
 
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-await Promise.all(SIZES.map(async ({ width, height, files }) => {
+await Promise.all(Object.entries(SCENES).filter(([name]) => !only || name === only).flatMap(([name, route]) => SIZES.map(async ({ width, height, files }) => {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
   await page.addInitScript(() => sessionStorage.setItem("lienry:intro-seen", "1"));
-  await page.goto(`${base}/download?capture=1`, { waitUntil: "load" });
+  await page.goto(`${base}${route}?capture=1`, { waitUntil: "load" });
+  await page.locator("[data-software-preview]").scrollIntoViewIfNeeded();
   await page.waitForSelector("[data-live-view]", { timeout: 90000 });
   // The window lays its own keys, north point, scale and hint over a still; the bar would cover the view's top.
   await page.addStyleTag({ content: "header:not([data-band]), [data-live^='keys'], [data-live='scale'], [data-live='hint'], span:has(> [data-live='north']), nextjs-portal { display: none !important } [data-software-preview] * { transition: none !important }" });
   await page.waitForTimeout(600);
   const view = page.locator("[data-view]").first();
-  for (const [id, at] of Object.entries(STEPS)) {
-    await page.evaluate((t) => window.__house.show(t), at);
+  for (const [i, id] of STEPS.entries()) {
+    // The story says which moment of each step is its still (src/components/three/survey/steps.ts).
+    await page.evaluate((n) => window.__scene.show(window.__scene.stills[n]), i);
     await page.waitForTimeout(80);
     const shot = await view.screenshot({ type: "png" });
     for (const f of files) {
       const first = f.name === "tall" && id === "clean";
-      const { size } = await sharp(shot).resize({ width: first ? 700 : f.width }).webp({ quality: first ? 58 : f.quality, effort: 6, smartSubsample: true }).toFile(`${out}/step-${id}-${f.name}.webp`);
-      console.log(`step-${id}-${f.name}.webp`, `${Math.round(size / 1024)} KB`);
+      const { size } = await sharp(shot).resize({ width: first ? 700 : f.width }).webp({ quality: first ? 58 : f.quality, effort: 6, smartSubsample: true }).toFile(`${out}/${name}-${id}-${f.name}.webp`);
+      console.log(`${name}-${id}-${f.name}.webp`, `${Math.round(size / 1024)} KB`);
     }
   }
-}));
+})));
 await browser.close();

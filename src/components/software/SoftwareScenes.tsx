@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
+import { BlockWindow } from "./BlockWindow";
 import { HouseWindow } from "./HouseWindow";
 import styles from "./SoftwareScenes.module.css";
 
@@ -10,7 +11,7 @@ type Scene = (typeof SCENES)[number]["id"];
 /**
  * Our software over the example house or the example apartment block (/platform, /download): two tabs in a pill track, as on
  * /register-interest, over one window. Only the chosen scene is in the page: the other's 3D is let go before this one loads.
- * On no page yet: ProductHero takes it in place of HouseWindow once the block's six steps are built and its tab shows BlockWindow.
+ * Both windows stand as tall at every width, so what follows them holds still.
  */
 export function SoftwareScenes({ priority }: { priority?: boolean }) {
   const [scene, setScene] = useState<Scene>("house");
@@ -32,7 +33,7 @@ export function SoftwareScenes({ priority }: { priority?: boolean }) {
         ))}
       </div>
       <div id="scene-panel" role="tabpanel" aria-labelledby={`scene-tab-${scene}`}>
-        <HouseWindow key={scene} priority={priority} />
+        {scene === "house" ? <HouseWindow priority={priority} beside /> : <BlockWindow priority={priority} beside />}
       </div>
     </>
   );

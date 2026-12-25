@@ -5,7 +5,7 @@
 /** Nobody else runs the software: we do, and what it makes goes to the owner. So the page never offers it to a visitor. */
 export const downloadPage = {
   meta: {
-    description: "The software our own team runs. See how we find a property, draw round it, scan it, map the dirt, wash it and send the results, on an example house in Sydney.",
+    description: "The software our own team runs. See how we find a property, draw round it, scan it, map the dirt, wash it and send the results, on an example house and an example apartment block in Sydney.",
   },
   hero: {
     headline: "The software behind every clean",
@@ -50,8 +50,8 @@ export const downloadPage = {
     items: [
       { id: "who", q: "Do I need to run the software?", a: "No. Our own team runs it, on a tower and at a house. You have nothing to install and nothing to\u00a0learn." },
       { id: "results", q: "What do I get after a clean?", a: "Before and after photos, a map of where the dirt was, and a timelapse. What else goes in the pack is still being\u00a0finalised." },
-      { id: "example", q: "Is the house in the demo a finished job?", a: "No. It is an example with demo data, drawn over one aerial photo. We are pre-launch and getting ready for our first cleans in\u00a0Sydney." },
-      { id: "tower", q: "Is it the same software for a tower?", a: "Yes. A tower is mapped, planned and washed on the same screen, with the drone working from its dock on the\u00a0roof." },
+      { id: "example", q: "Are the buildings in the demo finished jobs?", a: "No. The house and the apartment block are examples with demo data, each drawn over an aerial photo. We are pre-launch and getting ready for our first cleans in\u00a0Sydney." },
+      { id: "tower", q: "Is it the same software for a tower?", a: "Yes. Choose Apartment block above the demo to see it. The same screen maps, plans and washes the building, with the drone working from its dock on the\u00a0roof." },
     ],
   },
   /** The page's close: the main ask and the lighter step back to the platform. */

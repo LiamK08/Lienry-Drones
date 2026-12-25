@@ -285,6 +285,7 @@ No images or videos were generated or replaced. At the owner's request the plain
 - Changed: cropped to one block, everything outside its border blurred, cars past the border taken out, the deepest
   shadows lifted, and the roof drawn in from our own 3D model: its surface, the lift room, the air conditioning units, the
   solar panels and the dock are ours, not the photo's. The note beneath the window says so.
+- Stills: `public/software/block-*`, made as the house's are.
 - The outline of the roof, the border and the ground heights (`src/components/three/block/site.ts`, `ground.ts`) come from
   the photo and the same department's open data, in metres from the middle of the roof. The walls, the windows and the
   balconies are our own design. The address and the place on the map are written nowhere in this repository.

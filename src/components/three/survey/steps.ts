@@ -1,26 +1,41 @@
 const within = (v: number) => Math.min(1, Math.max(0, v));
 
-/** The six steps on one clock, in seconds (`still`: the moment scripts/software-stills.mjs takes too). The scan gets the most of it. */
+/** The six steps, in order. */
 export const STEPS = [
-  { id: "find", name: "Find", from: 0, still: 2.8 },
-  { id: "outline", name: "Outline", from: 2.9, still: 5.35 },
-  { id: "detect", name: "Detect", from: 5.6, still: 8.35 },
-  { id: "scan", name: "Scan", from: 8.6, still: 17.1 },
-  { id: "clean", name: "Clean", from: 17.4, still: 21.95 },
-  { id: "report", name: "Report", from: 24.5, still: 28.2 },
+  { id: "find", name: "Find" },
+  { id: "outline", name: "Outline" },
+  { id: "detect", name: "Detect" },
+  { id: "scan", name: "Scan" },
+  { id: "clean", name: "Clean" },
+  { id: "report", name: "Report" },
 ] as const;
 export type StepId = (typeof STEPS)[number]["id"];
-export const FROM = Object.fromEntries(STEPS.map((s) => [s.id, s.from])) as Record<StepId, number>;
-/** The end of the story, where it goes back to its start. */
-export const END = 29.4;
-/** The pack leaves just before it. */
-export const LEAVE: [number, number] = [END - 0.92, END - 0.4];
+
+/** When each step starts, in seconds, the same over every building up to the clean. The scan gets the most of it. */
+export const FROM = { find: 0, outline: 2.9, detect: 5.6, scan: 8.6, clean: 17.4 } as const;
+
+/** One story's clock, in seconds. */
+export type Clock = {
+  /** When each step starts, and the moment of its still. */
+  from: readonly number[];
+  still: readonly number[];
+  report: number;
+  /** The end of the story, where it goes back to its start; the pack leaves just before it. */
+  end: number;
+  leave: readonly [number, number];
+};
+/** A bigger building takes longer to clean. `clean`: how long that step plays; `still`: the moment of it that stands as its still. */
+export function clockOf({ clean = 7.1, still = 4.55 } = {}): Clock {
+  const report = FROM.clean + clean;
+  const end = report + 4.9;
+  return { from: [...Object.values(FROM), report], still: [2.8, 5.35, 8.35, 17.1, FROM.clean + still, report + 3.7], report, end, leave: [end - 0.92, end - 0.4] };
+}
 /** The view goes dark for a moment on either side of the end. */
 export const DIP = 0.32;
 
-export const stepAt = (t: number) => STEPS.findLastIndex((s) => t >= s.from);
+export const stepAt = ({ from }: Clock, t: number) => from.findLastIndex((at) => t >= at);
 /** How much of a step has played. */
-export const playedOf = (i: number, t: number) => within((t - STEPS[i].from) / ((STEPS[i + 1]?.from ?? END) - STEPS[i].from));
+export const playedOf = ({ from, end }: Clock, i: number, t: number) => within((t - from[i]) / ((from[i + 1] ?? end) - from[i]));
 
 /* ---- Find ---- */
 

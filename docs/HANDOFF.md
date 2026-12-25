@@ -4,8 +4,12 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 
 ## Where things stand
 
+- **25 December: the software window has two buildings** (the owner's brief; pull request 39, left open for the owner). The example
+  apartment block plays the same six steps on the same engine as the house (`src/components/three/block`, `BlockWindow`): on
+  /commercial, and behind the House or Apartment block switch on /platform and /download. `CLAUDE.md` ("The software window") says what
+  each step shows. After a change to either scene run `npm run software:stills -- http://localhost:3000`.
 - **25 December: the house window stands with the homes** (the owner's brief). /homes-and-rentals has it straight after the wide
-  picture, with words for homeowners; /commercial no longer shows a house; /solar keeps it for now.
+  picture, with words for homeowners; /commercial no longer shows a house (it has the apartment block); /solar keeps the house for now.
 - **24 December, last: the framed film is off the home page** (the owner). The dark card after the scan story, with its picture, its
   line and "Play the film", is gone, with `FilmFrame`, `FilmPlayer` and their words. The hero's own film stays as it was.
 - **24 December, later: the software window is our own software over an example house** (the owner's brief). The coded tower in a mock

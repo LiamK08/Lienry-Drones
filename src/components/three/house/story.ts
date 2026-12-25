@@ -3,6 +3,7 @@ import type { Camera, Shots } from "../survey/camera";
 import { blend } from "../survey/camera";
 import { glide, smooth } from "../survey/ease";
 import type { Story } from "../survey/place";
+import { clockOf } from "../survey/steps";
 import { FLIGHT } from "./course";
 import { DIRTY, STRIPS, WASH, washReading } from "./dirt";
 import { ITEMS } from "./items";
@@ -26,7 +27,7 @@ const tall: Shots = {
   report: { x: 3, z: -3, y: 27, dist: 200, pol: 0.74, az: 1.22, sx: 0, sy: 0.62 },
 };
 const camera: Camera = {
-  wide, tall,
+  wide, tall, narrow: 0.98,
   scan(map, shots, s) {
     const tilt = glide(s, 1.35, 7.6);
     // After it has arrived the view drifts on round the house, picking up as the move runs out.
@@ -36,6 +37,7 @@ const camera: Camera = {
     at.y -= 3.2 * smooth(s, 7.6, 11.4);
     return { ...at, tilt };
   },
+  clean: (shot, c) => ({ ...shot, az: shot.az + 0.03 * Math.max(0, c) }),
 };
 const whole = (n: number) => Math.round(n).toLocaleString("en-AU");
 const border = makeBorder(BLOCK);
@@ -45,6 +47,7 @@ export const HOUSE: Story = {
   address: "Example property, Sydney",
   photo: "/software/example-property.webp",
   flat: FLAT,
+  clock: clockOf(),
   camera, border,
   sides: [{ id: "street", from: 0, to: 0 }, { id: "south", from: 1, to: 1 }, { id: "water", from: 2, to: border.sides.length - 2 }, { id: "north", from: border.sides.length - 1, to: border.sides.length - 1 }],
   acres: [-10, 26.4],
@@ -64,8 +67,8 @@ export const HOUSE: Story = {
   },
   pack: {
     close: (wideOne) => ({ x: -1.6, z: 2.4, y: 31.2, dist: wideOne ? 52 : 57, pol: 0.68, az: 1 }),
-    above: { x: -1.6, z: 1.8, y: FLAT, dist: 74, pol: 0.0012, az: 0 },
-    lapse: { x: -1.4, z: 1.8, y: 30.6, dist: 62, pol: 0.5, az: 0.7 },
+    map: { x: -1.6, z: 1.8, y: FLAT, dist: 74, pol: 0.0012, az: 0 },
+    lapse: () => ({ x: -1.4, z: 1.8, y: 30.6, dist: 62, pol: 0.5, az: 0.7 }),
   },
   place: () => import("./place").then((m) => m.PLACE),
 };

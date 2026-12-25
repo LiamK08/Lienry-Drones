@@ -1,4 +1,6 @@
 import { leaf, noise, photo, type SceneGlsl, type Shaders } from "../survey/shaders";
+import { ACROSS, CELL, FINE, FIRST, TOP, UP } from "./dirt";
+import { BALCONIES } from "./plan";
 import { DOCK, PANELS, UNITS } from "./roof";
 import { G0, ROOF, STOREY, TURN } from "./site";
 
@@ -68,6 +70,67 @@ vec3 sky(vec3 r, float high) {
   return mix(vec3(0.085, 0.11, 0.07), c, smoothstep(-0.05, 0.05, r.y - trees));
 }`;
 
+/**
+ * The clean of a wall: when the drone washes each place, and how dirty it is till then. `side` counts from the north by
+ * the east; places are in the building's own frame.
+ */
+const washing = /* glsl */ `
+/** The clean's clock, and how much of the dirt shows as the map's colours. */
+uniform float uC;
+uniform float uHeat;
+/** Each cell's score, and when its strip starts and ends. */
+uniform sampler2D uScore;
+uniform sampler2D uTimes;
+const vec4 OPEN[${BALCONIES.length}] = vec4[${BALCONIES.length}](${BALCONIES.map(({ u, v }) => `vec4(${[...u, ...v].map(f).join(", ")})`).join(", ")});
+/** The balconies are left out, with their edges and their rails, and the walls and the doors that look out on them. */
+bool open3(vec3 p) {
+  for (int i = 0; i < ${BALCONIES.length}; i++) if (p.x > OPEN[i].x - 0.06 && p.x < OPEN[i].y + 0.06 && p.z > OPEN[i].z - 0.06 && p.z < OPEN[i].w + 0.06) return true;
+  return false;
+}
+bool leftOut(vec3 p, float side) {
+  vec3 out3 = side < 0.5 ? vec3(0.0, 0.0, -1.0) : side < 1.5 ? vec3(1.0, 0.0, 0.0) : side < 2.5 ? vec3(0.0, 0.0, 1.0) : vec3(-1.0, 0.0, 0.0);
+  return open3(p) || open3(p + out3 * 0.4);
+}
+float sideOf(vec3 n) { return abs(n.x) > 0.5 ? (n.x > 0.0 ? 1.0 : 3.0) : (n.z > 0.0 ? 2.0 : 0.0); }
+float alongOf(float side, vec3 p) { return mod(side, 2.0) > 0.5 ? p.z : p.x; }
+/** How long ago the water passed; below nothing, how long it still takes. */
+float sinceOf(float side, vec3 p) {
+  vec2 t = texelFetch(uTimes, ivec2(int(clamp((alongOf(side, p) - (${f(FIRST)})) / ${f(FINE)}, 0.0, ${f((ACROSS * CELL) / FINE - 1)})), int(side + 0.5)), 0).rg;
+  return uC - mix(t.x, t.y, clamp((${f(TOP)} - p.y) / ${f(TOP - G0)}, 0.0, 1.0));
+}
+vec2 cellOf(float side, vec3 p) { return vec2((alongOf(side, p) - (${f(FIRST)})) / ${f(CELL)}, clamp((p.y - ${f(G0)}) / ${f(CELL)}, 0.0, ${f(UP - 0.01)})); }
+float scoreAt(float side, vec2 cell) { return texelFetch(uScore, ivec2(clamp(int(cell.x), 0, ${ACROSS - 1}), int(side + 0.5) * ${UP} + clamp(int(cell.y), 0, ${UP - 1})), 0).r; }
+float softScore(float side, vec2 cell) {
+  vec2 q = cell - 0.5;
+  vec2 i = floor(q);
+  vec2 k = smoothstep(0.0, 1.0, q - i);
+  return mix(mix(scoreAt(side, max(i, 0.0)), scoreAt(side, max(i + vec2(1.0, 0.0), 0.0)), k.x), mix(scoreAt(side, max(i + vec2(0.0, 1.0), 0.0)), scoreAt(side, max(i + 1.0, 0.0)), k.x), k.y);
+}
+vec3 band(float s) { return s >= 0.6 ? vec3(0.29, 0.168, 0.082) : s >= 0.35 ? vec3(0.694, 0.459, 0.184) : s >= 0.15 ? vec3(0.925, 0.78, 0.478) : vec3(0.874, 0.914, 0.906); }
+/** The map's colours come down over the building from the top. */
+float heatAt(float y) { return clamp((uHeat * 1.3 - (${f(TOP)} - y) / ${f(TOP - G0)}) / 0.3, 0.0, 1.0); }
+/** A cell of the map in its own colour, parted from the next by a fine line. */
+vec3 mapped(float side, vec3 p) {
+  vec2 cell = cellOf(side, p);
+  vec2 edge = abs(fract(cell) - 0.5);
+  vec2 w = fwidth(cell);
+  vec2 line = smoothstep(0.5 - w * 1.1 - 0.012, 0.5 - w * 0.2, edge) * clamp(0.1 / w, 0.0, 1.0);
+  return band(scoreAt(side, cell)) * (1.0 - 0.2 * max(line.x, line.y));
+}
+/** Dark runs of water that go down ahead of the wash. */
+float runs(float side, vec3 p, float since) {
+  float along = alongOf(side, p);
+  float far = 0.05 + 0.13 * blot(vec2(along * 3.7, 2.0));
+  return smoothstep(-far, 0.0, since) * step(since, 0.0) * smoothstep(0.42, 0.62, blot(vec2(along * 6.5, p.y * 0.18 + 3.0)));
+}
+/** The drone's own shadow. */
+uniform vec4 uDrone;
+float under(vec3 at) {
+  vec3 d = uDrone.xyz - at;
+  float s = dot(d, uToSun);
+  return 1.0 - uDrone.w * 0.5 * step(0.0, s) * (1.0 - smoothstep(0.35, 1.05, length(d - uToSun * s)));
+}`;
+
 /** The scan's clock on a face, and its light. */
 export const solidVertex = ({ place }: Shaders) => /* glsl */ `
 ${place}
@@ -100,6 +163,7 @@ ${settle}
 ${noise}
 ${frame}
 ${light}
+${washing}
 varying float vSince;
 varying vec3 vAt;
 varying vec3 vIn;
@@ -124,7 +188,7 @@ vec3 brick(vec2 p, out vec2 tip) {
   vec2 cell = vec2(floor(q.x), row);
   vec2 in2 = fract(q);
   vec2 wide = fwidth(p / size);
-  float far = smoothstep(0.2, 0.72, max(wide.x, wide.y));
+  float far = smoothstep(0.17, 0.46, max(wide.x, wide.y));
   vec2 gap = vec2(0.02, 0.058);
   vec2 soft = max(wide * 0.75, vec2(0.012, 0.03));
   vec2 edge = smoothstep(gap - soft, gap + soft, in2) * smoothstep(gap - soft, gap + soft, 1.0 - in2);
@@ -142,7 +206,7 @@ vec3 brick(vec2 p, out vec2 tip) {
   tip = (1.0 - far) * vec2(smoothstep(gap.x + 0.03, gap.x - 0.01, in2.x) - smoothstep(gap.x + 0.03, gap.x - 0.01, 1.0 - in2.x), smoothstep(gap.y + 0.08, gap.y - 0.02, in2.y) - smoothstep(gap.y + 0.08, gap.y - 0.02, 1.0 - in2.y));
   // Darker and lighter bricks still gather in patches when they are too small to see one by one.
   float patch3 = blot(p / vec2(0.3, 0.11)) * 0.55 + blot(p / vec2(0.9, 0.42) + 7.0) * 0.45;
-  vec3 middle = vec3(0.292, 0.228, 0.171) * (0.8 + 0.4 * patch3);
+  vec3 middle = vec3(0.292, 0.228, 0.171) * (0.88 + 0.24 * patch3);
   return mix(near, middle, far);
 }
 /** A line every \`step\` metres, \`wide\` across, that thins out from far off. */
@@ -232,13 +296,30 @@ void main() {
   vec3 found = pow(c, vec3(0.4545)) * mix(0.34, 0.5, max(0.0, dot(toWorld(n), uToSun))) * (0.55 + 0.45 * min(1.0, vDay.x * 1.6 + vDay.y));
   float s = settled(vAt);
   if (s > 0.0) {
-    dirt *= 1.0;
-    c *= mix(vec3(1.0), vec3(0.50, 0.46, 0.38), dirt);
+    float side = floor(vLook.y + 0.5);
+    float since = -100.0;
+    float hot = 0.0;
+    // The outside walls with all that is in them, and the parapet's own outside.
+    bool ours = side < 3.5 && !leftOut(vIn, side) && !(vLook.z > 7.5 && mat > 0.5 && mat < 1.5);
+    if (ours) {
+      since = sinceOf(side, vIn);
+      float left = 1.0 - smoothstep(0.0, 0.05, since);
+      float film = softScore(side, cellOf(side, vIn));
+      dirt = min(1.0, dirt * 1.2 + 0.85 * smoothstep(0.1, 0.8, film) * (0.35 + 1.1 * blot(vec2(p.x * 2.6, p.y * 0.16)))) * left;
+      c *= mix(1.16, 1.0, left);
+      float wet = smoothstep(0.0, 0.04, since) * (1.0 - smoothstep(0.3, 1.25, since + 0.35 * blot(p * 0.8)));
+      wet = max(wet, 0.8 * runs(side, vIn, since));
+      c *= 1.0 - 0.42 * wet;
+      shine = max(shine, 0.34 * wet);
+      // The frames keep their own colour, so every window still reads.
+      hot = heatAt(vIn.y) * left * (mat > 1.5 && mat < 2.5 ? 0.25 : mat > 14.5 && mat < 15.5 ? 0.0 : 1.0);
+    }
+    c *= mix(vec3(1.0), vec3(0.42, 0.385, 0.315), dirt);
     vec3 bent = n;
     if (mat < 0.5) bent = normalize(n + (abs(n.x) > 0.7 ? vec3(0.0, tip.y, tip.x) : vec3(tip.x, tip.y, 0.0)) * vec3(0.5, -0.55, 0.5));
     vec3 out3 = toWorld(bent);
     vec3 flat3 = toWorld(n);
-    float sun = max(0.0, dot(out3, uToSun)) * smoothstep(0.0, 0.08, dot(flat3, uToSun)) * sunOn(vAt, flat3);
+    float sun = max(0.0, dot(out3, uToSun)) * smoothstep(0.0, 0.08, dot(flat3, uToSun)) * sunOn(vAt, flat3) * under(vAt);
     float day = 0.06 + 0.94 * vDay.x;
     vec3 sum = SUNLIGHT * sun + SKYLIGHT * day + GROUNDLIGHT * (0.10 + vDay.y);
     vec3 lit3 = c * sum;
@@ -249,7 +330,13 @@ void main() {
       lit3 = mix(lit3, sky(back, vIn.y - ${f(G0)}) * (0.35 + 0.65 * min(1.0, vDay.x * 2.0)), glance);
       lit3 += SUNLIGHT * sun * shine * 0.6 * pow(max(0.0, dot(back, uToSun)), 60.0);
     }
-    found = mix(found, shown(lit3), s);
+    vec3 seen3 = shown(lit3);
+    if (hot > 0.0) {
+      float lightness = dot(shown(vec3(0.42) * sum), vec3(0.3333));
+      vec3 map = mapped(side, vIn) * (0.58 + 0.52 * lightness) * (1.0 - 0.25 * runs(side, vIn, since));
+      seen3 = mix(seen3, map, hot);
+    }
+    found = mix(found, seen3, s);
   }
   gl_FragColor = vec4(found, 1.0);
 }`;
@@ -269,9 +356,14 @@ varying vec3 vAt;
 varying vec3 vOut;
 varying vec4 vPane;
 varying vec4 vLook;
+varying vec3 vIn;
+varying vec3 vWay;
 void main() {
   vSince = uT - aSeen - 0.3;
   vAt = position;
+  vec2 own = toFrame(position.xz);
+  vIn = vec3(own.x, position.y, own.y);
+  vWay = aNormal.xyz;
   vOut = toWorld(aNormal.xyz);
   vPane = aPane;
   vLook = aLook;
@@ -281,16 +373,23 @@ export const glassFragment = ({ settle }: Shaders) => /* glsl */ `
 ${settle}
 ${noise}
 ${light}
+${washing}
 varying float vSince;
 varying vec3 vAt;
 varying vec3 vOut;
 varying vec4 vPane;
 varying vec4 vLook;
+varying vec3 vIn;
+varying vec3 vWay;
 void main() {
   if (vSince < 0.0) discard;
   vec3 found = vec3(0.13, 0.17, 0.21);
   float s = settled(vAt);
   if (s > 0.0) {
+    float side = sideOf(vWay);
+    bool ours = !leftOut(vIn, side);
+    float since = ours ? sinceOf(side, vIn) : -100.0;
+    float left = 1.0 - smoothstep(0.0, 0.05, since);
     float whole = floor(vLook.x + 0.5);
     float seed = whole / 256.0;
     float kind = floor(vLook.y + 0.5);
@@ -344,8 +443,18 @@ void main() {
     // A little dust along the foot and in the corners.
     float edge = min(min(vPane.x, vPane.z - vPane.x), min(vPane.y * 0.7, vPane.w - vPane.y));
     float dust = (1.0 - smoothstep(0.0, 0.34, edge)) * 0.5 + 0.35 * smoothstep(0.5, 0.95, blot(vec2(vPane.x * 5.0 + seed * 60.0, vPane.y * 0.7)));
-    c = mix(c, vec3(0.34, 0.32, 0.28) * (SKYLIGHT * 0.4 + SUNLIGHT * shade * 0.7), dust * 0.16);
-    found = mix(found, shown(c), s);
+    float film = ours ? softScore(side, cellOf(side, vIn)) : 0.2;
+    c = mix(c, vec3(0.34, 0.32, 0.28) * (SKYLIGHT * 0.4 + SUNLIGHT * shade * 0.7), (dust * 0.16 + 0.2 * film * film) * left);
+    // Water runs down a pane in its own ripples while it is wet.
+    float wet = smoothstep(0.0, 0.04, since) * (1.0 - smoothstep(0.2, 0.9, since));
+    c *= 1.0 + wet * 0.7 * (blot(vec2(vPane.x * 9.0, vPane.y * 1.4 + since * 7.0)) - 0.35);
+    vec3 seen3 = shown(c);
+    if (ours) {
+      float lightness = dot(shown(vec3(0.42) * (SKYLIGHT * 0.75 + SUNLIGHT * shade)), vec3(0.3333));
+      // The map lies thinner over glass: the windows stay windows.
+      seen3 = mix(seen3, mapped(side, vIn) * (0.5 + 0.46 * lightness), 0.72 * heatAt(vIn.y) * left);
+    }
+    found = mix(found, seen3, s);
   }
   gl_FragColor = vec4(found, 1.0);
 }`;
@@ -405,22 +514,37 @@ void main() {
 /** Where water runs down again and again it leaves a mark: under the ends of a sill, off a slab's edge, below a parapet. */
 export const streakVertex = ({ place }: Shaders) => /* glsl */ `
 ${place}
+${frame}
 /** Across it and down it, a chance of its own and how heavy it is. */
 attribute vec4 aSpot;
+attribute vec4 aNormal;
 varying vec4 vSpot;
 varying vec3 vAt;
+varying vec3 vIn;
+varying vec3 vWay;
 void main() {
   vSpot = aSpot;
   vAt = position;
+  vec2 own = toFrame(position.xz);
+  vIn = vec3(own.x, position.y, own.y);
+  vWay = aNormal.xyz;
   gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
 }`;
 export const streakFragment = ({ settle }: Shaders) => /* glsl */ `
 ${settle}
 ${noise}
+uniform vec3 uToSun;
+${washing}
 varying vec4 vSpot;
 varying vec3 vAt;
+varying vec3 vIn;
+varying vec3 vWay;
 void main() {
   float s = settled(vAt);
+  float wall = sideOf(vWay);
+  if (!leftOut(vIn, wall)) {
+    s *= (1.0 - smoothstep(0.0, 0.05, sinceOf(wall, vIn))) * (1.0 - heatAt(vIn.y));
+  }
   vec2 p = vSpot.xy;
   float side = 1.0 - smoothstep(0.25, 1.0, abs(p.x * 2.0 - 1.0));
   // How wide it is on the wall sets how many runs there are in it.
@@ -573,4 +697,77 @@ void main() {
   float turning = (0.10 + 0.20 * sweep * sweep + 0.25 * smoothstep(0.9, 1.0, r)) * (1.0 - smoothstep(0.985, 1.0, r));
   float still = (1.0 - smoothstep(0.055, 0.075, abs(vDisc.x * 0.8 + vDisc.y * 0.6))) * (1.0 - smoothstep(0.93, 0.96, r));
   gl_FragColor = vec4(vec3(0.16, 0.17, 0.18), uOn * mix(still, turning, uSpin));
+}`;
+
+/** The no-go areas: a thin hatch over the open side of every balcony, with a line round it. */
+export const hatchVertex = /* glsl */ `
+/** Along it and up it in metres, and its size. */
+attribute vec4 aPane;
+varying vec4 vPane;
+void main() {
+  vPane = aPane;
+  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+}`;
+export const hatchFragment = /* glsl */ `
+uniform float uOn;
+varying vec4 vPane;
+void main() {
+  // It comes down over the building with the map's own colours.
+  float on = clamp((uOn * 1.3 - 1.0 + vPane.y / vPane.w) / 0.3, 0.0, 1.0);
+  float d = (vPane.x + vPane.y) * 0.7071;
+  float w = fwidth(d);
+  float line = 1.0 - smoothstep(0.025, 0.025 + w * 1.2, abs(fract(d / 0.8 + 0.5) - 0.5) * 0.8);
+  vec2 rim = min(vPane.xy, vPane.zw - vPane.xy);
+  vec2 e = fwidth(vPane.xy);
+  float edge = max(1.0 - smoothstep(0.02, 0.02 + e.x * 1.4, rim.x), 1.0 - smoothstep(0.02, 0.02 + e.y * 1.4, rim.y));
+  gl_FragColor = vec4(vec3(0.933, 0.365, 0.365), on * max(0.03 + 0.36 * line * clamp(0.1 / w, 0.0, 1.0), 0.55 * edge));
+}`;
+
+/** The water: a flat fan from the nozzle to the strip on the wall. */
+export const fanVertex = /* glsl */ `
+/** Across the fan and along it. */
+uniform vec3 uFrom;
+uniform vec3 uA;
+uniform vec3 uB;
+varying vec2 vFan;
+void main() {
+  vFan = position.xy;
+  vec3 at = mix(uFrom, mix(uA, uB, position.x), position.y);
+  // Three sheets that part on the way, so it has some body.
+  at.y += 0.3 * position.y * (1.0 - position.y) + position.z * 0.34 * position.y;
+  gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
+}`;
+export const fanFragment = /* glsl */ `
+${noise}
+uniform float uOn;
+uniform float uC;
+varying vec2 vFan;
+void main() {
+  float ray = 0.5 * blot(vec2(vFan.x * 34.0, vFan.y * 2.2 - uC * 40.0)) + 0.5 * blot(vec2(vFan.x * 90.0, vFan.y * 5.0 - uC * 70.0));
+  float side = smoothstep(0.0, 0.05, vFan.x) * smoothstep(0.0, 0.05, 1.0 - vFan.x);
+  float a = side * mix(0.5, 0.24, vFan.y) * (0.35 + 1.0 * smoothstep(0.3, 0.75, ray));
+  gl_FragColor = vec4(vec3(0.90, 0.955, 0.99), uOn * clamp(a, 0.0, 1.0));
+}`;
+/** The spray that stands off the wall where the water meets it. */
+export const mistVertex = /* glsl */ `
+uniform vec3 uA;
+uniform vec3 uB;
+uniform vec3 uOff;
+varying vec2 vMist;
+void main() {
+  vMist = position.xy;
+  vec3 at = mix(uA, uB, position.x * 1.16 - 0.08) + uOff * (0.1 + 0.32 * position.z);
+  at.y += position.y * (position.y > 0.0 ? 0.55 : 1.1);
+  gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
+}`;
+export const mistFragment = /* glsl */ `
+${noise}
+uniform float uOn;
+uniform float uC;
+varying vec2 vMist;
+void main() {
+  float cloud = 0.55 * blot(vec2(vMist.x * 5.0, vMist.y * 1.6 - uC * 9.0)) + 0.45 * blot(vec2(vMist.x * 19.0, vMist.y * 4.0 - uC * 22.0));
+  float side = smoothstep(0.0, 0.12, vMist.x) * smoothstep(0.0, 0.12, 1.0 - vMist.x);
+  float up = exp(-vMist.y * vMist.y * 4.0) * (1.0 - smoothstep(0.75, 1.0, abs(vMist.y)));
+  gl_FragColor = vec4(vec3(0.93, 0.965, 0.985), uOn * side * up * smoothstep(-0.1, 0.8, cloud) * 0.62);
 }`;

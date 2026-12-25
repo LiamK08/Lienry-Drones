@@ -1,7 +1,7 @@
 /**
  * The demo tower's data, for the site's coded screens (the scan story, the solution pages' cards, the drawn facade
  * maps). Everything here is illustrative: no real building. The software window has its own example house
- * (components/three/house).
+ * and example apartment block (components/three/house, components/three/block).
  */
 export type BuildingZoneId = "north" | "east" | "roof" | "shopfront";
 export type SolarZoneId = "row-a" | "row-b" | "row-c" | "row-d";
