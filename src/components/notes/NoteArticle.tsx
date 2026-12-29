@@ -13,6 +13,7 @@ import { NoteTable } from "@/components/notes/NoteTable";
 import { NoteText, type SourceIndex } from "@/components/notes/NoteText";
 import { StudyFigure } from "@/components/notes/StudyFigure";
 import { YearsTool } from "@/components/notes/YearsTool";
+import { JsonLd } from "@/components/site/JsonLd";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 
@@ -97,7 +98,7 @@ function ArticleJsonLd({ note, citations }: { note: Note; citations: { name: str
     isAccessibleForFree: true,
     citation: citations.map((c) => ({ "@type": "CreativeWork", name: c.name, url: c.url })),
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+  return <JsonLd data={data} />;
 }
 
 /** The small night card under the contents: one place to go from this note, in a line and a pill. */

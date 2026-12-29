@@ -1,5 +1,10 @@
 import { brand, siteUrl } from "@/lib/site";
 
+/** Structured data for search engines. Each `<` is written as its escape, which reads the same and is never a tag. */
+export function JsonLd({ data }: { data: object }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
 export function OrganizationJsonLd() {
   const data = {
     "@context": "https://schema.org",
@@ -10,5 +15,5 @@ export function OrganizationJsonLd() {
     description: brand.description,
     address: { "@type": "PostalAddress", addressLocality: "Sydney", addressRegion: "NSW", addressCountry: "AU" },
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
+  return <JsonLd data={data} />;
 }
