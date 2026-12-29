@@ -1,7 +1,7 @@
-// Download Higgsfield generation results listed in manifest.json (and copy the owner-supplied renders
-// kept in scripts/media/masters, listed as repo: sources) and write optimised web assets into public/media. Images become AVIF + WebP at the listed widths plus a
-// 24px blur placeholder; videos become H.264 MP4 + VP9 WebM under the size budget, with
-// a poster taken from the first frame.
+// Read the assets listed in manifest.json (our own renders, kept in scripts/media/masters and listed as
+// repo: sources, or a file on a host this script knows) and write optimised web assets into public/media.
+// Images become AVIF + WebP at the listed widths plus a 24px blur placeholder; videos become H.264 MP4 +
+// VP9 WebM under the size budget, with a poster taken from the first frame.
 //
 // Usage: node scripts/media/fetch.mjs [--only=id,id] [--force] [--soft]
 // Needs: node 20+, sharp (dependency). Video needs ffmpeg: ffmpeg-static (dev dependency)
@@ -11,10 +11,12 @@
 // LIENRY_MEDIA_CACHE). Vercel keeps .next/cache between builds, so the prebuild step only
 // downloads and encodes each asset once; later builds restore it from the cache.
 //
-// Every index entry records the source URL it was made from. An entry is only reused while
-// the manifest still points at that URL, so swapping a generation (same id, new URL) refetches
-// and re-encodes the asset instead of restoring the old files from the cache. Files in
-// public/media that no current entry lists are deleted at the end of a run.
+// The full list of what was made stays off the site: in scripts/media/made.json (git-ignored) for the
+// files in public/media, and in the cache for the files there. Every entry records the source URL it
+// was made from. An entry is only reused while the manifest still points at that URL, so swapping a
+// generation (same id, new URL) refetches and re-encodes the asset instead of restoring the old files
+// from the cache. Files in public/media that no current entry lists are deleted at the end of a run.
+// The list in public/media/index.json travels in the pages' scripts, so it holds only what a page reads.
 //
 // Every still and film also gets the house grade (scripts/media/grade.mjs). An entry records the
 // key of the grade it was made with, so changing the grade re-processes instead of restoring. A film
@@ -38,6 +40,7 @@ const SRC_DIR = path.join(CACHE_DIR, "src");
 const CACHE_OUT = path.join(CACHE_DIR, "out");
 const OUT_DIR = path.join(ROOT, "public", "media");
 const MANIFEST = path.join(ROOT, "scripts", "media", "manifest.json");
+const MADE = path.join(ROOT, "scripts", "media", "made.json");
 const VIDEO_BUDGET_BYTES = 4 * 1024 * 1024;
 // A film may carry its own size budget (`budgetMB`) and WebM quality (`webmCrf`, VP9 CRF, lower is finer):
 // the 15 s home hero film keeps the 8 s film's bitrate and grain that way. The defaults are 4 MB and 34.
@@ -51,8 +54,8 @@ const cropsKey = (asset) => (asset.variants ? JSON.stringify(asset.variants) : "
 const args = process.argv.slice(2);
 const only = (args.find((a) => a.startsWith("--only="))?.split("=")[1] ?? "").split(",").filter(Boolean);
 const force = args.includes("--force");
-// --soft: never fail the process (used as a prebuild step on hosts with open internet;
-// on machines that cannot reach the CDN the site simply keeps its placeholders).
+// --soft: never fail the process (used as a prebuild step): the site keeps an empty frame where an
+// asset could not be made.
 const soft = args.includes("--soft");
 
 for (const dir of [SRC_DIR, CACHE_OUT, OUT_DIR]) mkdirSync(dir, { recursive: true });
@@ -79,6 +82,12 @@ function complete(entry, dir, asset) {
     entry.files.length > 0 &&
     entry.files.every((f) => existsSync(path.join(dir, f)))
   );
+}
+
+// What a page reads of an entry (src/lib/media.ts): a still's size, the widths of its files and crops, and its blur.
+function forPages({ kind, width, height, widths, placeholder, variants }) {
+  const crops = variants && Object.fromEntries(Object.entries(variants).map(([name, crop]) => [name, { widths: crop.widths }]));
+  return { kind, width, height, widths, placeholder, variants: crops };
 }
 
 // Short fingerprint of a source URL, used to name raw downloads so a new generation under an
@@ -258,7 +267,7 @@ function gradeSource(id) {
   const file = path.join(SRC_DIR, `${still.id}-${sourceKey(still.url)}.${ext}`);
   return existsSync(file) ? file : null;
 }
-const published = readIndex(path.join(OUT_DIR, "index.json"));
+const published = readIndex(MADE);
 const cached = readIndex(path.join(CACHE_OUT, "index.json"));
 const results = {};
 let ffmpeg = null;
@@ -303,7 +312,9 @@ for (const asset of manifest.assets) {
   }
 }
 
-writeFileSync(path.join(OUT_DIR, "index.json"), `${JSON.stringify(results, null, 2)}\n`);
+const pages = Object.fromEntries(Object.entries(results).map(([id, entry]) => [id, forPages(entry)]));
+writeFileSync(path.join(OUT_DIR, "index.json"), `${JSON.stringify(pages, null, 2)}\n`);
+writeFileSync(MADE, `${JSON.stringify(results, null, 2)}\n`);
 // Refresh the cache with everything that is now in public/media, then drop files that no
 // current entry lists from both places so retired generations do not linger.
 for (const entry of Object.values(results)) {

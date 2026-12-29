@@ -1,32 +1,21 @@
 import mediaIndex from "../../public/media/index.json";
 
 /** An art-directed crop of a still (scripts/media/manifest.json `variants`), files `${id}--${name}-${w}.avif|webp`. */
-export type ImageVariant = { width: number; height: number; widths: number[]; files: string[]; focus?: string | null };
+export type ImageVariant = { widths: number[] };
 
+/** The list travels in the pages' scripts, so it holds only what a page reads (`forPages` in scripts/media/fetch.mjs). */
 export type ImageAsset = {
   kind: "image";
   width?: number;
   height?: number;
   widths: number[];
-  files: string[];
   placeholder?: string;
-  placement?: string;
   /** The default object-position (manifest `focus`): Picture uses it when a page gives no position. */
   focus?: string | null;
   variants?: Record<string, ImageVariant>;
-  key?: string;
 };
 
-export type VideoAsset = {
-  kind: "video";
-  duration?: number;
-  files: string[];
-  sizes?: { mp4: number; webm: number };
-  placement?: string;
-  /** Lower-resolution re-encodes, files `${id}--${height}.mp4|webm` (manifest `renditions`). */
-  renditions?: number[];
-  key?: string;
-};
+export type VideoAsset = { kind: "video" };
 
 export type MediaAsset = ImageAsset | VideoAsset;
 

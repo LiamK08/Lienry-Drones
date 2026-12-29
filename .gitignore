@@ -32,3 +32,4 @@ docs/screenshots/after/
 # media written by scripts/media/fetch.mjs (the build fetches and encodes it); only the index is tracked
 public/media/*
 !public/media/index.json
+scripts/media/made.json
