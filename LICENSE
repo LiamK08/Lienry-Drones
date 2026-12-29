@@ -1,0 +1,16 @@
+Copyright (c) 2026 Lienry Drones. All rights reserved.
+
+Everything in this repository belongs to Lienry Drones: the source code, the words, the pictures and films, the
+drawings, the 3D models, the designs, the name and the logo. It is not open source.
+
+Reading it here gives you no right to use it, beyond what GitHub's terms let its users do on GitHub itself. You may
+not copy, change, publish, share, sell, host or build on any part of it without written permission from Lienry Drones.
+
+What belongs to others stays under its own licence, and nothing here changes that:
+
+- The fonts in src/fonts, PT Serif and Inter: SIL Open Font License 1.1 (the licence files beside them).
+- The aerial photographs in public/software, wherever they appear, and the ground heights, borders and outlines that
+  docs/MEDIA.md lists with them: State of New South Wales (Spatial Services), under a Creative Commons Attribution
+  licence.
+- The Poly Haven photographs, skies and textures that our renders are set in: CC0 (docs/MEDIA.md).
+- The packages that package.json lists: each its own.

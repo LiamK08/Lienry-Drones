@@ -255,7 +255,7 @@ still settles to the rail (`data-scroll-settle`: a picture with no words in it).
 motion. On /register-interest one large still per enquirer type follows the "I am a" choice: a slanted wipe of 650ms, in CSS, so it
 works without script, and at once under reduced motion. The form card stands over it and switches between Write to us and
 Book a call (`?mode=call` or `#book` opens the call); both are in the served page, and the form posts without JavaScript
-(`sendEnquiry`, through the same route as the rest; check 24 holds the form in the served HTML). The line over What to
+(`sendEnquiry`, under the same checks as the route; check 24 holds the form in the served HTML). The line over What to
 expect fills once behind a small drone.
 
 Checks: `check:a11y`, `perf:vitals`, `check:layout`, `check:rules` and, for the software window's figures, `check:window` gate every route. Since
@@ -354,17 +354,20 @@ proves the bar stays legible for as long as it is clear: at every scroll depth, 
 pure white, which covers the hero's headline passing under it (the script reads the scrim's stops from
 `globals.css`). Run it after touching the header, `.bar-scrim`, the hero's veil or the hero's height.
 
+## Security (the owner's brief, 30 December 2026)
+
+This repository is public. A weakness is told to the owner in chat, never written in a commit, a pull request, an issue or a doc.
+No key, password or webhook address goes in it, or in a name that starts with `NEXT_PUBLIC_`. A page loads this site's own files
+and nothing else (the content security policy in `next.config.ts`), and every page stays static. An enquiry has two ways in, the
+route and the form's plain post, and one set of checks for both (`src/lib/enquiry-server.ts`): change them there. What a visitor
+typed is never logged. `npm audit` stays at zero, each action is pinned to a commit, and the media script downloads only from the
+hosts it lists. Attack a local build, never the live site.
+
 Legora and refresh.tech are references for quality and structure only. No Legora or ReFresh
 code, text, imagery, icons, logos or assets enter this repository, and the site never loads
 one. Where a ReFresh section rests on customers, logos, testimonials or certifications, Lienry
 shows an honest stand-in (design facts, cited figures, links into its own pages).
 
-<!-- BEGIN:nextjs-agent-rules -->
-
 # This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

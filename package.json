@@ -2,6 +2,7 @@
   "name": "lienry-drones",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Lienry Drones marketing site: exterior cleaning by drone, from a dock on a tower's roof or a trailer at a house.",
   "scripts": {
     "dev": "next dev",

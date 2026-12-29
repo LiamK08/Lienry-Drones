@@ -17,7 +17,7 @@ npm run lint       # eslint
 npm run typecheck  # tsc --noEmit
 ```
 
-Copy `.env.example` to `.env.local` if you want enquiries forwarded to a webhook (`ENQUIRY_WEBHOOK_URL`) or a different public URL (`NEXT_PUBLIC_SITE_URL`). Without a delivery webhook the site builds and runs, but enquiry submissions return 503 instead of reporting false success.
+Copy `.env.example` to `.env.local` if you want enquiries forwarded to a webhook (`ENQUIRY_WEBHOOK_URL`, an https address) or a different public URL (`NEXT_PUBLIC_SITE_URL`). Without a delivery webhook the site builds and runs, but enquiry submissions return 503 instead of reporting false success.
 
 ## Where things live
 
@@ -66,6 +66,10 @@ The pictures and the hero film are Blender renders of our own 3D model, set into
 
 ## Deploy
 
-Any Next.js host works. On Vercel, import the repository and set `NEXT_PUBLIC_SITE_URL` and, if you want form delivery, `ENQUIRY_WEBHOOK_URL`.
+Any Next.js host works. On Vercel, import the repository and set `NEXT_PUBLIC_SITE_URL` and, if you want form delivery, `ENQUIRY_WEBHOOK_URL`: an https address that answers 2xx itself, or a Google Apps Script.
 
-Work is reviewed through pull requests; never push directly to `main`, which deploys to www.lienrydrones.com.
+Work is reviewed through pull requests; never push directly to `main`, which deploys to www.lienrydrones.com. Each pull request runs the types, the lint and `npm audit` (`.github/workflows/checks.yml`), and Dependabot offers updates once a week.
+
+## Licence
+
+All rights reserved (`LICENSE`). The fonts, the aerial photographs, the CC0 photographs and the packages keep their own licences.
