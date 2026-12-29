@@ -1,6 +1,6 @@
 # Media log
 
-Every image and film on the site, but for three aerial photos (see the last three sections), is a Blender render of our own 3D model of the drone: the 24 stills (27 were made on 10 November 2026, see "Stills (Blender, 10 November 2026)", below) and the home hero film (see "Home hero film"). Their masters are in `scripts/media/masters`, listed in the manifest as `repo:` sources; `scripts/media/fetch.mjs` encodes them (locally, as the `prebuild` step on the host, or via the "Fetch and optimise media" GitHub Actions workflow) into `public/media/`. No image or film on the site carries a Concept render caption: the owner removed them on 26 September 2026. One AI-generated asset is left in the manifest, unplaced: the commercial clip (`c2-commercial-clip`). The sections on the Higgsfield set below are its record, kept for history.
+Every image and film on the site, but for three aerial photos (see the last three sections), is a Blender render of our own 3D model of the drone: the 23 stills (27 were made on 10 November 2026, see "Stills (Blender, 10 November 2026)", below) and the home hero film (see "Home hero film"). Their masters are in `scripts/media/masters`, listed in the manifest as `repo:` sources; `scripts/media/fetch.mjs` encodes them (locally, as the `prebuild` step on the host, or via the "Fetch and optimise media" GitHub Actions workflow) into `public/media/`. No image or film on the site carries a Concept render caption: the owner removed them on 26 September 2026. No AI-generated asset is left in the manifest: the last, the commercial clip, was retired on 30 December 2026 (see "Retired"). The sections on the Higgsfield set below are its record, kept for history.
 
 **24 December 2026.** At a house we bring the drone on a trailer now, and nothing lives there. So the three stills that showed a dock at a house (`m3-pod-master`, `y1-story-before`, `y5-story-done`) left the site, the manifest and the masters, with the script that rendered them (`dk_home.py`). Nothing was generated to replace them: their places went to stills already here, or to scenes drawn in code (`src/components/drawings`: `HouseScene`, `TrailerScene`). The stills of the roof dock stay, because a tower keeps its dock.
 
@@ -28,7 +28,6 @@ Every still is rendered with Cycles on the CPU (64 to 128 samples a pixel, adapt
 | so1-solar-hero | The drone washing fixed-tilt solar farm rows in low sun, a clean band behind the fan, its shadow on the glass | HDRI `dry_field` (sky, light and ground); `grass_ground` texture | `farm.py` | Home (Explore), /company (opening), Keep exploring tiles |
 | co1-company | Street-level look up the glass tower, the drone mid-wash with its reflection | HDRI `docklands_02` | `tower.py` | Home (Explore), /commercial (widest still), /company (story), footer row |
 | m1-drone-master | The drone washing a glass curtain wall, three-quarter, 100 mm | HDRI `docklands_02` | `m1.py` | /company (story) |
-| m2-capsule-master | The owner's dock open on a roof deck, the drone parked on its pad (a fire-hose sign and reel behind the glass toned out) | Poly Haven `rooftop_day` backplate IMG_6240 and HDRI | `dk_roof.py` | Kept, not shown since 23 December 2026 (brighter, closer dock renders stand in its places) |
 | s1-dock | The owner's dock, lids nearly closed, on a rain-wet roof deck (a fire-hose sign and reel toned out) | Poly Haven `rooftop_day` backplate IMG_6243 and HDRI | `dk_roof.py` | Home (finale), /platform (hub), /commercial (dock row) |
 | s2-tether | The drone below a glass facade, its hose rising to the parapet | HDRI `docklands_02` | `m1.py` | Home (Explore), /platform (hub), /company (values) |
 | s4-scan | The drone holding off the corner of the glass tower, not spraying | HDRI `docklands_02` | `tower.py` | /platform (hub), /commercial (scan row), /company (values), footer row |
@@ -47,13 +46,13 @@ Every still is rendered with Cycles on the CPU (64 to 128 samples a pixel, adapt
 | f3-surface | The drone washing a window in a rendered wall | Poly Haven `residential_garden` backplate IMG_0613 and HDRI | `house_bay.py` | Home (Explore) |
 | f4-dock | The owner's dock closed on the wet roof deck, the drone inside (a fire-hose reel toned out) | Poly Haven `rooftop_day` backplate IMG_6243 and HDRI | `dk_roof.py` | Home (Explore), /company (mission window) |
 
-Sources: Poly Haven backplates and HDRIs (polyhaven.com, CC0): `lythwood_terrace` (backplates DSC08801, DSC08806, DSC08816, DSC08820; HDRI), `residential_garden` (backplates IMG_0600, IMG_0613; HDRI), `rooftop_day` (backplates IMG_6228, IMG_6240, IMG_6243, IMG_6246; HDRI), and the HDRIs `docklands_02`, `dry_field`, `balcony`, `bloem_olive_house` and (for the laptop still, as in the hero film) `sunset_jhbcentral`; Poly Haven textures `grass_ground`, `brick_wall_09` and `grey_roof_tiles_02`. The solar cells are drawn in code.
+Sources: Poly Haven backplates and HDRIs (polyhaven.com, CC0): `lythwood_terrace` (backplates DSC08801, DSC08806, DSC08816, DSC08820; HDRI), `residential_garden` (backplates IMG_0600, IMG_0613; HDRI), `rooftop_day` (backplates IMG_6228, IMG_6243, IMG_6246; HDRI), and the HDRIs `docklands_02`, `dry_field`, `balcony`, `bloem_olive_house` and (for the laptop still, as in the hero film) `sunset_jhbcentral`; Poly Haven textures `grass_ground`, `brick_wall_09` and `grey_roof_tiles_02`. The solar cells are drawn in code.
 
 To render them again: the scene scripts are in `scripts/media/stills/`, each reading its settings from the environment; `queue.txt` holds every still's exact settings under its asset id and `queue.sh` renders them in turn into `final/`. Put the owner's .blend next to `h1lib.py` (or set `DRONE` to its path). For the dock, run the owner's own script from that file with its `SHOW_DOCK` and `SAVE_BLEND` options on, which writes `H1_with_dock.blend`, and put that beside the scripts (or set `DOCK_BLEND`); neither file enters this repository. Use the same Python 3.11 virtual environment as the hero film (`pip install bpy==5.0.1 numpy`, as `venv/`, or point `PY` at its python), and fetch the photographs, HDRIs and textures with `fetch_assets.sh`. Finishing: `ho1-homes-hero` and `p3-house` are recomposited with `recomp.py` (`HI=0.82 SAT=1.05`); `p2-apartments` is recomposited with `recomp.py` over its photograph with the building-name sign patched out first (`patchgrad.py` on `rg_IMG_0600.jpg`, rectangle 1728,1412 to 1988,1508 from 75 px below, scaled to the wall at x 1706 to 1726); and `p3-house` is the 1500 x 2250 crop at x 120 of its composite, scaled to 1200 x 1800; the signs noted in the table were toned out with `unsign.py` (with `alpha_png.py`'s render alpha guarding the dock's mast) the extinguisher in `y1-story-before` patched with `patchgrad.py` (a copy of the wall above, scaled row by row to the wall's own shading), and a stray reflected rotor on the glass in `s4-scan` with `patchcopy.py`. Rendered files stay out of the repository (the folder's `.gitignore`).
 
 ## House grade (17 October 2026)
 
-The Blender stills and the hero film are finished at render and skip this grade (`grade: false`); it applies to what is left of the Higgsfield set.
+The Blender stills and the hero film are finished at render and skip this grade (`grade: false`), so nothing on the site uses it since the last of the Higgsfield set was retired on 30 December 2026. It stays for an asset that needs it.
 
 Every still and film goes through one house grade in the pipeline (`scripts/media/grade.mjs`), so the set reads as one shoot: an overcast morning, slightly warm in the shadows and mid-tones, with neutral highlights. The sources differed a lot. Some were cold blue-grey (scan, tether, apartments), one was warm interior light (software), several had washed-out blacks and the solar hero was close to grey. A single filter would have left those differences in place, so the grade measures each source in CIE Lab and corrects it toward common targets:
 
@@ -65,7 +64,7 @@ The transform for each asset is baked into one 33-point 3D colour table:
 
 - **Stills** go through the table in JavaScript before resizing.
 - **Films** go through the same table with ffmpeg's `lut3d`.
-- **Films made from a still** use that still's measurements (`gradeFrom` in the manifest), so the commercial clip matches the commercial hero. The Blender hero film and its first frames are graded in their own render pipeline and skip the house grade (`"grade": false`).
+- **Films made from a still** use that still's measurements (`gradeFrom` in the manifest), so the film matches the still, as the retired commercial clip did. The Blender hero film and its first frames are graded in their own render pipeline and skip the house grade (`"grade": false`).
 
 Each entry of the script's full list records the grade it was made with, so changing the grade makes every asset that uses it again on the next build. Set `"grade": false` on a manifest asset to leave it ungraded, or override any value with `"grade": { … }`. The source files are untouched. No grain is added: it would inflate every AVIF, WebP and film past their size budgets.
 
@@ -89,7 +88,7 @@ Two differences a grade cannot fix need the owner: `co1-company` is a backlit su
 | --- | --- |
 | Design sheet (commercial drone, home drone, roof capsule, ground pod) | Approved (Liam, 18 Sep 2026). Registered as Higgsfield elements (below). The PNGs are in `docs/references` (added 17 October 2026, recompressed losslessly), with their source URLs in the table below. |
 | 27 stills | Generated from the approved elements, checked scene by scene with Higgsfield's video analysis, seven regenerated (two of them twice) where the read missed the brief (tether direction, spray running during a scan, twilight instead of morning). Replaced on 10 November 2026 by the Blender stills, at the owner's request. |
-| Films | `c2-commercial-clip`: MiniMax H3, 6 s, first and last frame from the approved commercial hero still so it loops seamlessly. The home hero film is not generated: a Blender render of our own 3D model of the drone, made at the owner's request on 9 November 2026 (see "Home hero film"). |
+| Films | `c2-commercial-clip`: MiniMax H3, 6 s, first and last frame from the approved commercial hero still so it loops seamlessly; retired on 30 December 2026. The home hero film is not generated: a Blender render of our own 3D model of the drone, made at the owner's request on 9 November 2026 (see "Home hero film"). |
 
 Model note: the account is on Higgsfield's starter plan, which serves every `nano_banana_pro` request as Nano Banana 2 (2 credits at 2K). Seedream 4.5 (1 credit) was used for the two shots without a product in them. Kling 3.0 pro and Nano Banana Pro at 4K stay gated to the Plus plan.
 
@@ -177,7 +176,7 @@ All at 2K. Nano Banana 2 unless noted. "Job" is the Higgsfield generation the ma
 | --- | --- | --- | --- | --- | --- | --- |
 | c2-commercial-clip | MiniMax H3, 2K, 16:9 | 6 s | c1-commercial-hero as first and last frame | 12 | 257ae3d1-c319-4cd4-bf28-0afc0ec19a55 | The capsule lid is already open. The tethered drone rises vertically forty centimetres above its cradle, pauses, turns slightly toward the parapet, then settles back down onto the cradle. The tether pays out and back in a smooth curve from the reel. The camera is locked off with a slight slow push in. Nobody on the roof, nothing else moves, seamless loop returning exactly to the first frame, silent. |
 
-The home hero plays the Blender film (`h1-hero-film`, on phones too until its portrait cut is added; see "Home hero film"). `c2-commercial-clip` is kept but unplaced.
+The home hero plays the Blender film (`h1-hero-film`, on phones too until its portrait cut is added; see "Home hero film"). `c2-commercial-clip` was retired on 30 December 2026 (see "Retired").
 
 ## Home hero film (Blender, 9 and 10 November 2026)
 
@@ -229,13 +228,13 @@ Everything else read as the product: hexacopter with six guards on the commercia
 
 A still may carry art-directed crops of itself (`variants` in the manifest: the frame's shape, the point it looks at, how close, its widths). The three solution heroes have one called `phone`: below 768 the page shows that part of the picture and downloads no more than it, at the picture's own sharpness (the rental's fell from 118 KB to 40). The rental has a second, `note`, for the 3:2 frame at the top of its note on phones. Each is the same render, cut, not a new one; changing the crop in the manifest re-encodes it on the next build.
 
-1. `npm run media:fetch` on any machine with open internet, after which `public/media` can be committed.
-2. `prebuild` (soft mode) before every `next build`, so a Vercel deploy downloads and encodes the set on its first build and restores it from the build cache on later builds. Video encoding uses `ffmpeg-static`, which is a dev dependency, so the build must install dev dependencies (Vercel's default).
+1. `npm run media:fetch` on any machine: every source is in the repository. Git ignores the files it writes.
+2. `prebuild` (soft mode) before every `next build`, so a Vercel deploy encodes the set on its first build and restores it from the build cache on later builds. Video encoding uses `ffmpeg-static`, which is a dev dependency, so the build must install dev dependencies (Vercel's default).
 3. The "Fetch and optimise media" GitHub Actions workflow, which commits the result back to the branch, once Actions is enabled for the repository.
 
 ## Site asset ids the components expect
 
-`h0-hero-still`, `h1-hero-film` (video), `h2-hero-frame`, `m1-drone-master`, `m2-capsule-master`, `s1-dock`, `s2-tether`, `s4-scan`, `s5-software`, `s5-software-clip` (video, optional), `s6-automation`, `p1-tower`, `p2-apartments`, `p3-house`, `p4-rental`, `p5-solar-farm`, `y2-story-panels`, `y3-story-driveway`, `f1-tether`, `f2-camera`, `f3-surface`, `f4-dock`, `c1-commercial-hero`, `c2-commercial-clip` (video, optional), `ho1-homes-hero`, `so1-solar-hero`, `so2-solar-closeup`, `co1-company`.
+`h0-hero-still`, `h1-hero-film` (video), `h2-hero-frame`, `m1-drone-master`, `s1-dock`, `s2-tether`, `s4-scan`, `s5-software`, `s6-automation`, `p1-tower`, `p2-apartments`, `p3-house`, `p4-rental`, `p5-solar-farm`, `y2-story-panels`, `y3-story-driveway`, `f1-tether`, `f2-camera`, `f3-surface`, `f4-dock`, `c1-commercial-hero`, `ho1-homes-hero`, `so1-solar-hero`, `so2-solar-closeup`, `co1-company`.
 
 Until an id exists in `public/media/index.json` the site shows a labelled placeholder panel in its place.
 
@@ -244,6 +243,8 @@ Until an id exists in `public/media/index.json` the site shows a labelled placeh
 The 27 Higgsfield stills of 18 September 2026 were replaced on 10 November 2026 by Blender renders of our own 3D model of the drone, at the owner's request; their source URLs and prompts stay in this file ("Higgsfield stills") and in the repository's history.
 
 The 17 September review candidates `m1-drone-master-a` and `m1-drone-master-b` and the Kling 3.0 Turbo alternative `h1-hero-film-kling` are no longer in the manifest. The MiniMax hero film (MiniMax H3, 6 s, job a83c481d-8ce0-41d0-8472-251e408404e3, made from `h0-hero-still`) was replaced at the owner's request on 9 November 2026 by the Blender film; `h0-hero-still` stays as the /company vision band backdrop. The design sheet replaced the candidate pair as the approval gate, and the Kling clip showed the old drone.
+
+On 30 December 2026 the two assets no page showed were removed at the owner's request. `m2-capsule-master` (the dock small and dark on its roof deck, on no page since 23 December 2026, when brighter, closer dock renders took its places) left the manifest and the masters, and its line left `scripts/media/stills/queue.txt`. `c2-commercial-clip` (the generated clip, on no page since the refresh layout dropped hover clips) left the manifest, which now names no remote source.
 
 ## Software view
 
