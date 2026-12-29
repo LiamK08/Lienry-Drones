@@ -28,8 +28,13 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   // Every picture is encoded ahead of time (scripts/media) and served as it is, so the resizing service stays off.
   images: { unoptimized: true },
-  // The enquiry form's plain post (sendEnquiry) weighs no more than the route takes (MOST_BYTES).
-  experimental: { serverActions: { bodySizeLimit: "20kb" } },
+  // Local development would otherwise write its own instructions for coding agents into this repository (AGENTS.md).
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+    // The enquiry form's plain post (sendEnquiry) weighs no more than the route takes (MOST_BYTES).
+    serverActions: { bodySizeLimit: "20kb" },
+  },
   // Local development would otherwise print what a plain post holds.
   logging: { serverFunctions: false },
   async headers() {

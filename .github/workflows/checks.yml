@@ -1,0 +1,40 @@
+name: Checks
+
+# Types, lint and npm audit on every pull request. It can read the repository and nothing more.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      # None of the three needs a package's own install script.
+      - name: Install packages
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      # The routes' types, which a build or `npm run dev` writes on a developer's machine.
+      - name: Write the route types
+        run: npx --no-install next typegen
+      - name: Types
+        run: npm run typecheck
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: npm run lint
+      - name: Audit
+        if: ${{ !cancelled() }}
+        run: npm audit

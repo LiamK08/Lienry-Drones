@@ -3,6 +3,7 @@ name: Fetch and optimise media
 # Downloads the Higgsfield generation results listed in scripts/media/manifest.json,
 # writes optimised AVIF/WebP images and compressed MP4/WebM video into public/media,
 # and commits the result back to the branch. Run it from the Actions tab or via the API.
+# Inputs reach the scripts as environment variables, and each action is pinned to a commit.
 
 on:
   workflow_dispatch:
@@ -17,7 +18,7 @@ on:
         default: "false"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: media-${{ github.ref }}
@@ -26,26 +27,36 @@ concurrency:
 jobs:
   media:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # commits the result to the branch
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref_name }}
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Install sharp and ffmpeg
-        run: npm install --no-save --no-audit --no-fund sharp ffmpeg-static
+          package-manager-cache: false
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
       - name: Fetch and optimise
+        env:
+          ONLY: ${{ inputs.only }}
+          FORCE: ${{ inputs.force }}
         run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.only }}" ]; then ARGS="$ARGS --only=${{ github.event.inputs.only }}"; fi
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
-          node scripts/media/fetch.mjs $ARGS
+          args=()
+          if [ -n "$ONLY" ]; then args+=("--only=$ONLY"); fi
+          if [ "$FORCE" = "true" ]; then args+=("--force"); fi
+          node scripts/media/fetch.mjs "${args[@]}"
       - name: Commit results
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "lienry-media-bot"
           git config user.email "media-bot@users.noreply.github.com"
           git add public/media
           if git diff --cached --quiet; then echo "No media changes"; exit 0; fi
           git commit -m "chore(media): fetch and optimise Higgsfield assets"
-          git push origin HEAD:${{ github.ref_name }}
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"

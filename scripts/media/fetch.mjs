@@ -119,15 +119,23 @@ function repoPath(url) {
   return file;
 }
 
+// The hosts a source may be downloaded from. A new one is added here, by hand, before the manifest can name it.
+const SOURCE_HOSTS = new Set(["d8j0ntlcm91z4.cloudfront.net"]);
+function remoteSource(url) {
+  const address = URL.canParse(url) ? new URL(url) : null;
+  if (address?.protocol !== "https:" || !SOURCE_HOSTS.has(address.host)) throw new Error(`A source must be an https address on a host this script knows: ${url}`);
+  return address;
+}
+
 async function download(url, dest) {
+  const from = url.startsWith(REPO_SOURCE) ? repoPath(url) : remoteSource(url);
   if (existsSync(dest) && !force) return dest;
-  if (url.startsWith(REPO_SOURCE)) {
-    const file = repoPath(url);
-    if (!existsSync(file)) throw new Error(`No file for ${url}`);
-    cpSync(file, dest);
+  if (typeof from === "string") {
+    if (!existsSync(from)) throw new Error(`No file for ${url}`);
+    cpSync(from, dest);
     return dest;
   }
-  const res = await fetch(url);
+  const res = await fetch(from, { redirect: "error" });
   if (!res.ok) throw new Error(`Download failed ${res.status} for ${url}`);
   const part = `${dest}.part`;
   await pipeline(Readable.fromWeb(res.body), createWriteStream(part));
@@ -237,6 +245,10 @@ async function processVideo(asset, src, ffmpeg) {
 }
 
 const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
+// The files are made from these, so every asset has a plain name and a whole height.
+for (const { id, height = 0, variants = {} } of manifest.assets) {
+  if (![id ?? "", ...Object.keys(variants)].every((name) => /^[a-z0-9-]+$/.test(name)) || !Number.isInteger(height)) throw new Error(`An asset needs a plain name and a whole height: ${id}`);
+}
 
 // The downloaded source of a manifest still, for a film graded from it (null when not on disk).
 function gradeSource(id) {
