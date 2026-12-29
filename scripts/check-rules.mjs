@@ -4811,6 +4811,8 @@ async function pagePass(width) {
       } else if (soft.starts.length !== 1 || soft.starts[0].moves) add(`a page reached at an anchor does not only fade in ${label}`, JSON.stringify(soft.starts));
       const hard = await context.newPage();
       await hard.goto(opts.base + anchor, { waitUntil: "load", timeout: 60000 });
+      // On a busy machine the page's script, which makes that sync, can run well after the load: wait for it.
+      await hard.waitForFunction((id) => Object.keys(document.getElementById(id) ?? {}).some((k) => k.startsWith("__reactFiber")), anchor.split("#")[1], { timeout: 15000 }).catch(() => {});
       await hard.waitForTimeout(500);
       const hardY = await settled(hard);
       if (Math.abs(hardY - soft.y) > 2) add(`a page reached at an anchor lands away from where a hard load puts it ${label}`, `${anchor}: scrollY ${soft.y} against ${hardY}`);
