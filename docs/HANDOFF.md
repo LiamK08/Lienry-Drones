@@ -1,9 +1,11 @@
-# Handoff, 25 December 2026
+# Handoff, 29 December 2026
 
 Read this first in a new session, then `CLAUDE.md`. Update this file at the end of each session.
 
 ## Where things stand
 
+- **29 December: the dust note was reviewed.** Its three figures were checked against the fact sheet and the two studies' abstracts, and its
+  words against /solar; nothing in it changed but the reviewed date and the phone widths of the line that holds it.
 - **25 December, last of all: one name for each solution page** (the owner). The Solutions menu listed four properties that led to two
   pages. It now lists "Apartments and offices" (/commercial), "Homes and rentals" (/homes-and-rentals) and "Solar", and the footer,
   the cards and the links use the same names. The addresses did not change. The By role list left the menu the same day: its links

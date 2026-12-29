@@ -85,13 +85,13 @@ export const notes: readonly Note[] = [
   {
     slug: "what-dust-costs-solar",
     title: "What does dust cost a solar farm?",
-    phoneLines: { title: { 509: 2, 768: 1 }, standfirst: { 387: 5, 514: 4, 768: 3 }, meta: { 397: 3, 643: 2 } },
+    phoneLines: { title: { 509: 2, 768: 1 }, standfirst: { 387: 5, 514: 4, 768: 3 }, meta: { 405: 3, 656: 2 } },
     standfirst:
       "Three studies put a figure on what dirt on panels costs. They measure different things in different places, and none of them can tell you what dust costs one particular site.",
     summary: "Three studies of soiling, what each one found, and what none of them can say about one site.",
     topic: "Solar",
     published: "2026-12-09",
-    reviewed: "2026-12-09",
+    reviewed: "2026-12-29",
     inShort: [
       {
         lead: "What each study found",
