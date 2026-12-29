@@ -20,6 +20,9 @@ export const metadata: Metadata = pageMetadata(
   "Tell us about your property. Homeowners, landlords, commercial pilot buildings and investors.",
 );
 
+/** Seconds, for the form's plain post (sendEnquiry), as the enquiry route has. The page itself is static. */
+export const maxDuration = 30;
+
 /**
  * /register-interest: the first screen is the title, the choice of who is asking, and one large picture that
  * answers it. From 1024 the picture runs from the screen's left edge to behind the form card, which stands
