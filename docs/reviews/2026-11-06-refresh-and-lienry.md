@@ -220,8 +220,8 @@ these.
    whole site. This round only narrows the key panels. Going site-wide changes every page.
 4. **An announcement strip above the header.** Only with a true, current message, such as the pilot
    intake, the pre-seed round or a Desktop release. Do you want one, and what should it say?
-5. **A short vision statement signed by Liam** on /company, over a darkened photo. It needs words you
-   approve to go under his name.
+5. **A short vision statement signed by the founder** on /company, over a darkened photo. It needs
+   words you approve to go under that name.
 6. **Menu group headings in the serif.** Refresh uses large serif headings in its menus. We kept the
    menus all in Inter on 28 October. Change that?
 7. **Privacy page wording:** the contact email (still open), and the line saying the policy should be

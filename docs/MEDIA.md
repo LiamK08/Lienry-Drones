@@ -86,7 +86,7 @@ Two differences a grade cannot fix need the owner: `co1-company` is a backlit su
 
 | Gate | Status |
 | --- | --- |
-| Design sheet (commercial drone, home drone, roof capsule, ground pod) | Approved (Liam, 18 Sep 2026). Registered as Higgsfield elements (below). The PNGs are in `docs/references` (added 17 October 2026, recompressed losslessly), with their source URLs in the table below. |
+| Design sheet (commercial drone, home drone, roof capsule, ground pod) | Approved (the owner, 18 Sep 2026). Registered as Higgsfield elements (below). The PNGs are in `docs/references` (added 17 October 2026, recompressed losslessly), with their source URLs in the table below. |
 | 27 stills | Generated from the approved elements, checked scene by scene with Higgsfield's video analysis, seven regenerated (two of them twice) where the read missed the brief (tether direction, spray running during a scan, twilight instead of morning). Replaced on 10 November 2026 by the Blender stills, at the owner's request. |
 | Films | `c2-commercial-clip`: MiniMax H3, 6 s, first and last frame from the approved commercial hero still so it loops seamlessly; retired on 30 December 2026. The home hero film is not generated: a Blender render of our own 3D model of the drone, made at the owner's request on 9 November 2026 (see "Home hero film"). |
 

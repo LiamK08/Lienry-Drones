@@ -87,7 +87,7 @@ Measured: a warm grey band (`#E1DFDA`, y=10475, 845px tall) with an H4 "Our Visi
 
 Why it works: the only warm surface on the page holds the only human voice; the small type says "letter", not "billboard".
 
-Lienry's take: a letter from Liam Kennedy, founder and CEO, on Lienry's warm stone band, with a placeholder frame for his real photo and a second placeholder for the co-founder (two founders; the second name and photo to be supplied). Three short paragraphs, signed. No AI-generated portraits.
+Lienry's take: a letter from our founder, on Lienry's warm stone band, with a placeholder frame for a real photo and a second placeholder for the co-founder (two founders; the second name and photo to be supplied). Three short paragraphs, signed. No AI-generated portraits.
 
 ### 3.8 Trust band
 
