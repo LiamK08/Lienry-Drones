@@ -1,8 +1,8 @@
 name: Fetch and optimise media
 
-# Downloads the Higgsfield generation results listed in scripts/media/manifest.json,
-# writes optimised AVIF/WebP images and compressed MP4/WebM video into public/media,
-# and commits the result back to the branch. Run it from the Actions tab or via the API.
+# Reads the assets listed in scripts/media/manifest.json, writes optimised AVIF/WebP
+# images and compressed MP4/WebM video into public/media, and commits the result back
+# to the branch. Run it from the Actions tab or via the API.
 # Inputs reach the scripts as environment variables, and each action is pinned to a commit.
 
 on:

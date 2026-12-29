@@ -446,10 +446,7 @@ const SPEC = {
   navH: 56,
   // Check 14: manifest assets the site keeps but does not show, each with its reason; placing one again
   // fails until it is removed from this list.
-  unplaced: {
-    "c2-commercial-clip": "the /commercial hover clip, unplaced since the refresh layout dropped hover clips",
-    "m2-capsule-master": "the dock small and dark on its roof deck, unplaced since 23 December 2026: brighter, closer dock renders stand in its places",
-  },
+  unplaced: {},
   // Check 5 (src): the rounded-* utilities a class may use.
   rounded: /^rounded-(?:(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|es|ee)-)?(?:none|hard|card|panel|pill|full|\[0\.5rem\]|\[0\.625rem\]|\[0\.75rem\])$/,
   // Check 8: uppercase only at this size or under; a centred run of at most this many lines from 768

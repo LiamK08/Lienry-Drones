@@ -449,7 +449,7 @@ Read this first in a new session, then `CLAUDE.md`. Update this file at the end 
 
 ```sh
 npm ci
-NODE_USE_ENV_PROXY=1 npm run media:fetch   # public/media is gitignored; this downloads and grades all 29 assets
+NODE_USE_ENV_PROXY=1 npm run media:fetch   # public/media is gitignored; this encodes all 25 assets
 git checkout -- public/media/index.json    # fetch rewrites it; never commit that change
 npm run typecheck && npm run lint
 NODE_USE_ENV_PROXY=1 npm run build         # prebuild runs the fetch again with --soft
@@ -465,10 +465,9 @@ NODE_USE_ENV_PROXY=1 node scripts/perf-vitals.mjs http://localhost:3000 [routes]
 - **Run order:** run `perf-vitals` alone. Run `check-a11y` alone, or with at most one other check:
   under heavy load it times out mid-transition on the home carousel and step tabs.
 - **Rules check [14]:** it fails while anything in `public/video` is uncommitted, and on any file
-  added there on the branch except a software window's own recordings (`SPEC.windowRecordings`). `c2-commercial-clip`
-  is in the manifest but on no page since the refresh layout dropped hover clips; `SPEC.unplaced` in
-  `scripts/check-rules.mjs` lists it with that reason, and check 14 fails if it is placed again while
-  still listed.
+  added there on the branch except a software window's own recordings (`SPEC.windowRecordings`). An
+  asset the site keeps but does not show is listed in `SPEC.unplaced` in `scripts/check-rules.mjs` with its
+  reason, and check 14 fails if it is placed again while still listed. The list is empty since 30 December 2026.
 - **Run time:** a full `check:rules` run with motion takes about 25 minutes; iterate with `--no-motion`
   and a few routes. Both checks take `--inject <file.js>`, an init script added to every page, to break a
   rule on purpose and prove the check fails on it.
@@ -550,10 +549,9 @@ What each file does is in its own comment; this is the map (23 December 2026).
    a legal adviser before launch; that note is off the live page and lives here.
 4. The software window's three aerial photos (the house's, the apartment block's and the solar farm's): some 2018 sheets of the same department name a no-derivatives licence, where its
    terms today name plain attribution. A short email to Spatial Services would settle it.
-5. `c2-commercial-clip`: show it on a page again, or retire it from the manifest?
-6. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking
+5. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking
    card, the fit check's "Send me my result" and the enquiry form all show their "could not send" line.
-7. Are the fit check's red and amber answer tones acceptable beside the one glass-blue accent?
+6. Are the fit check's red and amber answer tones acceptable beside the one glass-blue accent?
 
 ## The 6 November review's decisions (the owner, 7 November: "go with your recommendations")
 

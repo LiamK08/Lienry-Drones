@@ -1,6 +1,6 @@
 {
   "$schema": "./manifest.schema.json",
-  "note": "Every still and the home hero film (h1-hero-film, h2-hero-frame) are Blender renders of the owner's H1 model, kept in scripts/media/masters and listed as repo: sources (docs/MEDIA.md: \"Stills (Blender, 10 November 2026)\" and \"Home hero film\"). The one remote source left is the unplaced Higgsfield commercial clip (c2-commercial-clip). Run `npm run media:fetch` (or the media workflow on GitHub Actions) to encode them and write public/media.",
+  "note": "Every still and the home hero film (h1-hero-film, h2-hero-frame) are Blender renders of the owner's H1 model, kept in scripts/media/masters and listed as repo: sources (docs/MEDIA.md: \"Stills (Blender, 10 November 2026)\" and \"Home hero film\"). Run `npm run media:fetch` (or the media workflow on GitHub Actions) to encode them and write public/media.",
   "assets": [
     {
       "id": "h0-hero-still",
@@ -25,18 +25,6 @@
         2048
       ],
       "placement": "Explainer Drone tab, Platform Drone row",
-      "grade": false
-    },
-    {
-      "id": "m2-capsule-master",
-      "kind": "image",
-      "url": "repo:scripts/media/masters/m2-capsule-master-h1-2048x1365.jpg",
-      "widths": [
-        640,
-        1280,
-        2048
-      ],
-      "placement": "Two systems (Commercial), Commercial pilot block, Platform Dock row",
       "grade": false
     },
     {
@@ -244,7 +232,7 @@
       "variants": {
         "phone": { "frame": [4, 5], "at": [46, 50], "widths": [800, 1152] }
       },
-      "placement": "Commercial hero, film band poster, first and last frame of the commercial clip",
+      "placement": "Commercial hero",
       "grade": false
     },
     {
@@ -321,15 +309,6 @@
       ],
       "grade": false,
       "placement": "Home hero poster: frame 1 of h1-hero-film"
-    },
-    {
-      "id": "c2-commercial-clip",
-      "kind": "video",
-      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3J8Mu3IaCOUKKQFrt2Kj5oC8qmY/hf_20260918_092015_257ae3d1-c319-4cd4-bf28-0afc0ec19a55.mp4",
-      "height": 1080,
-      "duration": 8,
-      "placement": "Home film band, Commercial hero",
-      "gradeFrom": "c1-commercial-hero"
     }
   ]
 }
