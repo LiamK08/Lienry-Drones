@@ -4842,10 +4842,12 @@ const idOfFile = (file) => {
   return m ? { id: m[1] } : { id: null };
 };
 const texts = new Map();
+// The framework cuts a page's data into pieces at any letter, in the middle of a path too: they are read joined.
+const joined = (html) => html.replaceAll('"])</script><script>self.__next_f.push([1,"', "");
 for (const route of opts.routes) {
   try {
     const html = await (await fetch(opts.base + route)).text();
-    texts.set(route, html);
+    texts.set(route, joined(html));
     if (route === "/register-interest" && !/<form[^>]+id="enquiry-form"[\s\S]*?<input[^>]+type="email"[\s\S]*?<\/form>/.test(html)) siteAdd(24, "the served page holds no enquiry form with an email field", route);
     for (const m of html.matchAll(/<script[^>]+src="([^"]+)"/g)) scripts.add(new URL(m[1], opts.base).href);
   } catch (err) {

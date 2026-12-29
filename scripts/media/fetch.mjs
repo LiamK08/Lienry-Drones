@@ -135,9 +135,9 @@ async function download(url, dest) {
   return dest;
 }
 
-/** One width of a still, as AVIF and WebP. */
+/** One width of a still, as AVIF and WebP. The AVIFs are tuned for SSIM, so they keep the size and the look they have had. */
 async function encodeStill(input, width, name) {
-  await sharp(input).resize({ width, withoutEnlargement: true }).avif({ quality: 55, effort: 4 }).toFile(path.join(OUT_DIR, `${name}.avif`));
+  await sharp(input).resize({ width, withoutEnlargement: true }).avif({ quality: 55, effort: 4, tune: "ssim" }).toFile(path.join(OUT_DIR, `${name}.avif`));
   await sharp(input).resize({ width, withoutEnlargement: true }).webp({ quality: 78, effort: 5 }).toFile(path.join(OUT_DIR, `${name}.webp`));
   return [`${name}.avif`, `${name}.webp`];
 }
