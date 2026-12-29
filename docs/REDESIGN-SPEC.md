@@ -903,7 +903,7 @@ Copy marked with a key is existing content from `src/content`. Copy in quotes an
   - Columns 7–12: the three paragraphs (`text-body` ink, 45ch, 16 apart), then at the bottom the sign-off: the name (`text-body` weight 500, Inter), 4, the title (`text-caption muted`).
   - The columns end on the same line. About 490px.
 - **390:** H2, 24, paragraphs, 24, sign-off, 24, then the image at 21:9 with its caption.
-- **Copy:** `visionLetter.headline` "Why we are building Lienry." (no italic), the three `visionLetter.paragraphs`, and `visionLetter.signature` ("Liam Kennedy", "Founder and CEO, Lienry Drones"). No photo placeholder and no co-founder slot.
+- **Copy:** `visionLetter.headline` "Why we are building Lienry." (no italic), the three `visionLetter.paragraphs`, and `visionLetter.signature` (the founder's name, "Founder and CEO, Lienry Drones"). No photo placeholder and no co-founder slot.
 - **Media:** `co1-company`, alt "A harbour-side street of mid-rise buildings at dawn", captioned in muted.
 - **Interaction:** none.
 
@@ -1362,7 +1362,7 @@ Copy marked with a key is existing content from `src/content`. Copy in quotes an
   - About 440px, with no image.
 - **390:** the blocks stack.
 - **Copy:**
-  - `companyPage.founders.people` (restructured): Liam Kennedy, "Founder and CEO", bio "Liam leads Lienry Drones from Sydney with his co-founder.", `published: true`.
+  - `companyPage.founders.people` (restructured): our founder, "Founder and CEO", bio "Our founder leads Lienry Drones from Sydney with a co-founder.", `published: true`.
   - The co-founder entry is kept with `published: false` and empty strings. It is not rendered until the owner supplies a name and title.
   - A `photo` renders above a name only when the owner supplies a real photograph. The slot stays in code, and there is never a placeholder box.
 
@@ -1371,7 +1371,7 @@ Copy marked with a key is existing content from `src/content`. Copy in quotes an
 - **Adapts:** ReFresh's about closing card. It also fills the backers slot honestly: no investor names, logos or amounts.
 - **Copy:**
   - H2 `companyPage.investors.headline` "Talk to us about the pre-seed round.";
-  - body `investors.body` followed by `investors.note` (new) "Liam Kennedy, our founder and CEO, replies directly.";
+  - body `investors.body` followed by `investors.note` (new) "Our founder and CEO replies directly.";
   - primary `investors.cta` "Investor enquiries" → ?type=investor;
   - links "Register interest" → /register-interest and "Book a pilot conversation" → ?type=commercial.
 - **Media:** `m2-capsule-master` at 50% 50%, alt as in C1 section 3.
@@ -1446,7 +1446,7 @@ Beyond the manifest, only these existing files are used: `public/video/software-
 4. **`PlacesCarousel` becomes `PlacesRow`.** Four places show at once from 1024 (PR 9 showed three at 432px; five-up would shrink each drone to about 40px), each card links to its system page, and the fifth is one step along the `SnapTrack`, whose buttons, label and keyboard behaviour work at every width.
 5. **`LandlordStory` leaves home.** It stays on /homes-and-rentals, where it already appears, and its panel now drives it. On home it cost 1,040px and duplicated the software band's job; home keeps the app as its third product card.
 6. **`Counters` becomes `FactRow` under the film band.** A 545px band that was 49% padding, with five facts said elsewhere on the page, becomes three numerals attached to the film that introduces them. "5 surfaces" and "2 systems" are dropped because the stage and the cards say them.
-7. **`VisionLetter` becomes `FounderBand`.** The empty 256×320 photo box, "Photo of Liam Kennedy to come" and "Co-founder / Name and title to come" all go, and `co1-company` fills the image slot.
+7. **`VisionLetter` becomes `FounderBand`.** The empty 256×320 photo box, "Photo of [our founder] to come" and "Co-founder / Name and title to come" all go, and `co1-company` fills the image slot.
 8. **`Safety` becomes a ruled table** with the image at the bottom of each cell. The status line moves beside the heading; it used to sit alone in an otherwise empty 1,000px row. On phones the four cells scroll sideways instead of stacking 2,425px.
 9. **`ClosingCta` becomes a `CtaPanel`.** This removes the 1:1 crop with about 68px of dead space above and below it, the 262px dead gutter (which PR 9 had brought back after b603ed0 removed it at the owner's request), and the page's second use of `m3`.
 10. **A short FAQ is added** before the close.
@@ -1467,7 +1467,7 @@ Beyond the manifest, only these existing files are used: `public/video/software-
     - Company "where" and "values" become `FeatureRow` facts.
 19. **`StatsBlock` becomes the ink `StatBand`,** one per page.
 20. **The /solar rooftop band is removed.** Its CER figure stays on /homes-and-rentals, where it is cited. Its sentence is covered by the "Roofs and farms" card. `so2` moves into the cards.
-21. **The /company founders section** loses its two empty photo boxes and "to come" copy. It becomes a text-only row listing Liam, with the photo slot kept in code.
+21. **The /company founders section** loses its two empty photo boxes and "to come" copy. It becomes a text-only row listing the founder, with the photo slot kept in code.
 22. **The /company serif statement paragraph** becomes `text-lead` Inter beside the H1, because the serif is for headings.
 
 ### System
@@ -1667,7 +1667,7 @@ Each check passes on all eight routes at 1440×900 and 390×844 unless it says o
   - the documentation corrections from D28 and the new `docs/DESIGN-QA.md` record.
 - **Decisions flagged for the owner** (listed in the pull request, all built and all reversible):
   1. The home headline moves from the display step (83px) to the H1 step (70px), with "Nobody on site." in the italic.
-  2. The founder photo placeholders are removed, although PR 9 chose to keep them. The home letter carries the `co1` street render. /company lists Liam as text; the co-founder is mentioned in his line and listed once you supply a name and title. The photo slots stay in code for real photographs.
+  2. The founder photo placeholders are removed, although PR 9 chose to keep them. The home letter carries the `co1` street render. /company lists the founder as text; the co-founder is mentioned in that line and listed once you supply a name and title. The photo slots stay in code for real photographs.
   3. The closing panel on every page except /platform is filled with glass-deep, the deep shade of the link colour. The alternative is ink.
   4. The primary button on ink and glass-deep becomes a plaster fill (`inverse`), so the main action leads on dark.
   5. Content moves to the header's 24px rail on a 1,392px grid (16px margins on phones).
@@ -1681,7 +1681,7 @@ Each check passes on all eight routes at 1440×900 and 390×844 unless it says o
   13. FAQ questions move from 30px Instrument Serif to 16px Inter at weight 500, because the serif is for headings only.
   14. The safety renders move from 1:1 squares above the text to 4:3 crops at the bottom of ruled cells.
   15. The home stage has an ink sidebar inside a raised band.
-  16. /company keeps "Two founders, one building at a time." and lists Liam alone until the co-founder's name and title are supplied; Liam's line mentions his co-founder. No "to come" text returns.
+  16. /company keeps "Two founders, one building at a time." and lists the founder alone until the co-founder's name and title are supplied; the founder's line mentions the co-founder. No "to come" text returns.
   17. /solar gains a switcher (Panels, Roofs and farms, Your interval) as its demonstration, and the home software band's steps are Map, Plan, Clean and Re-scan.
 
 ---
@@ -1861,14 +1861,14 @@ solarPage.close = { headline: "Rooftop or solar farm, tell us about it.", body: 
 companyPage.emphasis = "for the buildings people own.";
 companyPage.heroAlt = "A harbour-side street of mid-rise buildings at dawn";
 companyPage.founders.people = [
-  { name: "Liam Kennedy", title: "Founder and CEO", bio: "Liam leads Lienry Drones from Sydney with his co-founder.", photo: null, published: true },
+  { name: "Our founder", title: "Founder and CEO", bio: "Our founder leads Lienry Drones from Sydney with a co-founder.", photo: null, published: true },
   { name: "Co-founder", title: "", bio: "", photo: null, published: false },
 ] satisfies FounderEntry[];
 companyPage.where.body = "Everything on this site describes the design. None of it is in service yet.";
 companyPage.where.image = { id: "s6-automation", alt: "The roof capsule open at dawn, the drone rising from its cradle", position: "50% 40%" };
 companyPage.values.body = "The rules behind every decision on the platform and on this site.";
 companyPage.values.image = { id: "f3-surface", alt: "The drone's spray bar, pad and roller on a pane of glass", position: "50% 50%" };
-companyPage.investors.note = "Liam Kennedy, our founder and CEO, replies directly.";
+companyPage.investors.note = "Our founder and CEO replies directly.";
 companyPage.investors.links = [{ label: "Register interest", href: "/register-interest" }, { label: "Book a pilot conversation", href: "/register-interest?type=commercial" }];
 companyPage.investors.image = { id: "m2-capsule-master", alt: "The Lienry roof capsule open on a flat roof, the drone on its cradle beside the tether reel", position: "50% 50%" };
 registerPage.image = { id: "h0-hero-still", alt: "The Lienry drone washing a glass curtain wall, its tether rising to the roof", position: "60% 50%" };

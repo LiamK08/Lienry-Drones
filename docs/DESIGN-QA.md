@@ -117,7 +117,7 @@ Every page now follows one of the references' page anatomies, filled with Lienry
 All of these are built and reversible:
 
 1. The home headline moves from the display step to the H1 step, with "Nobody on site." in the italic.
-2. The founder photo placeholders are removed. The letter carries the street render, and /company lists Liam as text until real photographs and the co-founder's name are supplied.
+2. The founder photo placeholders are removed. The letter carries the street render, and /company lists the founder as text until real photographs and the co-founder's name are supplied.
 3. The closing panels are glass-deep (the deep link colour); the alternative is ink.
 4. On ink and glass-deep, the primary button is a plaster fill.
 5. Content moves to the header's 24px rail on a 1,392px grid.
@@ -131,7 +131,7 @@ All of these are built and reversible:
 13. FAQ questions are 16px Inter at weight 500; the serif is for headings only.
 14. Safety renders are 4:3 crops at the bottom of ruled cells.
 15. The home stage has an ink sidebar.
-16. /company keeps "Two founders, one building at a time." with Liam listed alone for now.
+16. /company keeps "Two founders, one building at a time." with the founder listed alone for now.
 17. The home software steps are Map, Plan, Clean and Re-scan.
 
 ## Outstanding owner inputs
