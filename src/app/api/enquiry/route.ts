@@ -1,69 +1,45 @@
 import { NextResponse } from "next/server";
-import { enquirySchema } from "@/lib/enquiry-schema";
-import { siteUrl } from "@/lib/site";
-import { booking } from "@/content/home";
-import { BOOKING_ZONE, isOpenDay, longDay, slotInstant, sydneyToday } from "@/lib/booking";
+import { MOST_BYTES, fromOurSite, takeEnquiry, tooMany } from "@/lib/enquiry-server";
 
-// Stub: validates the enquiry and forwards it to ENQUIRY_WEBHOOK_URL when set,
-// otherwise returns an unavailable response so nobody is told an enquiry was delivered.
+// The enquiry's way in for a page with script: JSON, from our own pages. src/lib/enquiry-server.ts checks what
+// arrived and passes it on, here and for the plain post (sendEnquiry).
 
-const hits = new Map<string, { count: number; reset: number }>();
+/** Seconds. An enquiry takes one or two; a webhook has ten to answer. */
+export const maxDuration = 30;
 
-function rateLimited(key: string) {
-  const now = Date.now();
-  const entry = hits.get(key);
-  if (!entry || entry.reset < now) {
-    hits.set(key, { count: 1, reset: now + 10 * 60 * 1000 });
-    return false;
+const refuse = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
+
+/** The body, taken in piece by piece and given up on (null) as soon as it is over the most an enquiry may weigh. */
+async function read(req: Request): Promise<Uint8Array | null> {
+  if (Number(req.headers.get("content-length")) > MOST_BYTES) return null;
+  const pieces: Uint8Array[] = [];
+  const reader = req.body?.getReader();
+  let size = 0;
+  for (;;) {
+    const piece = await reader?.read();
+    if (!piece || piece.done) return Buffer.concat(pieces);
+    size += piece.value.byteLength;
+    if (size > MOST_BYTES) {
+      reader?.cancel().catch(() => {});
+      return null;
+    }
+    pieces.push(piece.value);
   }
-  entry.count += 1;
-  return entry.count > 8;
 }
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) return NextResponse.json({ ok: false, error: "Too many requests" }, { status: 429 });
-
+  if (!/^application\/json\s*(;|$)/i.test(req.headers.get("content-type") ?? "")) return refuse(415, "Send JSON");
+  if (!fromOurSite(req.headers)) return refuse(403, "Not allowed");
+  if (tooMany(req.headers)) return refuse(429, "Too many requests");
+  const bytes = await read(req);
+  if (!bytes) return refuse(413, "Too large");
   let body: unknown;
   try {
-    body = await req.json();
+    body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
-    return NextResponse.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
+    return refuse(400, "Invalid JSON");
   }
-  const parsed = enquirySchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ ok: false, error: "Validation failed", issues: parsed.error.issues.map((i) => ({ path: i.path, message: i.message })) }, { status: 422 });
-  }
-  if (parsed.data.company) {
-    // Honeypot filled: pretend success without doing anything.
-    return NextResponse.json({ ok: true });
-  }
-
-  // A requested call: the day must be open (a weekday from tomorrow to the card's last day, in Sydney)
-  // and the time one the card offers. The reply then has the readable time and the instant to confirm.
-  let call: { preferredTime: string; preferredStart: string } | null = null;
-  if (parsed.data.preferredDate && parsed.data.preferredSlot) {
-    const { preferredDate: day, preferredSlot: slot } = parsed.data;
-    const start = slotInstant(day, slot);
-    if (!start || !(booking.times as readonly string[]).includes(slot) || !isOpenDay(day, sydneyToday(), booking.daysAhead)) {
-      return NextResponse.json({ ok: false, error: "Validation failed", issues: [{ path: ["preferredDate"], message: booking.closed }] }, { status: 422 });
-    }
-    call = { preferredTime: `${longDay(day)}, ${slot} Sydney time`, preferredStart: start.toISOString() };
-  }
-
-  const source = parsed.data.source === "fit-check" ? `${siteUrl}/#fit-check` : parsed.data.source === "booking" ? `${siteUrl}/#faq` : `${siteUrl}/register-interest`;
-  const enquiry = { ...parsed.data, ...call, bookingZone: call ? BOOKING_ZONE : undefined, company: undefined, receivedAt: new Date().toISOString(), source };
-  const webhook = process.env.ENQUIRY_WEBHOOK_URL;
-  if (webhook) {
-    try {
-      const res = await fetch(webhook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(enquiry) });
-      if (!res.ok) throw new Error(`Webhook responded ${res.status}`);
-    } catch (err) {
-      console.error("Enquiry webhook failed", err);
-      return NextResponse.json({ ok: false, error: "Delivery failed" }, { status: 502 });
-    }
-  } else {
-    return NextResponse.json({ ok: false, error: "Registration is temporarily unavailable. Please try again later." }, { status: 503 });
-  }
-  return NextResponse.json({ ok: true });
+  if (!body || typeof body !== "object" || Array.isArray(body)) return refuse(400, "Invalid JSON");
+  const { status, error, issues } = await takeEnquiry(body);
+  return NextResponse.json({ ok: status === 200, error, issues }, { status });
 }
