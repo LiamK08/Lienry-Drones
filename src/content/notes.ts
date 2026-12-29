@@ -226,7 +226,7 @@ export const notes: readonly Note[] = [
     summary: "What the regulator's rooftop solar figure and the Census renting figure each say, and why they cannot be combined.",
     topic: "Homes",
     published: "2026-12-09",
-    reviewed: "2026-12-24",
+    reviewed: "2026-12-30",
     inShort: [
       { lead: "What the regulator counts", text: ["The Clean Energy Regulator says ", { stat: "cer-rooftop" }, " suitable Australian homes have rooftop solar."] },
       { lead: "What the Census counts", text: ["The ABS found ", { stat: "abs-renting" }, " of occupied private dwellings in Australia are rented."] },
@@ -327,7 +327,7 @@ export const notes: readonly Note[] = [
     summary: "How the cost calculator adds up five and ten years of what you pay now, and what the sum leaves out.",
     topic: "Costs",
     published: "2026-12-09",
-    reviewed: "2026-12-24",
+    reviewed: "2026-12-30",
     inShort: [
       { lead: "What it adds up", text: "What you pay now as year one, then each later year raised by the yearly increase you enter, totalled over five and ten years." },
       { lead: "What it uses", text: "Only the figures you enter, rounded to whole dollars. Nothing you type leaves the page." },
@@ -440,7 +440,7 @@ export const notes: readonly Note[] = [
     summary: "Scan, plan, clean, check and report: how a Lienry clean is designed to run, and what is still undecided.",
     topic: "Platform",
     published: "2026-12-09",
-    reviewed: "2026-12-24",
+    reviewed: "2026-12-30",
     inShort: [
       { lead: "Before the first clean", text: "The drone maps the building's structure and dimensions, and the scan becomes a model in the software." },
       { lead: "During a clean", text: "On a tower, water and power come through the tether from the dock. At a house, water comes up a hose from our trailer. Either way, nobody works at height." },

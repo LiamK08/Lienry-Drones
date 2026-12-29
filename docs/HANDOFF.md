@@ -1,9 +1,12 @@
-# Handoff, 29 December 2026
+# Handoff, 30 December 2026
 
 Read this first in a new session, then `CLAUDE.md`. Update this file at the end of each session.
 
 ## Where things stand
 
+- **30 December: the other three notes were reviewed.** The regulator's rooftop solar figure was read again on its own page. The ABS website was
+  offline (due back on 4 January 2027), so the Census figure was checked against a search engine's copy of the ABS page and a second publisher. The
+  costs note was tested against the calculator, and the clean's steps read against the home and platform pages. Only the dates changed.
 - **29 December: the dust note was reviewed.** Its three figures were checked against the fact sheet and the two studies' abstracts, and its
   words against /solar; nothing in it changed but the reviewed date and the phone widths of the line that holds it.
 - **25 December, last of all: one name for each solution page** (the owner). The Solutions menu listed four properties that led to two
