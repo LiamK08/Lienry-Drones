@@ -67,7 +67,7 @@ The transform for each asset is baked into one 33-point 3D colour table:
 - **Films** go through the same table with ffmpeg's `lut3d`.
 - **Films made from a still** use that still's measurements (`gradeFrom` in the manifest), so the commercial clip matches the commercial hero. The Blender hero film and its first frames are graded in their own render pipeline and skip the house grade (`"grade": false`).
 
-Each index entry records the grade it was made with, so changing the grade re-processes everything on the next build. Set `"grade": false` on a manifest asset to leave it ungraded, or override any value with `"grade": { … }`. The source files are untouched. No grain is added: it would inflate every AVIF, WebP and film past their size budgets.
+Each entry of the script's full list records the grade it was made with, so changing the grade makes every asset that uses it again on the next build. Set `"grade": false` on a manifest asset to leave it ungraded, or override any value with `"grade": { … }`. The source files are untouched. No grain is added: it would inflate every AVIF, WebP and film past their size budgets.
 
 Measured on the output, against the ungraded set:
 
@@ -225,7 +225,7 @@ Everything else read as the product: hexacopter with six guards on the commercia
 
 ## How the files reach the site
 
-`scripts/media/fetch.mjs` downloads every manifest entry, writes the optimised files into `public/media` and keeps a copy of the raw downloads and the finished output in `.next/cache/lienry-media`. Each index entry records the source URL it was made from and is only reused while the manifest still points at that URL, so this regeneration (same ids, new URLs) refetches everything on the next run instead of restoring the old renders from the build cache; files that no current entry lists are deleted at the end of a run. It runs in three places:
+`scripts/media/fetch.mjs` reads every manifest entry, writes the optimised files into `public/media` and keeps a copy of the sources and the finished output in `.next/cache/lienry-media`. Its full list of what it made stays off the site, in `scripts/media/made.json` (git-ignored) and in the cache. Each entry there records the source URL it was made from and is only reused while the manifest still points at that URL, so a new render under an old id is encoded on the next run instead of the old files being restored; files that no current entry lists are deleted at the end of a run. The list in `public/media/index.json` travels in the pages' scripts, so it holds only what a page reads: a still's size, the widths of its files and crops, and its blur. The script runs in three places:
 
 A still may carry art-directed crops of itself (`variants` in the manifest: the frame's shape, the point it looks at, how close, its widths). The three solution heroes have one called `phone`: below 768 the page shows that part of the picture and downloads no more than it, at the picture's own sharpness (the rental's fell from 118 KB to 40). The rental has a second, `note`, for the 3:2 frame at the top of its note on phones. Each is the same render, cut, not a new one; changing the crop in the manifest re-encodes it on the next build.
 

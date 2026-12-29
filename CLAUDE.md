@@ -361,7 +361,8 @@ No key, password or webhook address goes in it, or in a name that starts with `N
 and nothing else (the content security policy in `next.config.ts`), and every page stays static. An enquiry has two ways in, the
 route and the form's plain post, and one set of checks for both (`src/lib/enquiry-server.ts`): change them there. What a visitor
 typed is never logged. `npm audit` stays at zero, each action is pinned to a commit, and the media script downloads only from the
-hosts it lists. Attack a local build, never the live site.
+hosts it lists. The media list travels in the pages' scripts, so it holds only what a page reads (`forPages` in that
+script), never where a file came from or how it was made. Attack a local build, never the live site.
 
 Legora and refresh.tech are references for quality and structure only. No Legora or ReFresh
 code, text, imagery, icons, logos or assets enter this repository, and the site never loads
