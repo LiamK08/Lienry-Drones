@@ -47,6 +47,16 @@ export function slotInstant(day: DayKey, slot: string): Date | null {
   return new Date(guess);
 }
 
+/** One offered time on one day, as the list of taken times names it. */
+export const slotKey = (day: DayKey, slot: string) => `${day} ${slot}`;
+
+/** A key moved by whole days (calendar arithmetic in UTC, so no zone or daylight change moves it). */
+export function addDays(k: DayKey, n: number): DayKey {
+  const [y, m, d] = k.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return dayKey(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+}
+
 /** Whole days from one key to another (calendar days, no time of day). */
 export function daysBetween(from: DayKey, to: DayKey) {
   const [a, b] = [from, to].map((k) => {

@@ -4,7 +4,7 @@ import { MOST_BYTES, fromOurSite, takeEnquiry, tooMany } from "@/lib/enquiry-ser
 // The enquiry's way in for a page with script: JSON, from our own pages. src/lib/enquiry-server.ts checks what
 // arrived and passes it on, here and for the plain post (sendEnquiry).
 
-/** Seconds. An enquiry takes one or two; a webhook has ten to answer. */
+/** Seconds. An enquiry takes a few: our script saves it, writes to the calendar and sends the emails first. */
 export const maxDuration = 30;
 
 const refuse = (status: number, error: string) => NextResponse.json({ ok: false, error }, { status });
@@ -40,6 +40,6 @@ export async function POST(req: Request) {
     return refuse(400, "Invalid JSON");
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return refuse(400, "Invalid JSON");
-  const { status, error, issues } = await takeEnquiry(body);
-  return NextResponse.json({ ok: status === 200, error, issues }, { status });
+  const { status, booked, error, issues } = await takeEnquiry(body);
+  return NextResponse.json({ ok: status === 200, booked, error, issues }, { status });
 }

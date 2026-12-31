@@ -1,7 +1,7 @@
 import "server-only";
 import { isIP } from "node:net";
 import { booking } from "@/content/home";
-import { BOOKING_ZONE, dayIn, isOpenDay, longDay, slotInstant, sydneyToday } from "@/lib/booking";
+import { BOOKING_ZONE, addDays, dayIn, isOpenDay, longDay, slotInstant, slotKey, sydneyToday } from "@/lib/booking";
 import { enquirySchema } from "@/lib/enquiry-schema";
 import { siteUrl } from "@/lib/site";
 
@@ -28,6 +28,9 @@ export function fromOurSite(sent: Sent): boolean {
   if (process.env.NODE_ENV === "development" || THIS_COMPUTER.test(host)) return page === `http://${host}` || page === `https://${host}`;
   return page === `https://${host}` && (OUR_HOSTS.has(host) || host.endsWith(".vercel.app"));
 }
+
+/** Kept free before and after each call, as integrations/google keeps it. */
+const GAP = 10 * 60_000;
 
 const WINDOW = 10 * 60_000;
 const MOST_SENT = 8;
@@ -85,8 +88,8 @@ function plain(words: string): string {
 }
 
 type Issue = { path: PropertyKey[]; message: string };
-/** `sent` is true only once the webhook has taken it. */
-export type Answer = { status: number; sent: boolean; error?: string; issues?: Issue[] };
+/** `sent` is true only once the webhook has taken it, `booked` only once a call is in our calendar. */
+export type Answer = { status: number; sent: boolean; booked?: boolean; error?: string; issues?: Issue[] };
 
 const refused = (issues: Issue[]): Answer => ({ status: 422, sent: false, error: "Validation failed", issues });
 
@@ -110,7 +113,7 @@ export async function takeEnquiry(input: object): Promise<Answer> {
 
   // The email address keeps its own characters: the schema lets through only those an address is made of.
   const given = Object.entries({ ...parsed.data, company: undefined }).map(([field, value]) => [field, typeof value === "string" && field !== "email" ? plain(value) : value]);
-  const source = from === "fit-check" ? `${siteUrl}/#fit-check` : from === "booking" ? `${siteUrl}/#faq` : `${siteUrl}/register-interest`;
+  const source = from === "fit-check" ? `${siteUrl}/#fit-check` : from === "booking" ? `${siteUrl}/demo` : `${siteUrl}/register-interest`;
   return deliver({ ...Object.fromEntries(given), ...call, receivedAt: new Date().toISOString(), source });
 }
 
@@ -124,8 +127,25 @@ function webhook(): URL | null {
   return null;
 }
 
-/** Where a Google Apps Script points its caller once it has run. Nothing is sent there or read from there. */
+/** Google runs a script at the first address and leaves what it said at the second, where it points its caller. */
+const SCRIPT = "https://script.google.com/";
 const SCRIPT_RAN = "https://script.googleusercontent.com/";
+
+/** What our own script (integrations/google) says back. */
+type Said = { ok?: unknown; booked?: unknown; taken?: unknown; full?: unknown; busy?: unknown };
+
+/** Asks an address of ours, and no other: where a script has run, its words are read from Google's own place for them. */
+async function ask(to: URL, body: object | null, wait: number): Promise<{ res: Response; said: Said | null }> {
+  const signal = AbortSignal.timeout(wait);
+  const post = body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {};
+  let res = await fetch(to, { ...post, cache: "no-store", redirect: "manual", signal });
+  const next = res.headers.get("location") ?? "";
+  if (!to.href.startsWith(SCRIPT)) return { res, said: null };
+  if (res.status !== 302 || !next.startsWith(SCRIPT_RAN)) return { res, said: {} };
+  res = await fetch(next, { cache: "no-store", redirect: "error", signal });
+  const said = (await res.json().catch(() => null)) as Said | null;
+  return { res, said: said && typeof said === "object" ? said : {} };
+}
 
 /** Passes an enquiry on, or says it could not, so nobody is told an enquiry was delivered when it was not. */
 async function deliver(enquiry: object): Promise<Answer> {
@@ -133,22 +153,44 @@ async function deliver(enquiry: object): Promise<Answer> {
   if (!to) return { status: 503, sent: false, error: "Registration is temporarily unavailable. Please try again later." };
   let why = "could not be reached";
   try {
-    // It goes to that address and no other, so any other answer that points elsewhere is a failure.
-    const res = await fetch(to, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(enquiry),
-      cache: "no-store",
-      redirect: "manual",
-      signal: AbortSignal.timeout(10_000),
-    });
-    res.body?.cancel().catch(() => {});
-    if (res.ok || (res.status === 302 && res.headers.get("location")?.startsWith(SCRIPT_RAN))) return { status: 200, sent: true };
-    why = `answered ${res.status}`;
+    const { res, said } = await ask(to, enquiry, 24_000);
+    if (said ? said.ok === true : res.ok) return { status: 200, sent: true, booked: said?.booked === true };
+    if (said?.taken) return refused([{ path: ["preferredDate"], message: booking.taken }]);
+    if (said?.full) return refused([{ path: ["email"], message: booking.full }]);
+    why = said ? "did not take it" : `answered ${res.status}`;
   } catch (err) {
-    if (err instanceof Error && err.name === "TimeoutError") why = "did not answer within 10 seconds";
+    if (err instanceof Error && err.name === "TimeoutError") why = "did not answer in time";
   }
   // The reason only: an error's own text can hold the address, and the enquiry is the visitor's.
   console.error(`Enquiry webhook ${why}.`);
   return { status: 502, sent: false, error: "Delivery failed" };
+}
+
+/**
+ * The booking card's times that our calendar is busy in, as "2027-01-05 9:30 am", or null where no calendar answers
+ * (none is set up, or it cannot be read): a time asked for is then a request, confirmed by a person.
+ */
+export async function takenTimes(): Promise<string[] | null> {
+  const to = webhook();
+  if (!to?.href.startsWith(SCRIPT)) return null;
+  try {
+    const { said } = await ask(to, null, 9_000);
+    if (said?.ok !== true || !Array.isArray(said.busy)) return null;
+    const busy = said.busy.map((pair) => (Array.isArray(pair) ? pair.map((at) => Date.parse(String(at))) : [])).filter(([from, until]) => from < until);
+    const today = sydneyToday();
+    const taken: string[] = [];
+    for (let i = 1; i <= booking.daysAhead; i++) {
+      const day = addDays(today, i);
+      if (!isOpenDay(day, today, booking.daysAhead)) continue;
+      for (const slot of booking.times) {
+        const start = slotInstant(day, slot)?.getTime() ?? 0;
+        const [from, until] = [start - GAP, start + booking.minutes * 60_000 + GAP];
+        if (busy.some(([a, b]) => a < until && b > from)) taken.push(slotKey(day, slot));
+      }
+    }
+    return taken;
+  } catch {
+    console.error("The calendar could not be read.");
+    return null;
+  }
 }

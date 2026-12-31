@@ -9,7 +9,7 @@ export type EnquiryType = (typeof enquiryTypes)[number];
 export const enquiryTypeLabels: Record<EnquiryType, string> = {
   homeowner: "Homeowner",
   landlord: "Landlord or property investor",
-  commercial: "Commercial building pilot",
+  commercial: "Apartment block or strata",
   investor: "Investor",
 };
 
@@ -17,7 +17,7 @@ export const propertyTypes = [
   "House",
   "Apartment",
   "Rental property",
-  "Apartment building",
+  "Apartment block",
   "Commercial building",
   "Solar farm",
   "Other",
