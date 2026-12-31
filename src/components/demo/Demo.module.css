@@ -1,0 +1,72 @@
+/* /demo: the street drawing (DemoStreet.tsx), the minutes line (DemoMinutes.tsx) and the page's first screen. */
+.board {
+  display: grid;
+  gap: 2.5rem;
+}
+.card {
+  padding: 1.25rem;
+}
+/* Once a demo is booked the card says so and nothing else: there is no time left to pick. */
+.card:has([data-booked]) > :is(h2, p) {
+  display: none;
+}
+.card:has([data-booked]) > div {
+  margin-top: 0;
+}
+.figure {
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background-color: var(--color-white);
+}
+.life {
+  display: block;
+}
+.street {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 320;
+  background-image: linear-gradient(to bottom, var(--color-sky), var(--color-tint) 80%, var(--color-white));
+}
+.caption {
+  padding: 1rem 1.25rem 1.125rem;
+}
+
+.life[data-arrive="hidden"] .panes rect { opacity: 0; }
+.life[data-arrive="visible"] .panes rect { animation: wash 420ms var(--ease-instrument) backwards; animation-delay: calc(200ms + var(--row, 0) * 260ms); }
+.panes [data-r="1"] { --row: 1; }
+.panes [data-r="2"] { --row: 2; }
+.panes [data-r="3"] { --row: 3; }
+@keyframes wash {
+  from { opacity: 0; }
+}
+.flow { stroke-dasharray: 5 9; }
+.life[data-live] .flow { animation: flow 700ms linear infinite; }
+@keyframes flow {
+  to { stroke-dashoffset: -14; }
+}
+.life:not([data-live]) .street :global(*) { animation-play-state: paused; }
+.life:not([data-live]) .street .panes rect { animation-play-state: running; }
+
+.mark {
+  display: flex;
+  justify-content: space-between;
+  margin: -0.375rem 0 0.75rem;
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+@media (width >= 48rem) {
+  .card { padding: 1.75rem; }
+}
+@media (width >= 64rem) {
+  .board {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    column-gap: 4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life :global(*) { animation: none !important; }
+}

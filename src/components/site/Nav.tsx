@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { featureLink, menus, navAbout } from "@/lib/site";
+import { featureLink, menus, navAbout, navAsk } from "@/lib/site";
 import { useScrolledPast, useShowsBelowHeader } from "@/lib/hooks";
+import { Button } from "@/components/ui/Button";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { HomeLink } from "@/components/site/HomeLink";
 import { MenuPanel } from "@/components/site/MenuPanel";
@@ -108,8 +109,8 @@ function PanelBody({ id, reduce, children }: { id: MenuId; reduce: boolean; chil
 
 /**
  * The header: the logo left and the menus centred (Platform, Solutions and Resources open a panel of
- * links on hover or click; About is a plain link). It carries no action pills (the owner's call, 21
- * October): The software sits in Resources, and every page closes on its own Register interest.
+ * links on hover or click; About is a plain link). At its right end stands the site's one ask, Book a demo (the
+ * owner, 31 December 2026), a small pill at every width; on /demo itself it leads down to the calendar.
  * Over the home film it is clear with white text for as long as the film shows under it, on a scrim of
  * its own that travels with it (.bar-scrim), and turns white as the film leaves; anywhere else it is a
  * soft white veil at the top of the page and, once scrolled, a white bar with a hairline. A link takes a
@@ -347,7 +348,10 @@ export function Nav() {
             </Link>
           </li>
         </ul>
-        <div className="ml-auto flex items-center lg:hidden">
+        <div className="ml-auto flex items-center gap-3">
+          <Button size="sm" href={pathname === navAsk.href ? navAsk.here.href : navAsk.href} data-nav-ask="" onClick={() => (setOpen(false), setMenu(null))} onMouseEnter={hoverClose}>
+            {pathname === navAsk.href ? navAsk.here.label : navAsk.label}
+          </Button>
           <button
             ref={menuButtonRef}
             type="button"

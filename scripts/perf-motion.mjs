@@ -40,7 +40,7 @@ import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs"];
+const ROUTES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/demo", "/register-interest", "/privacy", "/notes", "/notes/what-dust-costs-solar", "/notes/rooftop-solar-and-rented-homes", "/notes/cleaning-costs-over-ten-years", "/notes/how-a-lienry-clean-runs"];
 const ALLOWED = new Set(["opacity", "transform", "translate", "scale", "rotate", "will-change", "visibility"]);
 const GATE = { loafMs: 50, longTaskMs: 50, layouts: 2, p95: 17.5, slowShare: 0.05, maxFrame: 50 };
 const SWIFTSHADER = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];

@@ -63,9 +63,9 @@ function InShort({ lines }: { lines: readonly string[] }) {
           </li>
         ))}
       </ul>
-      {/* Check 24: a link to /register-interest reads exactly "Register interest". */}
+      {/* Check 24: a link to /register-interest reads exactly "Send a message". */}
       <Button href="/register-interest" variant="tertiary" arrow className="mt-2">
-        Register interest
+        Send a message
       </Button>
     </aside>
   );

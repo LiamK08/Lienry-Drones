@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The site's own 404 page, served with status 404 (check:a11y, check:layout and check:rules judge it too).
 export const NOT_FOUND = "/this-page-does-not-exist";
 
-export const PAGES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes"];
+export const PAGES = ["/", "/platform", "/commercial", "/homes-and-rentals", "/solar", "/company", "/download", "/demo", "/register-interest", "/privacy", "/fit-check", "/calculator", "/notes"];
 
 // A content module and what it imports ("@/..." and relative paths), compiled with the project's
 // TypeScript to CommonJS; packages come from the project's node_modules.

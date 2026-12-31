@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Band, Container } from "@/components/ui/Band";
 import { TextLink } from "@/components/ui/TextLink";
 import { RowLife } from "@/components/blocks/RowLife";
-import { BuildingDrawing, DockDrawing, RunDrone, SystemDrawing } from "./ExpectDrawings";
+import { BlockDrawing, PackedDrawing, RunDrone, SystemDrawing } from "./ExpectDrawings";
 import s from "./ExpectCards.module.css";
 
 type Card = { title: string; line: string; link: { label: string; href: string } };
@@ -54,7 +54,7 @@ export function ExpectCards({ id, headline, building, system, next }: ExpectCard
             <RunDrone />
           </RowLife>
           <ul className={s.cards}>
-            <RunCard n={0} tone="sky" title={building.title} drawing={<BuildingDrawing />}>
+            <RunCard n={0} tone="sky" title={building.title} drawing={<BlockDrawing />}>
               <p className={`${line} text-fg-muted`}>{building.line}</p>
               <p className={s.link}>
                 <TextLink href={building.link.href}>{building.link.label}</TextLink>
@@ -66,7 +66,7 @@ export function ExpectCards({ id, headline, building, system, next }: ExpectCard
                 <TextLink href={system.link.href}>{system.link.label}</TextLink>
               </p>
             </RunCard>
-            <RunCard n={2} tone="night" title={next.title} drawing={<DockDrawing />}>
+            <RunCard n={2} tone="night" title={next.title} drawing={<PackedDrawing />}>
               <ol className={s.steps}>
                 {next.steps.map((step) => (
                   <li key={step.n}>
