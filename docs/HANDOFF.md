@@ -1,9 +1,20 @@
-# Handoff, 30 December 2026
+# Handoff, 31 December 2026
 
 Read this first in a new session, then `CLAUDE.md`. Update this file at the end of each session.
 
 ## Where things stand
 
+- **31 December: door to door, and Book a demo** (the owner's brief; branch `claude/book-a-demo`). Three things changed together.
+  - The service. We come to homes and apartment blocks with everything on one trailer. Every dock, tether, roof system and
+    two-day re-scan left the site, its scenes, its words and its pictures, and the height we design for is 30 metres. `CLAUDE.md`
+    opens with the new brief and check 49 now reads every page for the old words. Notes below about towers, docks and the two ways to clean
+    are history. Addresses kept: /commercial is Apartment blocks. New anchors on /platform: `#trailer`, `#hose`, `#visits`.
+  - Book a demo. One pill at the right end of the header leads to /demo: a drawn street, the calendar, what the call covers, questions.
+  - The inbox. `integrations/google` holds a script for the owner's own Google account: a row in a sheet, an email, a calendar event with
+    a Meet link, a confirmation to the visitor, and our busy times back to the site through `/api/times`. The owner still has to set it up and add
+    `ENQUIRY_WEBHOOK_URL` in Vercel; until then every form says it could not send.
+  - Open: some renders look up at the drone with its hose leaving the top of the picture (`co1-company`, `p1-tower`, `s2-tether`, `f1-tether`, `h0-hero-still` and
+    the hero film). The founder's statement on /company had two lines changed to match the new service and needs the owner's yes.
 - **30 December: the other three notes were reviewed.** The regulator's rooftop solar figure was read again on its own page. The ABS website was
   offline (due back on 4 January 2027), so the Census figure was checked against a search engine's copy of the ABS page and a second publisher. The
   costs note was tested against the calculator, and the clean's steps read against the home and platform pages. Only the dates changed.
@@ -549,8 +560,9 @@ What each file does is in its own comment; this is the map (23 December 2026).
    a legal adviser before launch; that note is off the live page and lives here.
 4. The software window's three aerial photos (the house's, the apartment block's and the solar farm's): some 2018 sheets of the same department name a no-derivatives licence, where its
    terms today name plain attribution. A short email to Spatial Services would settle it.
-5. Is `ENQUIRY_WEBHOOK_URL` set in production? Without it /api/enquiry answers 503, so the booking
-   card, the fit check's "Send me my result" and the enquiry form all show their "could not send" line.
+5. Set up the Google script (`integrations/google/README.md`, about ten minutes) and add `ENQUIRY_WEBHOOK_URL` in
+   Vercel. Without it /api/enquiry answers 503, so the booking card, the fit check's "Send me my result" and the
+   enquiry form all show their "could not send" line.
 6. Are the fit check's red and amber answer tones acceptable beside the one glass-blue accent?
 
 ## The 6 November review's decisions (the owner, 7 November: "go with your recommendations")
