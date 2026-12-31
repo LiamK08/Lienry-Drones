@@ -2,7 +2,7 @@ import { middleIn, nearest, type Hit, type Solid } from "../survey/pick";
 import { distanceTo, type P3 } from "../survey/shapes";
 import { FROM } from "../survey/steps";
 import { DIRTY, KEEP_OUT, ROUTE, SIDES, scoreAt } from "./dirt";
-import { FLOORS, FOOT, G0, OUTLINE, PLANTERS, ROOF, STOREY, TREES, insideBlock, toWorld } from "./site";
+import { FLOORS, FOOT, G0, OUTLINE, PLANTERS, ROOF, STOREY, TRAILER, TREES, floorAt, insideBlock, toWorld } from "./site";
 
 type Piece = Solid & { floor: string; balcony: boolean; /** Its dirt before the clean, and when its last strip is washed. */ dirt: number; washed: number };
 /** Every floor of every wall and of every balcony, as a visitor points at it. */
@@ -32,6 +32,21 @@ const PIECES: Piece[] = OUTLINE.flatMap((p, i) => {
     });
   });
 });
+/** Our trailer on the drive, as a box to point at. */
+PIECES.push((() => {
+  const { at, way } = TRAILER;
+  const foot = floorAt(...at);
+  const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]): P3 => {
+    const [x, z] = toWorld(at[0] + way[0] * a * 1.75 - way[1] * b * 1.1, at[1] + way[1] * a * 1.75 + way[0] * b * 1.1);
+    return [x, foot + 1.2, z];
+  });
+  const down = (p: P3): P3 => [p[0], foot, p[2]];
+  const tris = ring.flatMap((p, i): [P3, P3, P3][] => {
+    const q = ring[(i + 1) % 4];
+    return [[p, q, down(q)], [p, down(q), down(p)]];
+  });
+  return { id: "trailer", name: "Our trailer", detail: "", floor: "Hose, pump and spare batteries", balcony: false, ring, dirt: 0, washed: -1, tris: [[ring[0], ring[1], ring[2]], [ring[0], ring[2], ring[3]], ...tris] };
+})());
 /** What the clean makes of it at a moment of the story. */
 const state = (p: Piece, c: number) => (c < DIRTY[0] ? "" : p.balcony ? ", no-go area" : p.washed < 0 ? "" : c > p.washed ? ", washed" : `, dirt ${p.dirt} of 100`);
 

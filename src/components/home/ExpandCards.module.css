@@ -366,6 +366,12 @@
   .track {
     --settled: 0 !important;
   }
+  /* No transition at all, not one of no length: a browser can hold back the painting of what one of those moves, and
+     the open card then stands half shut. */
+  .track,
+  .track * {
+    transition-property: none !important;
+  }
 }
 
 /* ---- The coded screens ----

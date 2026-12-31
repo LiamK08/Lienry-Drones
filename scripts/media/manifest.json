@@ -28,18 +28,6 @@
       "grade": false
     },
     {
-      "id": "s1-dock",
-      "kind": "image",
-      "url": "repo:scripts/media/masters/s1-dock-h1-1920x1440.jpg",
-      "widths": [
-        640,
-        1280,
-        1920
-      ],
-      "placement": "Explainer Dock tab, Platform Dock row",
-      "grade": false
-    },
-    {
       "id": "s2-tether",
       "kind": "image",
       "url": "repo:scripts/media/masters/s2-tether-h1-v2-1920x1440.jpg",
@@ -73,18 +61,6 @@
         1920
       ],
       "placement": "Explainer Software tab, Platform Software row",
-      "grade": false
-    },
-    {
-      "id": "s6-automation",
-      "kind": "image",
-      "url": "repo:scripts/media/masters/s6-automation-h1-1920x1440.jpg",
-      "widths": [
-        640,
-        1280,
-        1920
-      ],
-      "placement": "Explainer Automation tab, Platform Automation row",
       "grade": false
     },
     {
@@ -206,33 +182,6 @@
         800
       ],
       "placement": "Safety by design: onboard surface checks",
-      "grade": false
-    },
-    {
-      "id": "f4-dock",
-      "kind": "image",
-      "url": "repo:scripts/media/masters/f4-dock-h1-1200x1200.jpg",
-      "widths": [
-        400,
-        800
-      ],
-      "placement": "Safety by design: weatherproof dock",
-      "grade": false
-    },
-    {
-      "id": "c1-commercial-hero",
-      "kind": "image",
-      "url": "repo:scripts/media/masters/c1-commercial-hero-h1-2560x1440.jpg",
-      "widths": [
-        768,
-        1280,
-        1920,
-        2560
-      ],
-      "variants": {
-        "phone": { "frame": [4, 5], "at": [46, 50], "widths": [800, 1152] }
-      },
-      "placement": "Commercial hero",
       "grade": false
     },
     {

@@ -71,7 +71,7 @@ function Floors() {
   return (
     <>
       <ul className="relative flex flex-1 flex-col">
-        {[12, 11, 10, 9].map((level, i) => {
+        {[9, 8, 7, 6].map((level, i) => {
           const from = 1 + i * FLOOR;
           const to = from + FLOOR;
           return (
@@ -101,9 +101,9 @@ function Floors() {
   );
 }
 
-/* ---- Cleaner, more often: a scan every other day, and the clean it asks for ---- */
+/* ---- Cleaner, more often: a visit every other month, each starting with a scan ---- */
 
-const DAYS = ["F", "S", "S", "M", "T", "W", "T"];
+const MONTHS = ["J", "F", "M", "A", "M", "J", "J"];
 const DAY = 0.72;
 const dayAt = (i: number) => 1 + i * DAY;
 
@@ -115,7 +115,7 @@ function Week() {
         <span className="absolute inset-x-[7.14%] bottom-[1.0625rem] h-0.5 bg-hairline">
           <span style={at(1, { len: 6 * DAY })} className={`${s.fill} ${s.steady} absolute inset-0 bg-accent`} />
         </span>
-        {DAYS.map((d, i) => {
+        {MONTHS.map((d, i) => {
           const scan = i % 2 === 0;
           const dirty = i === 4;
           const clean = i === 6;
@@ -153,18 +153,18 @@ function Week() {
         <Swap
           className="justify-items-end"
           items={[
-            { when: 0, node: <span className="text-muted">Two days ago</span> },
+            { when: 0, node: <span className="text-muted">Two months ago</span> },
             { when: dayAt(0), node: <Chip tone="soft">Clear</Chip> },
             { when: dayAt(4), node: <Chip tone="debris">Debris on {project.debrisZones} zones</Chip> },
           ]}
         />
       </span>
       <span className="mt-1 flex h-10 items-center justify-between rounded-[0.5rem] bg-night px-3 text-small font-medium leading-none text-white">
-        Next clean
+        Next visit
         <Swap
           className="justify-items-end"
           items={[
-            { when: 0, node: <span className="font-normal text-white/75">When a scan asks</span> },
+            { when: 0, node: <span className="font-normal text-white/75">Every two months</span> },
             { when: dayAt(6), node: <span className="text-[1.0625rem] font-semibold tracking-[-0.02em] text-accent-on-dark">{project.nextClean}</span> },
           ]}
         />
@@ -300,7 +300,7 @@ function Yard() {
   );
 }
 
-/* ---- Every clean on record: what was done, what it found, what is due ---- */
+/* ---- Every clean on record: what was done, what was sent, what is next ---- */
 
 function Entry({ from, to, title, line, last, dirty, children }: { from: number; to: number; title: string; line: ReactNode; last?: boolean; dirty?: boolean; children: ReactNode }) {
   return (
@@ -349,10 +349,10 @@ function Record() {
       >
         <Chip tone="soft">Logged</Chip>
       </Entry>
-      <Entry from={3.4} to={5.7} title="Re-scanned" line={`Debris on ${project.debrisZones} zones`} dirty>
-        <Chip tone="debris">Queued</Chip>
+      <Entry from={3.4} to={5.7} title="Photos and video" line="Before and after">
+        <Chip tone="soft">Sent</Chip>
       </Entry>
-      <Entry from={5.7} to={8} title="Next clean" line="From the re-scan" last>
+      <Entry from={5.7} to={8} title="Next visit" line="On regular visits" last>
         <span className="block rounded-[0.5rem] bg-night px-2.5 py-2 text-small font-semibold leading-none text-white">{project.nextClean}</span>
       </Entry>
     </ul>
@@ -360,11 +360,11 @@ function Record() {
 }
 
 const SCREENS: Record<StoryId, { title: string; sub: string; label: string; body: () => ReactNode }> = {
-  shield: { title: "North facade", sub: "Floor by floor, from the dock", label: "The software following a clean down the north facade floor by floor, with nobody at height.", body: Floors },
-  repeat: { title: "Scan week", sub: "A scan every two days", label: "A week of scans, one every two days: two clear, one with debris on three zones, and the next clean set for Thursday.", body: Week },
+  shield: { title: "North facade", sub: "Floor by floor, from the top", label: "The software following a clean down the north facade floor by floor, with nobody at height.", body: Floors },
+  repeat: { title: "Regular visits", sub: "One every two months", label: "Seven months of regular visits, one every two months, each starting with a scan: two clear, one with debris on three zones, and the next one booked for Thursday.", body: Week },
   sliders: { title: "Wash plan", sub: "Set by surface", label: "The pressure turned down for each surface in turn: glass facade, skylight, shopfront and solar glass, the gentlest.", body: Dial },
   trailer: { title: "On one trailer", sub: "Demo house", label: "The trailer at a house: the drone lifts off beside it and washes the windows with water up the hose, then all of it is packed and leaves. Nothing is left on site.", body: Yard },
-  record: { title: "Clean record", sub: "Demo building", label: "The record of a clean: four zones cleaned, debris found by the re-scan, and the next clean on Thursday.", body: Record },
+  record: { title: "Clean record", sub: "Demo building", label: "The record of a clean: four zones cleaned, the photos and video sent, and the next visit on Thursday.", body: Record },
 };
 
 /** A reason card's coded screen. It fills the slot its card gives it (`.screen`). */

@@ -147,7 +147,7 @@
 
 /* How far the drone is through its pass, from its place (0) to where the pass begins (1). It arrives by --in and
    goes again by --again, whichever is the further along, so the two never fight; the hose is scaled about the
-   dock by the drone's own move, so its end stays on the drone. At the house --out and --up take the drone from the
+   trailer's reel by the drone's own move, so its end stays on the drone. --out and --up take the drone from the
    ground beside the trailer (1) to where the pass begins (0): up first, then across. */
 @property --in {
   syntax: "<number>";
@@ -190,15 +190,7 @@
   .card:not([data-live]) .art * {
     animation-play-state: paused;
   }
-  .pass {
-    translate: calc(var(--wx) * var(--go)) calc(var(--wy) * var(--go));
-  }
-  .hose {
-    transform-origin: var(--dock);
-    scale: calc(1 + (var(--kx) - 1) * var(--go)) calc(1 + (var(--ky) - 1) * var(--go));
-  }
-
-  /* From the trailer (the house and the field): on the ground the hose is on the trailer's reel, and shows once the drone is off its skids. */
+  /* From the trailer: on the ground the hose is on the trailer's reel, and shows once the drone is off its skids. */
   .rise {
     translate: calc(var(--wx) * var(--go) + var(--lx) * var(--out)) calc(var(--wy) * var(--go) + var(--ly) * var(--up));
   }
@@ -212,16 +204,12 @@
     scale: calc(1 - (1 - var(--small)) * var(--up));
   }
 
-  /* Arriving: the hose pays out of the dock with the drone on its end (900ms), or the drone lifts off beside the
-     trailer with the hose behind it; then the drone washes in to its place (1500ms) and the glass behind it comes
+  /* Arriving: the drone lifts off beside the trailer with the hose behind it; then the drone washes in to its place (1500ms) and the glass behind it comes
      clean. */
   .card[data-arrive="hidden"] {
     --in: 1;
     --out: 1;
     --up: 1;
-  }
-  .card[data-arrive="hidden"] :is(.hose, .pass) {
-    visibility: hidden;
   }
   .card[data-arrive="hidden"] .spray {
     opacity: 0;
@@ -234,23 +222,6 @@
       setting-in 1500ms calc(1150ms + var(--wait, 0ms)) var(--pace) backwards,
       setting-up 780ms calc(250ms + var(--wait, 0ms)) var(--ease-instrument) backwards,
       setting-out 820ms calc(330ms + var(--wait, 0ms)) var(--pace) backwards;
-  }
-  .card[data-arrive="visible"] .payout {
-    stroke-dasharray: 1;
-    animation: setting-payout 900ms calc(250ms + var(--wait, 0ms)) var(--ease-instrument);
-  }
-  .card[data-arrive="visible"] .hose {
-    animation: setting-held 1150ms var(--wait, 0ms) step-end backwards;
-  }
-  .card[data-arrive="visible"] .fly {
-    offset-path: var(--way);
-    offset-rotate: 0deg;
-    offset-distance: 100%;
-    animation: setting-fly 900ms calc(250ms + var(--wait, 0ms)) var(--ease-instrument) backwards;
-  }
-  .card[data-arrive="visible"] .grow {
-    transform-origin: var(--at);
-    animation: setting-grow 900ms calc(250ms + var(--wait, 0ms)) var(--ease-instrument) backwards;
   }
   .card[data-arrive="visible"] .spray {
     animation: setting-on 220ms calc(1090ms + var(--wait, 0ms)) linear backwards;
@@ -267,19 +238,6 @@
 }
 @keyframes setting-out {
   from { --out: 1; }
-}
-@keyframes setting-payout {
-  from { visibility: visible; stroke-dashoffset: 1; }
-  to { visibility: visible; stroke-dashoffset: 0; }
-}
-@keyframes setting-held {
-  from { visibility: hidden; }
-}
-@keyframes setting-fly {
-  from { offset-distance: 0%; }
-}
-@keyframes setting-grow {
-  from { scale: 0.3; }
 }
 @keyframes setting-on {
   from { opacity: 0; }

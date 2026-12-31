@@ -29,8 +29,8 @@ export function NoteAsk({ tool }: { tool: Note["ask"] }) {
           <Button href={a.action.href} variant="primary" arrow>
             {a.action.label}
           </Button>
-          {/* Check 24: a link to /register-interest reads exactly "Register interest". */}
-          <TextLink href="/register-interest">Register interest</TextLink>
+          {/* Check 24: a link to /register-interest reads exactly "Send a message". */}
+          <TextLink href="/register-interest">Send a message</TextLink>
         </div>
       </div>
       <div aria-hidden="true" className="relative h-52 md:h-auto">

@@ -14,7 +14,8 @@ import { FOOT, G0, HEDGES, LAND, OUTLINE, PLANTERS, STOREY, SUN, TREES, beside, 
 const KIND = { ground: 0, roof: 1, brick: 2, glass: 3, tree: 4, render: 5, metal: 6, cells: 7, stone: 8 } as const;
 const OF: Record<number, number> = {
   [MAT.brick]: KIND.brick, [MAT.render]: KIND.render, [MAT.frame]: KIND.metal, [MAT.tile]: KIND.stone, [MAT.roof]: KIND.roof, [MAT.paving]: KIND.stone, [MAT.unit]: KIND.render, [MAT.grille]: KIND.metal,
-  [MAT.cells]: KIND.cells, [MAT.stone]: KIND.metal, [MAT.plant]: KIND.metal, [MAT.rail]: KIND.render, [MAT.pot]: KIND.stone, [MAT.dock]: KIND.render, [MAT.bed]: KIND.stone, [MAT.cap]: KIND.metal, [MAT.bark]: KIND.tree,
+  [MAT.cells]: KIND.cells, [MAT.stone]: KIND.metal, [MAT.plant]: KIND.metal, [MAT.rail]: KIND.render, [MAT.pot]: KIND.stone, [MAT.steel]: KIND.metal, [MAT.bed]: KIND.stone, [MAT.cap]: KIND.metal, [MAT.bark]: KIND.tree,
+  [MAT.rubber]: KIND.metal, [MAT.board]: KIND.metal, [MAT.hose]: KIND.render, [MAT.battery]: KIND.metal, [MAT.plate]: KIND.metal, [MAT.pump]: KIND.metal, [MAT.hub]: KIND.render,
 };
 /** What a pane sends back: a real LiDAR's light goes mostly through it. */
 const GLASS = 0.055;

@@ -15,12 +15,12 @@ import { HeightTower } from "@/components/solutions/HeightTower";
 
 export const metadata: Metadata = pageMetadata(
   "/commercial",
-  "A weatherproof roof dock, a tether fed from above, and software that runs the whole building. Window cleaning that lives on the roof.",
+  "Window cleaning for apartment blocks by drone. We park beside the building, wash one side at a time and take everything away. Nobody on a rope.",
 );
 
 /**
  * /commercial: the solutions template. The split hero with its two paths and the page's own still, the
- * widest render edge to edge, the dock row, the page's own section (HeightTower: set your building's
+ * widest render edge to edge, the trailer row, the page's own section (HeightTower: set your building's
  * height), the scan row, our software over the example apartment block (SoftwareBand), safety on night, the onward
  * cards, the questions, then the closing panel with its lighter step to the fit check. The cost calculator
  * has its own page; the cost answer and an onward card link to it.

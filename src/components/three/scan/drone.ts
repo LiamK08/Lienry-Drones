@@ -7,7 +7,7 @@ const HULL: Tone = [0.93, 0.955, 0.975, 0];
 const DARK: Tone = [0.36, 0.44, 0.52, 0];
 const LIGHT: Tone = [0.612, 0.792, 0.933, 1];
 
-/** Where the spray leaves the lance, and where the tether meets the belly, in the drone's own frame (nose along +z). */
+/** Where the spray leaves the lance, and where the hose meets the belly, in the drone's own frame (nose along +z). */
 export const NOZZLE = new Vector3(0, -0.22, 1.24);
 export const PORT = new Vector3(0, -0.12, -0.2);
 

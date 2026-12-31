@@ -236,13 +236,11 @@
 //     "refresh.tech" or "legora" (any case) or "ReFresh" (that case: "refresh" alone is ordinary
 //     English); no text file in src or public (but the generated public/media) and no served HTML, JS
 //     or CSS names them in either form.
-// 49  Two ways to clean (24 December 2026: a tower keeps the drone in a dock on its roof; at a house or a
-//     solar array we bring it on a trailer and take it all away). No page and no line of src says a house has a dock, a
-//     garden tap or a system of its own, or that anyone starts a clean from an app or a phone
-//     (SPEC.retiredHome). On /homes-and-rentals and /solar (their own bands: not the header, the footer or the tiles that
-//     lead to the other pages) and in the files that draw and tell them (SPEC.visitFiles), none of the
-//     tower's words appears either (SPEC.towerWords: dock, tether, "nobody on site", "resident drone",
-//     "every two days", "from anywhere").
+// 49  We come to the property (31 December 2026: the owner's business is door to door, at homes and apartment blocks,
+//     and everything with a dock left the site). We bring the drone on a trailer, fly it ourselves and take it all away.
+//     So no page and no line of src says a dock, a tether, a garden tap or a system of its own, a drone that lives on
+//     site, a scan every two days, or that anyone starts a clean from an app or a phone (SPEC.retiredHome,
+//     SPEC.retiredWords).
 //
 // Retired checks:
 //  25  Headline length: retired 20 Oct 2026: the reference's statements run 8 to 17 words.
@@ -432,7 +430,7 @@ const SPEC = {
   citedNote: "These figures come from the sources cited, not from Lienry's results. Lienry Drones is pre-launch and has no customer results to report.",
   approvalsPhrase: "We do not claim any approvals",
   // E2 check 24.
-  enquiryLabels: { "": "Register interest", homeowner: "Register interest", commercial: "Book a pilot conversation", investor: "Investor enquiries", landlord: "I own rentals" },
+  enquiryLabels: { "": "Send a message", investor: "Investor enquiries", landlord: "I own rentals" },
   // Check 7: CLAUDE.md's sizes, the tokens at each width.
   steps: {
     1440: { statement: 104, hero: 77.36, display: 71.6, h1: 40, h2: 48, h2s: 36, h3: 32, card: 26, row: 20, label: 12, body: 16 },
@@ -458,13 +456,11 @@ const SPEC = {
   referenceHost: /(?:^|\.)(?:refresh\.tech|legora\.com)$/i,
   referenceText: "refresh\\.tech|legora",
   referenceBrand: "ReFresh",
-  // Check 49: what no page says of a house any more, and the tower's words the pages we come to (homes and solar) never use.
+  // Check 49: what no page and no source file says any more.
   retiredHome:
     "\\bgarden\\s+tap\\b|\\bhome\\s+(?:system|dock)\\b|\\bdock\\s+(?:beside|by|at|near)\\s+(?:the|a|your)\\s+(?:house|home)\\b|\\b(?:from|in|with|by|on)\\s+(?:the|an|our|your)\\s+app\\b|\\bfrom\\s+(?:the|a|your)\\s+phone\\b|\\bphone\\s+app\\b",
-  towerWords:
+  retiredWords:
     "(?<![\\w-])(?:un)?dock(?:s|ed|ing)?\\b|\\bcapsules?\\b|(?<![\\w-])pods?\\b|(?<![\\w-])tether(?:s|ed)?\\b|\\bnobody\\s+on\\s+site\\b|\\bresident\\s+(?:cleaning|drones?)\\b|\\bre-?scans?\\s+(?:[a-z]+\\s+){0,3}every\\b|\\bevery\\s+two\\s+days\\b|\\bfrom\\s+anywhere\\b",
-  visitRoutes: ["/homes-and-rentals", "/solar"],
-  visitFiles: /^src\/(?:content\/(?:homes|solar)\.ts|app\/(?:homes-and-rentals|solar)\/|components\/(?:request\/|solutions\/(?:Request|PanelArray|panel)|drawings\/(?:House|TrailerScene)|three\/(?:solar\/|trailer\.ts|farm\/)|software\/(?:ArrayMap|FarmWindow)))/,
   // E2 check 11: whole words, case-insensitive.
   banned: [
     ["customer", /\bcustomers?\b/gi],
@@ -661,7 +657,7 @@ const SPEC = {
     "UNSW modelling found reductions of 8–9% at most operational Australian solar farms.",
     "Exterior cleaned less than once a year",
     "Two passes per floor, down the facade",
-    "The building is scanned before the first clean, and re-scanned every two days",
+    "The building is scanned before the first clean, and scanned again on every regular visit",
     "Yes and Partly: a Yes counts in full and a Partly counts half",
     "The drone washes each panel in one pass.",
     "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark",
@@ -670,7 +666,7 @@ const SPEC = {
     "Your property, cleaned by drone. We bring everything.",
     "Panels washed at the pressure set for solar glass.",
     "A pilot in preparation, with nothing in service yet.",
-    "Return to the dock or the trailer, with what was cleaned on record.",
+    "Return to the trailer, with what was cleaned on record.",
     "No. Everything on this site describes the design, and none of it is in service yet.",
     "Is Lienry in service yet?",
     "None of the system is in service at any site.",
@@ -839,7 +835,7 @@ const SPEC = {
   // Check 46 (CLAUDE.md "Page entrances"): the longest the new page's entrance may run, and the footer
   // link it follows from / to a page reached at an anchor.
   pageEnterMaxMs: 300,
-  pageEnterAnchor: "/platform#tether",
+  pageEnterAnchor: "/platform#hose",
   // D2 check 33: words that would turn the visitor's own figures into a Lienry claim.
   calcClaims: /\b(sav(e|es|ing|ings)|ROI|payback|cheaper|less than|compared|with Lienry|Lienry('s)? (cost|price|fee))/i,
 };
@@ -2736,15 +2732,13 @@ function pageLib() {
     if (!root) return out;
     const anyCase = new RegExp(R.cfg.referenceText, "i");
     const brand = new RegExp(R.cfg.referenceBrand);
-    // Check 49 reads the same text: what no page says of a house any more and, in the own bands of the homes and solar pages, the
-    // tower's words.
+    // Check 49 reads the same text: what no page says any more.
     const retired = new RegExp(R.cfg.retiredHome, "i");
-    const tower = new RegExp(R.cfg.towerWords, "i");
-    const own = (el) => R.cfg.visitRoutes.includes(location.pathname) && el.closest("main") && !el.closest("#onward");
+    const words = new RegExp(R.cfg.retiredWords, "i");
     const old = (el, place, text) => {
       if (!text) return;
-      const m = text.match(retired) || (own(el) && text.match(tower));
-      if (m) out.push({ check: 49, where: place, kind: m[0].match(retired) ? "a house with a dock, a tap or an app of its own" : "a tower's word on a page we come to", sample: `${R.describe(el)} "…${clean(text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40))}…"` });
+      const m = text.match(retired) || text.match(words);
+      if (m) out.push({ check: 49, where: place, kind: m[0].match(retired) ? "a property with a dock, a tap or an app of its own" : "a word of the old system, which we no longer offer", sample: `${R.describe(el)} "…${clean(text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40))}…"` });
     };
     const hit = (text) => {
       const m = text.match(anyCase) || text.match(brand);
@@ -3378,8 +3372,7 @@ const cfg = {
   referenceText: SPEC.referenceText,
   referenceBrand: SPEC.referenceBrand,
   retiredHome: SPEC.retiredHome,
-  towerWords: SPEC.towerWords,
-  visitRoutes: SPEC.visitRoutes,
+  retiredWords: SPEC.retiredWords,
   ldClaims: SPEC.ldClaims,
 };
 
@@ -4988,7 +4981,7 @@ const referenceBrand = new RegExp(SPEC.referenceBrand);
 const namesReference = (text) => text.match(referenceName) || text.match(referenceBrand);
 // Check 49 in source: code and comments alike.
 const retiredHome = new RegExp(SPEC.retiredHome, "i");
-const towerWords = new RegExp(SPEC.towerWords, "i");
+const retiredWords = new RegExp(SPEC.retiredWords, "i");
 // public/media is generated by media:fetch (gitignored): not the repository's own files.
 const generated = path.join(ROOT, "public/media");
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
@@ -5012,8 +5005,8 @@ for (const file of sourceFiles) {
       const rel = `${relFile}:${i + 1}`;
       if (namesReference(line)) siteAdd(44, "a file names a reference site (refresh.tech, Legora or ReFresh)", `${rel} ${line.trim().slice(0, 100)}`);
       if (!inSrc) return;
-      if (retiredHome.test(line)) siteAdd(49, "a source file gives a house a dock, a tap or an app of its own", `${rel} ${line.trim().slice(0, 100)}`);
-      else if (SPEC.visitFiles.test(relFile) && towerWords.test(line)) siteAdd(49, "a file of the homes or solar page uses a tower's word", `${rel} ${line.trim().slice(0, 100)}`);
+      if (retiredHome.test(line)) siteAdd(49, "a source file gives a property a dock, a tap or an app of its own", `${rel} ${line.trim().slice(0, 100)}`);
+      else if (retiredWords.test(line)) siteAdd(49, "a source file uses a word of the old system", `${rel} ${line.trim().slice(0, 100)}`);
       for (const token of line.split(/[\s"'`{},;]+/)) {
         const base = baseUtilityNode(token);
         if (!base.startsWith("rounded-")) continue;

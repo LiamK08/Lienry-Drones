@@ -3,7 +3,6 @@ import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { Headline } from "@/components/ui/SectionHead";
 import { GlassWall } from "./GlassWall";
-import type { HoseFrom } from "./glassWallHose";
 import s from "./AccentPanel.module.css";
 
 // The panel's band: "section" rhythm, or "close" (no top padding, 56/80 below) after a band that already ends
@@ -13,7 +12,8 @@ const bandPads = { section: "", close: "pt-0 pb-14 lg:pb-20" } as const;
 /** What the main ask involves, in the words its own page uses. Only the two asks a visitor may put off. */
 const CHIPS: Record<string, readonly string[]> = {
   "/fit-check": ["Seven questions", "Takes a minute", "Nothing sent unless you ask"],
-  "#book": ["20 minutes", "Video or phone", "Nothing booked until we confirm"],
+  "/demo": ["Free", "20 minutes", "Video or phone"],
+  "#pick": ["Free", "20 minutes", "Video or phone"],
 };
 
 /** A one-sentence line has no closing full stop (a question keeps its mark); a line of two sentences keeps
@@ -34,7 +34,6 @@ export function AccentPanel({
   action,
   secondary,
   band = "section",
-  from = "roof",
 }: {
   id: string;
   headline: string;
@@ -44,8 +43,6 @@ export function AccentPanel({
   /** The lighter second step beside the main ask (usually "Check your building"), as a text link. */
   secondary?: Action;
   band?: keyof typeof bandPads;
-  /** Where the picture's drone works from: the dock on the roof, or our trailer (the homes page). */
-  from?: HoseFrom;
 }) {
   // Its last two words keep together, so no line of it is one short word.
   const pair = (t: string) => t.replace(/ (\S{1,9})$/, "\u00a0$1");
@@ -88,7 +85,7 @@ export function AccentPanel({
             </div>
           </div>
           <div aria-hidden="true" className={s.space} />
-          <GlassWall from={from} />
+          <GlassWall />
         </div>
       </Container>
     </Band>

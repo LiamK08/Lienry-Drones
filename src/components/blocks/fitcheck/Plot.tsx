@@ -14,7 +14,7 @@ const { panel } = fitCheck;
 // Where the phone strip looks for each statement: a point of the drawing, and how close.
 const views: Record<string, readonly [x: number, y: number, zoom: number]> = {
   height: [300, 318, 1.06],
-  dock: [300, 150, 2.1],
+  trailer: [205, 520, 1.95],
   supply: [365, 245, 1.55],
   surfaces: [320, 330, 1.55],
   regular: [440, 150, 1.9],
@@ -37,7 +37,7 @@ export function Plot({ answers, asking, lit, done, work, shown, pct, verdict, cl
   const [paused, setPaused] = useState(false);
   const answered = all.some((q) => answers[q.id]);
   const [fx, fy, z] = (asking && views[asking]) || whole;
-  const flies = work && !reduce && answers.dock !== "no";
+  const flies = work && !reduce && answers.trailer !== "no";
 
   return (
     <div ref={ref} data-tall={work ? "" : undefined} className={`${styles.strip} ground-glass relative overflow-hidden ${className}`}>

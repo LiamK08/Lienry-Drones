@@ -50,7 +50,7 @@ export type WindowProps = {
 };
 
 /**
- * Our software over one example property, from the address to the pack: a slim bar, one docked panel, the map, and
+ * Our software over one example property, from the address to the pack: a slim bar, one fixed panel, the map, and
  * under the screen the six steps' names. The 3D is only fetched when the window is about to be seen; until then,
  * without WebGL and with less data asked for, stills stand in its place, and under reduced motion the names step
  * through them.

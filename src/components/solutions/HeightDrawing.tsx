@@ -1,8 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { Dock, Drawing, Drone } from "@/components/drawings/kit";
-import { FACE, GROUND, LIMIT, MAX, PARAPET, RULER, STILL, STOREY, UNIT, VIEW, sceneAt, yAt, type Attrs, type Part } from "./heightScene";
+import { Drawing, Drone, Trailer } from "@/components/drawings/kit";
+import { FACE, GROUND, LIMIT, MAX, PARAPET, RULER, STILL, STOREY, TRAILER, UNIT, VIEW, sceneAt, yAt, type Attrs, type Part } from "./heightScene";
 import s from "./HeightTower.module.css";
 
 // The height tool's drawing, rendered on the server: a night skyline, and the one tower the visitor sets. Every
@@ -143,7 +143,7 @@ export function HeightSkyline() {
   );
 }
 
-/** The tower, its dock, the hose and the drone. */
+/** The block, our trailer in front of it, the hose and the drone. */
 export function HeightDrawing() {
   const f = sceneAt(STILL);
   const p = (name: Part) => ({ "data-p": name, ...(f[name] as Attrs) });
@@ -269,9 +269,6 @@ export function HeightDrawing() {
       <path {...p("edge")} stroke="var(--d-line)" />
       <path {...p("corner")} stroke="var(--d-line)" />
       <g className={s.roof}>
-        <g {...p("dock")}>
-          <Dock open />
-        </g>
         <path {...p("capSide")} className={s.capSide} stroke="var(--d-line)" />
         <g {...p("cap")}>
           <path d={`M${l - 3}-1H${c + 3}v${PARAPET + 1}H${l - 3}z`} className={s.cap} stroke="var(--d-line)" />
@@ -289,6 +286,7 @@ export function HeightDrawing() {
         <path d={`M${c + 8} 0H${RULER}`} strokeDasharray="2 6" />
       </g>
 
+      <Trailer {...TRAILER} load="out" />
       <path {...p("hoseCase")} className={s.hoseCase} />
       <path {...p("hose")} className={s.hose} />
       <path {...p("hoseWater")} className={s.hoseWater} strokeDasharray="9 17" />

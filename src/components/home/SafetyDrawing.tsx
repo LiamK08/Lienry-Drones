@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Drawing, Drone, hoseAt } from "@/components/drawings/kit";
+import { Drawing, Drone, Trailer, TRAILER_AT, hoseAt, reelAt } from "@/components/drawings/kit";
 import { safety } from "@/content/home";
 import styles from "./SafetyPanel.module.css";
 
@@ -18,7 +18,8 @@ type Plan = {
   floors: readonly [number, number, number, number];
   /** Where the break line crosses the storey above the ground floor (the building goes on: nothing here is to scale). */
   cut: number;
-  dock: { x: number; scale: number };
+  /** Our trailer, on the ground beside the wall. */
+  trailer: { x: number; scale: number };
   drone: { x: number; y: number; scale: number };
   /** The numbered markers, in the list's order. */
   marks: readonly [XY, XY, XY, XY, XY, XY];
@@ -35,15 +36,15 @@ const WIDE: Plan = {
   roof: 172,
   floors: [282, 392, 494, 604],
   cut: 436,
-  dock: { x: 356, scale: 1.15 },
+  trailer: { x: 84, scale: 1.12 },
   drone: { x: 170, y: 236, scale: 0.38 },
   marks: [
-    [78, 172],
-    [112, 330],
+    [44, 412],
+    [207, 304],
     [292, 214],
-    [456, 92],
+    [182, 512],
     [566, 408],
-    [72, 500],
+    [598, 512],
   ],
 };
 
@@ -56,15 +57,15 @@ const PHONE: Plan = {
   roof: 98,
   floors: [158, 214, 254, 304],
   cut: 228,
-  dock: { x: 194, scale: 0.66 },
+  trailer: { x: 47, scale: 0.68 },
   drone: { x: 88, y: 136, scale: 0.21 },
   marks: [
-    [26, 90],
-    [58, 184],
+    [24, 206],
+    [113, 170],
     [192, 128],
-    [266, 34],
-    [295, 220],
-    [35, 234],
+    [102, 250],
+    [289, 210],
+    [291, 246],
   ],
   small: true,
 };
@@ -142,6 +143,8 @@ function Building({ p }: { p: Plan }) {
           </>
         )}
       </g>
+      {/* On the roof, only what any building has: the lift room and an air conditioner. */}
+      <path d={small ? `M${l + 58} ${roof}v-26h38v26M${l + 96} ${roof - 12}h18v12` : `M${l + 118} ${roof}v-50h78v50M${l + 210} ${roof}v-26h40v26M${l + 216} ${roof - 20}h28M${l + 216} ${roof - 14}h28M${l + 216} ${roof - 8}h28`} stroke="var(--d-line)" />
       {/* The break: the building goes on between these two lines. */}
       <path d={`M${l - 16} ${cut}${kink(m)}H${r + 16}M${l - 16} ${cut + gap}${kink(m)}H${r + 16}`} stroke="var(--d-line)" />
       {/* The ground and the earth under it. */}
@@ -188,13 +191,15 @@ export function SafetyDrawing({ open, onPick }: { open?: number; onPick?: (i: nu
 }
 
 function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: number) => void }) {
-  const { w, h, l, r, roof, floors, cut, drone, dock, small } = p;
+  const { w, h, l, r, roof, floors, cut, drone, trailer, small } = p;
   const [f3, f2, , g] = floors;
   const [hx, hy] = hoseAt({ ...drone, facing: "right" });
-  const dockL = n(dock.x - 60 * dock.scale);
-  const hose = small
-    ? `M${dockL} ${roof - 9}C${dockL - 7} ${roof - 9} ${l + 12} ${roof - 9} ${l + 8} ${roof - 14}S${l + 5} ${roof - 18} ${l} ${roof - 18}C${l - 42} ${roof - 18} ${l - 98} ${roof - 8} ${l - 98} ${roof + 28}C${l - 98} ${roof + 66} ${n(hx - 2)} ${roof + 82} ${n(hx)} ${n(hy)}`
-    : `M${dockL} ${roof - 14}C${n(dockL - 16)} ${roof - 14} ${l + 34} ${roof - 4} ${l + 24} ${roof - 14}S${l + 16} ${roof - 28} ${l + 2} ${roof - 28}C${l - 74} ${roof - 28} ${l - 154} ${roof + 6} ${l - 154} ${roof + 62}C${l - 154} ${roof + 126} ${n(hx - 4)} ${roof + 128} ${n(hx)} ${n(hy)}`;
+  const ground = g + (small ? 6 : 9);
+  const cart = { x: trailer.x, y: ground, scale: trailer.scale } as const;
+  const [rx, ry] = reelAt(cart);
+  const hose = `M${n(rx)} ${n(ry)}C${n(rx)} ${n(ry - (ry - hy) * 0.5)} ${n(hx - 4)} ${n(hy + (ry - hy) * 0.42)} ${n(hx)} ${n(hy)}`;
+  // Home: its skids on the trailer's frame.
+  const home = { x: n(cart.x + TRAILER_AT.rack[0] * cart.scale), y: n(ground + (TRAILER_AT.rack[1] - 62 * 0.3) * cart.scale), scale: n(0.3 * cart.scale * 100) / 100 };
   const eye: XY = [n(drone.x + 44 * drone.scale), n(drone.y + 3 * drone.scale)];
   // The balcony: how far it stands out, its rail's height and how far apart the posts are.
   const [out, rail, post] = small ? [44, 18, 7] : [66, 30, 10];
@@ -202,7 +207,6 @@ function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: numbe
   const rope = small ? { x: r + 27, half: 13, top: roof - 28, foot: f3 + 14, deep: 16, arm: 16 } : { x: r + 40, half: 22, top: roof - 46, foot: f3 + 34, deep: 26, arm: 26 };
   const limit = small ? w - 14 : w - 30;
   const crown = roof - (small ? 13 : 22);
-  const ground = g + (small ? 6 : 9);
   const pane = small ? 46 : 66;
   const tick: XY = small ? [l + 20, f3 - 20] : [l + 30, f3 - 30];
   const place = ([x, y]: XY) => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` }) as CSSProperties;
@@ -238,7 +242,7 @@ function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: numbe
           </g>
 
           {/* 6: the notice at the edge of the site, still to be filled in. */}
-          <g data-part="site" stroke="var(--d-line)" transform={small ? `translate(-12 ${n(g * 0.34)}) scale(.66)` : undefined}>
+          <g data-part="site" stroke="var(--d-line)" transform={small ? `translate(243 ${n(g * 0.34)}) scale(.66)` : "translate(526 0)"}>
             <path d={`M48 ${g + 8}V${g - 28}M96 ${g + 8}V${g - 28}`} strokeWidth="2" />
             <path d={`M38 ${g - 70}h68v42H38z`} fill="var(--d-face)" />
             <path d={`M47 ${g - 59}h32M47 ${g - 50}h48`} />
@@ -252,10 +256,6 @@ function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: numbe
             <path d={`M${l - out + 2} ${f2 - rail}H${l}M${Array.from({ length: 7 }, (_, i) => `${l - out + 2 + i * post} ${f2 - rail}v${rail}`).join("M")}`} stroke="var(--d-line)" />
           </g>
 
-          {/* 1 and 4: the dock. */}
-          <g data-part="dock">
-            <DockCut x={dock.x} y={roof} scale={dock.scale} drone={drone.scale / dock.scale} />
-          </g>
           {/* 3: the pane being checked, and its tick. */}
           <g data-part="pane">
             <path d={`M${l + 6} ${f3 - pane + 2}V${f3 - 4}H${l + (small ? 62 : 104)}z`} fill="var(--d-glow)" fillOpacity=".16" />
@@ -265,7 +265,7 @@ function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: numbe
               <path className={styles.tick} pathLength={1} d="M-5.5.5-1.5 4.5 6-4.5" stroke="var(--color-accent)" strokeWidth="2.25" />
             </g>
           </g>
-          {/* 1: the tether, a hose with water in it. */}
+          {/* 1: the hose, with water in it, up from our trailer. */}
           <g data-part="hose" stroke="var(--d-line)">
             <path d={hose} strokeWidth={small ? 4 : 5} />
             <path d={hose} strokeWidth="2.4" stroke="var(--color-accent)" />
@@ -273,6 +273,13 @@ function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: numbe
           </g>
           <g data-part="drone">
             <Drone {...drone} facing="right" spray reach={small ? 90 : 42} />
+          </g>
+          {/* 1 and 4: our trailer, and the drone home on it. */}
+          <g data-part="trailer">
+            <Trailer {...cart} load="out" plain={small} />
+            <g className={styles.home}>
+              <Drone {...home} lance={false} />
+            </g>
           </g>
         </Drawing>
       </div>
@@ -286,24 +293,5 @@ function Sheet({ p, open, onPick }: { p: Plan; open?: number; onPick?: (i: numbe
         </button>
       ))}
     </div>
-  );
-}
-
-/** The dock with lids that close: two thin lids on hinges, the bay and the louvres as the kit draws them. */
-function DockCut({ x, y, scale, drone }: { x: number; y: number; scale: number; drone: number }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`} stroke="var(--d-line)">
-      <path className={styles.lid} d="M-60-58h59v-6h-55z" fill="var(--d-face)" style={{ transformOrigin: "-60px -58px" }} />
-      <path className={styles.lidRight} d="M60-58H1v-6h55z" fill="var(--d-face)" style={{ transformOrigin: "60px -58px" }} />
-      <path d="M-60 0v-58H60V0z" fill="var(--d-face)" />
-      <path d="M-54-54H54v30H-54z" fill="var(--d-glow)" fillOpacity=".18" strokeOpacity=".6" />
-      <g className={styles.parked}>
-        <Drone x={0} y={-24 - 62 * drone} scale={drone} lance={false} />
-      </g>
-      <path d="M-54-24H54" stroke="var(--d-glow)" strokeWidth="2.5" />
-      <path d="M-54-19h51v14h-51zM3-19h51v14H3z" fill="var(--d-shade)" />
-      <path d="M-49-15.5h41M-49-12h41M-49-8.5h41M8-15.5h41M8-12h41M8-8.5h41" strokeOpacity=".55" strokeWidth="1" />
-      <path d="M-63 0H63" strokeWidth="2.5" />
-    </g>
   );
 }

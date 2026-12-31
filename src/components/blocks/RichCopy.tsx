@@ -5,7 +5,7 @@ export type CopyLink = { text: string; href: string };
 
 /**
  * A paragraph of row copy: plain text, or text and links in reading order, e.g.
- * ["The drone lives in a ", { text: "weatherproof dock", href: "/platform#dock" }, " on the roof."].
+ * ["Everything arrives on ", { text: "one trailer", href: "/platform#trailer" }, "."].
  * Links lead only to Lienry's own pages and anchors, or to a cited figure's primary source (the whole
  * citing sentence is the link, never a bare number).
  */

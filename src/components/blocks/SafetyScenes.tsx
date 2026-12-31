@@ -16,7 +16,7 @@ function Hose({ d, width = 9 }: { d: string; width?: number }) {
   );
 }
 
-/** /commercial: the drone up close at a curtain wall, its tether running up out of the picture to the roof. */
+/** /commercial: the drone up close at a glass wall, its hose running down out of the picture to our trailer. */
 function AtTheGlass() {
   const at = { x: 432, y: 236, scale: 1.66 };
   const [hx, hy] = hoseAt(at);
@@ -50,7 +50,7 @@ function AtTheGlass() {
       {/* What the camera takes in: the pane from rail to rail. */}
       <path d={`M${at.x - 62} ${at.y - 4}L${wall + 14} 128V320z`} fill="url(#safety-view)" />
       <g className={styles.hover}>
-        <Hose d={`M${n(hx)} ${n(hy)}C${n(hx)} 408 612 436 642 330S640 120 652-20`} />
+        <Hose d={`M${n(hx)} ${n(hy)}C${n(hx)} 392 566 398 626 372S720 340 800 344`} />
         <Drone {...at} spray reach={62} />
       </g>
       {/* The pane is ticked as the pass goes by. */}

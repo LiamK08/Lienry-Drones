@@ -1,16 +1,17 @@
 import { seeded } from "../survey/random";
 import type { Patch } from "../survey/patches";
 import type { P2, P3 } from "../survey/shapes";
+import { buildTrailer } from "../survey/trailer";
 import { BALCONIES, GROUND, WALLS, cells, type Opening, type Side, type Wall } from "./plan";
-import { DOCK, PANELS, UNITS } from "./roof";
-import { FLOORS, G0, OUTLINE, PARAPET, PLANTERS, ROOF, STOREY, TREES, groundAt, toFrame } from "./site";
+import { PANELS, UNITS } from "./roof";
+import { FLOORS, G0, OUTLINE, PARAPET, PLANTERS, ROOF, STOREY, TRAILER, TREES, floorAt, groundAt, toFrame } from "./site";
 
 /**
- * The building itself, face by face: every wall, reveal, frame, slab, soffit and rail at its true size, and what stands
- * on the roof. It is one list of flat patches in the building's own frame (u, y, v), which the mesh, the points of the
+ * The building itself, face by face: every wall, reveal, frame, slab, soffit and rail at its true size, what stands on
+ * the roof, and our trailer on the drive. It is one list of flat patches in the building's own frame (u, y, v), which the mesh, the points of the
  * scan and what the pointer finds are all made from.
  */
-export const MAT = { brick: 0, render: 1, frame: 2, tile: 3, roof: 4, paving: 5, unit: 6, grille: 7, cells: 8, stone: 9, plant: 10, rail: 11, pot: 12, dock: 13, bed: 14, cap: 15, bark: 16 } as const;
+export const MAT = { brick: 0, render: 1, frame: 2, tile: 3, roof: 4, paving: 5, unit: 6, grille: 7, cells: 8, stone: 9, plant: 10, rail: 11, pot: 12, steel: 13, bed: 14, cap: 15, bark: 16, rubber: 17, board: 18, hose: 19, battery: 20, plate: 21, pump: 22, hub: 23 } as const;
 
 /** One window's glass: its foot at one end, the way along it, its size and what is behind it. */
 export type Pane = { o: P3; way: P2; wide: number; high: number; side: Side; floor: number; seed: number; kind: number; panes: number };
@@ -316,9 +317,7 @@ export function buildShape(): Shape {
   // Vents and a hatch.
   for (const [u, v] of [[-3.4, -5.6], [4.9, 6.2], [-0.8, 12.8], [-10.8, 0.9]] as P2[]) box([u, u + 0.24], [ROOF, ROOF + 0.5], [v, v + 0.24], MAT.unit, { step: 1 });
   box([3.2, 4.4], [ROOF, ROOF + 0.34], [11.8, 12.8], MAT.unit, { step: 0.8 });
-  // The dock: a low deck the drone stands on, its cabinet with the hose's reel, and the pipe that feeds it.
-  box([...DOCK.u], [ROOF + 0.14, ROOF + 0.32], [...DOCK.v], MAT.dock, { step: 0.5, dense: 1.4 });
-  box([-2.5, -1.1], [ROOF + 0.1, ROOF + 1.25], [9.5, 11.5], MAT.unit, { step: 0.5, dense: 1.4 });
-  box([-2.0, -1.88], [ROOF + 0.07, ROOF + 0.15], [3.2, 9.5], MAT.rail, { step: 1.6 });
+  // Our trailer on the drive. It is no part of the building, so nothing on it is ever dirty or washed.
+  patches.push(...buildTrailer({ ...TRAILER, foot: floorAt(...TRAILER.at) }, { ...MAT, rim: MAT.rail }).map((p) => ({ ...p, side: 4 })));
   return { patches, panes, rails, streaks };
 }

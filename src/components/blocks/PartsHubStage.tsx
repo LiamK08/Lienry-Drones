@@ -23,7 +23,7 @@ const settle = (k: number) => 1 - (1 - k) ** 3;
  * the ring comes into view, water fills the hose once, each tile catching the light as it passes. Then the
  * droplet rests behind the chosen tile, runs on to the next, and its landing is what turns the card, six
  * seconds a part. The bubbles and the light move only while the ring is on screen and not stopped. Pointer or focus on the tiles or the card holds it where it is; a visitor's own choice (a
- * press, the arrow keys, a link such as /platform#tether) sends the droplet there the short way and ends the
+ * press, the arrow keys, a link such as /platform#hose) sends the droplet there the short way and ends the
  * turns until Play is pressed. Under reduced motion the hose is full and nothing moves by itself.
  */
 export function PartsHubStage({ id, label, pause, play, hose, badge, parts }: { id: string; label: string; pause: string; play: string; hose: ReactNode; badge: ReactNode; parts: readonly HubPart[] }) {

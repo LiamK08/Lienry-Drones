@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Dock, Drawing, Facade, Drone, House, hoseAt, hosePath, nozzleAt, type Ground } from "@/components/drawings/kit";
+import { Drawing, Facade, Drone, House, Trailer, hoseAt, hosePath, nozzleAt, reelAt, type Ground } from "@/components/drawings/kit";
 import s from "./Notes.module.css";
 
 /** A list's index as the `--i` its motion waits on. */
@@ -188,18 +188,19 @@ function World() {
   );
 }
 
-/** The fit check's picture: a tower half washed, its dock beside it. */
+/** The fit check's picture: a building half washed, our trailer beside it. */
 export function FitArt() {
   const drone = { x: 262, y: 128, scale: 0.6 } as const;
   const to = hoseAt(drone);
+  const trailer = { x: 288, y: 286, scale: 0.94 } as const;
   return (
     <Drawing ground="light" viewBox="0 0 400 296" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
       <path d="M-200 286h800" stroke="var(--d-line)" strokeWidth="2" />
       <Facade x={30} y={-40} w={128} h={326} cols={4} rows={10} pane={(r, c) => (r < 5 || (r === 5 && c > 1) ? "glass" : "dull")} floors />
-      <path d={hosePath([318, 232], to, -34)} stroke="var(--d-soft)" strokeWidth="4" />
-      <path d={hosePath([318, 232], to, -34)} stroke="var(--d-water)" strokeDasharray="7 6" />
+      <path d={hosePath(reelAt(trailer), to, 24)} stroke="var(--d-soft)" strokeWidth="4" />
+      <path d={hosePath(reelAt(trailer), to, 24)} stroke="var(--d-water)" strokeDasharray="7 6" />
       <Drone {...drone} spray reach={56} />
-      <Dock x={318} y={286} scale={0.92} open />
+      <Trailer {...trailer} load="out" />
     </Drawing>
   );
 }

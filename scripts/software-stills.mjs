@@ -25,6 +25,8 @@ const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=sw
 await Promise.all(Object.entries(SCENES).filter(([name]) => !only || name === only).flatMap(([name, route]) => SIZES.map(async ({ width, height, files }) => {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
   await page.addInitScript(() => sessionStorage.setItem("lienry:intro-seen", "1"));
+  // The window keeps its stills on a small machine: this one may be small, and the frames are wanted all the same.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => 8 }));
   await page.goto(`${base}${route}?capture=1`, { waitUntil: "load" });
   await page.locator("[data-software-preview]").scrollIntoViewIfNeeded();
   await page.waitForSelector("[data-live-view]", { timeout: 90000 });

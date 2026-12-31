@@ -7,7 +7,7 @@ import { SectionHead } from "@/components/ui/SectionHead";
 export type CardGridItem = {
   /** The card's key, and its id as `${id}-${key}`. */
   key: string;
-  /** An id for the card's list item, so a link such as /platform#dock lands on it. */
+  /** An id for the card's list item, so a link such as /platform#hose lands on it. */
   anchor?: string;
   /** A step or part number such as "01", above the title. */
   index?: string;

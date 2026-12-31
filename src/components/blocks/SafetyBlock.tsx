@@ -9,7 +9,7 @@ import styles from "./SafetyBlock.module.css";
 /** Each drawing's box, and its numbered marks (percentages across and down it), in the order of the facts. */
 const RATIO = "720 / 460";
 const MARKS: Record<SafetySceneName, readonly (readonly [number, number])[]> = {
-  glass: [[90.5, 34], [49, 40], [12, 36]],
+  glass: [[84, 66], [49, 40], [12, 36]],
   house: [[91.5, 57], [27.5, 15], [13.5, 57]],
 };
 

@@ -8,7 +8,7 @@ import styles from "./HeightTower.module.css";
 
 /**
  * /commercial's own section: a tower the visitor sets to the height of their building. The drone works down its
- * glass from the dock on the roof, two passes a floor; past the height the design covers, the tower turns to an
+ * glass on a hose from our trailer, two passes a floor; past the height the design covers, the tower turns to an
  * outline and the drone holds at the line. The number is the visitor's own, never a claim.
  */
 export function HeightTower() {

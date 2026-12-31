@@ -1,7 +1,7 @@
 import type { Action } from "@/lib/types";
 import { RowLife } from "@/components/blocks/RowLife";
 import { SupplyOrbit, type Supply } from "@/components/blocks/SupplyOrbit";
-import { Tethered } from "@/components/blocks/Tethered";
+import { OnTheHose } from "@/components/blocks/OnTheHose";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { PaneField } from "@/components/ui/PaneField";
@@ -26,7 +26,7 @@ function Rows({ rows }: { rows: readonly PairRow[] }) {
 
 /**
  * /platform's honest stand-in for the reference's integrations and security pair, side by side from 1024: on the
- * sky, what the building supplies and what runs it, turning round the badge; on night, the drone on its tether and
+ * sky, what the building supplies and what runs it, turning round the badge; on night, the drone on its hose and
  * how the design keeps people off ropes. Each panel is named by its own title, the band by `label`.
  */
 export function PanelPair({ id, label, light, dark }: { id: string; label: string; light: SupplyPanel; dark: SafetyPanel }) {
@@ -48,7 +48,7 @@ export function PanelPair({ id, label, light, dark }: { id: string; label: strin
           <section aria-labelledby={`${id}-safety-heading`} className={`on-dark ${styles.panel} bg-night text-fg`}>
             <RowLife className={styles.stage}>
               <PaneField tone="night" at={[70, 20]} drift={[-40, 40]} className="inset-0" />
-              <Tethered />
+              <OnTheHose />
             </RowLife>
             <div className="relative">
               <h2 id={`${id}-safety-heading`} className="text-h3 text-balance">

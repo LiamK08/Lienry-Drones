@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { Dock, Drawing, Facade, Drone, type Pane } from "@/components/drawings/kit";
+import { Drawing, Facade, Drone, Trailer, type Pane } from "@/components/drawings/kit";
 import s from "./Notes.module.css";
 
 const at = (t: number, more?: Record<string, string>) => ({ "--at": t, ...more }) as CSSProperties;
@@ -20,7 +20,7 @@ function Bay({ children }: { children: ReactNode }) {
   );
 }
 
-// Scan, plan, clean, check, report: the same tower at each step, the hose running along the ground from the dock in
+// Scan, plan, clean, check, report: the same tower at each step, the hose running along the ground from our trailer in
 // the last bay to the drone at work in the third.
 const bays: readonly ReactNode[] = [
   <Bay key="scan">
@@ -82,9 +82,9 @@ const bays: readonly ReactNode[] = [
     </g>
   </Bay>,
   <Bay key="report">
-    <path d="M0 247h38" stroke="var(--d-soft)" strokeWidth="4" />
-    <path d="M0 247h38" stroke="var(--d-water)" strokeDasharray="6 5" />
-    <Dock x={92} y={GROUND} scale={0.9} open parked />
+    <path d="M0 247h30c12 0 9-20 15-44" stroke="var(--d-soft)" strokeWidth="4" />
+    <path d="M0 247h30c12 0 9-20 15-44" stroke="var(--d-water)" strokeDasharray="6 5" />
+    <Trailer x={92} y={GROUND} scale={0.86} load="packed" />
     <g transform="translate(-14 16) scale(1.1)">
     <g className={s.fly} style={at(3, { "--from": "0px, 14px" })}>
       <rect x="62" y="14" width="68" height="78" rx="4" fill="var(--color-white)" stroke="none" />

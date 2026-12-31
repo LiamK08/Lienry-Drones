@@ -1,10 +1,10 @@
 "use client";
 
-import { Dock, Drawing, Drone, DRONE_AT } from "@/components/drawings/kit";
+import { Drawing, Drone, DRONE_AT, Trailer } from "@/components/drawings/kit";
 import { createStreet, drawn, edges, type Words } from "./canyon";
 import s from "./PaneTowers.module.css";
 
-/** The docks, the hoses and the drones, placed by TowerWash on every frame. */
+/** The trailers, the hoses and the drones, placed by TowerWash on every frame. */
 export function Drones() {
   const [nx, ny] = DRONE_AT.nozzle;
   return (
@@ -20,8 +20,8 @@ export function Drones() {
       <path data-part="edge" stroke="var(--color-accent-on-dark)" strokeOpacity=".5" strokeWidth="1.25" />
       <path data-part="edge" stroke="var(--color-accent-on-dark)" strokeOpacity=".4" strokeWidth="1" />
       {[0, 1].map((i) => (
-        <g key={i} data-part="dock">
-          <Dock open />
+        <g key={i} data-part="trailer">
+          <Trailer facing={i ? "right" : "left"} load="out" />
         </g>
       ))}
       {[0, 1].map((i) => (
@@ -73,8 +73,8 @@ export function Finished({ w, h, words, className }: { w: number; h: number; wor
       })}
       <path d={edges(street, 1)} stroke="var(--color-accent-on-dark)" strokeWidth="1.5" strokeOpacity=".8" />
       <Drawing ground="night" className="overflow-visible">
-        {street.docks.map(([x, y], i) => (
-          <Dock key={i} x={x} y={y} scale={street.dock} open />
+        {street.trailers.map(([x, y], i) => (
+          <Trailer key={i} x={x} y={y} scale={street.size} facing={i ? "right" : "left"} />
         ))}
       </Drawing>
     </svg>

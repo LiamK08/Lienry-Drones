@@ -1,21 +1,21 @@
-// The height tool's picture as numbers (/commercial, HeightTower): one tower at 7.2 units a metre, washed from
+// The height tool's picture as numbers (/commercial, HeightTower): one apartment block at 14.4 units a metre, washed from
 // the roof down, two passes a floor. `sceneAt` turns a height and a moment of the wash into the attributes each
 // moving part of the drawing takes, so the server's still and the client's frames come from one place.
 
 export const VIEW = { w: 640, h: 820 } as const;
 export const GROUND = 760;
-export const UNIT = 7.2;
+export const UNIT = 14.4;
 export const RULER = 392;
 /** The front face from L to C, and the side face from C back to S, its far edge a tenth lower. */
 export const FACE = { l: 30, c: 270, s: 344, fall: 0.1 } as const;
 export const PARAPET = 9;
 
-export const MIN = 7;
-export const MAX = 90;
-/** The design covers buildings under this height. */
-export const LIMIT = 70;
-export const STOREY = 3.5;
-export const START = 56;
+export const MIN = 6;
+export const MAX = 45;
+/** How high the drone washes from our trailer. */
+export const LIMIT = 30;
+export const STOREY = 3;
+export const START = 18;
 
 export const storeysOf = (m: number) => Math.round(m / STOREY);
 export const passesOf = (m: number) => storeysOf(m) * 2;
@@ -24,7 +24,9 @@ const SCALE = 0.56;
 /** How far ahead of the drone's middle the water lands, and the two ends of its sweep that this gives. */
 const REACH = 90;
 const ENDS = [FACE.l + REACH, FACE.c - REACH] as const;
-const DOCK_X = 84;
+/** Our trailer on the street in front of the block, and its reel. */
+export const TRAILER = { x: 296, y: 808, scale: 0.84, facing: "left" } as const;
+const REEL = [TRAILER.x + 52.5 * TRAILER.scale, TRAILER.y - 61 * TRAILER.scale] as const;
 
 const n = (v: number) => Math.round(v * 100) / 100;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -97,13 +99,13 @@ export function sceneAt({ m, pass, pose, clean, water, over, time, glint }: Scen
   // Nose on, it is still a third as wide as from its side.
   const flip = Math.sign(pose.face || 1) * Math.max(0.36, Math.abs(pose.face));
 
-  // The hose: out of the dock's side, over the parapet, then hanging to the belly, bowed by the travel.
+  // The hose: up from the trailer's reel and hanging to the belly, bowed by the travel.
   const hx = dx - 38 * SCALE * pose.face;
   const hy = dy + 15 * SCALE;
-  const sx = DOCK_X + 39;
-  const drop = Math.max(24, hy - roof);
+  const [rx, ry] = REEL;
+  const drop = Math.max(24, ry - hy);
   const bow = pose.lean * 3.4;
-  const hose = `M${sx} ${n(roof - 14)}C${sx + 14} ${n(roof - 17)} ${sx + 21} ${n(roof - 9)} ${sx + 21} ${n(roof + 6)}C${sx + 21} ${n(roof + drop * 0.5)} ${n(hx - bow)} ${n(roof + drop * 0.42)} ${n(hx)} ${n(hy)}`;
+  const hose = `M${n(rx)} ${n(ry)}C${n(rx)} ${n(ry - drop * 0.46)} ${n(hx - bow)} ${n(hy + drop * 0.62)} ${n(hx)} ${n(hy)}`;
 
   return {
     base: { d: quad(top, GROUND) },
@@ -120,7 +122,6 @@ export function sceneAt({ m, pass, pose, clean, water, over, time, glint }: Scen
     pastEdge: { d: over > 0 && roof < line ? `${quad(roof, line)}M${c} ${n(roof)}V${n(line)}` : "M0 0" },
     cap: { transform: `translate(0 ${n(roof)})` },
     capSide: { d: `M${c + 3} ${n(roof - 1)}L${FACE.s + 2} ${n(GROUND - (GROUND - roof) * (1 - FACE.fall) - 1)}v${PARAPET - 1}L${c + 3} ${n(roof + PARAPET)}Z` },
-    dock: { transform: `translate(${DOCK_X} ${n(roof - 1)}) scale(.62)` },
     level: { transform: `translate(0 ${n(roof)})` },
     measure: { d: `M${RULER} ${GROUND}V${n(top)}` },
     measurePast: { d: roof < line ? `M${RULER} ${line}V${n(roof)}` : "M0 0" },
@@ -141,4 +142,4 @@ export type Part = keyof ReturnType<typeof sceneAt>;
 export const holdPose = (m: number, time: number): Pose => ({ x: 150, y: (m - LIMIT) * UNIT + 48 + Math.sin(time * 1.6) * 2.5, face: -1, lean: 0 });
 
 /** The picture as the server draws it: part of the way down. */
-export const STILL: Scene = { m: START, pass: 12.62, pose: washPose(START, 12.62), clean: 1, water: 1, over: 0, time: 0.3, glint: 0 };
+export const STILL: Scene = { m: START, pass: 5.62, pose: washPose(START, 5.62), clean: 1, water: 1, over: 0, time: 0.3, glint: 0 };

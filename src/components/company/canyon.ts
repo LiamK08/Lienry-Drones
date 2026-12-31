@@ -29,9 +29,9 @@ export type Street = {
   /** Where every line runs to. */
   eye: Pt;
   faces: Face[];
-  /** The middle of each second tower's roof, where the docks stand, and the dock's scale. */
-  docks: readonly [Pt, Pt];
-  dock: number;
+  /** Where our two trailers stand, on the street at the foot of each second tower, and their scale. */
+  trailers: readonly [Pt, Pt];
+  size: number;
 };
 
 /** A floor is three rows of panes and a slab, in panes. */
@@ -48,7 +48,7 @@ export function createStreet(w: number, h: number, words: Words): Street {
   const pane = clamp(w / 58, 14, 27);
   const deep = cx / 0.86;
   const faces: Face[] = [];
-  const docks: Pt[] = [];
+  const trailers: Pt[] = [];
 
   for (const side of [-1, 1] as const) {
     const left = side < 0;
@@ -83,14 +83,14 @@ export function createStreet(w: number, h: number, words: Words): Street {
       }
       const near = z;
       add("side", (end - near) * deep, pane * (tower ? 1.5 : 1), (u, y) => point(wall, y, near + u / deep));
-      if (tower === 1) docks[left ? 0 : 1] = point(wall + ((t.out - t.edge) * near) / 2, height, near);
+      if (tower === 1) trailers[left ? 0 : 1] = point(wall * 0.86, 0, near * 0.94);
       z = end * 1.13;
     });
   }
   const f = faces.find((a) => a.tower === 1 && a.kind === "front")!;
   const [x0] = f.at(0, 0);
   const [x1] = f.at(f.length, 0);
-  return { w, h, eye: [cx, cy], faces, docks: docks as [Pt, Pt], dock: clamp((Math.abs(x1 - x0) * 0.62) / 120, 0.26, 0.72) };
+  return { w, h, eye: [cx, cy], faces, trailers: trailers as [Pt, Pt], size: clamp((Math.abs(x1 - x0) * 0.62) / 150, 0.24, 0.6) };
 }
 
 /** A wall's outline, and the seams between its panes, as svg paths. */

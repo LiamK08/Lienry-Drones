@@ -28,7 +28,7 @@ const READINGS: { before?: string; value: string; after?: string }[] = [
   { value: String(zones.length), after: "zones planned" },
   { value: String(CELL_COUNT), after: `of ${CELL_COUNT} washed` },
   { value: String(project.debrisZones), after: "areas shaded" },
-  { before: "Next clean", value: project.nextClean },
+  { value: "Photos", after: "and video ready" },
 ];
 
 /**

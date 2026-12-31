@@ -11,8 +11,8 @@
   color: var(--color-ink);
 }
 .tile[data-part="scan"] .wash { background-image: linear-gradient(160deg, var(--color-sky), var(--color-tint) 70%); }
-.tile[data-part="dock"] .wash { background-image: linear-gradient(20deg, var(--color-tint) 25%, var(--color-sky)); }
-.tile[data-part="automation"] .wash { background-image: linear-gradient(250deg, var(--color-sky), var(--color-tint) 70%); }
+.tile[data-part="trailer"] .wash { background-image: linear-gradient(20deg, var(--color-tint) 25%, var(--color-sky)); }
+.tile[data-part="visits"] .wash { background-image: linear-gradient(250deg, var(--color-sky), var(--color-tint) 70%); }
 .tile[data-part="surfaces"] .wash { background-image: linear-gradient(200deg, var(--color-mist), var(--color-sky)); }
 .wash { position: absolute; inset: 0; }
 .copy {

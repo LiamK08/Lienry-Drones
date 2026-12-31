@@ -2,13 +2,13 @@
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { usePrefersReducedMotion } from "@/lib/hooks";
-import { DOCK, DRONE, F, FLOORS, ROW, S, hoseTo } from "./plan";
+import { DRONE, F, FLOORS, ROW, S, TRAILER, hoseTo } from "./plan";
 
 type Place = { x: number; y: number; scale: number };
 
-// The lift off: out of the dock at the size it is parked, up over the lids, and round to the side.
-const LIFT = 900;
-const PARKED: Place = { x: DOCK.x, y: DOCK.y - 39.5 * DOCK.scale, scale: 0.3 * DOCK.scale };
+// The lift off: from the ground beside the trailer, up past the corner, and round to the side.
+const LIFT = 1000;
+const PARKED: Place = { x: TRAILER.x + 128, y: TRAILER.y - 62 * 0.36, scale: 0.36 };
 // One wash: down the building floor by floor, a breath at the foot, then back up while the glass dulls.
 const DOWN = 7600;
 const REST = 500;
@@ -39,7 +39,7 @@ function lap(t: number): Place & { wash: boolean } {
 
 /**
  * Flies the drone and carries its hose, a frame at a time, by writing to the drawing itself so nothing
- * renders again: out of the dock and round to the side as it goes up (`up`), then, on the result (`work`), down
+ * renders again: up from beside the trailer and round to the side as it goes up (`up`), then, on the result (`work`), down
  * the building washing it floor by floor, back up as the glass dulls, and again. `run` holds it all where it
  * stands (off screen, a hidden tab, the pause button). Without script, and under reduced motion, the drone is
  * where the drawing puts it and the building is already clean.
@@ -60,7 +60,7 @@ export function useFlight(svg: RefObject<SVGSVGElement | null>, { up, work, run 
     el.querySelector("[data-spray]")?.toggleAttribute("data-on", wash);
   };
 
-  // A new answer starts the lift again, from the dock, before the drawing is painted.
+  // A new answer starts the lift again, from the trailer, before the drawing is painted.
   useLayoutEffect(() => {
     spent.current = { lift: 0, wash: 0 };
     if (up && !reduce) put(PARKED, false);
@@ -79,8 +79,8 @@ export function useFlight(svg: RefObject<SVGSVGElement | null>, { up, work, run 
         was.lift += dt;
         const k = Math.min(1, was.lift / LIFT);
         const go = ease(k);
-        // Up first, then out and down to the side, growing as it comes toward the eye.
-        const over = Math.sin(Math.min(1, k * 1.15) * Math.PI) * 74;
+        // Up first, then out to the side, growing as it comes toward the eye.
+        const over = Math.sin(k * Math.PI) * 26;
         put({ x: mix(PARKED.x, DRONE.x, soft(Math.max(0, (k - 0.14) / 0.86))), y: mix(PARKED.y, DRONE.y, go) - over, scale: mix(PARKED.scale, DRONE.scale, soft(Math.min(1, k * 1.2))) }, false);
       } else if (work) {
         was.wash += dt;

@@ -33,7 +33,7 @@ export default function SolarPage() {
       <FeatureRows id="more" variant="solutions" startSide="left" items={rows.slice(1)} />
       <OnwardCards id="onward" tone="paper" headline={onwardHead.headline} items={onwardFor("solar")} />
       <FaqCentered items={faqFor("solar")} spacing="page" />
-      <AccentPanel id="closing" headline={close.headline} action={close.action} secondary={close.secondary} band="close" from="trailer" />
+      <AccentPanel id="closing" headline={close.headline} action={close.action} secondary={close.secondary} band="close" />
     </>
   );
 }

@@ -159,9 +159,9 @@
     transform-origin: 86px 532px;
     animation: run-up 600ms 160ms var(--ease-instrument) backwards;
   }
-  /* The dock comes down onto the roof. */
-  .dock:not([data-state="plot"]) > g {
-    animation: land 620ms var(--ease-settle) backwards;
+  /* Our trailer pulls up in front. */
+  .trailer:not([data-state="plot"]) > g {
+    animation: pull-up 700ms var(--ease-settle) backwards;
   }
   /* The hose is paid out from it, then water runs in it. */
   .hose:not([data-state="plot"]) path:not(.water) {
@@ -211,10 +211,10 @@
     transform: scaleY(0);
   }
 }
-@keyframes land {
+@keyframes pull-up {
   from {
     opacity: 0;
-    transform: translateY(-110px);
+    transform: translateX(-150px);
   }
   40% {
     opacity: 1;

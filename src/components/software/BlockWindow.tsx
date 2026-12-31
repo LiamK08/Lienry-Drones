@@ -113,7 +113,7 @@ const PANELS: Record<StepId, ReactNode> = {
       <Head title="Scan complete" live="scan-title"><Track is="scan" share={100} /></Head>
       <div className={`${styles.body} ${styles.during}`}>
         <dl className={styles.nums}>
-          <Num name="Height" is="height" unit="m">25.8</Num>
+          <Num name="Height" is="height" unit="m">16.3</Num>
           <Num name="Flown" is="flown" unit="m">487</Num>
           <Num name="Points" is="points" wide>4,962,300</Num>
         </dl>
@@ -121,7 +121,7 @@ const PANELS: Record<StepId, ReactNode> = {
           <ul className={styles.rows}>
             <Row name="Laps">4, from 6 m up to 27 m</Row>
             <Row name="Floors a lap">2</Row>
-            <Row name="Flies from">The roof dock</Row>
+            <Row name="Flies from">Our trailer</Row>
           </ul>
         </Part>
         <Part spare><p className={styles.quiet}>Hold here stops the scan and holds where the drone is. The pilot&rsquo;s mode switch takes over at any time.</p></Part>
@@ -243,7 +243,7 @@ const SCENE: WindowScene = {
     outline: "The border goes round the block, with every side measured.",
     detect: "The roof, driveway, trees and neighbours are picked out and named.",
     scan: "The drone flies four laps, low to high, and builds it in 3D.",
-    clean: "The drone works down from the roof dock and goes round the balconies.",
+    clean: "The drone lifts off beside our trailer and goes round the balconies.",
     report: "The manager gets before and after, a map of each side and a timelapse.",
   },
   keys: {

@@ -1,7 +1,8 @@
 import { bandOf, hash, noise } from "../survey/dirt";
 import { clamp, smooth } from "../survey/ease";
 import type { P2, P3 } from "../survey/shapes";
-import { HOME, PANEL, REEL, ROWS, TABLE, byTrailer, groundAt, inRow, placeOn, toFrame, toWorld } from "./site";
+import { HOME, PANEL, ROWS, TABLE, byTrailer, groundAt, inRow, placeOn, toFrame, toWorld } from "./site";
+import { REEL } from "../survey/trailer";
 
 /**
  * The clean of the farm: how dirty each half of each panel is, and the strips the drone washes, one at a time. A row is

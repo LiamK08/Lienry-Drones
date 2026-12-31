@@ -82,3 +82,14 @@ export const HEDGES: Hedge[] = [
   hedge([10.4, 3], [16, 3], 0.9, 0.8),
   hedge([17.3, -6.2], [17.3, 1.4], 0.9, 0.8),
 ];
+
+/* ---- where we stand for the day ---- */
+
+/**
+ * Our trailer on the driveway, drawn in from the street: the middle of its axle and the way it is drawn, in the
+ * building's own frame. The hose leaves it at the back, and the drone lifts off from the drive behind it.
+ */
+export const TRAILER = { at: [13.57, 7.66] as P2, way: [0.744, -0.668] as P2 } as const;
+export const HOME: P2 = [11.1, 11.5];
+/** The level of the ground at a place in the building's frame. */
+export const floorAt = (u: number, v: number) => groundAt(...toWorld(u, v));

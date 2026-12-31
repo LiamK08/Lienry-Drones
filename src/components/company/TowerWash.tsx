@@ -15,7 +15,7 @@ const GLINT_EVERY = 9;
 const GLINT_TAKES = 3.6;
 
 /**
- * The wash of /company's street: a canvas over the drawing the server sent, the two docks and drones over the
+ * The wash of /company's street: a canvas over the drawing the server sent, the two trailers and drones over the
  * canvas, and a pause button. It arrives dull, is washed once when the band is well on screen, and then rests
  * under a slow glint and a few office lights. Under reduced motion it paints the finished street once.
  */
@@ -42,7 +42,7 @@ export function TowerWash({ children, drones }: { children: ReactNode; drones: R
     if (!el || !cv || !svg || !ctx) return;
     const text = [...el.querySelectorAll<HTMLElement>("[data-words]")];
     const part = (name: string) => [...svg.querySelectorAll<SVGElement>(`[data-part="${name}"]`)];
-    const [bodies, jets, hoses, docks, lines] = ["drone", "jet", "hose", "dock", "edge"].map(part);
+    const [bodies, jets, hoses, carts, lines] = ["drone", "jet", "hose", "trailer", "edge"].map(part);
 
     let scene: Scene | null = null;
     // Finished unless the band is still to come: then it waits, dull, for the reader.
@@ -71,18 +71,16 @@ export function TowerWash({ children, drones }: { children: ReactNode; drones: R
         const water = f.water(t);
         jets[i]?.setAttribute("opacity", water.toFixed(2));
         jets[i]?.setAttribute("display", water ? "inline" : "none");
-        const [dx, dy] = street.docks[i];
-        const from = dy - 24 * street.dock;
+        // From the reel, which is on the street's side of each trailer.
+        const [tx, ty] = street.trailers[i];
+        const dx = tx - side * 52.5 * street.size;
+        const from = ty - 61 * street.size;
         const hx = x - side * 38 * at.scale;
         const hy = y + 21 * at.scale;
         const span = Math.hypot(hx - dx, hy - from);
         const n = (v: number) => v.toFixed(1);
-        // Above its dock the hose rises to it in one easy curve; below, it leaves on the street's side, dips under
-        // the drone and comes up to its belly.
-        const turns =
-          hy < from
-            ? `${n(dx)} ${n(from - span * 0.55)} ${n(hx)} ${n(hy + span * 0.4)}`
-            : `${n(dx - side * span * 0.5)} ${n(from - span * 0.12)} ${n(hx - side * span * 0.3)} ${n(hy + Math.min(90, span * 0.42))}`;
+        // It climbs off the reel in one easy curve, and hangs in a slack bow where the drone comes low and near.
+        const turns = `${n(dx)} ${n(from - span * 0.42)} ${n(hx - side * span * 0.06)} ${n(hy + Math.min(span * 0.5, 40 + Math.max(0, from - hy) * 0.55))}`;
         const d = `M${n(dx)} ${n(from)}C${turns} ${n(hx)} ${n(hy)}`;
         for (const h of hoses.slice(i * 2, i * 2 + 2)) h.setAttribute("d", d);
       });
@@ -142,7 +140,7 @@ export function TowerWash({ children, drones }: { children: ReactNode; drones: R
       const painter = createPainter(ctx, scale, street, [flights[0].fixes, flights[1].fixes]);
       scene = { street, painter, flights };
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-      docks.forEach((d, i) => d.setAttribute("transform", `translate(${street.docks[i][0].toFixed(1)} ${street.docks[i][1].toFixed(1)}) scale(${street.dock.toFixed(3)})`));
+      carts.forEach((c, i) => c.setAttribute("transform", `translate(${street.trailers[i][0].toFixed(1)} ${street.trailers[i][1].toFixed(1)}) scale(${street.size.toFixed(3)})`));
       lines.forEach((l, i) => l.setAttribute("d", edges(street, i + 1)));
       draw(0);
       el.dataset.live = "";

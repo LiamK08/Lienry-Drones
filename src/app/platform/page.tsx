@@ -13,14 +13,14 @@ import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = pageMetadata(
   "/platform",
-  "One drone platform, two systems, six parts: dock, tether, drone, scan, software and automation. Built for buildings under 70 metres.",
+  "Six parts that work as one: the trailer, hose, drone, scan, software and visits. How we clean homes and apartment blocks by drone.",
 );
 
 /**
  * /platform: the product first (the centred head and its two pills over our software at work),
- * the six parts on one tether on night (PartsHub: each panel is the anchor the menus and the footer link to), three outcome
+ * the six parts on one hose on night (PartsHub: each panel is the anchor the menus and the footer link to), three outcome
  * chapters on white (it maps the building, cleans each surface as its own material, keeps the record),
- * the two systems on night (#systems), what the building provides beside how it keeps people off ropes,
+ * the two places we clean on night (#systems), what we need on the day beside how it keeps people off ropes,
  * the questions on paper, and the closing panel with its two steps. The chapters' pills and the systems'
  * lead on to /download, /solar, /commercial and /homes-and-rentals, so the page needs no onward card row.
  */
@@ -33,7 +33,7 @@ export default function PlatformPage() {
           any of them wraps to in its band (holdLines). */}
       <ProductHero
         phoneLines={{ 360: 3, 732: 2, 768: 1 }}
-        leadLines={{ phone: { 356: 6, 439: 5, 564: 4, 768: 3 }, wide: 3 }}
+        leadLines={{ phone: { 356: 6, 439: 5, 581: 4, 768: 3 }, wide: 3 }}
         headline={hero.headline}
         emphasis={hero.emphasis}
         lead={hero.lead}

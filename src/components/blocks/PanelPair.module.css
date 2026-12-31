@@ -25,7 +25,7 @@
   .stage { height: 22rem; margin-inline: -2.5rem; }
 }
 
-/* ── The drone on its tether ────────────────────────────────────────────────────────────────────── */
+/* ── The drone on its hose ────────────────────────────────────────────────────────────────────── */
 .drone {
   position: absolute;
   inset: 0;
@@ -34,12 +34,12 @@
   overflow: visible;
 }
 .sway {
-  transform-origin: 476px -70px;
+  transform-origin: 690px 338px;
   animation: sway 7s ease-in-out infinite alternate;
 }
 @keyframes sway {
-  from { rotate: -1.6deg; }
-  to { rotate: 1.6deg; }
+  from { rotate: -0.7deg; }
+  to { rotate: 0.7deg; }
 }
 .water { stroke-dasharray: 9 9; animation: flow 760ms linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -18; } }

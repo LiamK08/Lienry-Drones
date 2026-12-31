@@ -1,13 +1,13 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { project, rowPanels } from "@/content/software";
+import { rowPanels } from "@/content/software";
 import { Drawing, Drone, Trailer, hoseAt, reelAt } from "@/components/drawings/kit";
 import { RowLife } from "@/components/blocks/RowLife";
 import { DemoTag } from "@/components/ui/DemoTag";
 import styles from "./RowPanel.module.css";
 
-export type RowPanelId = "between-cleans" | "rescan-week" | "home-trailer" | "home-surfaces" | "solar-glass" | "row-visits";
+export type RowPanelId = "visit-plan" | "home-trailer" | "block-trailer" | "home-surfaces" | "solar-glass" | "row-visits";
 
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -51,44 +51,12 @@ function Next({ label, value }: { label: string; value: string }) {
   );
 }
 
-function BetweenCleans() {
-  const p = rowPanels.betweenCleans;
-  return (
-    <Card {...p}>
-      {/* From the last clean to the next: solid as far as now. */}
-      <svg viewBox="0 0 272 18" className="mt-5 w-full" fill="none" aria-hidden="true">
-        <path d="M160 9h98" stroke="var(--color-hairline)" strokeWidth="2" strokeDasharray="1 6" strokeLinecap="round" />
-        <path d="M7 9h153" stroke="var(--color-accent)" strokeWidth="2" pathLength="1" className={styles.draw} />
-        <circle cx="7" cy="9" r="5" fill="var(--color-accent)" />
-        <circle cx="265" cy="9" r="5" fill="var(--color-white)" stroke="var(--color-accent)" strokeWidth="2" />
-        <circle cx="160" cy="9" r="6" fill="var(--color-water)" className={styles.pulse} />
-        <circle cx="160" cy="9" r="6" fill="var(--color-white)" stroke="var(--color-accent)" strokeWidth="2" />
-        <circle cx="160" cy="9" r="2.5" fill="var(--color-accent)" />
-      </svg>
-      <span className="relative mt-1.5 flex justify-between text-[0.75rem] leading-none text-muted">
-        <span>{p.stations[0]}</span>
-        <span className="absolute left-[58.8%] -translate-x-1/2 font-medium text-ink">{p.stations[1]}</span>
-        <span>{p.stations[2]}</span>
-      </span>
-      <span className="mb-3 mt-4 block border-t border-line">
-        {p.facts.map((f) => (
-          <span key={f.term} className="flex items-center justify-between border-b border-line py-2 text-caption leading-tight">
-            <span className="text-muted">{f.term}</span>
-            <span className="font-medium">{f.value}</span>
-          </span>
-        ))}
-      </span>
-      <Next label={p.next} value={project.nextClean} />
-    </Card>
-  );
-}
-
-/** A day's centre across the week, in the 272-unit body. */
+/** A month's centre across the seven, in the 272-unit body. */
 const day = (i: number) => +(((i + 0.5) * 272) / 7).toFixed(2);
 
-function RescanWeek() {
-  const p = rowPanels.rescanWeek;
-  // One hop per interval, from each re-scan to the next.
+function VisitPlan() {
+  const p = rowPanels.visitPlan;
+  // One hop per interval, from each visit to the next.
   const hops = p.scans.slice(0, -1).map((d, i) => `M${day(d)} 28Q${day(d + 1)}-16 ${day(p.scans[i + 1])} 28`);
   return (
     <Card {...p}>
@@ -109,7 +77,7 @@ function RescanWeek() {
             </g>
           );
         })}
-        {/* The clean's own mark: a drop. */}
+        {/* The next visit's own mark: a drop. */}
         <path d={`M${day(p.clean)} 35.5c2.6 3.2 4 5.3 4 7.3a4 4 0 0 1-8 0c0-2 1.4-4.1 4-7.3Z`} fill="var(--color-white)" />
       </svg>
       <span className="mt-2 grid grid-cols-7 text-center text-[0.75rem] leading-none text-muted">
@@ -126,13 +94,13 @@ function RescanWeek() {
         </span>
         <span className="font-medium">{p.found.value}</span>
       </span>
-      <Next label={p.next} value={project.nextClean} />
+      <Next label={p.next} value={p.when} />
     </Card>
   );
 }
 
-function HomeTrailer() {
-  const p = rowPanels.homeTrailer;
+function TrailerCard({ at }: { at: "homeTrailer" | "blockTrailer" }) {
+  const p = rowPanels[at];
   const trailer = { x: 104, y: 119, scale: 1, facing: "left" as const };
   const drone = { x: 219, y: 36, scale: 0.33 };
   const [rx, ry] = reelAt(trailer);
@@ -309,12 +277,12 @@ function RowVisits() {
  */
 export function RowPanel({ id }: { id: RowPanelId }) {
   switch (id) {
-    case "between-cleans":
-      return <BetweenCleans />;
-    case "rescan-week":
-      return <RescanWeek />;
+    case "visit-plan":
+      return <VisitPlan />;
     case "home-trailer":
-      return <HomeTrailer />;
+      return <TrailerCard at="homeTrailer" />;
+    case "block-trailer":
+      return <TrailerCard at="blockTrailer" />;
     case "home-surfaces":
       return <HomeSurfaces />;
     case "solar-glass":

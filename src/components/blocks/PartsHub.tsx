@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Action, ImageRef } from "@/lib/types";
 import { HubHose, PartGlyph } from "@/components/blocks/PartsHubArt";
 import { PartsHubStage } from "@/components/blocks/PartsHubStage";
+import { TrailerScene } from "@/components/drawings/TrailerScene";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { PaneField } from "@/components/ui/PaneField";
@@ -9,7 +10,7 @@ import { Picture } from "@/components/ui/Picture";
 import { Headline } from "@/components/ui/SectionHead";
 import styles from "./PartsHub.module.css";
 
-export type Part = { id: string; tab: string; title: string; body: string; link: Action; image: ImageRef };
+export type Part = { id: string; tab: string; title: string; body: string; link: Action; image?: ImageRef; /** In place of the render: the trailer's own drawing, for no render shows it. */ scene?: { alt: string } };
 
 export type PartsHubProps = {
   id: string;
@@ -26,17 +27,23 @@ export type PartsHubProps = {
 function Panel({ part }: { part: Part }) {
   return (
     <div className={styles.part}>
-      <Picture
-        id={part.image.id}
-        alt={part.image.alt}
-        position={part.image.position}
-        positionSm={part.image.positionSm}
-        aspect="4/3"
-        aspectSm="16/9"
-        rounded="none"
-        className={styles.picture}
-        sizes="(min-width: 1248px) 470px, (min-width: 1024px) 38vw, (min-width: 768px) 50vw, calc(100vw - 3.5rem)"
-      />
+      {part.scene ? (
+        <div className={`${styles.picture} ${styles.drawn}`}>
+          <TrailerScene {...part.scene} />
+        </div>
+      ) : part.image ? (
+        <Picture
+          id={part.image.id}
+          alt={part.image.alt}
+          position={part.image.position}
+          positionSm={part.image.positionSm}
+          aspect="4/3"
+          aspectSm="16/9"
+          rounded="none"
+          className={styles.picture}
+          sizes="(min-width: 1248px) 470px, (min-width: 1024px) 38vw, (min-width: 768px) 50vw, calc(100vw - 3.5rem)"
+        />
+      ) : null}
       <div className={styles.words}>
         <h3 className="text-(length:--text-card) leading-(--text-card--line-height) tracking-(--text-card--letter-spacing)">{part.title}</h3>
         <p className="mt-3 max-w-none text-body leading-[1.55] text-fg-muted">{part.body}</p>
@@ -49,10 +56,10 @@ function Panel({ part }: { part: Part }) {
 }
 
 /**
- * The parts of the platform as one thing, on night: six white tiles on a tether that runs round the Lienry
+ * The parts of the platform as one thing, on night: six white tiles on a hose that runs round the Lienry
  * badge, and beside them the chosen part, its render, a few lines and its link. A droplet runs in the hose
  * from tile to tile; where it lands, the tile lights and the card changes. The tiles are a tablist
- * (PartsHubStage), each panel's id is its part id, and a link such as /platform#tether chooses that part.
+ * (PartsHubStage), each panel's id is its part id, and a link such as /platform#hose chooses that part.
  */
 export function PartsHub({ id, headline, emphasis, pause, play, items }: PartsHubProps) {
   return (

@@ -13,7 +13,7 @@ export const companyPage = {
     // A no-break space keeps "people own" together, so the italic line never ends on one word.
     headline: "From Sydney, for the buildings people own",
     emphasis: "for the buildings people own",
-    lead: "A small team designing a cleaning drone. It lives on a tower’s roof, or comes to you on our trailer, so nobody climbs up to clean.",
+    lead: "A small team with a cleaning drone and a trailer. We come to homes and apartment blocks, so nobody climbs up to clean.",
     // The round pictures, bright in a circle; `zoom` closes in on the drone about its `position`.
     images: [
       { id: "f1-tether", alt: "", position: "58% 66%", zoom: 1.6 },
@@ -26,25 +26,25 @@ export const companyPage = {
   },
   // The mission, on the accent panel over the hero's foot: the first half of the founder's own sentence (`vision`).
   mission: {
-    line: "We are building Lienry so a property can look after its own exterior.",
+    line: "We are building Lienry to make a property’s exterior easy to look after.",
     action: { label: "See the platform", href: "/platform" },
     // Four stills the page frames nowhere else, taking turns in one round window.
     stills: [
-      { id: "c1-commercial-hero", alt: "The Lienry drone lifting off from its open dock on a roof", position: "52% 10%", zoom: 1.5 },
+      { id: "f3-surface", alt: "The Lienry drone washing a window, its blue hose hanging to the ground", position: "55% 42%", zoom: 1.15 },
       { id: "so2-solar-closeup", alt: "The drone's nozzle washing dust off a solar panel", position: "60% 50%" },
       { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white weatherboard house", position: "46% 60%", zoom: 1.5 },
-      { id: "f4-dock", alt: "The Lienry dock, its bay lit blue behind the glass with the drone inside", position: "20% 40%", zoom: 1.4 },
+      { id: "f2-camera", alt: "The Lienry drone close up beside a glass wall", position: "55% 30%", zoom: 1.1 },
     ],
   },
   // The story, as one pale panel: where the company stands, three framed pictures and the plan.
   story: {
-    headline: "From the drawing board to a Sydney roof",
-    emphasis: "to a Sydney roof",
-    where: "Everything on this site describes the design, and none of it is in service yet. The platform, both systems and the software are designed, and we are getting ready for our first cleans in Sydney. We are raising a pre-seed round to build the system and run a pilot with a small number of commercial buildings under 70 metres in Sydney.",
+    headline: "From the drawing board to your front door",
+    emphasis: "to your front door",
+    where: "Everything on this site describes the design, and none of it is in service yet. The drone, the trailer and the software are designed, and we are getting ready for our first cleans in Sydney, at homes and apartment blocks. We are raising a pre-seed round to build the system.",
     // Framed once each on the page (the bubble hero's are decorative). Below 768 the first is left out.
     pictures: [
       { id: "p2-apartments", alt: "The Lienry drone washing the rendered front of a low apartment building", position: "50% 34%", zoom: 1.2 },
-      { id: "co1-company", alt: "The Lienry drone washing the glass of an office tower, seen from the street", position: "52% 50%" },
+      { id: "co1-company", alt: "The Lienry drone washing the glass of a building, seen from the street", position: "52% 50%" },
       { id: "m1-drone-master", alt: "The Lienry drone washing a glass wall", position: "55% 50%" },
     ],
   },
@@ -59,10 +59,10 @@ export const companyPage = {
   plan: {
     label: "Where Lienry is, and what comes next",
     stages: [
-      { id: "designed", title: "Designed", line: "The platform, both systems and the software are designed.", phase: "done", tag: "Done" },
+      { id: "designed", title: "Designed", line: "The drone, the trailer and the software are designed.", phase: "done", tag: "Done" },
       { id: "pre-seed", title: "Pre-seed", line: "We are raising a pre-seed round to build the system.", phase: "now", tag: "Now" },
-      { id: "build", title: "Build", line: "The system itself: the drone, its dock, our trailer and the software.", phase: "next", tag: "Next" },
-      { id: "pilot", title: "Sydney pilot", line: "A small number of commercial buildings under 70 metres.", phase: "planned", tag: "Planned" },
+      { id: "build", title: "Build", line: "The system itself: the drone, our trailer and the software.", phase: "next", tag: "Next" },
+      { id: "first", title: "First cleans", line: "Homes and apartment blocks in Sydney, door to door.", phase: "planned", tag: "Planned" },
     ] satisfies PlanStage[],
   },
   // The three rules, as tilted cards after the founder's statement (ValuesCards), under the line that used to
@@ -80,7 +80,7 @@ export const companyPage = {
     ],
     items: [
       { title: "Honest by default", body: "No invented customers, results or approvals, and every statistic is cited." },
-      { title: "Safe by design", body: "The tether, camera and surface checks are the design, not add-ons." },
+      { title: "Safe by design", body: "The hose, camera and surface checks are the design, not add-ons." },
       { title: "Built for owners", body: "If it does not make a property easier to own, it does not ship." },
     ],
   },
@@ -90,7 +90,7 @@ export const companyPage = {
   vision: {
     label: "A note from our founder",
     lead: "Exterior cleaning still means a crew, a rope and a date weeks away.",
-    line: "We are building Lienry so a property can look after its own exterior: a drone that lives on site, cleans from a model of the building, and keeps people off ropes.",
+    line: "We are building Lienry to make a property’s exterior easy to look after: a drone that comes to your door, cleans from a model of the building, and keeps people off ropes.",
     close: "We say only what we can stand behind, and every decision is measured against one question: does this make a property easier to own?",
     title: "Founder and CEO",
     image: { id: "h0-hero-still", alt: "", position: "62% 45%" },
@@ -105,18 +105,18 @@ export const companyPage = {
     line: "Our founder personally replies to investor enquiries.",
     tag: "Now",
     facts: [
-      { title: "What the round funds", text: "Building the system and running the Sydney pilot." },
+      { title: "What the round funds", text: "Building the system and running our first cleans in Sydney." },
       { title: "Who we want to hear from", text: "Investors in hardware, property technology or automation." },
-      { title: "What we share", text: "A walkthrough of the platform and the pilot plan." },
+      { title: "What we share", text: "A walkthrough of the platform and the plan for our first cleans." },
     ] as const,
     action: { label: "Investor enquiries", href: "/register-interest?type=investor" },
   },
   close: {
     headline: "Own a building that could use this? We would like to hear about it.",
-    action: { label: "Register interest", href: "/register-interest" },
+    action: { label: "Book a demo", href: "/demo" },
     secondary: { label: "Check your building", href: "/fit-check" },
   },
   /** Under the pre-seed round's action. */
-  // Check 24: a link to /register-interest reads exactly "Register interest".
-  media: { text: "For media enquiries, use the enquiry form on the Register interest page and we will reply directly.", link: { label: "Register interest", href: "/register-interest" } },
+  // Check 24: a link to /register-interest reads exactly "Send a message".
+  media: { text: "For media enquiries, use the form on our contact page and we will reply directly.", link: { label: "Send a message", href: "/register-interest" } },
 };

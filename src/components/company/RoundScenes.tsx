@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Dock, Drawing, Facade, Drone, DRONE_AT, hoseAt, hosePath, type Pane } from "@/components/drawings/kit";
+import { Drawing, Facade, Drone, DRONE_AT, Trailer, hoseAt, hosePath, reelAt, type Pane } from "@/components/drawings/kit";
 import styles from "./RoundPanel.module.css";
 
 /** Every drawing stands on one ground line, at the same height in the same box, so the three read as one. */
@@ -21,14 +21,14 @@ const TOWER = { x: 222, y: 84, w: 150, h: GROUND - 84, cols: 6, rows: 9 } as con
 
 function Washing() {
   const drone = { x: 118, y: 150, scale: 0.62, facing: "right" } as const;
-  const dock = { x: TOWER.x + 52, y: TOWER.y, scale: 0.56 };
+  const trailer = { x: 96, y: GROUND, scale: 0.72, facing: "left" } as const;
   // Clean above the drone's reach, being washed at it, and dull below, with a little debris still to come.
   const pane = (r: number, c: number): Pane => (r < 4 || (r === 4 && c < 3) ? "glass" : (r === 7 && c > 1 && c < 4) ? "mark" : "dull");
-  const hose = hosePath([dock.x - 30, dock.y - 14], hoseAt(drone), -26);
+  const hose = hosePath(reelAt(trailer), hoseAt(drone), -18);
   return (
     <Scene>
       <Facade {...TOWER} pane={pane} floors className={styles.wash} />
-      <Dock {...dock} open />
+      <Trailer {...trailer} load="out" />
       <path d={hose} strokeWidth="5" stroke="var(--d-face)" />
       <path d={hose} strokeWidth="2.5" stroke="var(--d-line)" />
       <Drone {...drone} spray reach={34} />
@@ -54,8 +54,9 @@ function Plan() {
   const { x, y, w, h, cols, rows } = TOWER;
   const at = { ...TOWER, x: x - 118 };
   const step = (h - 12) / rows;
-  // The flight, floor by floor, down the face and back up to the dock.
-  let path = `M${at.x + 52} ${y - 24}V${y + 6 + step / 2}`;
+  // The flight, floor by floor, down the face, up from beside our trailer.
+  const start = [at.x - 26, GROUND - 20] as const;
+  let path = `M${start[0]} ${start[1]}V${y + 6 + step / 2}`;
   for (let r = 0; r < rows; r++) {
     const row = y + 6 + step * (r + 0.5);
     const [from, to] = r % 2 ? [at.x + w - 16, at.x + 16] : [at.x + 16, at.x + w - 16];
@@ -67,9 +68,8 @@ function Plan() {
       {Array.from({ length: cols - 1 }, (_, c) => (
         <path key={c} d={`M${at.x + 6 + ((w - 12) * (c + 1)) / cols} ${y}V${GROUND}`} stroke="var(--d-soft)" strokeWidth="1" strokeOpacity=".7" />
       ))}
-      <Dock x={at.x + 52} y={y} scale={0.56} open />
       <path d={path} pathLength={100} strokeWidth="2.5" stroke="var(--d-line)" className={styles.flight} />
-      <circle cx={at.x + 52} cy={y - 24} r="4.5" fill="var(--d-face)" strokeWidth="2.5" stroke="var(--d-line)" />
+      <circle cx={start[0]} cy={start[1]} r="4.5" fill="var(--d-face)" strokeWidth="2.5" stroke="var(--d-line)" />
       {/* Its height and its width, as an architect marks them. */}
       <g stroke="var(--d-line)" strokeWidth="1">
         <path d={`M${at.x + w + 12} ${y}h32M${at.x + w + 34} ${y - 6}V${GROUND}M${at.x + w + 29} ${y + 5}l10-10M${at.x + w + 29} ${GROUND + 5}l10-10`} />

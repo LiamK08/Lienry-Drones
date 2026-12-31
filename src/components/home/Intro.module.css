@@ -7,14 +7,14 @@
  *         R then Y, L then I), the outline drawn under them, each letter filling as its outline closes;
  *         the traces end at 2.44, 2.39 and 2.41
  *   2.20  DRONES draws in under them, letter by letter, and fills
- *         the E and L drones dock (fade) on their last letters; the R drone leaves from the top of the Y
+ *         the E and L drones fade on their last letters; the R drone leaves from the top of the Y
  *         along the flight arc, drawing it, from 2.39 to 2.89 (the line gone by 3.04)
  *   2.75  the logo turns navy; it fades from 3.15, a little ahead of the paper, which fades from 3.30
  *         (the film starts again from its first frame) to 3.95, so the logo is gone before the hero's
  *         headline shows through
  *   4.15  the overlay hides itself (introEnd), and the head script clears data-intro
  * Each drone moves along one path (approach, its first letter's outline, a hop, its second letter's
- * outline, then a dock or an exit), keyed at the share of the path's length where each stage ends
+ * outline, then a fade or an exit), keyed at the share of the path's length where each stage ends
  * (measured in Chromium), so the outline is drawn exactly under the drone.
  */
 

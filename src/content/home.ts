@@ -9,7 +9,7 @@
 export const hero = {
   headline: "Clean exteriors. Nobody up a ladder.",
   emphasis: "Nobody up a ladder.",
-  support: "A drone that lives on a tower’s roof, or comes to you on our trailer. It washes glass, panels, walls, roofing and driveways.",
+  support: "We bring a cleaning drone to your home or apartment block. It washes windows, solar panels, walls, roofing and driveways.",
   videoId: "h1-hero-film" as const,
   posterId: "h2-hero-frame" as const,
   /** Below 768 the hero plays the portrait cut of the same film, over its own first frame. */
@@ -21,14 +21,14 @@ export const strip = {
   label: "Designed for",
   // Not customers or partners: the kinds of property and surface the system is designed for, set as marks.
   items: [
-    { label: "Glass facades", icon: "building" },
+    { label: "Homes", icon: "home" },
+    { label: "Apartment blocks", icon: "apartments" },
+    { label: "Rental homes", icon: "key" },
+    { label: "Windows and glass", icon: "building" },
     { label: "Solar panels", icon: "sun" },
     { label: "Rendered walls", icon: "layers" },
     { label: "Metal roofing", icon: "home" },
     { label: "Driveways", icon: "grid" },
-    { label: "Office towers", icon: "building" },
-    { label: "Apartment blocks", icon: "apartments" },
-    { label: "Rental homes", icon: "key" },
     { label: "Solar farms", icon: "sun" },
   ],
 };
@@ -52,15 +52,15 @@ export const fitCheck = {
         {
           id: "height",
           weight: 20,
-          text: "It is under 70 metres tall",
-          gap: "Taller than 70 metres, or not sure",
-          replies: { yes: "Yes, under 70 metres", partly: "Close to it, or not sure", no: "No, it is taller" },
+          text: "It is under 30 metres tall, about nine floors",
+          gap: "Taller than 30 metres, or not sure",
+          replies: { yes: "Yes, under 30 metres", partly: "Close to it, or not sure", no: "No, it is taller" },
         },
         {
-          id: "dock",
+          id: "trailer",
           weight: 20,
-          text: "There is room for a dock on the roof, or for our trailer close by",
-          gap: "No clear spot for a dock or a trailer yet",
+          text: "There is room to park our trailer close by",
+          gap: "No clear spot for our trailer yet",
           replies: { yes: "Yes, there is a clear spot", partly: "Maybe, it would be tight", no: "No, there is no room" },
         },
         {
@@ -143,24 +143,24 @@ export const fitCheck = {
     // the share of the weight answered so far. A No on a building question caps the verdict at
     // "Worth a conversation" and a Partly there at "A likely fit": they are the site's hard requirements.
     verdicts: [
-      { min: 75, zone: "high", title: "A strong fit", body: "Your building matches the design closely. Tell us about it and we will be in touch about the pilot." },
-      { min: 40, zone: "mid", title: "A likely fit", body: "Most of it matches. The points below are worth a conversation before a pilot." },
+      { min: 75, zone: "high", title: "A strong fit", body: "Your building matches the design closely. Tell us about it and we will talk through a first clean." },
+      { min: 40, zone: "mid", title: "A likely fit", body: "Most of it matches. The points below are worth a conversation before a first clean." },
       { min: 0, zone: "low", title: "Worth a conversation", body: "Some of it may not match the design yet. Tell us about the building and we will say what we can." },
     ],
     gaps: "Worth talking through:",
-    clear: "No gaps in your answers. A pilot conversation covers the rest of the site.",
-    action: { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
+    clear: "No gaps in your answers. A demo covers the rest of the site.",
+    action: { label: "Book a demo", href: "/demo" },
     restart: "Start again",
     // At the foot of the result: the answers and the score sent to Lienry with a name and an email, and
     // answered by a person. No report is sent, and none is promised.
     send: {
       title: "Send me my result",
       who: "I am a",
-      body: "We read every one and reply personally with your result and what a pilot would need.",
+      body: "We read every one and reply personally with your result and what a clean would need.",
       submit: "Send my result",
       sending: "Sending",
-      sent: { title: "Sent. Thank you.", body: "We will reply to {email} personally, with your result and what a pilot would need." },
-      failed: "We could not send it just now. Please try again later, or register interest instead.",
+      sent: { title: "Sent. Thank you.", body: "We will reply to {email} personally, with your result and what a clean would need." },
+      failed: "We could not send it just now. Please try again later, or book a demo instead.",
     },
     note: "Indicative only. Site requirements are still being finalised.",
   },
@@ -169,7 +169,7 @@ export const fitCheck = {
 /** Five tall cards that widen on hover. Icons are drawn in ExpandCards. */
 export const benefits = {
   headline: "What changes when a drone does the washing",
-  intro: "Five things it is designed to do, on a tower or at your\u00a0home.",
+  intro: "Five things it is designed to do, at a home or an apartment\u00a0block.",
   // Under the cards: their screens are coded previews (CLAUDE.md: Demo data and an illustrative note).
   note: "The panels are illustrative interfaces with demo data.",
   pause: "Pause the screens",
@@ -183,17 +183,17 @@ export const benefits = {
       icon: "shield",
       title: "Nobody at\u00a0height",
       first: "Nobody",
-      body: "The drone works on a tether from its dock, so nobody goes up on a rope or a\u00a0lift.",
-      image: { id: "p1-tower", alt: "The Lienry drone mid-clean on a glass office building, its tether rising to the roof" },
-      shot: { x: 0.53, y: 0.41, z: 1.28, light: 1.05 },
+      body: "The drone does the work up there, so nobody goes up on a rope, a lift or a\u00a0ladder.",
+      image: { id: "p2-apartments", alt: "The Lienry drone washing the balcony wall of an apartment building" },
+      shot: { x: 0.54, y: 0.48, z: 1.3, light: 1.12 },
     },
     {
       icon: "repeat",
       title: "Cleaner, more\u00a0often",
       first: "Cleaner,",
-      body: "On commercial buildings it re-scans every two days and cleans when\u00a0needed.",
-      image: { id: "p2-apartments", alt: "The Lienry drone washing the balcony wall of an apartment building" },
-      shot: { x: 0.54, y: 0.48, z: 1.3, light: 1.4 },
+      body: "Book one clean or regular visits. We scan the property again each time we\u00a0come.",
+      image: { id: "p5-solar-farm", alt: "The Lienry drone washing a row of solar panels at first light" },
+      shot: { x: 0.67, y: 0.71, z: 1.3, light: 1.15 },
     },
     {
       icon: "sliders",
@@ -207,7 +207,7 @@ export const benefits = {
       icon: "trailer",
       title: "Nothing to\u00a0install",
       first: "Nothing",
-      body: "At a house, everything arrives on one trailer and leaves with us when we\u00a0finish.",
+      body: "Everything arrives on one trailer, and it all leaves with us when we\u00a0finish.",
       image: { id: "p4-rental", alt: "The Lienry drone washing the rooftop solar panels of a brick terrace" },
       shot: { x: 0.5, y: 0.31, z: 1.5, light: 1.15 },
     },
@@ -215,7 +215,7 @@ export const benefits = {
       icon: "record",
       title: "Every clean on\u00a0record",
       first: "Every clean",
-      body: "Our software keeps what was cleaned, when, and what is due\u00a0next.",
+      body: "Our software keeps what was cleaned and when. You get the photos and the\u00a0video.",
       image: { id: "y2-story-panels", alt: "The Lienry drone washing solar panels on a metal roof, the washed half of the array wet and dark" },
       shot: { x: 0.49, y: 0.43, z: 1.36, light: 1.2 },
     },
@@ -228,8 +228,8 @@ export const benefits = {
  * under the scene.
  */
 export const how = {
-  headline: "From scan to report, on its own",
-  emphasis: "on its own",
+  headline: "From scan to report, in one visit",
+  emphasis: "in one visit",
   intro: "Every clean follows the same five steps, planned on a model of your building.",
   // Beside the stage's Demo data tag: the scene is a coded preview of the software's demo building.
   note: "Model is illustrative. The software will render each property from its scan.",
@@ -237,29 +237,29 @@ export const how = {
   steps: [
     { id: "scan", n: "01", short: "Scan", title: "Maps the building first.", body: "Structure and dimensions, before the first clean." },
     { id: "plan", n: "02", short: "Plan", title: "Every zone gets a plan.", body: "Surface, pressure and route for each part of the building." },
-    { id: "clean", n: "03", short: "Clean", title: "Washes with nobody on site.", body: "Water through the tether, two passes per floor." },
+    { id: "clean", n: "03", short: "Clean", title: "Washes with nobody at height.", body: "Water up the hose from our trailer, two passes per floor." },
     { id: "check", n: "04", short: "Check", title: "Looks again.", body: "A re-scan shades where debris has built up." },
-    { id: "report", n: "05", short: "Report", title: "Back to the dock, on record.", body: "What was cleaned, and when the next clean is due." },
+    { id: "report", n: "05", short: "Report", title: "Back to the trailer, on record.", body: "What was cleaned, with photos and a video for you." },
   ],
 };
 
 /**
  * The bento after the reasons: five linked panels, each a title over two lines (`first`, then `rest` closing on
- * the italic `em`), its own picture drawn in code (the drone at work, the supply's rings, the dock, a house
- * with our trailer beside it, a solar field) and a small coded screen from the software's demo model (src/content/software.ts), in a
+ * the italic `em`), its own picture drawn in code (the drone at work, what the trailer brings, the trailer packed up,
+ * a house with the trailer beside it, a solar field) and a small coded screen from the software's demo model (src/content/software.ts), in a
  * view neither the reasons nor the scan story shows. `icon` names the panel's tile (site/menuGlyphs.ts). Every
  * screen carries the Demo data tag and the band closes on the illustrative note.
  */
 export const bento = {
-  headline: "One system, from the dock to the desk",
-  emphasis: "from the dock to the desk",
-  intro: "The drone, its dock, the tether and the software are designed to work as one.",
+  headline: "One system, from the trailer to the screen",
+  emphasis: "from the trailer to the screen",
+  intro: "The drone, the trailer, the hose and the software are designed to work as one.",
   note: "The panels are illustrative interfaces with demo data.",
   track: "The parts of the system. Use the left and right arrow keys to browse.",
   cards: [
     { id: "route", ground: "night", icon: "layers", first: "A wash plan", rest: "for ", em: "every zone", href: "/platform#software" },
-    { id: "supply", ground: "sky", icon: "tether", first: "Water and power", rest: "on ", em: "one tether", href: "/platform#tether" },
-    { id: "between", ground: "white", icon: "dock", first: "Home on the roof,", rest: "", em: "between cleans", href: "/commercial" },
+    { id: "supply", ground: "sky", icon: "hose", first: "Water and batteries", rest: "on ", em: "one trailer", href: "/platform#hose" },
+    { id: "between", ground: "white", icon: "trailer", first: "Packed and gone,", rest: "", em: "between visits", href: "/platform#trailer" },
     { id: "house", ground: "tint", icon: "home", first: "At a house, just", rest: "", em: "tell us where", href: "/homes-and-rentals" },
     { id: "rows", ground: "night", icon: "sun", first: "Solar rows, washed", rest: "", em: "once or regularly", href: "/solar" },
   ],
@@ -294,20 +294,9 @@ export const factRow = {
  */
 export const systems = {
   headline: "Built for the buildings you own",
-  intro: "One platform on a roof, beside a house or along a solar row.",
+  intro: "One drone and one trailer, at a home, an apartment block or a solar\u00a0row.",
   action: { label: "See the platform", href: "/platform" },
   cards: [
-    {
-      id: "commercial",
-      name: "Apartments and offices",
-      statement: "A dock on the roof, and software that runs the whole building.",
-      figures: [
-        { value: "<70", unit: "m", label: "Building height" },
-        { value: "2", unit: "days", label: "Re-scan interval" },
-        { value: "0", label: "People at height" },
-      ],
-      link: { label: "See apartments and offices", href: "/commercial" },
-    },
     {
       id: "homes",
       name: "Homes and rentals",
@@ -318,6 +307,17 @@ export const systems = {
         { value: "0", label: "Things to install" },
       ],
       link: { label: "See homes and rentals", href: "/homes-and-rentals" },
+    },
+    {
+      id: "commercial",
+      name: "Apartment blocks",
+      statement: "We park beside the block, wash one side at a time and leave nothing behind.",
+      figures: [
+        { value: "<30", unit: "m", label: "Building height" },
+        { value: "2", label: "Passes a floor" },
+        { value: "0", label: "People at height" },
+      ],
+      link: { label: "See apartment blocks", href: "/commercial" },
     },
     {
       id: "solar",
@@ -333,7 +333,7 @@ export const systems = {
   ],
   // Under the row: the commercial and home cards' note opens on commercial.ts designFacts' own, word for word
   // (check 11 looks for it beside each figure); solar's is the cited note (StatBand's CITED_NOTE).
-  designNote: "Design intent. Concept stage. The figures for apartments, offices and homes are what the system is designed for, not results.",
+  designNote: "Design intent. Pre-launch. The figures for homes and apartment blocks are what the system is designed for, not results.",
 };
 
 /**
@@ -341,8 +341,7 @@ export const systems = {
  * action its kind leads to (`actions`, or the card's own `action` where the kind's would not fit) and its
  * subject, `tag`, on the right: the honest stand-in for the reference's dates (the filter already says
  * its kind; no date is invented). Every card links to a page or an anchor that exists, and each picture
- * appears nowhere else on the home page (check 14), with no open dock beside the closed ones (the
- * dock pairing rule). `all` is the six that "All" shows, one of each kind at least; a filter shows its
+ * appears nowhere else on the home page (check 14). `all` is the six that "All" shows, one of each kind at least; a filter shows its
  * own, six at most. Notes are two of the short explainers (src/content/notes.ts), each on a still of the
  * owner's model that no other card or band of the home page shows.
  */
@@ -364,22 +363,21 @@ export const explore = {
   ],
   // What a card of each kind leads to, said on its pill.
   actions: { Solutions: "See the system", Platform: "Open the part", Tools: "Try the tool", Notes: "Read the note", Company: "Read our story" } as Record<string, string>,
-  all: ["company", "note-costs", "platform", "commercial", "fit-check", "homes"],
+  all: ["homes", "commercial", "platform", "note-costs", "fit-check", "company"],
   cards: [
-    { id: "commercial", kind: "Solutions", tag: "Apartments and offices", title: "A dock on the roof, and nobody on a rope", href: "/commercial", image: { id: "c1-commercial-hero", focus: [0.48, 0.42], zoom: 1 } },
-    { id: "homes", kind: "Solutions", tag: "Homes and rentals", title: "Homes and rentals, cleaned by drone", href: "/homes-and-rentals", image: { id: "ho1-homes-hero", focus: [0.475, 0.55], zoom: 1.75 } },
+    { id: "homes", kind: "Solutions", tag: "Homes and rentals", title: "Homes and rentals, cleaned by drone", href: "/homes-and-rentals", image: { id: "y3-story-driveway", focus: [0.38, 0.45], zoom: 1.15 } },
+    { id: "commercial", kind: "Solutions", tag: "Apartment blocks", title: "An apartment block, and nobody on a rope", href: "/commercial", image: { id: "s4-scan", focus: [0.36, 0.28], zoom: 1.3 } },
     { id: "solar", kind: "Solutions", tag: "Solar", action: "See solar", title: "Solar panels at the right pressure", href: "/solar", image: { id: "so2-solar-closeup", focus: [0.55, 0.42], zoom: 1 } },
     { id: "soiling", kind: "Solutions", tag: "Soiling", action: "See the figures", title: "What dust costs a solar array", href: "/solar#soiling", image: { id: "so1-solar-hero", focus: [0.48, 0.45], zoom: 1.35 } },
     { id: "platform", kind: "Platform", tag: "Six parts", action: "See the platform", title: "Six parts of one platform", href: "/platform", image: { id: "f2-camera", focus: [0.54, 0.3], zoom: 1 } },
-    { id: "dock", kind: "Platform", tag: "Dock", title: "A home on the roof", href: "/platform#dock", image: { id: "f4-dock", focus: [0.5, 0.5], zoom: 1 } },
-    { id: "tether", kind: "Platform", tag: "Tether", title: "Water and power, always connected", href: "/platform#tether", image: { id: "s2-tether", focus: [0.6, 0.52], zoom: 1.15 } },
-    { id: "drone", kind: "Platform", tag: "Drone", title: "Built to wash, not to fly far", href: "/platform#drone", image: { id: "f3-surface", focus: [0.55, 0.42], zoom: 1.1 } },
+    { id: "hose", kind: "Platform", tag: "Hose", title: "Water from the ground, all the way up", href: "/platform#hose", image: { id: "f3-surface", focus: [0.5, 0.45], zoom: 1.05 } },
+    { id: "drone", kind: "Platform", tag: "Drone", title: "Built to wash, not to fly far", href: "/platform#drone", image: { id: "m1-drone-master", focus: [0.52, 0.36], zoom: 1 } },
     { id: "fit-check", kind: "Tools", tag: "Fit check", title: "Seven questions: is your building a fit?", href: "/fit-check" },
     { id: "calculator", kind: "Tools", tag: "Calculator", title: "What outsourced cleaning adds up to", href: "/calculator" },
-    { id: "note-costs", kind: "Notes", tag: "Costs", title: "What exterior cleaning adds up to over ten years", href: "/notes/cleaning-costs-over-ten-years", image: { id: "p5-solar-farm", focus: [0.68, 0.47], zoom: 1.7 } },
-    { id: "note-clean", kind: "Notes", tag: "Platform", title: "How a Lienry clean is meant to run", href: "/notes/how-a-lienry-clean-runs", image: { id: "s6-automation", focus: [0.5, 0.42], zoom: 1.2 } },
+    { id: "note-costs", kind: "Notes", tag: "Costs", title: "What exterior cleaning adds up to over ten years", href: "/notes/cleaning-costs-over-ten-years", image: { id: "h0-hero-still", focus: [0.6, 0.3], zoom: 1.2 } },
+    { id: "note-clean", kind: "Notes", tag: "Platform", title: "How a Lienry clean is meant to run", href: "/notes/how-a-lienry-clean-runs", image: { id: "f1-tether", focus: [0.57, 0.64], zoom: 1.3 } },
     { id: "company", kind: "Company", tag: "Our story", title: "Why we are building Lienry", href: "/company", image: { id: "co1-company", focus: [0.527, 0.29], zoom: 1.12 } },
-    { id: "round", kind: "Company", tag: "Pre-seed", action: "See the round", title: "Pre-launch, raising pre-seed, with a pilot next", href: "/company#round", image: { id: "s5-software", focus: [0.5, 0.42], zoom: 1 } },
+    { id: "round", kind: "Company", tag: "Pre-seed", action: "See the round", title: "Pre-launch, raising pre-seed, with first cleans next", href: "/company#round", image: { id: "s5-software", focus: [0.5, 0.42], zoom: 1 } },
   ] as ExploreCard[],
 };
 
@@ -387,18 +385,18 @@ export const explore = {
 export const safety = {
   headline: "Built so nobody works at height",
   body: "What owners and facilities managers ask first. Choose a point to see it on the drawing.",
-  link: { label: "Read about the tether", href: "/platform#tether" },
+  link: { label: "Read about the hose", href: "/platform#hose" },
   points: [
-    { id: "tether", title: "Tether", answer: "Water and power run through one line from the dock, so nothing is carried and nothing runs out." },
+    { id: "hose", title: "Water from the ground", answer: "Water runs up one hose from our trailer, so the drone never lifts a tank. It flies on batteries." },
     { id: "camera", title: "Obstacle camera", answer: "A camera on the drone is designed to steer it clear of what is around it. Its fail-safes are still being finalised." },
     { id: "surface", title: "Surface checks", answer: "The drone checks the surface onboard, on every pass, and sets its pressure to suit the material." },
-    { id: "dock", title: "Weatherproof dock", answer: "Between cleans the drone shelters in its dock. Its weather limits are still being finalised." },
-    { id: "height", title: "Nobody at height", answer: "No rope access and no lift. The drone does the work at the glass, on buildings under 70 metres." },
+    { id: "signal", title: "Lost signal", answer: "If the drone loses its link, it is designed to hover, try to reconnect, then come down and land by itself." },
+    { id: "height", title: "Nobody at height", answer: "No rope access and no lift. The drone does the work at the glass, on buildings under 30 metres." },
     { id: "site", title: "Site permissions", answer: "We do not claim any approvals. What each site will need is still being finalised." },
   ],
   drawing: {
-    alt: "A building drawn in section, like a blueprint. A dock on the roof feeds a hose over the parapet to a drone washing the glass. Its camera looks down at a balcony. Beside the far wall an empty rope platform is crossed out.",
-    limit: "Under 70 metres",
+    alt: "A building drawn in section, like a blueprint. Our trailer stands on the ground beside it and feeds a hose up to a drone washing the glass. Its camera looks down at a balcony. Beside the far wall an empty rope platform is crossed out.",
+    limit: "Under 30 metres",
     scale: "Section, not to scale",
   },
 };
@@ -406,30 +404,31 @@ export const safety = {
 export const faq = {
   headline: "Frequently asked\u00a0questions",
   emphasis: "questions",
-  link: { label: "Ask us on a call", href: "#book-a-call" },
+  link: { label: "Ask us in a demo", href: "/demo" },
 };
 
 /**
- * The page's last band: the drone home in its dock for the night, with the booking card standing in the
+ * The page's last band: the drone washing the doors of a house, with the booking card standing in the
  * scene. The ticks say what the card does, so they change only with it.
  */
 export const finale = {
   headline: "Clean glass. Feet on the ground.",
   emphasis: "Feet on the ground.",
-  lead: "Tell us about your building on a short\u00a0call.",
-  ticks: ["20 minutes, video or phone", "Sydney time, with yours beside it", "Nothing is booked until we confirm it by\u00a0email"],
+  lead: "See how we would clean your home or apartment\u00a0block.",
+  ticks: ["Free, 20 minutes, video or phone", "Sydney time, with yours beside it", "You talk to one of our founders"],
   link: { label: "Check your building", href: "/fit-check" },
-  image: { id: "s1-dock", alt: "The Lienry dock shut for the night on a wet roof terrace, the drone parked inside behind its lit front" },
-  card: { title: "Book a call", note: "Lienry is pre-launch. We reply personally." },
+  image: { id: "ho1-homes-hero", alt: "The Lienry drone washing the glass doors of a white gabled house, its hose trailing along the terrace" },
+  card: { title: "Book a demo", note: "Pick a time that suits you." },
 };
 
 /**
- * The booking card in the finale and on /register-interest: pick a weekday and a time for a 20 minute call,
- * then leave your details. Lienry has no booking service, so nothing is booked on the spot: the day and time travel
- * with the enquiry and a person confirms them by email. Times are Sydney time; a visitor elsewhere also
- * sees each in their own.
+ * The booking card on /demo, in the finale and on /register-interest: pick a weekday and a time for a 20 minute demo by
+ * video or phone, then leave your details. Where our calendar answers (integrations/google), taken times are shown
+ * as taken and the demo is booked on the spot; without it the day and time travel with the enquiry and a person confirms
+ * them by email. Times are Sydney time; a visitor elsewhere also sees each in their own.
  */
 export const booking = {
+  minutes: 20,
   facts: [
     { icon: "clock", text: "20 minutes" },
     { icon: "video", text: "Video or phone" },
@@ -443,17 +442,33 @@ export const booking = {
   // Weekdays from tomorrow, up to four weeks out.
   daysAhead: 28,
   yours: "your time",
-  skip: "Rather not pick a time? Register interest instead.",
+  skip: "Rather not pick a time? Send us a message instead.",
   // Before the calendar has its days (no script yet, or none at all), in the same place, with the same way on.
   slow: "Calendar not loading?",
   change: "Change",
-  callBy: { legend: "Call me by", video: "Video call", phone: "Phone" },
-  cover: { label: "What should we cover?", placeholder: "Your building, which surfaces, and when." },
-  submit: "Request this time",
-  note: "Nothing is booked until we confirm it by email.",
+  callBy: { legend: "How should we talk?", video: "Video call", phone: "Phone" },
+  cover: { label: "What should we look at? (optional)", placeholder: "Windows, roof, walls or driveway, and how many floors." },
+  // With our calendar answering, a demo is booked; without it, asked for.
+  submit: { live: "Book my demo", ask: "Request this time" },
+  message: "Send message",
+  note: { live: "You get an email and a calendar invitation straight away.", ask: "Nothing is booked until we confirm it by email." },
   closed: "That day is no longer open. Please pick another.",
+  taken: "Someone has just taken that time. Please pick another.",
+  takenLabel: "taken",
+  full: "You already have two demos coming up. Reply to one of our emails to change it.",
+  booked: {
+    headline: "Your demo is booked",
+    when: "When",
+    how: "How",
+    video: "Video call. The link is in your invitation.",
+    phone: (number: string) => `We call you on ${number}.`,
+    invite: "Invitation",
+    sentTo: (email: string) => `On its way to ${email}.`,
+    change: "Need another time? Reply to our email and we will move it.",
+  },
   success: (when: string) => ({
-    headline: "Request sent.",
+    headline: "Request sent",
     body: `We will reply by email to confirm ${when}, or to offer another time. Nothing is booked until we reply.`,
   }),
+  sent: { headline: "Message sent", body: "Thank you. One of us will read it and reply to you personally." },
 };

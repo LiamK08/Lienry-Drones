@@ -5,7 +5,7 @@ import { NOZZLE, PORT, buildDrone } from "./drone";
 import * as glsl from "./shaders";
 import { TALL, WIDE, shotAt, type View } from "./shots";
 import { SCAN_ENDS, ZONES_FROM, cleanTime, rescanBeat, rescanY, scanBeat, scanY, storyNumbers, type StoryNumbers } from "./story";
-import { CLEAN, D, DOCK, FLOORS, H, LANTERN, RECORD, RECORD_BLOCKS, ROOF_Y, W, buildFrameStrips, buildPanes, buildRouteStrips, seeded, washPath, type Pane, type Vec3 } from "./world";
+import { CLEAN, D, FLOORS, H, HOME, LANTERN, RECORD, RECORD_BLOCKS, REEL, ROOF_Y, W, buildFrameStrips, buildPanes, buildRouteStrips, seeded, washPath, type Pane, type Vec3 } from "./world";
 
 const FOV = 30;
 /** After the last scroll or pointer move the scene drifts on for this long, then holds still (and stops drawing). */
@@ -64,7 +64,7 @@ export class ScanStage {
   private readonly route: Mesh<BufferGeometry, ShaderMaterial>;
   private readonly frame: Mesh<BufferGeometry, ShaderMaterial>;
   private readonly drone = buildDrone();
-  private readonly tether: { mesh: Mesh<BufferGeometry, ShaderMaterial>; position: Float32Array };
+  private readonly hose: { mesh: Mesh<BufferGeometry, ShaderMaterial>; position: Float32Array };
   private readonly spray: Points<BufferGeometry, ShaderMaterial>;
   private readonly view: View = { target: [0, 20, 0], dist: 120, az: 1, pol: 1.2, shift: 0.18, follow: 0, aim: 0 };
   private readonly dronePlace = new Vector3();
@@ -176,7 +176,7 @@ export class ScanStage {
 
     this.add(this.drone.group, 8);
 
-    const n = TETHER_POINTS;
+    const n = HOSE_POINTS;
     const tg = new BufferGeometry();
     const position = new Float32Array(n * 6);
     const run = new Float32Array(n * 2);
@@ -188,8 +188,8 @@ export class ScanStage {
     tg.setAttribute("position", new BufferAttribute(position, 3));
     tg.setAttribute("aRun", new BufferAttribute(run, 1));
     tg.setIndex(index);
-    this.tether = { mesh: new Mesh(tg, new ShaderMaterial({ ...premultiplied, side: DoubleSide, uniforms: { uOn: value(0), uTime: value(0) }, vertexShader: glsl.tetherVertex, fragmentShader: glsl.tetherFragment })), position };
-    this.add(this.tether.mesh, 9);
+    this.hose = { mesh: new Mesh(tg, new ShaderMaterial({ ...premultiplied, side: DoubleSide, uniforms: { uOn: value(0), uTime: value(0) }, vertexShader: glsl.hoseVertex, fragmentShader: glsl.hoseFragment })), position };
+    this.add(this.hose.mesh, 9);
 
     const rnd = seeded(23);
     const sg = new BufferGeometry();
@@ -320,14 +320,15 @@ export class ScanStage {
   }
 
   /** Where the drone flies at a point of the story, and where it looks. */
-  private flight(s: number, out: Vector3, look: Vector3): { spray: number; tethered: number } {
+  private flight(s: number, out: Vector3, look: Vector3): { spray: number; fed: number } {
     const orbit = (turn: number, y: number, r = 1) => {
       out.set(Math.sin(turn) * 20.5 * r, y, Math.cos(turn) * 17 * r);
       look.set(0, y - 1, 0);
     };
+    // Over the trailer's end of the street, clear of the wall, as high as the job begins.
     const hover = () => {
-      out.set(DOCK[0] + 1.5, ROOF_Y + 5.6, DOCK[2] + 1.5);
-      look.set(DOCK[0] - 8, ROOF_Y + 5, DOCK[2] - 5);
+      out.set(W / 2 + 2.4, ROOF_Y + 1.5, D / 2 + 6.4);
+      look.set(W / 2 - 6, ROOF_Y - 2, 0);
     };
     const [a, b] = [this.v[8], this.v[9]];
     /** From what `out` holds now to the next place, by k. */
@@ -343,34 +344,34 @@ export class ScanStage {
       out.set(34, 62, 30);
       look.set(0, 40, 0);
       blend(smooth(s, -0.9, -0.05), () => falling(0));
-      return { spray: 0, tethered: 0 };
+      return { spray: 0, fed: 0 };
     }
     if (s < 1) {
       falling(clamp(s / SCAN_ENDS));
       blend(smooth(s, SCAN_ENDS - 0.02, 1), hover);
-      return { spray: 0, tethered: smooth(s, 0.98, 1) };
+      return { spray: 0, fed: smooth(s, 0.98, 1) };
     }
     if (s < 3) {
       const t = cleanTime(s);
       hover();
-      if (s < 2) return { spray: 0, tethered: 1 };
+      if (s < 2) return { spray: 0, fed: 1 };
       blend(smooth(t, 0, CLEAN.near * 0.9), () => {
         const p = washPath(t);
         out.set(...p.at);
         look.set(p.at[0] > W / 2 ? 0 : p.at[0], p.at[1], p.at[0] > W / 2 ? 0 : D / 2);
       });
-      return { spray: smooth(t, CLEAN.near * 0.8, CLEAN.near) * (1 - smooth(t, CLEAN.far - 0.01, CLEAN.far + 0.03)), tethered: 1 };
+      return { spray: smooth(t, CLEAN.near * 0.8, CLEAN.near) * (1 - smooth(t, CLEAN.far - 0.01, CLEAN.far + 0.03)), fed: 1 };
     }
     const up = rescanBeat(s);
     out.set(...washPath(1).at);
     look.set(0, 2.4, 0);
     blend(smooth(s, 3, 3.08), () => orbit(0.9 + up * 5.9, 1.6 + up * (H + 3)));
     blend(smooth(s, 3.68, 3.86), hover);
-    blend(smooth(s, 3.95, 4.2), () => {
-      out.set(DOCK[0], ROOF_Y + 1.9, DOCK[2]);
-      look.set(DOCK[0] - 8, ROOF_Y + 1.9, DOCK[2] - 5);
+    blend(smooth(s, 3.9, 4.36), () => {
+      out.set(...HOME);
+      look.set(HOME[0] - 9, HOME[1], HOME[2] + 3);
     });
-    return { spray: 0, tethered: 1 - smooth(s, 3.02, 3.1) + smooth(s, 3.72, 3.86) };
+    return { spray: 0, fed: 1 - smooth(s, 3.02, 3.1) + smooth(s, 3.72, 3.86) };
   }
 
   private draw(now: number) {
@@ -407,7 +408,7 @@ export class ScanStage {
     c.uBand.value = rising;
 
     // The camera, and the drone it follows through the clean.
-    const { spray, tethered } = this.flight(s, this.v[0], this.aim);
+    const { spray, fed } = this.flight(s, this.v[0], this.aim);
     if (!this.placed) this.dronePlace.copy(this.v[0]);
     else this.dronePlace.lerp(this.v[0], 1 - Math.exp(-dt * 11));
     const view = shotAt(wide ? WIDE : TALL, s, this.view);
@@ -477,7 +478,7 @@ export class ScanStage {
     const shown = smooth(s, -0.95, -0.5) * (1 - smooth(s, 4.14, 4.3));
     d.visible = shown > 0.004;
     this.drone.body.uniforms.uOn.value = shown;
-    this.drone.rotor.uniforms.uOn.value = shown * (1 - smooth(s, 4.12, 4.2));
+    this.drone.rotor.uniforms.uOn.value = shown * (1 - smooth(s, 4.34, 4.44));
     this.drone.rotor.uniforms.uSpin.value = time * 9;
     // Behind the building it is drawn before the front glass, so the glass covers it.
     const inFront = d.position.x > W / 2 || d.position.z > D / 2 || d.position.y > ROOF_Y;
@@ -507,43 +508,30 @@ export class ScanStage {
       (flow.uTo.value as Vector3).set(from.x, from.y, D / 2 - 0.05);
       flow.uTime.value = time;
     }
-    this.lay(d, tethered * shown);
+    this.lay(d, fed * shown);
 
     this.renderer.render(this.scene, this.camera);
     this.report(s, fold, map);
   }
 
-  /** The tether, from the dock up over the parapet and out to the drone, as a strip turned to the camera. */
+  /** The hose, from the trailer's reel over the street and up to the drone, as a strip turned to the camera. */
   private lay(drone: Group, on: number) {
-    const { mesh, position } = this.tether;
+    const { mesh, position } = this.hose;
     mesh.visible = on > 0.004;
     if (!mesh.visible) return;
     mesh.material.uniforms.uOn.value = on;
     mesh.material.uniforms.uTime.value = this.time;
     const port = drone.localToWorld(this.v[3].copy(PORT));
     const [a, b, c, e] = [this.v[4], this.v[5], this.v[6], this.v[7]];
-    a.set(DOCK[0], ROOF_Y + 1.3, DOCK[2]);
-    const gx = clamp(port.x, -W / 2 + 0.6, W / 2);
-    const gz = clamp(port.z, -D / 2 + 0.6, D / 2);
-    const over = port.y < ROOF_Y + 1.6;
-    if (over) {
-      // Over the parapet at the point nearest the drone, then a slack curve down to it.
-      b.set(mix(DOCK[0], gx, 0.7), ROOF_Y + 1.75, mix(DOCK[2], gz, 0.7));
-      c.set(gx + Math.sign(port.x - gx) * 0.7, ROOF_Y + 1.3, gz + Math.sign(port.z - gz) * 0.7);
-      e.copy(c).lerp(port, 0.55);
-      e.x += (port.x - gx) * 0.5;
-      e.z += (port.z - gz) * 0.55;
-    } else {
-      b.copy(a).lerp(port, 0.3);
-      b.y = mix(a.y, port.y, 0.2);
-      c.copy(a).lerp(port, 0.62);
-      c.y = mix(a.y, port.y, 0.5) - 0.4;
-      e.copy(a).lerp(port, 0.85);
-      e.y = port.y - 0.9;
-    }
+    a.set(...REEL);
+    // Off the reel, over the ground in an easy bend, and up under the drone: its own weight holds it nearly upright.
+    const high = clamp((port.y - 2) / 8);
+    b.set(mix(a.x, port.x, 0.42), mix(mix(a.y, port.y, 0.4) - 0.5, 0.25, high), mix(a.z, port.z, 0.42) + 1.2 * high);
+    c.set(mix(a.x, port.x, 0.86), mix(mix(a.y, port.y, 0.7) - 0.4, 1.6 + port.y * 0.06, high), mix(a.z, port.z, 0.86) + 1.1 * high);
+    e.set(port.x, mix(mix(a.y, port.y, 0.88) - 0.2, port.y * 0.6, high), port.z + 0.7 * high);
     const pts = [a, b, c, e, port];
     const eye = this.camera.position;
-    const n = TETHER_POINTS;
+    const n = HOSE_POINTS;
     const width = mix(0.075, 0.042, this.view.follow);
     let px = 0;
     let py = 0;
@@ -592,7 +580,7 @@ export class ScanStage {
   }
 }
 
-const TETHER_POINTS = 56;
+const HOSE_POINTS = 56;
 const SPRAY_POINTS = 720;
 /** How deep in view the record stands. */
 const MAP_DEPTH = 30;

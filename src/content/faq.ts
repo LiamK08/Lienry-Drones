@@ -10,10 +10,12 @@ import { solarStats } from "@/content/stats";
 // The one figure an answer cites, rendered from stats.ts with its primary source, never retyped.
 const unsw = solarStats.find((s) => s.id === "unsw-soiling")!;
 
-export type FaqId = "surfaces" | "height" | "safety" | "home-safety" | "bring" | "home" | "after" | "site" | "weather" | "weather-visit" | "weather-both" | "water" | "roof" | "approvals" | "pilot" | "cost" | "score" | "result" | "calc-how" | "calc-data" | EnquiryFaqId | FitCheckFaqId;
+export type FaqId = "surfaces" | "height" | "safety" | "bring" | "home" | "after" | "site" | "weather" | "water" | "roof" | "approvals" | "start" | "cost" | "score" | "result" | "calc-how" | "calc-data" | DemoFaqId | EnquiryFaqId | FitCheckFaqId;
 
 // r2-company (9 December 2026): the enquiry page's questions (/register-interest, on its night band).
 type EnquiryFaqId = "enquiry-who" | "enquiry-ready" | "enquiry-booked" | "enquiry-details" | "enquiry-service";
+// /demo (31 December 2026): the questions before a booking.
+type DemoFaqId = "demo-who" | "demo-free" | "demo-ready" | "demo-change" | "demo-place";
 // r2-fitcheck-page (9 December 2026): where the fit check's questions come from, and changing an answer.
 type FitCheckFaqId = "questions" | "change";
 
@@ -43,28 +45,16 @@ export const faqItems: readonly FaqEntry[] = [
   {
     id: "height",
     q: "How tall a building can it clean?",
-    a: "The commercial system is designed for buildings under 70 metres:",
+    a: "Buildings under 30 metres tall, about nine floors:",
     points: [
-      { label: "Where it lives", text: "a weatherproof dock on the roof" },
-      { label: "How it reaches the facade", text: "on a tether fed from above, so it never carries water" },
-      { label: "How often it looks", text: "a re-scan every two days, which you can change" },
+      { label: "Where it starts", text: "on the ground, beside our trailer" },
+      { label: "How the water gets there", text: "up a hose from the pump on the trailer, so the drone never lifts a tank" },
+      { label: "How it works down", text: "one side at a time from the top, two passes a floor" },
     ],
+    after: "If yours is taller, tell us about it all the same.",
   },
   {
     id: "safety",
-    q: "How is it kept safe?",
-    a: "It is designed so nobody works at height:",
-    points: [
-      { label: "Tether", text: "water and power stay connected, so nothing is carried" },
-      { label: "Obstacle camera", text: "avoidance built into the drone" },
-      { label: "Surface checks", text: "onboard, on every pass" },
-      { label: "Weatherproof dock", text: "shelter between cleans" },
-    ],
-    after: "Fail-safes are still being finalised.",
-  },
-  // At homes, rentals and solar sites we bring everything and fly the clean (24 December 2026).
-  {
-    id: "home-safety",
     q: "How is it kept safe?",
     a: "It is designed so nobody works at height:",
     points: [
@@ -72,13 +62,15 @@ export const faqItems: readonly FaqEntry[] = [
       { label: "Hose", text: "water comes up from the ground, so no tank is lifted" },
       { label: "Obstacle camera", text: "avoidance built into the drone" },
       { label: "Surface checks", text: "onboard, on every pass" },
+      { label: "Lost signal", text: "the drone is designed to hover, try to reconnect, then land by itself" },
     ],
-    after: "Fail-safes are still being finalised.",
+    after: "Some of its fail-safes are still being finalised.",
   },
+  // We come to every property, bring everything and fly the clean ourselves (24 and 31 December 2026).
   {
     id: "bring",
     q: "What do you bring with you?",
-    a: "At a house or a solar site, everything the clean needs, on one trailer:",
+    a: "Everything the clean needs, on one trailer:",
     points: [
       { label: "The drone", text: "flown by us" },
       { label: "The hose", text: "on a reel, for water only" },
@@ -95,31 +87,29 @@ export const faqItems: readonly FaqEntry[] = [
   {
     id: "after",
     q: "What do I get after a clean?",
-    a: "At a house or a solar site, photos and a video of the clean, with a record of what we washed and when. There is nothing for you to install.",
+    a: "Photos and a video of the clean, a map of where the dirt was, and a record of what we washed and when. There is nothing for you to install.",
   },
   { id: "site", q: "What do you need on the day?", a: "Room to park a trailer nearby, and a way to reach the areas you want cleaned. The water and power we need on site are still being finalised, and so is how much water a clean uses. The litres in our software demo are an example." },
-  { id: "weather", q: "What happens in bad weather?", a: "Between cleans it shelters in its weatherproof dock. Its weather limits are still being finalised." },
-  { id: "weather-visit", q: "What happens in bad weather?", a: "We pick another day. The drone's weather limits are still being finalised." },
-  { id: "weather-both", q: "What happens in bad weather?", a: "On a tower the drone waits in its weatherproof dock. At a house or a solar site we pick another day. Its weather limits are still being finalised." },
-  { id: "water", q: "How much water does it use?", a: "On the roof system the tether is fed from above. Water use per clean is still being finalised. The litres in our software demo are an example." },
-  { id: "roof", q: "Does it need rooftop access?", a: "On commercial buildings it lives in a dock on the roof. What the roof needs is still being finalised." },
-  { id: "approvals", q: "What permissions will it need?", a: "We do not claim any approvals. Lienry is at concept stage, and what each site will need is still being finalised." },
+  { id: "weather", q: "What happens in bad weather?", a: "We pick another day. The drone's weather limits are still being finalised." },
+  { id: "water", q: "How much water does it use?", a: "Water comes up the hose from the pump on our trailer. How much a clean uses is still being finalised. The litres in our software demo are an example." },
+  { id: "roof", q: "Do you need to go on the roof?", a: "No. The drone lifts off from the ground beside our trailer, and nothing is left on your roof." },
+  { id: "approvals", q: "What permissions will it need?", a: "We do not claim any approvals. We are pre-launch, and what each site will need is still being finalised." },
   {
-    id: "pilot",
-    q: "How does the pilot program work?",
-    a: "We are preparing a pilot program for commercial buildings under 70 metres:",
+    id: "start",
+    q: "When can you clean my property?",
+    a: "We are pre-launch and getting ready for our first cleans in Sydney:",
     points: [
-      { label: "Who it is for", text: "building owners and facilities managers in Sydney" },
-      { label: "What runs", text: "the roof dock, its tether and our software" },
-      { label: "The first step", text: "a conversation about your building" },
+      { label: "Who they are for", text: "home owners, landlords and apartment blocks" },
+      { label: "The first step", text: "a free 20 minute demo by video or phone" },
+      { label: "What you find out", text: "what we could clean, and what we would need on the day" },
     ],
-    after: "Dates and terms are still being finalised.",
-    link: { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
+    after: "Dates are still being finalised.",
+    link: { label: "Book a demo", href: "/demo" },
   },
   {
     id: "cost",
     q: "What will it cost?",
-    a: "Pricing is still being finalised. We are not publishing prices before the pilot program.",
+    a: "Pricing is still being finalised. We are not publishing prices before our first cleans.",
     link: { label: "Add up what outsourced cleaning costs you now", href: "/calculator" },
   },
   // The two tools explain themselves. Each answer restates the tool's own logic (FitCheck.tsx's weights
@@ -129,7 +119,7 @@ export const faqItems: readonly FaqEntry[] = [
     q: "How is the score worked out?",
     a: "Your seven answers make a score out of 100, weighted as the design brief is:",
     points: [
-      { label: "The building", text: "height, a place to work from, and water and power count 20 each" },
+      { label: "The building", text: "height, room for our trailer, and water and power count 20 each" },
       { label: "The clean", text: "the other four questions count 10 each" },
       { label: "Yes and Partly", text: "a Yes counts in full and a Partly counts half" },
       { label: "A No on the building", text: "keeps the score under 40, and a Partly there keeps it under 75, because the design needs all three" },
@@ -139,14 +129,14 @@ export const faqItems: readonly FaqEntry[] = [
   {
     id: "result",
     q: "What happens if I ask for my result?",
-    a: "Nothing is sent until you ask. Then your answers and your score come to us with your name and email, and we read every one and reply personally with your result and what a pilot would need.",
+    a: "Nothing is sent until you ask. Then your answers and your score come to us with your name and email, and we read every one and reply personally with your result and what a clean would need.",
   },
   // r2-fitcheck-page: the small print of the retired "Indicative, not a site survey" card lives here now.
   {
     id: "questions",
     q: "Where do the questions come from?",
-    a: "From the Lienry design brief. Each one is a thing the design rests on: the building's height, room for a dock or a trailer, water and power nearby, what the outside is made of and what you want from a clean.",
-    after: "Lienry is at concept stage and site requirements are still being finalised, so treat the result as the start of a conversation.",
+    a: "From the Lienry design brief. Each one is a thing the design rests on: the building's height, room for our trailer, water and power nearby, what the outside is made of and what you want from a clean.",
+    after: "We are pre-launch and site requirements are still being finalised, so treat the result as the start of a conversation.",
   },
   {
     id: "change",
@@ -184,8 +174,8 @@ export const faqItems: readonly FaqEntry[] = [
     q: "What should I have ready?",
     a: "If you know them, three things help us say more about your property:",
     points: [
-      { label: "Height", text: "whether it is under 70 metres tall" },
-      { label: "A place to work from", text: "room for a dock on the roof, or a trailer close by" },
+      { label: "Height", text: "whether it is under 30 metres tall, about nine floors" },
+      { label: "Room to park", text: "space for our trailer close by" },
       { label: "Water and power", text: "whether they are close to that spot" },
     ],
     after: "The fit check asks them too, among its seven questions from the design brief.",
@@ -193,35 +183,61 @@ export const faqItems: readonly FaqEntry[] = [
   },
   {
     id: "enquiry-booked",
-    q: "Is the call booked when I pick a time?",
-    a: "No. The day and time travel with your enquiry, and nothing is booked until we confirm it by email. The times are Sydney time.",
+    q: "Is my demo booked when I pick a time?",
+    a: "The page tells you as soon as you press the button. If it says your demo is booked, an email and a calendar invitation are on their way. If it says request sent, we reply by email to confirm the time. The times are Sydney time.",
+  },
+  {
+    id: "demo-who",
+    q: "Who will I speak to?",
+    a: "One of our founders. We are a small team, and we take these calls ourselves.",
+  },
+  {
+    id: "demo-free",
+    q: "Is it free?",
+    a: "Yes. There is no cost and no obligation. It takes about 20 minutes.",
+  },
+  {
+    id: "demo-ready",
+    q: "Do I need to prepare anything?",
+    a: "No. If you can, tell us how many floors your property has and which parts need a clean. A photo of the outside helps too.",
+  },
+  {
+    id: "demo-change",
+    q: "Can I change the time?",
+    a: "Yes. Reply to the email we send you, and we will move it.",
+  },
+  {
+    id: "demo-place",
+    q: "Will you come to my property for the demo?",
+    a: "The demo is a video or phone call. If your property looks like a fit, we talk about when we could come to you.",
   },
   {
     id: "enquiry-details",
     q: "What happens to my details?",
-    a: "We use your details to reply to your enquiry, to keep you informed about the pilot program and the product, and to understand which kinds of properties people are asking about. We do not sell your details and we do not share them with advertisers.",
+    a: "We use your details to reply to your enquiry, to keep you informed about our service, and to understand which kinds of properties people are asking about. We do not sell your details and we do not share them with advertisers.",
     link: { label: "Privacy policy", href: "/privacy" },
   },
   {
     id: "enquiry-service",
     q: "Is Lienry in service yet?",
-    a: "No. Everything on this site describes the design, and none of it is in service yet. We are raising a pre-seed round to build the system and run a pilot with a small number of commercial buildings under 70 metres in Sydney.",
+    a: "No. Everything on this site describes the design, and none of it is in service yet. We are getting ready for our first cleans in Sydney, at homes and apartment blocks.",
     link: { label: "About the company", href: "/company" },
   },
 ];
 
 /** The questions each page shows, in display order. */
 export const faqSets = {
-  home: ["bring", "home", "after", "safety", "weather-both", "roof", "approvals", "pilot"],
-  platform: ["surfaces", "height", "safety", "weather-both", "water", "roof", "bring", "home", "after", "site", "approvals", "pilot", "cost"],
-  commercial: ["roof", "safety", "weather", "water", "approvals", "pilot", "cost"],
-  homes: ["bring", "home", "weather-visit", "after", "site", "home-safety", "approvals", "cost"],
-  solar: ["surfaces", "bring", "weather-visit", "site", "approvals"],
-  fitCheck: ["score", "questions", "change", "result", "height", "roof", "surfaces", "pilot"],
-  calculator: ["calc-how", "calc-data", "cost", "pilot"],
+  home: ["bring", "home", "after", "height", "safety", "weather", "start", "cost"],
+  platform: ["surfaces", "height", "safety", "bring", "home", "after", "site", "weather", "water", "roof", "approvals", "start", "cost"],
+  commercial: ["bring", "height", "roof", "safety", "weather", "after", "approvals", "start", "cost"],
+  homes: ["bring", "home", "weather", "after", "site", "safety", "approvals", "cost"],
+  solar: ["surfaces", "bring", "weather", "site", "approvals"],
+  fitCheck: ["score", "questions", "change", "result", "height", "site", "surfaces", "start"],
+  calculator: ["calc-how", "calc-data", "cost", "start"],
   // r2-company: /register-interest.
+  demo: ["demo-who", "demo-free", "demo-ready", "demo-place", "enquiry-booked", "demo-change", "enquiry-service"],
   enquiry: ["enquiry-who", "enquiry-ready", "enquiry-booked", "enquiry-details", "enquiry-service"],
-} as const satisfies Record<"home" | "platform" | "commercial" | "homes" | "solar" | "fitCheck" | "calculator" | "enquiry", readonly FaqId[]>;
+} as const satisfies Record<"home" | "platform" | "commercial" | "homes" | "solar" | "fitCheck" | "calculator" | "demo" | "enquiry", readonly FaqId[]>;
 
 /**
  * A page's questions from the bank, in its set's order. Given the page's own path (`here`), an answer

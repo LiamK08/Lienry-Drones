@@ -5,5 +5,5 @@ export const notFoundPage = {
   emphasis: "at this address",
   lead: "The page may have moved, or the link may be mistyped.",
   primary: { label: "Go to the home page", href: "/" },
-  secondary: { label: "Register interest", href: "/register-interest" },
+  secondary: { label: "Send a message", href: "/register-interest" },
 };

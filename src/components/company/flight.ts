@@ -1,4 +1,4 @@
-// The way each drone flies over /company's street: out of its dock on a roof, up and out towards the reader, then
+// The way each drone flies over /company's street: up from beside its trailer on the street and out towards the reader, then
 // along the near glass to where it holds. Worked out from the street itself, so one rule serves every width.
 import type { Street, Words } from "./canyon";
 import type { Fix } from "./streetPainter";
@@ -16,10 +16,10 @@ const LEAVES = [0.3, 0.65] as const;
 const FLIES = 4.2;
 
 export function createFlight(street: Street, words: Words, s: 0 | 1) {
-  const { w, h, docks, dock } = street;
+  const { w, h, trailers, size } = street;
   const side = s ? 1 : -1;
   const cx = w / 2;
-  const [dx, dy] = docks[s];
+  const [dx, dy] = trailers[s];
   const beside = cx - words.half > 190;
   // The left-hand drone comes right down the street to the reader; the right-hand one holds further up it.
   const full = beside ? clamp(w / 1440, 0.72, 1.35) * (s ? 0.64 : 0.9) : clamp((w / 390) ** 0.7, 0.9, 1.75) * (s ? 0.36 : 0.46);
@@ -27,15 +27,16 @@ export function createFlight(street: Street, words: Words, s: 0 | 1) {
   const near = beside ? words.half + 158 * full + 14 : 0;
   const d = Math.abs(dx - cx);
   const out = (v: number) => Math.max(near, v);
-  // Over its dock, clear of the lids.
-  const above = dy - 116 * dock - 62 * full - 14;
+  // Beside its trailer, on the street, and where it holds: well up the glass.
+  const foot = dy - 62 * 0.36 * full;
+  const above = beside ? h * 0.46 : h * 0.66;
   const stops: Stop[] = beside
     ? s
-      ? [[d, dy - 40 * dock, 0.42], [d, dy - 120 * dock, 0.5], [out(d + 10), h * 0.2, 0.8], [out(d + 60), h * 0.12, 1], [out(d + 90), above + h * 0.05, 1], [out(d + 46), above, 1]]
-      : [[d, dy - 40 * dock, 0.42], [d, dy - 120 * dock, 0.5], [out(d + 20), h * 0.13, 0.62], [out(d + 40), h * 0.22, 0.7], [out(d + 50), h * 0.42, 0.86], [Math.min(d + 4, words.half * 1.46), h * 0.69, 1]]
+      ? [[d - 96 * size, foot, 0.36], [d - 60 * size, dy - 190 * size, 0.5], [out(d + 10), h * 0.34, 0.8], [out(d + 60), h * 0.12, 1], [out(d + 90), above + h * 0.05, 1], [out(d + 46), above, 1]]
+      : [[d - 96 * size, foot, 0.36], [d - 60 * size, dy - 190 * size, 0.5], [out(d + 20), h * 0.13, 0.62], [out(d + 40), h * 0.22, 0.7], [out(d + 50), h * 0.42, 0.86], [Math.min(d + 4, words.half * 1.46), h * 0.6, 1]]
     : s
-      ? [[d, dy - 40 * dock, 0.5], [d, dy - 120 * dock, 0.6], [cx * 0.6, above - 4, 0.9], [cx * 0.72, above + 8, 1], [cx * 0.62, above, 1]]
-      : [[d, dy - 40 * dock, 0.5], [d, dy - 120 * dock, 0.6], [cx * 0.6, h * 0.5, 0.9], [cx * 0.7, h * 0.6, 1], [cx * 0.56, h * 0.7, 1]];
+      ? [[d - 90 * size, foot, 0.36], [d - 40 * size, dy - 150 * size, 0.6], [cx * 0.6, above - 4, 0.9], [cx * 0.72, above + 8, 1], [cx * 0.62, above, 1]]
+      : [[d - 90 * size, foot, 0.36], [d - 40 * size, dy - 150 * size, 0.6], [cx * 0.6, h * 0.5, 0.9], [cx * 0.7, h * 0.6, 1], [cx * 0.56, h * 0.7, 1]];
 
   // Corners cut four times over: an easy curve through the same turns.
   let path: Stop[] = stops;

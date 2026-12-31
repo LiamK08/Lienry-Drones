@@ -262,7 +262,7 @@ export const routeFragment = /* glsl */ `
   }
 `;
 
-/** The drone, the tether and the spray. */
+/** The drone, the hose and the spray. */
 export const bodyVertex = /* glsl */ `
   attribute vec4 aTone; varying vec4 vTone; varying vec3 vN, vW;
   void main() {
@@ -300,11 +300,11 @@ export const rotorFragment = /* glsl */ `
     gl_FragColor = vec4(SKY * k, k * 0.35);
   }
 `;
-export const tetherVertex = /* glsl */ `
+export const hoseVertex = /* glsl */ `
   attribute float aRun; varying float vRun;
   void main() { vRun = aRun; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }
 `;
-export const tetherFragment = /* glsl */ `
+export const hoseFragment = /* glsl */ `
   uniform float uOn, uTime; varying float vRun;
   ${PALETTE}
   void main() {
