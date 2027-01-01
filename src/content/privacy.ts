@@ -3,6 +3,8 @@
 // `headline`, images are ImageRef-compatible `{ id, alt, position }` with manifest still ids, and links
 // are Action-compatible `{ label, href }`.
 
+import { brand } from "@/lib/site";
+
 export type PrivacySection = {
   title: string;
   /** The opening paragraph; the lead-in line when a list follows. */
@@ -23,7 +25,7 @@ export const privacyPage: {
   sections: readonly PrivacySection[];
 } = {
   headline: "Privacy policy",
-  updated: "December 2026",
+  updated: "January 2027",
   summary: [
     "We collect the details you give us when you send a message, book a demo or send us your fit check.",
     "We use them to reply to you and to keep you informed about our service.",
@@ -66,9 +68,8 @@ export const privacyPage: {
       title: "Your rights",
       body: "In line with the Australian Privacy Principles, you can ask us:",
       list: ["what we hold about you;", "to correct it; or", "to delete it."],
-      close: "Contact us through the form on our contact page.",
-      // Check 24: a link to /register-interest reads exactly "Send a message".
-      link: { label: "Send a message", href: "/register-interest" },
+      close: `Email us at ${brand.email}, or use the form on our contact page.`,
+      link: { label: brand.email, href: `mailto:${brand.email}` },
     },
   ],
 };

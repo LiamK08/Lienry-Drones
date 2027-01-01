@@ -555,9 +555,8 @@ What each file does is in its own comment; this is the map (23 December 2026).
 
 1. The water and power we need at a house or an array, and what the real trailer looks like (the drawings show a plain one).
 2. Can `co1-company` and `s5-software` be regenerated to the overcast look?
-3. A contact email for /privacy, if one should be published. Until then the policy sends people to the
-   enquiry form (the owner's call, 7 November: no address is invented). The policy should still be read by
-   a legal adviser before launch; that note is off the live page and lives here.
+3. The policy should still be read by a legal adviser before launch. (Its contact is now the company's own address,
+   `brand.email`, given by the owner on 1 January 2027.)
 4. The software window's three aerial photos (the house's, the apartment block's and the solar farm's): some 2018 sheets of the same department name a no-derivatives licence, where its
    terms today name plain attribution. A short email to Spatial Services would settle it.
 5. Set up the Google script (`integrations/google/README.md`, about ten minutes) and add `ENQUIRY_WEBHOOK_URL` in

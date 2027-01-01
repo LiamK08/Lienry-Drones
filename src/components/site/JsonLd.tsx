@@ -13,6 +13,7 @@ export function OrganizationJsonLd() {
     url: siteUrl,
     logo: `${siteUrl}/icon-512.png`,
     description: brand.description,
+    email: brand.email,
     address: { "@type": "PostalAddress", addressLocality: "Sydney", addressRegion: "NSW", addressCountry: "AU" },
   };
   return <JsonLd data={data} />;

@@ -13,6 +13,7 @@ import { SentDrawing } from "@/components/forms/ExpectDrawings";
 import { Band, Container } from "@/components/ui/Band";
 import { keepWhole } from "@/components/ui/keepWhole";
 import { Headline } from "@/components/ui/SectionHead";
+import { WithEmail } from "@/components/ui/WithEmail";
 import s from "@/components/forms/EnquiryScene.module.css";
 
 export const metadata: Metadata = pageMetadata(
@@ -27,8 +28,8 @@ export const maxDuration = 30;
  * /register-interest: the first screen is the title, the choice of who is asking, and one large picture that
  * answers it. From 1024 the picture runs from the screen's left edge to behind the form card, which stands
  * half on it (EnquiryScene, whose file holds the whole board's styles); the four choices stand on its top edge
- * and the answer's line on its foot. The form card opens on its switch between "Write to us" and "Book a call"
- * (EnquiryModes; ?mode=call or #book opens the call). Below 1024 it reads down: the title, the choices, the
+ * and the answer's line on its foot. The form card opens on its switch between "Write to us" and "Book a demo"
+ * (EnquiryModes; ?mode=call or #book opens the calendar). Below 1024 it reads down: the title, the choices, the
  * picture as a wide strip, the line, the form.
  *
  * Then what to expect, three cards under one run line (ExpectCards); the enquiry questions on a night band
@@ -56,6 +57,9 @@ export default function RegisterInterestPage() {
                 {/* keepWhole keeps "pre-launch" whole by markup (a nowrap span), so copied text stays as written. */}
                 <p className={`mt-4 max-w-[36rem] text-pretty text-lead leading-[1.55] text-fg-muted ${leadHold.className}`} style={leadHold.style}>
                   {keepWhole(r.lead)}
+                </p>
+                <p className="mt-3 text-body text-fg-muted">
+                  <WithEmail text={`${r.email} {email}`} />
                 </p>
               </div>
               <div className={s.scene}>

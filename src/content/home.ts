@@ -160,7 +160,8 @@ export const fitCheck = {
       submit: "Send my result",
       sending: "Sending",
       sent: { title: "Sent. Thank you.", body: "We will reply to {email} personally, with your result and what a clean would need." },
-      failed: "We could not send it just now. Please try again later, or book a demo instead.",
+      // {email} is the company's address, as a link.
+      failed: "We could not send it just now. Please email us at {email} instead.",
     },
     note: "Indicative only. Site requirements are still being finalised.",
   },
@@ -451,6 +452,14 @@ export const booking = {
   // With our calendar answering, a demo is booked; without it, asked for.
   submit: { live: "Book my demo", ask: "Request this time" },
   message: "Send message",
+  // When nothing could be delivered: the way that still works. {email} is the company's address, as a link, whose
+  // message opens with the time they picked.
+  failed: {
+    call: "We could not book that just now. Email us at {email} and we will sort out a time with you.",
+    message: "We could not send that just now. Please email us at {email} instead.",
+    subject: "Demo request",
+    body: (when: string, by: "video" | "phone") => `Hi, I would like a demo on ${when}, by ${by}.`,
+  },
   note: { live: "You get an email and a calendar invitation straight away.", ask: "Nothing is booked until we confirm it by email." },
   closed: "That day is no longer open. Please pick another.",
   taken: "Someone has just taken that time. Please pick another.",
