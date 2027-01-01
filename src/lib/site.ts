@@ -10,6 +10,8 @@ export const brand = {
   description:
     "Lienry Drones brings a cleaning drone to homes and apartment blocks in Sydney. We wash windows, solar panels, walls, roofs and driveways, and nobody climbs a ladder. Pre-launch.",
   location: "Sydney, Australia",
+  /** The company's one public address (the owner, 1 January 2027). Every place that shows it reads it here. */
+  email: "founders@lienrydrones.com",
   status: "Pre-launch. Raising pre-seed. Getting ready for our first cleans.",
 };
 
@@ -259,7 +261,10 @@ export const footer = {
     },
   ],
   legal: "© 2026 Lienry Drones. Sydney, Australia.",
-  legalLinks: [{ href: "/privacy", label: "Privacy policy" }],
+  legalLinks: [
+    { href: `mailto:${brand.email}`, label: brand.email },
+    { href: "/privacy", label: "Privacy policy" },
+  ],
   // Ask an AI assistant about Lienry: each link opens the assistant with the question filled in. Named
   // in text only, never with the assistants' marks, so nothing reads as an endorsement.
   askAi: {

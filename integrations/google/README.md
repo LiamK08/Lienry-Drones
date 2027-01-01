@@ -11,11 +11,13 @@ them. It uses your own Google account, costs nothing more, and does five things:
 
 ## Set it up once (about ten minutes)
 
-Sign in to Google with the business account first.
+Sign in to Google as founders@lienrydrones.com first. If that address has no sign-in of its own, use the business
+account you read every day: founders@lienrydrones.com still gets a copy of every alert, and replies go there.
 
 1. Go to sheets.new. Name the sheet Lienry enquiries.
 2. Choose Extensions, then Apps Script. Delete what is there, paste in the whole of `Code.gs`, and save.
-3. To tell someone else too, add their email address to `alsoTell` near the top, and save.
+3. Every alert also goes to founders@lienrydrones.com. To tell someone else too, add their email address to
+   `alsoTell` near the top, and save.
 4. On the left, beside Services, press the plus. Choose Google Calendar API and press Add.
 5. At the top, choose `setup` and press Run. Google asks for permission. Allow it.
 6. Press Deploy, then New deployment. Choose the type Web app. Set Execute as to Me, and Who has access to Anyone.

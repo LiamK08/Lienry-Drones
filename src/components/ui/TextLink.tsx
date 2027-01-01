@@ -25,7 +25,7 @@ export function TextLink({ href, children, external = false, list = false, class
       </a>
     );
   }
-  if (href.startsWith("#")) {
+  if (href.startsWith("#") || href.startsWith("mailto:")) {
     return (
       <a href={href} className={cls}>
         {children}

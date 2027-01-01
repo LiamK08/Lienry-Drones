@@ -5,6 +5,7 @@ import { fitCheck } from "@/content/home";
 import { enquirySchema, enquiryTypeLabels, enquiryTypes } from "@/lib/enquiry-schema";
 import { Button } from "@/components/ui/Button";
 import { Field, SelectField, describedBy, fieldControl } from "@/components/ui/Field";
+import { WithEmail } from "@/components/ui/WithEmail";
 import styles from "./FitCheck.module.css";
 import { all, labelOf, zoneLabel, type Answers, type Verdict } from "./model";
 import { Mark } from "./parts";
@@ -111,7 +112,7 @@ export function SendForm({ hidden, pct, count, verdict, answers, onBack, focusRe
           {send.body}
         </p>
         <p key={mode === "failed" ? "failed" : "room"} ref={mode === "failed" ? toFailure : undefined} tabIndex={-1} role={mode === "failed" ? "alert" : undefined} aria-hidden={mode !== "failed" || undefined} className={`text-pretty text-error [grid-area:1/1] focus-visible:outline-none ${mode === "failed" ? "" : "invisible"}`}>
-          {send.failed}
+          <WithEmail text={send.failed} />
         </p>
       </div>
       <div className="my-auto grid gap-x-4 py-6 sm:grid-cols-2 lg:py-3 xl:py-6 lg:grid-cols-1 xl:grid-cols-2 [&_option]:bg-white [&_option]:text-ink">

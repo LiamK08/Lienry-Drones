@@ -9,8 +9,10 @@
  */
 
 const SETTINGS = {
-  // Everyone here gets each alert as well as you, and is added to each demo. For example ['name@example.com'].
-  alsoTell: [],
+  // The company's address. Visitors who reply to our emails reach it.
+  company: 'founders@lienrydrones.com',
+  // Everyone here gets each alert as well as you, and is added to each demo. List as many as you like.
+  alsoTell: ['founders@lienrydrones.com'],
   // How long a demo is, in minutes. The website says 20.
   minutes: 20,
   // Minutes kept free before and after each demo.
@@ -148,7 +150,7 @@ function book_(d, call) {
     video ? 'We meet on the video link in this invitation.' : 'We call you on ' + phone_(d.phone) + '.',
     'To change the time, reply to our email.',
   ].join('\n');
-  const guests = [d.email].concat(SETTINGS.alsoTell);
+  const guests = [d.email].concat(others_());
   if (typeof Calendar === 'undefined') {
     CalendarApp.getDefaultCalendar().createEvent(title, call.start, call.end, { description: words, guests: guests.join(','), sendInvites: true });
     return { link: '' };
@@ -203,7 +205,7 @@ function sheet_() {
 }
 
 function alert_(d, call, booked) {
-  const to = [Session.getEffectiveUser().getEmail()].concat(SETTINGS.alsoTell).join(',');
+  const to = [Session.getEffectiveUser().getEmail()].concat(others_()).join(',');
   const subject = call ? 'New demo: ' + d.name + ', ' + call.when : (fitCheck_(d) ? 'New fit check: ' : 'New enquiry: ') + d.name + (d.location ? ', ' + d.location : '');
   const lines = [
     ['When', call ? call.when : ''],
@@ -239,7 +241,13 @@ function reply_(d, call, booked) {
       : ['Thanks for getting in touch. Your message has reached us, and one of us will reply personally.', 'If you have a photo of the outside of your property, reply and attach it. It helps, but it is not needed.'];
   const text = [hello].concat(said, ['Lienry Drones, Sydney']).join('\n\n');
   const html = [hello].concat(said).map((p) => '<p style="margin:0 0 16px">' + html_(p).replace(/(https:\/\/meet\.google\.com\/[a-z-]+)/, '<a href="$1" style="color:#1f5d8c">$1</a>') + '</p>').join('');
-  MailApp.sendEmail({ to: d.email, subject: booked ? 'Your Lienry demo is booked' : call ? 'Your Lienry demo request' : 'We have your message', body: text, htmlBody: letter_(booked ? 'Your demo is booked' : call ? 'We have your request' : 'Thanks for getting in touch', html), name: 'Lienry Drones' });
+  MailApp.sendEmail({ to: d.email, replyTo: SETTINGS.company, subject: booked ? 'Your Lienry demo is booked' : call ? 'Your Lienry demo request' : 'We have your message', body: text, htmlBody: letter_(booked ? 'Your demo is booked' : call ? 'We have your request' : 'Thanks for getting in touch', html), name: 'Lienry Drones' });
+}
+
+/** Who else hears: the list above, without the account this runs in, which hears anyway. */
+function others_() {
+  const me = Session.getEffectiveUser().getEmail().toLowerCase();
+  return SETTINGS.alsoTell.filter((a) => a.toLowerCase() !== me);
 }
 
 /** Whether it is the result of the website's fit check. */

@@ -8,6 +8,9 @@ import { ENQUIRY_FORM, useEnquiry, useEnquiryType } from "@/components/forms/Enq
 import { Button } from "@/components/ui/Button";
 import { Field, SelectField, checkInput, choiceBox, choiceInput, describedBy, fieldArea, fieldControl, radioCard } from "@/components/ui/Field";
 import { TextLink } from "@/components/ui/TextLink";
+import { WithEmail } from "@/components/ui/WithEmail";
+import { longDay } from "@/lib/booking";
+import { brand } from "@/lib/site";
 
 type Errors = Partial<Record<string, string>>;
 
@@ -142,6 +145,11 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
     );
   }
 
+  // Nothing could be delivered: an email still can, and for a demo it opens with the time they picked.
+  const asked = call
+    ? `mailto:${brand.email}?subject=${encodeURIComponent(booking.failed.subject)}&body=${encodeURIComponent(booking.failed.body(`${longDay(call.date)}, ${call.slot} Sydney time`, callBy))}`
+    : undefined;
+
   // A control's error state: marked invalid and pointed at its error line.
   const invalid = (name: string) => ({ "aria-invalid": errors[name] ? true : undefined, "aria-describedby": describedBy(fid(name), undefined, errors[name]) });
   const text = (name: string, label: string, props: React.ComponentPropsWithoutRef<"input"> = {}) => (
@@ -243,7 +251,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
       </div>
       {status === "failed" ? (
         <p role="alert" className="text-small text-error">
-          Something went wrong sending that. Please try again later.
+          <WithEmail text={call ? booking.failed.call : booking.failed.message} href={asked} />
         </p>
       ) : null}
     </form>

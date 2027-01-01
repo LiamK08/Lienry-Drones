@@ -269,6 +269,10 @@ typed. A booking is called booked only when the calendar took it; otherwise the 
 delivered it says so. No page says who picks up but "one of our founders". The inbox end is a Google script the owner runs in his own
 account (`integrations/google`, with its setup notes); its address is only ever `ENQUIRY_WEBHOOK_URL`.
 
+Contact (the owner, 1 January 2027): one public address, `brand.email` in `src/lib/site.ts`, read from there everywhere and typed nowhere else
+in `src`. It stands in the footer, under the lead on /register-interest, in the policy's rights, in the structured data and in every line that says a
+send failed (`WithEmail`), so an enquiry always has a way to reach us; a demo that could not be booked opens that email with its time written in.
+
 Checks: `check:a11y`, `perf:vitals`, `check:layout`, `check:rules` and, for the software window's figures, `check:window` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
 the token sizes, no eyebrows, centred heads centred where they sit,

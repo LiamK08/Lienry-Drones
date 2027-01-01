@@ -5,6 +5,8 @@ export const registerPage = {
   headline: "Tell us about your property",
   emphasis: "your property",
   lead: "Homes, apartment blocks, rentals or investment. Lienry is pre-launch, and every enquiry gets a personal reply.",
+  // Under the lead, before the company's address as a link.
+  email: "Prefer email?",
   /** The left side's answer to each choice (keys match enquiryTypes): the still that fills the first screen,
    *  Lienry's own line about what a reply covers, and a link into the page that describes it. No customers or
    *  quotes. `position` and `zoom` crop the still from 1024, the `Sm` pair the strip below it (the drone
