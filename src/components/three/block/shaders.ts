@@ -2,8 +2,9 @@ import { bands, light as lightOf } from "../survey/light";
 import { noise, type SceneGlsl, type Shaders } from "../survey/shaders";
 import { ACROSS, CELL, FINE, FIRST, TOP, UP } from "./dirt";
 import { BALCONIES } from "./plan";
-import { DOCK, PANELS, UNITS } from "./roof";
-import { G0, OUTLINE, ROOF, STOREY, TURN } from "./site";
+import { PANELS, UNITS } from "./roof";
+import { MAT } from "./building";
+import { G0, OUTLINE, ROOF, STOREY, TRAILER, TURN } from "./site";
 
 const f = (n: number) => (Number.isInteger(n) ? `${n}.0` : String(n));
 
@@ -257,19 +258,23 @@ void main() {
   else if (mat < 10.5) { c = vec3(0.30, 0.31, 0.315) * (n.y > 0.7 ? 0.58 + 0.1 * blot(p * 0.8) : 1.0); c *= 1.0 - 0.35 * seam(p.x, 0.42, 0.03) + 0.12 * seam(p.x + 0.03, 0.42, 0.02); shine = 0.18; dirt = 0.4 * smoothstep(0.5, 0.9, blot(vec2(p.x * 3.0, p.y * 0.3))); }
   else if (mat < 11.5) { c = vec3(0.44, 0.45, 0.455); shine = 0.4; }
   else if (mat < 12.5) c = vec3(0.36, 0.345, 0.32) * (0.9 + 0.2 * blot(p * 8.0));
-  else if (mat < 13.5) {
-    c = vec3(0.215, 0.222, 0.23);
-    if (n.y > 0.7) {
-      vec2 q = vIn.xz - vec2(${f(DOCK.home[0])}, ${f(DOCK.home[1])});
-      float r = length(q);
-      float w = fwidth(r);
-      c *= 1.0 - 0.25 * max(seam(q.x, 0.35, 0.02), 0.0);
-      c = mix(c, vec3(0.62, 0.64, 0.65), (1.0 - smoothstep(0.03, 0.03 + w, abs(r - 0.98))) + (1.0 - smoothstep(0.03, 0.03 + w, abs(r - 0.3))));
-    }
-  }
+  else if (mat < 13.5) { c = vec3(0.30, 0.31, 0.32) * (0.82 + 0.30 * blot(p * vec2(7.0, 5.0) + seed * 40.0)); shine = 0.22; }
   else if (mat < 14.5) c = vec3(0.065, 0.05, 0.036) * (0.7 + 0.6 * blot(p * 26.0));
   else if (mat < 15.5) { c = vec3(0.175, 0.18, 0.187); shine = 0.3; }
-  else c = vec3(0.20, 0.168, 0.135) * (0.6 + 0.8 * blot(vec2(vIn.x * 9.0 + vIn.z * 9.0, vIn.y * 1.6)));
+  else if (mat < 16.5) c = vec3(0.20, 0.168, 0.135) * (0.6 + 0.8 * blot(vec2(vIn.x * 9.0 + vIn.z * 9.0, vIn.y * 1.6)));
+  // Our trailer, in the colours it has on the solar farm.
+  else if (mat < ${f(MAT.rubber + 0.5)}) c = vec3(0.022, 0.022, 0.023);
+  else if (mat < ${f(MAT.board + 0.5)}) { c = vec3(0.030, 0.052, 0.078); shine = 0.4; }
+  else if (mat < ${f(MAT.hose + 0.5)}) {
+    // The hose on its reel, turn beside turn.
+    float turn3 = abs(fract(dot(vIn, vec3(${f(-TRAILER.way[1])}, 0.0, ${f(TRAILER.way[0])})) / 0.034) - 0.5);
+    c = mix(vec3(0.030, 0.060, 0.092), vec3(0.085, 0.20, 0.32), smoothstep(0.42, 0.18, turn3));
+    shine = 0.25;
+  }
+  else if (mat < ${f(MAT.battery + 0.5)}) { c = vec3(0.050, 0.054, 0.060); shine = 0.2; }
+  else if (mat < ${f(MAT.plate + 0.5)}) { c = vec3(0.23, 0.235, 0.24); shine = 0.25; }
+  else if (mat < ${f(MAT.pump + 0.5)}) { c = vec3(0.075, 0.082, 0.09); shine = 0.25; }
+  else { c = vec3(0.42, 0.43, 0.44); shine = 0.35; }
 
   vec3 found = pow(c, vec3(0.4545)) * mix(0.34, 0.5, max(0.0, dot(toWorld(n), uToSun))) * (0.55 + 0.45 * min(1.0, vDay.x * 1.6 + vDay.y));
   float s = settled(vAt);

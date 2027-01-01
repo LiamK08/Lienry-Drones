@@ -4,10 +4,10 @@ import Link from "next/link";
 import { Fragment, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { booking } from "@/content/home";
 import { registerPage } from "@/content/register";
-import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { EnquiryForm, type Reached } from "@/components/forms/EnquiryForm";
 import { Icon } from "@/components/blocks/Icon";
-import { useMediaQuery } from "@/lib/hooks";
-import { BOOKING_ZONE, dayIn, dayKey, isOpenDay, longDay, placeOf, shortWeekday, slotInstant, sydneyToday, timeIn, weekday, type DayKey } from "@/lib/booking";
+import { useMediaQuery, useOnScreen } from "@/lib/hooks";
+import { BOOKING_ZONE, addDays, dayIn, isOpenDay, longDay, placeOf, shortWeekday, slotInstant, slotKey, sydneyToday, timeIn, weekday, type DayKey } from "@/lib/booking";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 /** How many weeks the calendar shows, from the current week's Monday: enough to hold every open day. */
@@ -19,12 +19,6 @@ const noop = () => () => {};
 const todayKey = () => sydneyToday();
 const zoneKey = () => Intl.DateTimeFormat().resolvedOptions().timeZone || BOOKING_ZONE;
 
-/** A key moved by whole days (calendar arithmetic in UTC, so no zone or daylight change moves it). */
-function addDays(k: DayKey, n: number): DayKey {
-  const [y, m, d] = k.split("-").map(Number);
-  const t = new Date(Date.UTC(y, m - 1, d + n));
-  return dayKey(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
-}
 const partsOf = (k: DayKey) => k.split("-").map(Number) as [number, number, number];
 const monthName = (k: DayKey, style: "long" | "short" = "long") => {
   const [y, m] = partsOf(k);
@@ -45,6 +39,29 @@ function readingIn(zone: string, d: DayKey, slot: string, full = false) {
   return `${t}${k === d ? "" : ` ${full ? longDay(k) : shortWeekday(k)}`}`;
 }
 
+type Taken = { live: boolean; taken: ReadonlySet<string> };
+const UNASKED: Taken = { live: false, taken: new Set() };
+
+/**
+ * Which times are taken, asked of our own calendar (/api/times) once, as the card comes near the screen. Until it
+ * answers, or if it never does, every time shows as open and a time is asked for rather than booked; the route checks
+ * the calendar again when the demo is sent, so nobody can book a time that has gone.
+ */
+function useTaken(): [React.RefObject<HTMLDivElement | null>, Taken, (key: string) => void] {
+  const [ref, near] = useOnScreen<HTMLDivElement>("600px");
+  const [state, setState] = useState<Taken>(UNASKED);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!near || asked.current) return;
+    asked.current = true;
+    fetch("/api/times")
+      .then((res) => (res.ok ? (res.json() as Promise<{ live?: boolean; taken?: string[] }>) : null))
+      .then((said) => said?.live && setState((now) => ({ live: true, taken: new Set([...now.taken, ...(said.taken ?? [])]) })))
+      .catch(() => {});
+  }, [near]);
+  return [ref, state, (key) => setState((now) => ({ ...now, taken: new Set([...now.taken, key]) }))];
+}
+
 /** Moves focus to a step's heading or summary as it opens. */
 const focusOnMount = (el: HTMLElement | null) => el?.focus();
 
@@ -63,10 +80,11 @@ const focusOnMount = (el: HTMLElement | null) => el?.focus();
  * reached), so the calendar is never left over a tall blank, the card grows only when the visitor opens
  * the details, and what was typed survives a change of time.
  *
- * Nothing is booked here: the day and time travel with the enquiry (source "booking"), the route checks
- * the day is still open, and a person confirms it by email. If the day has closed meanwhile (it turned
- * today while the card was open), the card goes back to the calendar with the route's line over it.
- * "Register interest instead" skips the time.
+ * Where our calendar answers (useTaken), the times it is busy in read as taken, a day with none left is closed,
+ * and the demo is booked on the spot: the card ends on what was booked, how we will talk and where the invitation
+ * went. Without it nothing is booked here: the day and time travel with the enquiry (source "booking") and a person
+ * confirms them by email. If the time has gone meanwhile, or the day has turned today while the card was open, the
+ * card goes back to the calendar with the route's line over it. "Send us a message instead" skips the time.
  *
  * Until script runs the card is its own frame: the weekdays over blank day discs, the times muted, and a line
  * that leads to the enquiry form instead. The real days then fill that frame in place, so nothing moves.
@@ -90,7 +108,8 @@ export function BookingCard({ showNext = false, scene = false }: { showNext?: bo
   // While a request is out, the ways back hold still, so the confirmation always names what was sent.
   const [sending, setSending] = useState(false);
   // Once the request is sent the card keeps its confirmation: no way back to change the time.
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<"asked" | "booked" | null>(null);
+  const [card, { live, taken }, setTaken] = useTaken();
   // On a phone the details step mounts when first reached and then stays, so a change of time keeps
   // what was typed (it is set by the buttons that open it).
   const [reached, setReached] = useState(false);
@@ -108,6 +127,8 @@ export function BookingCard({ showNext = false, scene = false }: { showNext?: bo
   // worked out once over the whole window, so the line never changes as days are picked (Brisbane
   // matches Sydney until Sydney's daylight saving starts). Clocks change at night, so a day's first
   // time stands for all six.
+  const isTaken = (d: DayKey, t: string) => taken.has(slotKey(d, t));
+  const isOpen = (d: DayKey) => !!today && isOpenDay(d, today, booking.daysAhead) && booking.times.some((t) => !isTaken(d, t));
   const elsewhere = useMemo(
     () => !!today && Array.from({ length: booking.daysAhead }, (_, i) => addDays(today, i + 1)).some((d) => isOpenDay(d, today, booking.daysAhead) && readingIn(zone, d, booking.times[0]) !== null),
     [today, zone],
@@ -140,19 +161,19 @@ export function BookingCard({ showNext = false, scene = false }: { showNext?: bo
   return (
     // White fields inside the card (the surface's field fill), and the form's chosen call method in the
     // card's one selection state: the accent edge on the tint, as the picked day.
-    <div className="@container grid [--s-field:var(--color-white)] [&_label:has(input[type=radio]:checked)]:border-accent [&_label:has(input[type=radio]:checked)]:bg-tint [&_input[type=radio]]:accent-accent">
+    <div ref={card} className="@container grid [--s-field:var(--color-white)] [&_label:has(input[type=radio]:checked)]:border-accent [&_label:has(input[type=radio]:checked)]:bg-tint [&_input[type=radio]]:accent-accent">
       {/* The calendar, with the picked day's times under it (on a phone, their own step, and while they
           show the calendar leaves the flow, so the card ends under the six times). */}
       <Step on={step === "calendar"} collapse={phone && step === "times"}>
         {scene ? null : <Facts elsewhere={elsewhere} zone={zone} />}
-        {showNext ? <NextOpen today={today} zone={zone} /> : null}
+        {showNext ? <NextOpen today={today} zone={zone} isTaken={isTaken} /> : null}
         {rejected ? (
           <p ref={rejectedRef} tabIndex={-1} className={`text-small font-medium text-error focus-visible:outline-none ${scene ? "mb-4" : "mt-5"}`}>
             {rejected}
           </p>
         ) : null}
         <div className={`contents ${scene ? "@[40rem]:grid @[40rem]:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] @[40rem]:gap-x-10" : ""}`}>
-          <Calendar today={today} day={day} onPick={pickDay} monthRef={monthRef} scene={scene} />
+          <Calendar today={today} day={day} isOpen={isOpen} onPick={pickDay} monthRef={monthRef} scene={scene} />
           <div className={`contents ${scene ? "@[40rem]:flex @[40rem]:flex-col" : ""}`}>
             {phone ? null : (
               // Before a day is picked the times show muted (inert and hidden from assistive technology, which
@@ -160,7 +181,7 @@ export function BookingCard({ showNext = false, scene = false }: { showNext?: bo
               // it. The server cannot know a phone, so there the styles leave them out until script does.
               <div className={`max-md:hidden ${scene ? "mt-5 @[40rem]:mt-0" : "mt-6"}`}>
                 {day ? null : <p className="sr-only">{booking.previewNote}</p>}
-                <Times day={day} local={local} onPick={pickTime} preview={!day} zoneLine={scene ? zoneLine(elsewhere, zone) : undefined} />
+                <Times day={day} local={local} isTaken={isTaken} onPick={pickTime} preview={!day} zoneLine={scene ? zoneLine(elsewhere, zone) : undefined} />
               </div>
             )}
             <Skip
@@ -195,9 +216,9 @@ export function BookingCard({ showNext = false, scene = false }: { showNext?: bo
               {longDay(day)}
             </p>
             {local(day, booking.times[0]) ? <p className="mt-1 text-small text-muted">{shownIn(zone)}</p> : null}
-            <p aria-live="polite" className="sr-only">{`${booking.times.length} times on ${longDay(day)}`}</p>
+            <p aria-live="polite" className="sr-only">{`${booking.times.filter((t) => !isTaken(day, t)).length} times on ${longDay(day)}`}</p>
             <div className="mt-3">
-              <Times day={day} local={local} onPick={pickTime} heading={false} />
+              <Times day={day} local={local} isTaken={isTaken} onPick={pickTime} heading={false} />
             </div>
           </>
         ) : null}
@@ -208,7 +229,7 @@ export function BookingCard({ showNext = false, scene = false }: { showNext?: bo
           mounts only when first reached. */}
       {phone && !reached ? null : (
       <Step on={step === "form"} collapse>
-        {day && time ? (
+        {sent === "booked" ? null : day && time ? (
           <div ref={step === "form" ? focusOnMount : undefined} tabIndex={-1} className="mb-6 flex items-start justify-between gap-4 rounded-card bg-tint p-4 focus-visible:outline-none">
             {/* The chosen call in three lines: the day, the Sydney time, and the visitor's own where it differs. */}
             <p className="flex items-start gap-3 text-small leading-[1.5] text-ink">
@@ -254,23 +275,62 @@ export function BookingCard({ showNext = false, scene = false }: { showNext?: bo
             call={call}
             callFields={!skip}
             onSlotRejected={(message) => {
-              // The route refuses only a day that has closed (the card offers only open times), so
-              // every time on it would be refused too: back to the calendar, with the line over it.
+              // The day has closed or the time has gone since the card was opened: that time now reads as
+              // taken, and the card goes back to the calendar with the route's line over it.
+              if (day && time) setTaken(slotKey(day, time));
               setRejected(message);
               setTime(null);
               setDay(null);
               setFocusTo("rejected");
             }}
             onSending={setSending}
-            onSent={() => setSent(true)}
-            submitLabel={call ? booking.submit : undefined}
-            success={call ? booking.success(when) : undefined}
+            onSent={(booked) => setSent(booked ? "booked" : "asked")}
+            submitLabel={call ? booking.submit[live ? "live" : "ask"] : booking.message}
+            success={call ? booking.success(when) : booking.sent}
+            booked={(reached) => (day && time ? <Booked day={day} time={time} yours={yours} reached={reached} /> : null)}
           />
         </Suspense>
-        {call && !sent ? <p className="mt-4 text-small text-muted">{booking.note}</p> : null}
+        {call && !sent ? <p className="mt-4 text-small text-muted">{booking.note[live ? "live" : "ask"]}</p> : null}
       </Step>
       )}
     </div>
+  );
+}
+
+/** The end of a booking: a tick, what was booked, how we will talk and where the invitation went. */
+function Booked({ day, time, yours, reached }: { day: DayKey; time: string; yours: string | null; reached: Reached }) {
+  const b = booking.booked;
+  const rows = [
+    { icon: "calendar" as const, label: b.when, text: `${longDay(day)}, ${time} Sydney time`, more: yours },
+    { icon: reached.callBy === "phone" ? ("phone" as const) : ("video" as const), label: b.how, text: reached.callBy === "phone" ? b.phone(reached.phone) : b.video },
+    { icon: "mail" as const, label: b.invite, text: b.sentTo(reached.email) },
+  ];
+  return (
+    <>
+      <span aria-hidden="true" data-booked="" className="flex size-12 items-center justify-center rounded-pill bg-accent text-white">
+        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m5.5 12.5 4.300 4.300 8.700-9.600" pathLength="1" className="booked-tick" />
+        </svg>
+      </span>
+      <h2 ref={focusOnMount} tabIndex={-1} className="mt-5 text-h3 focus-visible:outline-none">
+        {b.headline}
+      </h2>
+      <dl className="mt-6 border-t border-line">
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-start gap-3 border-b border-line py-4 text-small leading-[1.5]">
+            <Icon name={r.icon} className="mt-0.5 size-4 shrink-0 text-accent" />
+            <div className="min-w-0">
+              <dt className="text-muted">{r.label}</dt>
+              <dd className="font-medium text-ink [overflow-wrap:anywhere]">
+                {r.text}
+                {r.more ? <span className="block font-normal text-muted">{r.more}</span> : null}
+              </dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-5 text-small text-muted">{b.change}</p>
+    </>
   );
 }
 
@@ -310,21 +370,22 @@ function Facts({ elsewhere, zone }: { elsewhere: boolean; zone: string }) {
 }
 
 /**
- * The first open time as a status line: the first open day's first time, read in the visitor's clock
+ * The first open time as a status line, read in the visitor's clock
  * ("Thursday 10 December, 9:30 am Sydney time", or their own time and day where those differ). The
  * small step on the pale tint with the hard corners and an accent dot. Its room is held from the first paint by
  * its longest reading, unseen in the same cell (today is known on the client only, and on a phone the line
  * takes two), so it never moves the calendar; it is left out if no day is open.
  */
-function NextOpen({ today, zone }: { today: DayKey; zone: string }) {
+function NextOpen({ today, zone, isTaken }: { today: DayKey; zone: string; isTaken: (d: DayKey, t: string) => boolean }) {
   let text: ReactNode = "";
-  const first = today ? Array.from({ length: booking.daysAhead }, (_, i) => addDays(today, i + 1)).find((d) => isOpenDay(d, today, booking.daysAhead)) : undefined;
-  const at = first ? slotInstant(first, booking.times[0]) : null;
+  const days = today ? Array.from({ length: booking.daysAhead }, (_, i) => addDays(today, i + 1)).filter((d) => isOpenDay(d, today, booking.daysAhead)) : [];
+  const [first, slot] = days.flatMap((d) => booking.times.filter((t) => !isTaken(d, t)).map((t) => [d, t] as const))[0] ?? [];
+  const at = first && slot ? slotInstant(first, slot) : null;
   if (first && at) {
     const k = dayIn(at, zone);
     const t = timeIn(at, zone);
     // The time and whose it is never part, so a line that wraps breaks after the day.
-    const when = k === first && t === booking.times[0] ? `${t} Sydney time` : `${t} ${booking.yours}`;
+    const when = k === first && t === slot ? `${t} Sydney time` : `${t} ${booking.yours}`;
     text = (
       <>
         {longDay(k)}, <span className="whitespace-nowrap">{when}</span>
@@ -364,7 +425,7 @@ const dayCell = "relative mx-auto flex aspect-square w-full max-w-11 items-cente
  * week names the new month, in muted text over its first day's column (in the `scene` card, the first day
  * itself reads "1 Jan"). Without its dates (before script) it is the same frame with blank discs.
  */
-function Calendar({ today, day, onPick, monthRef, scene }: { today: DayKey; day: DayKey | null; onPick: (d: DayKey) => void; monthRef: RefObject<HTMLParagraphElement | null>; scene: boolean }) {
+function Calendar({ today, day, isOpen, onPick, monthRef, scene }: { today: DayKey; day: DayKey | null; isOpen: (d: DayKey) => boolean; onPick: (d: DayKey) => void; monthRef: RefObject<HTMLParagraphElement | null>; scene: boolean }) {
   const start = today ? addDays(today, -((weekday(today) + 6) % 7)) : null;
   const cells = start ? Array.from({ length: WEEKS * 7 }, (_, i) => addDays(start, i)) : Array.from({ length: WEEKS * 7 }, () => null);
   const end = start ? addDays(start, WEEKS * 7 - 1) : null;
@@ -413,7 +474,7 @@ function Calendar({ today, day, onPick, monthRef, scene }: { today: DayKey; day:
               {week.map((d, di) => {
                 const i = wi * 7 + di;
                 if (!d) return <span key={i} aria-hidden="true" className={`${dayCell} ${di < 5 ? "bg-paper" : ""}`} />;
-                const can = !!today && isOpenDay(d, today, booking.daysAhead);
+                const can = isOpen(d);
                 const on = day === d;
                 const isToday = d === today;
                 const label = scene && turn === di ? `${partsOf(d)[2]} ${monthName(d, "short")}` : partsOf(d)[2];
@@ -455,7 +516,7 @@ function Calendar({ today, day, onPick, monthRef, scene }: { today: DayKey; day:
  * assistive technology, so the card shows what comes next instead of holding a blank. `zoneLine` names the
  * zone under the heading, where nothing else in the card does.
  */
-function Times({ day, local, onPick, preview = false, heading = true, zoneLine }: { day: DayKey | null; local: (d: DayKey, slot: string) => string | null; onPick: (t: string) => void; preview?: boolean; heading?: boolean; zoneLine?: string }) {
+function Times({ day, local, isTaken, onPick, preview = false, heading = true, zoneLine }: { day: DayKey | null; local: (d: DayKey, slot: string) => string | null; isTaken: (d: DayKey, slot: string) => boolean; onPick: (t: string) => void; preview?: boolean; heading?: boolean; zoneLine?: string }) {
   return (
     <div>
       {heading ? (
@@ -472,17 +533,20 @@ function Times({ day, local, onPick, preview = false, heading = true, zoneLine }
       >
         {booking.times.map((t) => {
           const yours = day ? local(day, t) : null;
+          const gone = !!day && isTaken(day, t);
           return (
             <li key={t}>
               <button
                 type="button"
+                disabled={gone}
                 onClick={() => onPick(t)}
                 className={`flex min-h-10 w-full flex-col items-center justify-center rounded-pill border px-2 py-1.5 text-small leading-tight transition-[background-color,border-color,color] duration-200 motion-reduce:transition-none ${
-                  preview ? "border-dashed border-hairline text-muted" : "border-line bg-white text-ink hover:border-accent hover:text-accent"
+                  preview || gone ? `border-dashed border-hairline text-muted ${gone ? "line-through" : ""}` : "border-line bg-white text-ink hover:border-accent hover:text-accent"
                 }`}
               >
                 {t}
-                {yours ? (
+                {gone ? <span className="sr-only"> Sydney time, {booking.takenLabel}</span> : null}
+                {yours && !gone ? (
                   <>
                     <span className="sr-only"> Sydney time, </span>
                     <span className="text-small leading-tight text-muted">
@@ -511,7 +575,7 @@ function Skip({ live, onSkip, className }: { live: boolean; onSkip: () => void; 
     <p className={look}>
       {booking.slow}{" "}
       <Link href="/register-interest" className="underline underline-offset-4">
-        Register interest
+        Send us a message
       </Link>{" "}
       instead.
     </p>

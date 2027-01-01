@@ -74,18 +74,6 @@ function MiniDrone({ lands = false }: { lands?: boolean }) {
   );
 }
 
-/** The dock, 44 units wide, open: its back lids, and in front of the drone its lit box. */
-const dockBack = "M-22-19-28-39l11 2 5 18M22-19l6-20-11 2-5 18";
-function DockFront() {
-  return (
-    <>
-      <path d="M-22 0v-20h44V0z" fill="var(--d-face)" stroke="var(--d-line)" />
-      <path d="M-17-15h34" stroke="var(--d-glow)" strokeWidth="2.5" />
-      <path d="M-17-9h14M-17-5h14M3-9h14M3-5h14" stroke="var(--d-soft)" />
-    </>
-  );
-}
-
 /** The water's fade out of the nozzle, and the scan's light. */
 function Lights() {
   return (
@@ -102,43 +90,12 @@ function Lights() {
   );
 }
 
-/** What flies on a tower: the hose down over the parapet, the light of the scan, the dock on the roof and the drone. */
-function DockFlight() {
-  const dock = "translate(80 45)";
-  return (
-    <>
-      <Layer ground="night" style={{ clipPath: "inset(24.2% 0 0 0)" }}>
-        <g className={s.drone}>
-          <path d="M0-8V-200" stroke="var(--d-halo)" strokeWidth="5" />
-          <path d="M0-8V-200" stroke="var(--d-water)" strokeWidth="2" />
-        </g>
-      </Layer>
-      <Layer ground="night" className="overflow-visible">
-        <Lights />
-        <rect className={s.beam} x="-46" y="48" width="46" height="150" fill="url(#beam)" stroke="none" />
-        <g transform={dock}>
-          <path d={dockBack} fill="var(--d-face)" stroke="var(--d-line)" />
-        </g>
-        <g className={s.hoseX} style={{ "--hy": 42 } as CSSProperties}>
-          <path d="M0 0h100" stroke="var(--d-water)" strokeWidth="2" />
-        </g>
-        <g className={s.drone}>
-          <MiniDrone />
-        </g>
-        <g transform={dock}>
-          <DockFront />
-        </g>
-      </Layer>
-    </>
-  );
-}
-
 /** The hose in a unit box, from the reel (0 0) to the drone's belly (100 100): `feed` stretches it between the two. */
 const HOSE = "M0 0C0 55 100 45 100 100";
 
 type Stand = { x: number; y: number; scale: number; facing: "left" | "right" };
 
-/** What works at a house or an array: the trailer on the ground, the hose from its reel up to the drone, the light of the scan (at an array) and the drone. */
+/** What works at a property: the trailer on the ground, the hose from its reel up to the drone, the light of the scan (on a block and at an array) and the drone. */
 function TrailerFlight({ ground, beam, trailer }: { ground: Ground; beam?: [y: number, h: number]; trailer: Stand }) {
   const [reelX, reelY] = reelAt(trailer);
   return (
@@ -162,8 +119,8 @@ function TrailerFlight({ ground, beam, trailer }: { ground: Ground; beam?: [y: n
 
 const range = (n: number) => Array.from({ length: n }, (_, k) => k);
 
-/* The facade: twelve panes across, six floors down from the parapet, the rest of the tower below the card's foot. */
-const pane = (r: number, c: number) => `M${43.5 + c * 19} ${52.5 + r * 23}h16v19.5h-16z`;
+/* The block: twelve panes across and six floors, from the parapet to the ground our trailer stands on. */
+const pane = (r: number, c: number) => `M${43.5 + c * 19} ${27 + r * 23}h16v19.5h-16z`;
 /* The debris: this face's two zones. */
 const dirty: [number, number][] = [[0, 2], [0, 3], [1, 3], [2, 8], [2, 9], [3, 9], [3, 8]];
 
@@ -172,11 +129,13 @@ function FacadeScene() {
     <div className={`${s.scene} ${s.facade}`}>
       <Layer ground="night">
         <g stroke="none" fill="var(--color-ink-raised)">
-          <path d="M0 100h20v90H0zM290 84h50v106h-50zM24 132h9v58h-9z" />
+          <path d="M0 100h20v68H0zM290 84h50v84h-50zM24 132h9v36h-9z" />
         </g>
         <path d="M6 112h4M6 126h4M300 98h5M314 98h5M300 114h5M328 114h5M314 146h5M328 130h5" stroke="var(--color-accent-on-dark)" strokeOpacity=".35" />
-        <path d="M38 190V46h236v144" fill="var(--color-night)" stroke="var(--d-soft)" />
-        <path d="M32 46h248" stroke="var(--d-line)" strokeWidth="2.5" />
+        <path d="M0 168h340v22H0z" fill="var(--color-ink-raised)" stroke="none" />
+        <path d="M0 168h340" stroke="var(--d-soft)" />
+        <path d="M38 168V20.500h236V168" fill="var(--color-night)" stroke="var(--d-soft)" />
+        <path d="M32 20.500h248" stroke="var(--d-line)" strokeWidth="2.5" />
         <path d={range(6).flatMap((r) => range(12).map((c) => pane(r, c))).join("")} fill="var(--color-ink-hover)" stroke="none" />
       </Layer>
       <Layer ground="night" className={s.shaded}>
@@ -185,7 +144,7 @@ function FacadeScene() {
       {([1, 2, 3] as const).map((p) => (
         <Washed key={p} ground="night" pass={p} l={42} r={70}>
           <defs>
-            <linearGradient id={`glass-${p}`} x1="42" y1="50" x2="270" y2="190" gradientUnits="userSpaceOnUse">
+            <linearGradient id={`glass-${p}`} x1="42" y1="25" x2="270" y2="165" gradientUnits="userSpaceOnUse">
               <stop stopColor="var(--color-sky)" />
               <stop offset=".42" stopColor="var(--color-accent-on-dark)" />
               <stop offset="1" stopColor="var(--color-water)" />
@@ -194,7 +153,7 @@ function FacadeScene() {
           <path d={[0, 1].flatMap((k) => range(12).map((c) => pane((p - 1) * 2 + k, c))).join("")} fill={`url(#glass-${p})`} stroke="none" />
         </Washed>
       ))}
-      <DockFlight />
+      <TrailerFlight ground="night" beam={[22, 144]} trailer={{ x: 292, y: 185, scale: 0.4, facing: "right" }} />
     </div>
   );
 }

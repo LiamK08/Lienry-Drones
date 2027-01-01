@@ -539,6 +539,7 @@
   @media (width < 656px) { .hold[style*="--hold-656"] { min-height: calc(var(--hold-656) * 1lh); } }
   @media (width < 643px) { .hold[style*="--hold-643"] { min-height: calc(var(--hold-643) * 1lh); } }
   @media (width < 590px) { .hold[style*="--hold-590"] { min-height: calc(var(--hold-590) * 1lh); } }
+  @media (width < 581px) { .hold[style*="--hold-581"] { min-height: calc(var(--hold-581) * 1lh); } }
   @media (width < 571px) { .hold[style*="--hold-571"] { min-height: calc(var(--hold-571) * 1lh); } }
   @media (width < 568px) { .hold[style*="--hold-568"] { min-height: calc(var(--hold-568) * 1lh); } }
   @media (width < 564px) { .hold[style*="--hold-564"] { min-height: calc(var(--hold-564) * 1lh); } }
@@ -549,6 +550,7 @@
   @media (width < 520px) { .hold[style*="--hold-520"] { min-height: calc(var(--hold-520) * 1lh); } }
   @media (width < 514px) { .hold[style*="--hold-514"] { min-height: calc(var(--hold-514) * 1lh); } }
   @media (width < 509px) { .hold[style*="--hold-509"] { min-height: calc(var(--hold-509) * 1lh); } }
+  @media (width < 504px) { .hold[style*="--hold-504"] { min-height: calc(var(--hold-504) * 1lh); } }
   @media (width < 491px) { .hold[style*="--hold-491"] { min-height: calc(var(--hold-491) * 1lh); } }
   @media (width < 486px) { .hold[style*="--hold-486"] { min-height: calc(var(--hold-486) * 1lh); } }
   @media (width < 485px) { .hold[style*="--hold-485"] { min-height: calc(var(--hold-485) * 1lh); } }
@@ -849,6 +851,18 @@
    anchor is measured as it mounts, so a rise would carry the anchor 8px under the bar). The header sits
    outside <main>, so it holds still. Only opacity and transform move (no fill mode, so nothing is left
    behind once it ends), so nothing shifts in the layout and nothing waits on it. None under reduced motion. */
+/* The tick on a booked demo (BookingCard's Booked): drawn once. */
+.booked-tick {
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .booked-tick {
+    animation: booked-tick 420ms var(--ease-instrument) 180ms backwards;
+  }
+}
+@keyframes booked-tick {
+  from { stroke-dashoffset: 1; }
+}
 @media (prefers-reduced-motion: no-preference) {
   main[data-page-enter] {
     animation: page-in 220ms var(--ease-settle);

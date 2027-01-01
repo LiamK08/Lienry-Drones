@@ -11,6 +11,9 @@ import { TextLink } from "@/components/ui/TextLink";
 
 type Errors = Partial<Record<string, string>>;
 
+/** What a booked demo needs to say back: where the invitation went and how we will talk. */
+export type Reached = { email: string; phone: string; callBy: "video" | "phone" };
+
 /** Moves focus to the success heading as it mounts, so the confirmation is announced and in view. */
 const focusOnMount = (el: HTMLHeadingElement | null) => el?.focus();
 
@@ -25,10 +28,11 @@ const typeCard = radioCard.replace("items-start gap-4", "items-center gap-3").re
  * form before script too: a plain post runs the same checks (sendEnquiry) and comes back with its answer. Errors sit under their control and focus moves to the
  * first; on success the form is replaced by a panel whose heading takes the focus.
  *
- * `variant="booking"` is the home booking card's short step: name and email, the type (a select) and
- * the organisation, how to call (video or phone, which then needs the number) and what to cover. With a `call` it
- * sends the chosen Sydney day and time, the visitor's zone and the call method (source "booking"); if
- * the route says the time is no longer open, `onSlotRejected` hears why.
+ * `variant="booking"` is the booking card's short step: name and email, the type (a select) and the suburb (an
+ * investor's fund or firm), how to talk (video or phone, which then needs the number) and what to look at. With a
+ * `call` it sends the chosen Sydney day and time, the visitor's zone and the call method (source "booking"); if
+ * the route says the time is no longer open, `onSlotRejected` hears why, and once the demo is in our calendar
+ * `booked` draws the confirmation.
  *
  * The layout follows the form's own width (a container query), not the viewport: from 384px the
  * short fields pair up, which suits the 480px card on /register-interest, the home
@@ -44,19 +48,21 @@ export type EnquiryFormProps = {
   callFields?: boolean;
   /** Hears the route's reason when a requested time is no longer open. */
   onSlotRejected?: (message: string) => void;
-  /** Hears that the enquiry was sent (the booking card then drops its ways back). */
-  onSent?: () => void;
+  /** Hears that the enquiry was sent, and whether the demo is now in our calendar (the booking card then drops its ways back). */
+  onSent?: (booked: boolean) => void;
   /** Hears when a request goes out and when it is answered (the booking card holds its ways back meanwhile). */
   onSending?: (sending: boolean) => void;
-  /** The submit label. Default "Register interest". */
+  /** The submit label. Default "Send message". */
   submitLabel?: string;
   /** The confirmation that replaces the form. Default the register page's. */
   success?: { headline: string; body: string };
+  /** Replaces the confirmation once a demo is in our calendar. */
+  booked?: (reached: Reached) => ReactNode;
   /** Drawn under the confirmation (/register-interest, whose card keeps its height). */
   art?: ReactNode;
 };
 
-export function EnquiryForm({ variant = "full", call, callFields = false, onSlotRejected, onSent, onSending, submitLabel = "Register interest", success = registerPage.success, art }: EnquiryFormProps = {}) {
+export function EnquiryForm({ variant = "full", call, callFields = false, onSlotRejected, onSent, onSending, submitLabel = booking.message, success = registerPage.success, booked, art }: EnquiryFormProps = {}) {
   const [type, setType] = useEnquiryType();
   const { posted: last, post } = useEnquiry();
   const short = variant === "booking";
@@ -67,6 +73,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
   const [errors, setErrors] = useState<Errors>(posted?.errors ?? {});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">(posted?.status ?? "idle");
   const [callBy, setCallBy] = useState<"video" | "phone">("video");
+  const [reached, setReached] = useState<Reached | null>(null);
   const id = useId();
   const fid = (name: string) => `${id}-${name}`;
   const withCall = !!call || callFields;
@@ -91,23 +98,36 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
     onSending?.(true);
     try {
       const res = await fetch("/api/enquiry", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(parsed.data) });
-      if (res.status === 422 && onSlotRejected) {
-        const body = (await res.json().catch(() => null)) as { issues?: { path: string[]; message: string }[] } | null;
-        const slot = body?.issues?.find((i) => i.path[0] === "preferredDate");
-        if (slot) {
+      const body = (await res.json().catch(() => null)) as { booked?: boolean; issues?: { path: string[]; message: string }[] } | null;
+      if (res.status === 422 && body?.issues?.length) {
+        const slot = body.issues.find((i) => i.path[0] === "preferredDate");
+        const field = body.issues.find((i) => document.getElementById(fid(String(i.path[0]))));
+        if ((slot && onSlotRejected) || field) {
           setStatus("idle");
           onSending?.(false);
-          onSlotRejected(slot.message);
+          if (slot && onSlotRejected) return onSlotRejected(slot.message);
+          setErrors({ [String(field!.path[0])]: field!.message });
+          document.getElementById(fid(String(field!.path[0])))?.focus();
           return;
         }
       }
+      const inCalendar = res.ok && !!body?.booked;
+      if (inCalendar) setReached({ email: parsed.data.email, phone: parsed.data.phone ?? "", callBy });
       setStatus(res.ok ? "sent" : "failed");
       onSending?.(false);
-      if (res.ok) onSent?.();
+      if (res.ok) onSent?.(inCalendar);
     } catch {
       setStatus("failed");
       onSending?.(false);
     }
+  }
+
+  if (status === "sent" && reached && booked) {
+    return (
+      <div data-form-success="" role="status">
+        {booked(reached)}
+      </div>
+    );
   }
 
   if (status === "sent") {
@@ -139,7 +159,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
           <Field id={fid("type")} label="I am a">
             <SelectField id={fid("type")} options={enquiryTypes.map((t) => enquiryTypeLabels[t])} value={enquiryTypeLabels[type]} onChange={(label) => setType(enquiryTypes.find((t) => enquiryTypeLabels[t] === label) ?? type)} />
           </Field>
-          {text("organisation", `${investor ? "Fund or firm" : type === "commercial" ? "Company or strata" : "Organisation"} (optional)`, { autoComplete: "organization" })}
+          {investor ? text("organisation", "Fund or firm (optional)", { autoComplete: "organization" }) : text("location", "Suburb", { autoComplete: "address-level2", placeholder: "Sydney" })}
           {withCall ? (
             <fieldset className="@[24rem]:col-span-2">
               <legend className="text-small font-medium text-fg">{booking.callBy.legend}</legend>
@@ -209,7 +229,7 @@ export function EnquiryForm({ variant = "full", call, callFields = false, onSlot
         <span className={choiceBox}>
           <input type="checkbox" name="updates" defaultChecked={typed.updates === "on"} className={checkInput} />
         </span>
-        <span className="max-w-prose">Keep me posted as the pilot program takes shape. No marketing lists, and you can stop any time.</span>
+        <span className="max-w-prose">Keep me posted about your first cleans. No marketing lists, and you can stop any time.</span>
       </label>
       )}
 

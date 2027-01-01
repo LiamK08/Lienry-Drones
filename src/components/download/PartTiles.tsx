@@ -4,7 +4,7 @@ import { ArrowGlyph } from "@/components/ui/IconButton";
 import { PartArt } from "./PartArt";
 import s from "./PartTiles.module.css";
 
-export type PartTile = { id: "scan" | "dock" | "automation" | "surfaces"; title: string; text: string; href: string };
+export type PartTile = { id: "scan" | "trailer" | "visits" | "surfaces"; title: string; text: string; href: string };
 
 /** The rest of the system, one tall tile a part, each a way into /platform. */
 export function PartTiles({ id, headline, items }: { id: string; headline: string; items: readonly PartTile[] }) {

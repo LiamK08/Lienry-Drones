@@ -220,7 +220,7 @@ export function HeightTool({ copy, head, foot, children }: { copy: HeightCopy; h
         {children}
         <div className={s.box}>
           <div aria-hidden="true" className={s.numbers}>
-            {[10, 20, 30, 40, 50, 60, 80, 90].map((m) => (
+            {[5, 10, 15, 20, 25, 35, 40, 45].map((m) => (
               <span key={m} data-m={m} style={{ top: at(m) }}>
                 {m}
               </span>

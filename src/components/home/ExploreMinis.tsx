@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Dock, Drawing, Facade } from "@/components/drawings/kit";
+import { Drawing, Facade, Trailer } from "@/components/drawings/kit";
 import { useRevealPhase } from "@/components/ui/Reveal";
 import s from "./Explore.module.css";
 
@@ -79,9 +79,9 @@ export function FitMini() {
         {Array.from({ length: 7 }, (_, i) => (
           <path key={i} d={segment(i, 154)} strokeWidth={17} className={s.answer} data-answer={i === 6 ? "open" : i === 4 ? "partly" : "yes"} style={{ "--i": i } as CSSProperties} />
         ))}
-        <Dock x={192} y={94} scale={0.46} />
         <Facade x={136} y={94} w={112} h={152} cols={5} rows={7} gap={3} inset={6} pane={(r, c) => ((r * 5 + c * 3) % 7 === 0 ? "dull" : "glass")} />
-        <path d="M76 246h232" stroke="var(--d-line)" />
+        <path d="M76 246h246" stroke="var(--d-line)" />
+        <Trailer x={284} y={246} scale={0.36} plain />
       </Drawing>
     </span>
   );

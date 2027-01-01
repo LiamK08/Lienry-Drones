@@ -11,7 +11,7 @@ export const solarPage = {
       text: "We bring the drone, set the pressure for solar glass, and wash your panels once or on regular\u00a0visits.",
       lines: { phone: { 328: 4, 453: 3, 768: 2 }, md: 2, lg: 3, xl: 3 },
     },
-    primary: { label: "Register interest", href: "/register-interest" },
+    primary: { label: "Book a demo", href: "/demo" },
     secondary: { label: "Check your site", href: "/fit-check" },
     // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: a check
     // along the array finds the soiling left on its last two rows, one press, and the drone washes each until it is clear.
@@ -77,7 +77,7 @@ export const solarPage = {
   ],
   close: {
     headline: "Rooftop or solar farm, tell us about it",
-    action: { label: "Register interest", href: "/register-interest" },
+    action: { label: "Book a demo", href: "/demo" },
     secondary: { label: "Check your site", href: "/fit-check" },
   },
 };

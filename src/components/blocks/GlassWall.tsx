@@ -1,7 +1,7 @@
 "use client";
 
-import { Dock, Drawing, Drone, Trailer, hoseAt } from "@/components/drawings/kit";
-import { WALL, hoseLine, type HoseFrom } from "./glassWallHose";
+import { Drawing, Drone, Trailer, hoseAt } from "@/components/drawings/kit";
+import { WALL, hoseLine } from "./glassWallHose";
 import { WashRun } from "./WashRun";
 import s from "./AccentPanel.module.css";
 
@@ -104,12 +104,11 @@ const drone = { ...WALL.drone, facing: "right" as const };
 const street = `M-500 ${FAR}L${pt(corner, FOOT)} ${pt(NEAR, FOOT)}V${H + 1200}H-500z`;
 const [hx, hy] = hoseAt(drone);
 
-/** `from`: the hose comes over the parapet from the dock on the roof, or up from a trailer in the street. */
-export function GlassWall({ from }: { from: HoseFrom }) {
-  const hose = hoseLine(1, from);
-  const roof = from === "roof";
+/** The hose comes up from our trailer in the street. */
+export function GlassWall() {
+  const hose = hoseLine(1);
   return (
-    <WashRun from={from} className={s.scene}>
+    <WashRun className={s.scene}>
       <svg viewBox={`0 0 ${W} ${H}`} className={s.layer} fill="none">
         <defs>
           <clipPath id="wall-panes">
@@ -126,13 +125,8 @@ export function GlassWall({ from }: { from: HoseFrom }) {
           </linearGradient>
         </defs>
         {/* The real skyline, far off and low, behind the words. */}
-        <path className={s.far} d={roof ? skyline(3, 42, 88, 17) : skyline(3, 14, 44, 17, FAR)} />
-        <path className={s.nearer} d={roof ? skyline(8, 20, 56, 29) : skyline(8, 3, 24, 29, FAR)} />
-        {roof ? (
-          <Drawing overflow="visible" className={s.drone}>
-            <Dock x={752} y={105} scale={0.56} open />
-          </Drawing>
-        ) : null}
+        <path className={s.far} d={skyline(3, 14, 44, 17, FAR)} />
+        <path className={s.nearer} d={skyline(8, 3, 24, 29, FAR)} />
         <path d={face} className={s.frame} />
         <path d={wall.spandrels} className={s.spandrel} />
         {wall.sky.map((d, i) => (d ? <path key={i} d={d} className={s[`sky${i}`]} /> : null))}
@@ -147,14 +141,10 @@ export function GlassWall({ from }: { from: HoseFrom }) {
           <path key={`${p.c}-${p.r}`} data-dull={p.c} d={p.d} className={s.dull} style={{ transitionDelay: `${Math.abs(p.r - 2.5) * 55}ms` }} />
         ))}
         <path d={cap} className={s.cap} />
-        {roof ? null : (
-          <>
-            <path d={street} className={s.street} />
-            <Drawing overflow="visible" className={s.drone}>
-              <Trailer {...WALL.trailer} load="out" />
-            </Drawing>
-          </>
-        )}
+        <path d={street} className={s.street} />
+        <Drawing overflow="visible" className={s.drone}>
+          <Trailer {...WALL.trailer} load="out" />
+        </Drawing>
       </svg>
       <svg viewBox={`0 0 ${W} ${H}`} className={s.layer} fill="none" strokeLinecap="round">
         <path data-hose="" d={hose} className={s.hose} />

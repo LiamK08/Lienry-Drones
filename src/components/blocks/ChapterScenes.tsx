@@ -3,14 +3,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import { project, zones } from "@/content/software";
 import { ChapterScene } from "@/components/blocks/ChapterScene";
-import { Dock, Drawing, Drone, DRONE_AT } from "@/components/drawings/kit";
+import { Drawing, Drone, DRONE_AT, Trailer } from "@/components/drawings/kit";
 import { FACADE_MAP_SIZE, FacadeMap, FacadeMapAxis } from "@/components/software/FacadeMap";
 import { BLOBS, CELLS, D, FLOOR_H, FLOORS, MAP, W } from "@/components/three/software/dims";
 import { DemoTag } from "@/components/ui/DemoTag";
 import s from "./OutcomeChapters.module.css";
 
 // The three chapters' pictures (OutcomeChapters): each is a colour field drawn as a wall of glass, the drone's day
-// told in the kit's line across the three (it scans, it washes, it waits in its dock), and three coded cards from
+// told in the kit's line across the three (it scans, it washes, it rides home on our trailer), and three coded cards from
 // the software's demo model standing off it at different depths. The grounds and the drawings are decoration;
 // each card is one image to assistive technology and carries its own Demo data tag.
 
@@ -63,14 +63,15 @@ const MARKS = BLOBS.map((b) => {
   return { x: x / FACADE_MAP_SIZE.width, y: 1 - b.v / (FLOORS * FLOOR_H) };
 });
 
-const WEEK = [
-  { day: "M", kind: "found" },
-  { day: "T", kind: "off" },
-  { day: "W", kind: "scan" },
-  { day: "T", kind: "clean" },
-  { day: "F", kind: "scan" },
-  { day: "S", kind: "off" },
-  { day: "S", kind: "scan" },
+/** Seven months, a visit in every second one. */
+const MONTHS = [
+  { day: "J", kind: "found" },
+  { day: "F", kind: "off" },
+  { day: "M", kind: "clean" },
+  { day: "A", kind: "off" },
+  { day: "M", kind: "scan" },
+  { day: "J", kind: "off" },
+  { day: "J", kind: "scan" },
 ] as const;
 
 const DAY = {
@@ -109,10 +110,10 @@ export function ScanScene() {
         </div>
         <FacadeMapAxis />
       </Card>
-      <Card order={1} label="The week's plan: a re-scan every two days, debris found on Monday's, and a clean set for Thursday." className={s.week}>
-        <CardHead title="Re-scan week" sub="Every two days" />
+      <Card order={1} label="Regular visits to the demo building: one every two months, debris found at January's, and March's booked next." className={s.week}>
+        <CardHead title="Regular visits" sub="Every two months" />
         <span className="mt-3.5 flex justify-between">
-          {WEEK.map((d, i) => (
+          {MONTHS.map((d, i) => (
             <span key={i} className={`flex size-[1.625rem] items-center justify-center rounded-pill text-caption leading-none ${DAY[d.kind]} ${s.pop}`} style={at(i + 5)}>
               {d.day}
             </span>
@@ -121,7 +122,7 @@ export function ScanScene() {
         <span className="mt-3.5 flex items-center justify-between text-caption leading-none">
           <span className="flex items-center gap-2 text-muted">
             <span className="size-2 rounded-pill bg-accent" />
-            Next clean
+            Next visit
           </span>
           <span className="font-medium">{project.nextClean}</span>
         </span>
@@ -243,7 +244,7 @@ export function SurfaceScene() {
   );
 }
 
-/* ---- Record: washed and logged, the drone in its dock, the clock running to the next clean ------------ */
+/* ---- Record: washed and logged, the drone back on the trailer, the clock running to the next clean ------------ */
 
 /** The dial's marks: one a minute, a longer one on the hour. */
 const TICKS = Array.from({ length: 60 }, (_, i) => {
@@ -278,7 +279,7 @@ export function RecordScene() {
         </span>
         <Drawing ground="light" viewBox="0 0 588 190" className={s.home}>
           <path d="M-400 166H1000" stroke="var(--d-line)" strokeWidth="2" />
-          <Dock x={128} y={166} scale={1.62} parked />
+          <Trailer x={112} y={166} scale={1.24} load="packed" />
         </Drawing>
       </div>
       <Card order={0} label="The clean history: the last clean's panels by zone, the most on the north facade, then the east." className={s.history}>

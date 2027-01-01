@@ -1,8 +1,8 @@
-import { hoseAt } from "@/components/drawings/kit";
+import { hoseAt, reelAt } from "@/components/drawings/kit";
 
 // The plan of the fit check's drawing (Building.tsx, and useFlight, which flies the drone over it). Units are the
 // drawing's own, 568 by 600, one a pixel at 1440. The tower stands in an architect's oblique view: its front is
-// true to shape and its side runs back to the right, so the roof shows and the dock has somewhere to stand.
+// true to shape and its side runs back to the right, so the roof shows, and there is open ground in front of it for our trailer.
 
 export const VIEW = { w: 568, h: 600 };
 /** The ground at the tower's front. */
@@ -16,24 +16,23 @@ export const S = { dx: 88, dy: -34, cols: 4 };
 export const X = F.x + F.w;
 export const LOBBY = F.y + FLOORS * ROW;
 
-/** The dock stands on the middle of the roof; the drone flies beside the side; the sun is low behind it. */
-export const DOCK = { x: 237, y: 152, scale: 0.92 };
+/** Our trailer stands on the ground in front; the drone flies beside the side; the sun is low behind it. */
+export const TRAILER = { x: 172, y: 588, scale: 0.92, facing: "left" } as const;
 export const DRONE = { x: 463, y: 262, scale: 0.64 };
 export const SUN = { x: 482, y: 98 };
 
 type Place = { x: number; y: number; scale: number };
 
-/** The hose: out of the dock's side, over the roof's edge, and down to the drone's fitting in one easy bow. It
- *  sags where the drone is close and level, as a slack hose does. */
+/** The hose: off the trailer's reel, along the ground to the corner, and up to the drone's fitting in one easy bow. */
 export function hoseTo(d: Place) {
   const [hx, hy] = hoseAt(d);
-  const ax = DOCK.x + 58 * DOCK.scale;
-  const ay = DOCK.y - 9;
+  const [ax, ay] = reelAt(TRAILER);
   const reach = hx - ax;
-  const drop = hy - ay;
-  const sag = Math.max(0, 46 - Math.max(0, drop) * 0.42) * Math.min(1, Math.abs(reach) / 120);
+  const low = 604;
   const n = (v: number) => v.toFixed(1);
-  return `M${n(ax)} ${n(ay)}C${n(ax + reach * 0.42)} ${n(ay + sag * 0.7)} ${n(hx + 6)} ${n(ay + drop * 0.1 + sag)} ${n(hx)} ${n(hy)}`;
+  // Close to the trailer it only sags; the higher the drone, the straighter it hangs.
+  const far = Math.min(1, Math.abs(reach) / 160);
+  return `M${n(ax)} ${n(ay)}C${n(ax + reach * 0.4 * far)} ${n(ay + (low - ay) * (0.5 + 0.7 * far))} ${n(hx + 14 * far)} ${n(hy + Math.max(26, (low - hy) * 0.86))} ${n(hx)} ${n(hy)}`;
 }
 
 /** A pane at column `c` of a face: from the front's left edge round the corner to the side's far one. */

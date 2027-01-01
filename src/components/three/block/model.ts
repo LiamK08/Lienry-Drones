@@ -7,7 +7,7 @@ import type { Kit, Model } from "../survey/place";
 import { makeLeafage, makeWasher } from "../survey/washer";
 import type { BlockBuilt } from "./build";
 import { FLIGHT } from "./course";
-import { ACROSS, AWAY, HOSE, KEEP_OUT, ROUTE, SCORES, TIMES, TOP, UP, WASH, endsOf, flightAt, focusOf, hoseAt, washing } from "./dirt";
+import { ACROSS, AWAY, HOSE, KEEP_OUT, ROUTE, SCORES, TIMES, TOP, UP, WASH, endsOf, flightAt, focusOf, hoseAt, hoseShown, washing } from "./dirt";
 import * as glsl from "./shaders";
 import { G0, toFrame, toWorld } from "./site";
 
@@ -112,6 +112,7 @@ export function model(kit: Kit, { solid, faces, spray: drawn }: BlockBuilt): Mod
     fly(m, frame, at) {
       route.on = (m.lines ? 0.5 : 0) * smooth(m.clean, 2.5, 2.9) * (1 - smooth(m.clean, WASH[0] + 0.2, WASH[0] + 1));
       washer.fly(m, frame, at, {
+        shown: hoseShown(m.clean),
         way: ([x, y, z]) => {
           const [u, v] = toFrame(x, z);
           return hoseAt(m.clean, [u, y, v]);

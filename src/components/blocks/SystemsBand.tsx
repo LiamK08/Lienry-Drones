@@ -9,7 +9,7 @@ export type SystemColumn = {
   id: string;
   /** The column's title, its h3. */
   lead: string;
-  /** What sets this system apart, in the outlined tag beside the title ("Under 70 metres"). */
+  /** What sets this system apart, in the outlined tag beside the title ("Under 30 metres"). */
   fact: string;
   ticks: readonly string[];
   action: Action;
@@ -28,7 +28,7 @@ function Tick() {
 /**
  * The two systems on night, side by side from 1024: each still stands straight on the band and sinks into it at
  * its foot, where the system's title, what sets it apart, its ticks and its pill stand on the band itself (no box
- * round either). Under both, ruled off, what the two share. The band keeps the `id` the Dock part's link lands on.
+ * round either). Under both, ruled off, what the two share. The band keeps the `id` the Trailer part's link lands on.
  */
 export function SystemsBand({ id, headline, intro, columns, shared }: { id: string; headline: string; intro?: string; columns: readonly SystemColumn[]; shared: { title: string; items: readonly string[] } }) {
   return (

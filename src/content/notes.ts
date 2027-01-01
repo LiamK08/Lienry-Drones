@@ -1,7 +1,7 @@
 // Notes: a small set of evergreen explainers (/notes and /notes/[slug]). The bar is that every sentence
 // can be defended. Every figure is a stat of src/content/stats.ts, rendered from its id (a `{ stat }` run,
 // its detail set apart as a cited summary, or `v()` in an answer), never retyped, rounded or prefaced with "around"; the
-// note's text itself holds no digits. Anything about Lienry is design intent: it is at concept stage and
+// note's text itself holds no digits. Anything about Lienry is design intent: it is pre-launch and
 // nothing is in service. No savings, results, approvals or customers. Australian spelling.
 
 import type { FaqItem } from "@/components/sections/Faq";
@@ -178,7 +178,7 @@ export const notes: readonly Note[] = [
               ".",
             ],
           },
-          { kind: "p", text: "This is design intent. Lienry is at concept stage, nothing described here is in service, and we have no measured result to share." },
+          { kind: "p", text: "This is design intent. Lienry is pre-launch, nothing described here is in service, and we have no measured result to share." },
         ],
       },
     ],
@@ -201,7 +201,7 @@ export const notes: readonly Note[] = [
       {
         id: "lienry-results",
         q: "Has Lienry measured what cleaning recovers?",
-        a: "No. Lienry is at concept stage and nothing is in service, so we have no measured result to report.",
+        a: "No. Lienry is pre-launch and nothing is in service, so we have no measured result to report.",
       },
     ],
     unknowns: [
@@ -313,7 +313,7 @@ export const notes: readonly Note[] = [
     ],
     onSite: [
       { href: "/homes-and-rentals", label: "Exterior cleaning for homes and rentals" },
-      { href: "/platform#systems", label: "The two ways we clean" },
+      { href: "/platform#systems", label: "Homes and apartment blocks" },
     ],
     ask: "fit-check",
     card: { picture: { id: "p4-rental", position: "50% 6%", square: "50% 8%" } },
@@ -327,7 +327,7 @@ export const notes: readonly Note[] = [
     summary: "How the cost calculator adds up five and ten years of what you pay now, and what the sum leaves out.",
     topic: "Costs",
     published: "2026-12-09",
-    reviewed: "2026-12-30",
+    reviewed: "2026-12-31",
     inShort: [
       { lead: "What it adds up", text: "What you pay now as year one, then each later year raised by the yearly increase you enter, totalled over five and ten years." },
       { lead: "What it uses", text: "Only the figures you enter, rounded to whole dollars. Nothing you type leaves the page." },
@@ -389,9 +389,9 @@ export const notes: readonly Note[] = [
           {
             kind: "p",
             text: [
-              "On a tower, Lienry is designed as a resident system: a drone that lives in a dock on the roof and cleans when its re-scan says so. At a house, we bring the drone on a trailer and fly the clean ourselves. Whether that suits a building is a separate question from what the building spends now, and the ",
+              "We bring the drone to a home or an apartment block on a trailer, fly the clean ourselves and take everything away. Whether that suits a building is a separate question from what the building spends now, and the ",
               { href: "/fit-check", text: "fit check" },
-              " is the place to start. This is design intent: Lienry is at concept stage and nothing is in service.",
+              " is the place to start. This is design intent: Lienry is pre-launch and nothing is in service.",
             ],
           },
         ],
@@ -416,12 +416,12 @@ export const notes: readonly Note[] = [
       {
         id: "lienry-cost",
         q: "Does it show what Lienry would cost?",
-        a: "No. Pricing is still being finalised, and we are not publishing it before the pilot program. The calculator adds up your current spending only.",
+        a: "No. Pricing is still being finalised, and we are not publishing it before our first cleans. The calculator adds up your current spending only.",
       },
     ],
     unknowns: [
       "What your cleaning will cost in later years. The yearly increase is your own estimate, not a forecast.",
-      "What a Lienry system will cost. Pricing is still being finalised.",
+      "What a Lienry clean will cost. Pricing is still being finalised.",
       "Anything the calculator has no field for, such as the time spent arranging cleans on your side.",
     ],
     onSite: [
@@ -436,16 +436,16 @@ export const notes: readonly Note[] = [
     title: "How is a Lienry clean meant to run?",
     phoneLines: { title: { 555: 2, 768: 1 }, standfirst: { 330: 8, 365: 7, 433: 6, 541: 5, 768: 4 }, meta: { 405: 3, 674: 2 } },
     standfirst:
-      "Every Lienry clean is designed to follow the same steps: scan, plan, clean, check and report. On a tower the drone works from a dock on the roof. At a house we bring it on a trailer. This is design intent, and several parts are still being finalised.",
+      "Every Lienry clean is designed to follow the same steps: scan, plan, clean, check and report. We bring the drone to the property on a trailer and stay until the clean is done. This is design intent, and several parts are still being finalised.",
     summary: "Scan, plan, clean, check and report: how a Lienry clean is designed to run, and what is still undecided.",
     topic: "Platform",
     published: "2026-12-09",
-    reviewed: "2026-12-30",
+    reviewed: "2026-12-31",
     inShort: [
       { lead: "Before the first clean", text: "The drone maps the building's structure and dimensions, and the scan becomes a model in the software." },
-      { lead: "During a clean", text: "On a tower, water and power come through the tether from the dock. At a house, water comes up a hose from our trailer. Either way, nobody works at height." },
-      { lead: "After it", text: "A re-scan shades where debris has built up, and the software records what was cleaned and when the next clean is due." },
-      { lead: "Still undecided", text: "Fail-safes, weather limits and water use per clean are still being finalised." },
+      { lead: "During a clean", text: "Water comes up a hose from our trailer, and the drone flies on batteries. We fly it ourselves, and nobody works at height." },
+      { lead: "After it", text: "A re-scan shades where debris has built up, and our software records what was cleaned and when. You get the photos and a video." },
+      { lead: "Still undecided", text: "Some fail-safes, weather limits and water use per clean are still being finalised." },
     ],
     sections: [
       {
@@ -461,9 +461,9 @@ export const notes: readonly Note[] = [
             rows: [
               ["Scan", "Map the building's structure and dimensions before the first clean."],
               ["Plan", "Set the surface, the pressure and the route for each zone."],
-              ["Clean", "Wash with water from the tether or the hose, with nobody at height."],
+              ["Clean", "Wash with water from the hose, with nobody at height."],
               ["Check", "Look again: a re-scan shades where debris has built up."],
-              ["Report", "Return to the dock or the trailer, with what was cleaned on record."],
+              ["Report", "Return to the trailer, with what was cleaned on record."],
             ],
             source: ["From our ", { href: "/#how", text: "steps of a clean" }, " and the ", { href: "/platform", text: "platform page" }, "."],
           },
@@ -489,7 +489,7 @@ export const notes: readonly Note[] = [
           },
           {
             kind: "p",
-            text: "On a tower it washes on a tether from its dock, which keeps water and power connected for the whole clean, with two passes per floor. At a house it washes on a hose from the pump on our trailer and runs on batteries, and we fly it ourselves. Either way, nobody goes up on a rope or a lift. The drone is designed with an obstacle camera and onboard surface checks on every pass; its fail-safes are still being finalised.",
+            text: "It washes on a hose from the pump on our trailer and runs on batteries, and we fly it ourselves. On an apartment block it takes one side at a time from the top, with two passes per floor. Nobody goes up on a rope, a lift or a ladder. The drone is designed with an obstacle camera and onboard surface checks on every pass; some of its fail-safes are still being finalised.",
           },
         ],
       },
@@ -499,7 +499,7 @@ export const notes: readonly Note[] = [
         blocks: [
           {
             kind: "p",
-            text: "It looks again. A re-scan shades where debris has built up, so what is left shows on the model. On a tower the drone then returns to its dock, and our software keeps the record: what was cleaned, when, and when the next clean is due. At a house it lands beside the trailer, we pack up, and we send the owner photos and a video.",
+            text: "It looks again. A re-scan shades where debris has built up, so what is left shows on the model. The drone then lands beside the trailer, we pack up, and we send the owner photos and a video. Our software keeps the record of what was cleaned and when.",
           },
         ],
       },
@@ -510,14 +510,14 @@ export const notes: readonly Note[] = [
           {
             kind: "list",
             items: [
-              "On commercial buildings, the design is a re-scan every two days, which the owner can change, and a clean when the scan says so.",
-              "At a house, when the owner asks: a one-off clean, or regular visits.",
+              "When the owner asks: a one-off clean, or regular visits.",
+              "On an apartment block, the same, agreed with whoever looks after the building.",
               "On solar panels, once or on regular visits, with more in dusty months.",
             ],
           },
           {
             kind: "p",
-            text: ["The ", { href: "/platform", text: "platform page" }, " shows each part, and both ways we clean."],
+            text: ["The ", { href: "/platform", text: "platform page" }, " shows each part, at a home and at an apartment block."],
           },
         ],
       },
@@ -526,28 +526,28 @@ export const notes: readonly Note[] = [
       {
         id: "on-site",
         q: "Does anyone need to be on site for a clean?",
-        a: "On a tower, not as designed: the drone lives in its dock and works on a tether, and a clean is started from the software or by the re-scan. At a house we are there for the whole clean, and the owner does not need to be. What each site will need before that is still being finalised.",
+        a: "We are there for the whole clean, and the owner does not need to be, if we can reach the areas to wash. What each site will need before that is still being finalised.",
       },
       {
         id: "how-often",
-        q: "How often does it re-scan?",
-        a: "On commercial buildings the design is a re-scan every two days, which you can change, with a clean when the scan says so.",
+        q: "How often does it scan?",
+        a: "Before every clean. On regular visits the design is a fresh scan each time we come, so the plan matches what is there.",
       },
       faqById("safety"),
-      faqById("weather-both"),
+      faqById("weather"),
     ],
     unknowns: [
-      "The fail-safes. The tether, the obstacle camera, the surface checks and the dock are part of the design; the fail-safes behind them are still being finalised.",
+      "The fail-safes. The hose, the obstacle camera, the surface checks and what the drone does when it loses its signal are part of the design; the rest are still being finalised.",
       "Its weather limits, and how much water a clean uses.",
-      "What a roof needs to take the dock, and what each site will need before its first clean.",
-      "The water and power we need at a house or a solar site, and the pilot program's dates and terms.",
+      "What each site will need before its first clean, and the water and power we need there.",
+      "When our first cleans start.",
     ],
     onSite: [
       { href: "/#how", label: "How a clean works" },
       { href: "/platform", label: "How the platform works" },
     ],
     ask: "fit-check",
-    card: { picture: { id: "p1-tower", position: "50% 26%", lead: "50% 24%", square: "50% 22%" } },
+    card: { picture: { id: "p2-apartments", position: "50% 30%", lead: "50% 30%", square: "50% 30%" } },
   },
 ];
 
@@ -601,12 +601,12 @@ export function noteDate(iso: string): string {
 /** The index page's words. */
 export const notesIndex = {
   headline: "Notes on drones, dust and upkeep",
-  lead: "Short explainers on exterior cleaning, solar soiling and how Lienry's system is designed to work. Every figure is taken from the source its note lists, the words around it are ours, and everything about Lienry is design intent: it is at concept stage and nothing is in service.",
+  lead: "Short explainers on exterior cleaning, solar soiling and how Lienry's system is designed to work. Every figure is taken from the source its note lists, the words around it are ours, and everything about Lienry is design intent: we are pre-launch and nothing is in service.",
   more: "More notes",
   action: "Read the note",
   close: {
     headline: "Talk your building through with us",
-    action: { label: "Register interest", href: "/register-interest" },
+    action: { label: "Book a demo", href: "/demo" },
     secondary: { label: "Check your building", href: "/fit-check" },
   },
 };

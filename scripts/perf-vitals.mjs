@@ -45,10 +45,10 @@ const EXPECTED_LCP = {
   "/": "h2-hero-frame 768w on phones (h4-hero-frame-tall 608w once the portrait cut is added), 1280w on desktop",
   "/platform": "the software window's tall still (step-clean-tall.webp, about 30 KB)",
   "/download": "the software window's tall still (step-clean-tall.webp, about 30 KB)",
-  "/commercial": "the split hero's still in its phone crop (c1-commercial-hero--phone, about 16 KB)",
+  "/commercial": "the split hero's still in its phone crop (p2-apartments)",
   "/homes-and-rentals": "the split hero's still in its phone crop (p4-rental--phone, about 40 KB)",
   "/solar": "the split hero's still in its phone crop (so2-solar-closeup--phone, about 12 KB)",
-  "/company": "the round window's first still (c1-commercial-hero 768w, about 15 KB)",
+  "/company": "the round window's first still (f3-surface)",
   "/register-interest": "the first enquirer's still (ho1-homes-hero, about 48 KB)",
 };
 const PROFILES = {

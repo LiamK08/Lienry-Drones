@@ -7,21 +7,22 @@ and open a pull request with desktop (1440px) and mobile (390px) screenshots.
 Never push straight to `main`. Run typecheck, lint and build before requesting review.
 The user's current project brief wins over older notes in this repository.
 
-## What Lienry is (the owner's brief, 24 December 2026)
+## What Lienry is (the owner's brief, 31 December 2026)
 
-A cleaning drone, brought to a building in one of two ways. The site keeps the two apart:
-- **A tower** (/commercial, /download's tower rows, the scan story, the height tool, /company's towers): the drone lives in a dock on the roof. The tether comes down from the dock with water and power,
-  the drone re-scans every two days, and our software runs it. The owner kept all of this as it was.
-- **A house or a solar array** (/homes-and-rentals, /solar, and the house and solar parts of the shared pages): we come to the customer. We bring the drone,
-  the hose, the pump and spare batteries on a trailer, fly the drone ourselves and stay on site for the whole clean, then
-  pack up, take everything with us and send photos and a video. The hose carries water only; the drone runs on batteries.
-  Nothing lives at the property, there is no app, and nobody starts a clean from a phone: a clean is booked, once or on
-  regular visits. The water and power we need there are still being finalised, and the site says so.
-Our own team runs the software for both (the owner, 24 December 2026); the client gets the results, so no page says a
-customer uses, downloads or signs in to it.
-So a tower's scene starts and ends at the dock, and a house's or an array's at the trailer: the drone lifts off beside it and lands
-beside it, and the hose runs up from its reel. Check 49 holds the line: no page gives a house a dock, a garden tap or an
-app, and the homes and solar pages use none of the tower's words. We are pre-launch and getting ready for our first cleans in
+Door to door cleaning by drone, for homes and apartment blocks (and solar arrays). We come to the customer. We bring the drone,
+the hose, the pump and spare batteries on a trailer, fly the drone ourselves and stay on site for the whole clean, then
+pack up, take everything with us and send photos and a video.
+- The hose carries water only and runs up from the ground; the drone runs on batteries. The water and power we need on site are still
+  being finalised, and the site says so.
+- Nothing lives at the property and nothing is installed: no dock, no tether, no roof system, no scan every two days. The owner had
+  every dock taken off the site. A clean is booked, once or on regular visits, and there is no app.
+- We design for buildings under 30 metres, about nine floors. No page names a greater height as one we wash.
+- We scan a building before we wash it, and again on each regular visit.
+- Our own team runs the software (the owner, 24 December 2026); the client gets the results, so no page says a customer uses,
+  downloads or signs in to it.
+So every scene starts and ends at the trailer: the drone lifts off beside it and lands beside it, and the hose runs up from its reel.
+Homes and apartment blocks come first, in that order, wherever the site lists what we clean. Check 49 holds the line on every
+page and in all of `src`: no dock, garden tap, app or word of the old system. We are pre-launch and getting ready for our first cleans in
 Sydney. This repository is public: name no supplier, no drone model and no plan beyond the pilot, in the site, a commit or
 a pull request. No person is named either (the owner, 24 and 30 December 2026): the site says "our founder", in the page,
 its titles and its structured data, and so do the design notes, the screenshots and every pull request. Short, simple
@@ -41,8 +42,7 @@ and before it runs proves its patterns on at least three claims of each kind, wh
 lines, which they must pass, and its reading on fixtures; inside a coded screen the work-done words alone are let
 stand, in its text, which is the screen's own demo data ("0 of 320 panels washed"), never in its alt or aria text;
 check 11 reads words, not meaning: a reviewer still reads every claim). Statistics come only from `src/content/stats.ts`, each cited to its
-primary source. Every image and film on the site is a Blender render of our own 3D model of the drone (and of our
-own roof dock), set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
+primary source. Every image and film on the site is a Blender render of our own 3D model of the drone set into CC0 photographs or built in code under CC0 skies (the user's brief, 10 November
 2026), its masters in `scripts/media/masters` (docs/MEDIA.md): no signage, landmarks or people in frame.
 The owner removed the Concept render captions on
 26 September 2026, so no image or film carries one, and `npm run check:rules` fails if one returns.
@@ -87,7 +87,7 @@ own value; nothing warm is left but the honest status tones and the 3D scene's d
 (23 December 2026): `ground-wash` (white to sky; dark text reads on all of it), `ground-deep` (night with the accent
 rising from a corner; white text does) and `ground-glass` (the accent to pale glass: coded cards stand on it, never
 text). Status tones are not accents: the debris amber marks debris (dust on /solar's panels too) and the part of a
-building past the 70 metres the design covers (/commercial's height tool), and with the fit check's soft red
+building past the 30 metres the design covers (/commercial's height tool), and with the fit check's soft red
 (`fit-*` tokens) a Partly or a No and the score's zones; never a second accent. Section heads may be centred.
 
 Type: two families only, both open-licensed and self-hosted: PT Serif (regular and italic) for
@@ -104,8 +104,9 @@ trailing phrase, at most one per band and only in the heading that labels it (ch
 light bands, the night's pale glass blue on night panels and the heading's white on the accent close (the
 owner, 7 November 2026); a home bento card's title may end on one of its own (`h3[data-card-title]`, 23 December
 2026). A section's h2 set at the page-title step drops to 36px on phones. No eyebrows: headings stand alone,
-with no label above them (the owner's call, 21 October 2026). The header carries no pills. Each solution page has one name and one
-entry, a large row, in the Solutions menu, which lists nothing else (the owner, 25 December 2026): "Apartments and offices" (/commercial), "Homes and rentals" (/homes-and-rentals) and
+with no label above them (the owner's call, 21 October 2026). The header carries one pill, Book a demo (`sm`, the owner's call,
+31 December 2026): it leads to /demo, stands at the bar's right end at every width and reads Pick a time on /demo itself. Each solution page has one name and one
+entry, a large row, in the Solutions menu, which lists nothing else (the owner, 25 December 2026): "Homes and rentals" (/homes-and-rentals), "Apartment blocks" (/commercial) and
 "Solar" (/solar); the footer, the cards and the links that name a page use the same words.
 
 Logo (the owner's own, 16 November 2026): the LIENRY wordmark with DRONES under its right-hand end, and
@@ -134,7 +135,7 @@ corners (`Picture rounded="image"`, 12px, 8px from 1024; `rounded="media"`, 10px
 fields keep `--radius-hard` (4px). An inner page's closing ask is an accent panel the width of the rail (`AccentPanel`):
 the words at the left, one white pill, a white text link and, where the ask is the fit check or a call, up to three
 small chips of what it involves; its right side is a glass wall drawn in code that the drone washes, its hose from the
-roof, or from the trailer at the foot on /homes-and-rentals and /solar (`from`), and no text stands on the glass (below 1024 the picture sits under the words). The home page closes on a full-bleed render instead (`Finale`), with its line, the ask and
+trailer at the foot, and no text stands on the glass (below 1024 the picture sits under the words). The home page closes on a full-bleed render of a house instead (`Finale`), its spray drawn over it in code, with its line, the ask and
 the booking card. The footer is a night sheet with the panel radius on its top corners. The header bar is 56px (`--nav-h`).
 Soft blurred accent glows are allowed behind heroes and accent panels. So is the pane field (`PaneField`): a
 fine grid of small panes in a palette colour at low alpha with a slow drifting light, on night, accent and wash
@@ -142,9 +143,9 @@ grounds; text over it sits in a positioned box, and the field covers a
 block of text wholly or not at all. A coded card may stand on a plate of glass over a still (`GlassScene`): the plate is a layer of its own, aria-hidden with no text in it
 (`data-glass-plate`, the only `backdrop-filter` besides the header and the glass button, check 5). Long soft shadows
 come in two steps (`shadow-screen`, `shadow-float`). Every line drawing is made from one kit
-(`src/components/drawings/kit.tsx`: the drone, the dock, the trailer with its pump and hose reel, a facade, a house, a tap,
-a solar table), on light, night and accent grounds. Where a house's scene must show the trailer and no render does, it is
-drawn from the kit over a painted garden (`HouseScene`, `HouseWorld`, `TrailerScene`). No text shadows or gradient text.
+(`src/components/drawings/kit.tsx`: the drone, the trailer with its pump and hose reel, a facade, a house, a tap,
+a solar table), on light, night and accent grounds. Where a scene must show the trailer and no render does, it is
+drawn from the kit over a painted garden or street (`HouseScene`, `HouseWorld`, `TrailerScene`, `BlockScene`). No text shadows or gradient text.
 
 Links and card motion (the refresh updates, 16 November and 23 December 2026): `.link-copy` is the link inside body
 copy (a 35% underline that fills on hover and focus); `.link` stays the stand-alone text link. Picture tiles
@@ -169,10 +170,10 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   while focus is inside it and has a pause control; its drawings light once. The setting cards are drawn posters that
   lean from 768 and settle straight under the pointer or focus, each drawing itself once. The safety sheet (`#safety`) is one
   drawing with six numbered points, one open at a time: with a mouse it walks through them once, held by the pointer or
-  focus, and a choice ends the walk. The questions' drone hangs in the heading's sticky block and is home in its dock as the
+  focus, and a choice ends the walk. The questions' drone hangs in the heading's sticky block and is home beside its trailer as the
   column ends.
 - The software window (`SoftwareWindow`, the owner's briefs, 24 and 25 December 2026) shows our own software over one example property
-  from above, in the app's own dark look: a slim bar, one docked panel, the map tools and the map edge to edge. No glass frame,
+  from above, in the app's own dark look: a slim bar, one fixed panel, the map tools and the map edge to edge. No glass frame,
   window dots, capital labels or glow. There are three scenes on one engine (`three/survey`): the house (`HouseWindow`,
   /homes-and-rentals straight after the wide picture), the apartment block (`BlockWindow`, /commercial) and the solar farm (`FarmWindow`,
   /solar straight after the hero). /platform and
@@ -183,12 +184,12 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   (the border draws itself with its lengths and area), Detect (what is there lights up; power lines are never shown as detected), Scan
   (the drone flies its laps, points rise into the building and the camera tilts from flat to 3D in one move), Clean and Report.
   - The house: the houses, pools and trees are found; two laps; walls and roof settle, the dirt shows as a heat map and clears strip
-    by strip along the route; the pack has before and after, the debris map and a timelapse. No dock and no hose show.
+    by strip along the route; the pack has before and after, the debris map and a timelapse. No hose shows.
   - The block: the roof, lift room, air conditioning, solar panels, driveway, trees, hedges and neighbours are found; four laps from low
-    to high build it floor by floor, a thin ring keeps the drone in sight, and glass returns far fewer points than walls. A tower's drone is
-    tethered, so its panel shows metres flown and never a battery. The dirt is heavier under ledges, near the ground and on the west and the
+    to high build it floor by floor, a thin ring keeps the drone in sight, and glass returns far fewer points than walls. Its panel shows metres
+    flown and never a battery. The dirt is heavier under ledges, near the ground and on the west and the
     south, and none shows before it is mapped. The drone takes one side at a time and one strip at a time, top to bottom, its hose running
-    down from the dock on the roof: one strip a side slowly enough to follow, the rest as in a timelapse, while the camera all but rests on
+    up from our trailer on the driveway, laid along the ground round the building: one strip a side slowly enough to follow, the rest as in a timelapse, while the camera all but rests on
     that side and the other sides' dirt steps back. It turns the corner with the drone, once round the building. The balconies are hatched
     as no-go areas, the drone goes round them and the report counts them as left out. Its pack is a building manager's: before and after, a
     debris map of each side, floors, time, water and the timelapse. `three/block/dirt.ts`
@@ -203,7 +204,7 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
     washes one row at a time, the upper half of the slope out and the lower half back: the first row slowly enough to follow, the rest as in a
     timelapse. It lands beside the trailer. `three/farm/dirt.ts` holds the strips, at the block's own pace and water for each square metre. The
     panel shows the twelve rows as bars. It talks of rows and square metres: no count of panels, no energy gained and no result, and we have
-    cleaned no farm like it. The window shows none of the tower's words (check 49).
+    cleaned no farm like it. 
   A step can be pressed before the 3D is there: its still stands, and the story starts from it. A step pressed while the picture is off the
   screen brings the picture back, and the keyboard keeps its place as the panels change.
   Each is built from its real roof outline on the real ground, in plain three.js in a worker (`three/house`, `three/block`, `three/farm`); the walls of the
@@ -214,19 +215,19 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   taller there, and its panel shows its four sides and their floors, as the farm's shows its rows. Under reduced motion, with Save-Data on, on a small machine or
   without WebGL the six names step through six stills. It shows only what the software does: no scheduled cleans, panel counts or skylights.
 - /platform: the hub (`#parts`, `PartsHub`) is a
-  tablist of six tiles on the tether round the badge: the hose fills once, then a droplet runs to the next tile about every six
+  tablist of six tiles (trailer, hose, drone, scan, software, visits) on the hose round the badge: the hose fills once, then a droplet runs to the next tile about every six
   seconds and its landing turns the card; a choice (press, arrow keys, a link to a part) sends it there and stops the
   turns until Play is pressed, and without JavaScript every part's card shows. Each chapter's cards assemble once and
   keep one quiet loop. The four things on the rings (water, power, the software and the trailer) turn slowly on two rings round the badge, held under the pointer, with a pause control.
 - The solution pages open on one render at every width (`SplitHero`): from 1024 the text stands in the left half of the
   wide rail and the still runs from the middle of the window to its right edge (`data-bleed`), straight under the bar;
   below 1024 the text is centred and short and the still follows at the window's full width. One coded Demo data card
-  stands on it and plays one 12s story (a re-scan or a clean request, the choice, the wash), whose first frame is its finished
+  stands on it and plays one 12s story (a scan or a clean request, the choice, the wash), whose first frame is its finished
   state: held under the pointer or its button's focus, with a pause button. Under it one serif sentence says what the system is
   designed for, over the widest still (`WideStill`); /solar has its software window there instead (the owner, 25 December 2026).
-- /commercial: the height tool (`#height`) is a drawn tower the visitor sets from 7 to 90 metres with a slider, three
+- /commercial: the height tool (`#height`) is a drawn block the visitor sets from 6 to 45 metres with a slider, three
   picks or the handle on its ruler (pointer only and aria-hidden: the slider is the control). The drone washes it on a
-  loop with a pause control; from 70 metres the part above the line turns to an amber outline and the wash stops there. The number is
+  loop with a pause control; from 30 metres the part above the line turns to an amber outline and the wash stops there. The number is
   the visitor's own, never a claim.
 - /homes-and-rentals: the request story (`#request`) plays only when Send request is pressed: the request crosses between two live
   clocks (yours and Sydney's), the trailer arrives, each chosen area is washed for 2.6s, and the photos and video come back; under
@@ -243,7 +244,7 @@ control or stops by itself, and under reduced motion (and without JavaScript) it
   three that overlap and lean (a deck below 768), and straighten and lift under the pointer from 768 (they are not links, so focus does not
   move them). The round (`#round`) is a light section, three facts under one long line drawing whose first building is washed, and whose
   plan is drawn, once.
-- /download: two rows under the window show one demo tower two ways (the scan, the wash), each a large coded Demo data
+- /download: two rows under the window show one demo building two ways (the scan, the wash), each a large coded Demo data
   picture that assembles once as it arrives and then keeps one loop, held under the pointer and on focus; the pause button on any of them
   stops them all. The night scene's glass and its three cards rise once.
 - /notes: the index's drone washes its page once as it loads; in a note the study tiles' dust settles and the five steps play once as they arrive.
@@ -255,9 +256,18 @@ founder's statement lights word by word (`data-scroll-lit`: colour only, every w
 still settles to the rail (`data-scroll-settle`: a picture with no words in it). Each is whole without scroll timelines, JavaScript or
 motion. On /register-interest one large still per enquirer type follows the "I am a" choice: a slanted wipe of 650ms, in CSS, so it
 works without script, and at once under reduced motion. The form card stands over it and switches between Write to us and
-Book a call (`?mode=call` or `#book` opens the call); both are in the served page, and the form posts without JavaScript
+Book a demo (`?mode=call` or `#book` opens the calendar); both are in the served page, and the form posts without JavaScript
 (`sendEnquiry`, under the same checks as the route; check 24 holds the form in the served HTML). The line over What to
 expect fills once behind a small drone.
+
+Book a demo (the owner's brief, 31 December 2026: a button at the top right like the reference's, on a page as good or better).
+/demo is one screen of work: the words and a drawn street at the left (the trailer between a house and a block, the drone washing
+the block on its hose, once and then resting), the booking card at the right with the month, the times and the details in one place.
+Times are Sydney's, shown in the visitor's own zone too. `/api/times` says which are taken, read from our own calendar, and gives out nothing else;
+without an answer the card offers every time and the post checks again, so a taken time is refused with its reason and the visitor keeps what they
+typed. A booking is called booked only when the calendar took it; otherwise the card says we will confirm it by email, and when nothing could be
+delivered it says so. No page says who picks up but "one of our founders". The inbox end is a Google script the owner runs in his own
+account (`integrations/google`, with its setup notes); its address is only ever `ENQUIRY_WEBHOOK_URL`.
 
 Checks: `check:a11y`, `perf:vitals`, `check:layout`, `check:rules` and, for the software window's figures, `check:window` gate every route. Since
 20 October 2026 the last two encode this system: the radius set and pills, PT Serif over Inter at
@@ -265,8 +275,7 @@ the token sizes, no eyebrows, centred heads centred where they sit,
 content inside the rail (the wide rail inside `data-rail="wide"`) and the 20px phone margins, the band palette and Band's pads,
 and a band's words inside their own band at every scroll depth, so they never lie over the next band's (check 48: a card
 that reaches over the band's edge may carry its own, on an opaque ground, where it covers none of the other's). Their
-honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures, 49 two
-ways to clean) never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
+honesty checks (11 claims, 12 captions, 22 titles, 24 enquiry labels, 44 no ReFresh or Legora, 47 notes figures, 49 we come to the property) never relax. `check:layout`, `check:rules` and the motion and screenshot scripts judge each page as a
 visitor in a session that has seen the intro (its key seeded); `perf:vitals` and `check:a11y` load home as
 a first visit, intro and all; check 45 (in `check:rules`) proves the intro's own rules, and check 46 the page entrances. Change a check only together with the rule here that it encodes. Hero headings, and
 the leads under them, hold on phones the most lines they wrap to in the web fonts and in the fallbacks a phone
@@ -360,7 +369,8 @@ pure white, which covers the hero's headline passing under it (the script reads 
 This repository is public. A weakness is told to the owner in chat, never written in a commit, a pull request, an issue or a doc.
 No key, password or webhook address goes in it, or in a name that starts with `NEXT_PUBLIC_`. A page loads this site's own files
 and nothing else (the content security policy in `next.config.ts`), and every page stays static. An enquiry has two ways in, the
-route and the form's plain post, and one set of checks for both (`src/lib/enquiry-server.ts`): change them there. What a visitor
+route and the form's plain post, and one set of checks for both (`src/lib/enquiry-server.ts`): change them there. `/api/times` reads our calendar through the same address and answers with taken
+times alone, never an event's title or guests. What a visitor
 typed is never logged. `npm audit` stays at zero, each action is pinned to a commit, and the media script downloads only from the
 hosts it lists. The media list travels in the pages' scripts, so it holds only what a page reads (`forPages` in that
 script), never where a file came from or how it was made. Attack a local build, never the live site.

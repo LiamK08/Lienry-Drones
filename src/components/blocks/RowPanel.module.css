@@ -73,19 +73,7 @@
 }
 
 /* Living, on screen only: one small thing in each card. */
-.pulse {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.life[data-live] .pulse {
-  animation: pulse 2.8s var(--ease-settle) 1.2s infinite;
-}
-@keyframes pulse {
-  from { opacity: 0.55; transform: scale(0.8); }
-  70%, to { opacity: 0; transform: scale(2.1); }
-}
-/* A re-scan hopping from one day to the next. */
+/* A visit hopping from one month to the next. */
 .hop {
   stroke-dasharray: 7 200;
   stroke-dashoffset: 8;
@@ -135,11 +123,11 @@
   0%, 60%, 100% { transform: none; }
   20% { transform: translateY(-2px); }
 }
-.life:hover :is(.pulse, .hop, .flow, .spray, .look, .due svg) {
+.life:hover :is(.hop, .flow, .spray, .look, .due svg) {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .life[data-live] :is(.pulse, .hop, .flow, .spray, .look, .due svg) {
+  .life[data-live] :is(.hop, .flow, .spray, .look, .due svg) {
     animation: none;
   }
 }

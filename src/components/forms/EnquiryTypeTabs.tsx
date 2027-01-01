@@ -84,7 +84,7 @@ export function OpenFromAddress() {
   return <script type={typeof window === "undefined" ? "text/javascript" : "text/plain"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FROM_ADDRESS }} />;
 }
 
-/** The four choices' drawings, 48 by 36 in the kit's hand: a gabled house, a terrace, a tower, an open dock. */
+/** The four choices' drawings, 48 by 36 in the kit's hand: a gabled house, a terrace, a block, our trailer. */
 const GLYPHS: Record<EnquiryType, ReactNode> = {
   homeowner: (
     <>
@@ -107,9 +107,12 @@ const GLYPHS: Record<EnquiryType, ReactNode> = {
   ),
   investor: (
     <>
-      <path d="M14 21h20v5H14z" data-pane="" />
-      <path d="M10.5 34V18h27v16M10.5 18 6 6.500l7 1.5 3 10M37.5 18 42 6.5 35 8l-3 10M14 30h8M26 30h8M1 34h46" />
-      <path d="M20 7.500c1-2.5 7-2.5 8 0-1 1.5-7 1.5-8 0zM15.5 5.500h5M27.5 5.500h5" />
+      <path d="M20 12.500h11V21H20z" data-pane="" />
+      <circle cx="11.500" cy="13" r="3" data-pane="" />
+      <path d="M4 21h32v6.500H4zM36 23.500l8 2v2M7.500 21l4-8 4 8" />
+      <circle cx="11.500" cy="13" r="6.500" />
+      <path d="M20 21v-8.500h11V21M17.500 9.500h17M1 34h46" />
+      <circle cx="21" cy="29.500" r="4.500" />
     </>
   ),
 };

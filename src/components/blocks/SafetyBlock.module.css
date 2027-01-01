@@ -88,7 +88,7 @@
   .num { height: 1.625rem; margin-bottom: 0.875rem; }
 }
 
-/* ── What lives in the drawing, only on screen: water in the tether, the drone holding its place. ─────── */
+/* ── What lives in the drawing, only on screen: water in the hose, the drone holding its place. ─────── */
 .hover { animation: hold 5s ease-in-out infinite alternate; }
 @keyframes hold {
   from { translate: 0 -4px; }

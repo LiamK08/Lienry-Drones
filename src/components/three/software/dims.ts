@@ -4,7 +4,7 @@ import type { BuildingZoneId as ZoneId } from "@/content/software";
 // before (or without) the WebGL chunk. layout.ts re-exports all of it for the scene.
 
 // The building in metres. The north face looks along +z (towards the default camera), the east face along +x.
-export const FLOORS = 12;
+export const FLOORS = 9;
 export const FLOOR_H = 3.2;
 export const H = FLOORS * FLOOR_H;
 export const ROOF_SLAB = 0.3;
@@ -26,9 +26,9 @@ export type Blob = { face: Face; u: number; v: number; ru: number; rv: number; s
 
 /** Debris build-up as soft blobs in face coordinates (u along the face from its left edge, v height from the ground). */
 export const BLOBS: Blob[] = [
-  { face: "N", u: 6.2, v: 29.5, ru: 3.6, rv: 3.4, strength: 1 },
-  { face: "N", u: 19.5, v: 8.2, ru: 3.2, rv: 2.6, strength: 0.85 },
-  { face: "E", u: 6.8, v: 20.4, ru: 3.0, rv: 3.6, strength: 0.9 },
+  { face: "N", u: 6.2, v: 21.6, ru: 3.6, rv: 3.4, strength: 1 },
+  { face: "N", u: 19.5, v: 7.4, ru: 3.2, rv: 2.6, strength: 0.85 },
+  { face: "E", u: 6.8, v: 15.2, ru: 3.0, rv: 3.6, strength: 0.9 },
 ];
 
 export function debrisAt(face: Face, u: number, v: number): number {

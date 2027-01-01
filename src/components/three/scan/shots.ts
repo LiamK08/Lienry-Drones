@@ -8,31 +8,31 @@ import type { Vec3 } from "./world";
 export type Shot = { s: number; target: Vec3; dist: number; az: number; pol: number; shift: number; follow: number };
 
 export const WIDE: Shot[] = [
-  { s: -1, target: [0, 22, 0], dist: 132, az: 1.16, pol: 1.17, shift: 0.18, follow: 0 },
-  { s: 0, target: [0, 21, 0], dist: 122, az: 1.0, pol: 1.17, shift: 0.18, follow: 0 },
-  { s: 0.95, target: [0, 20, 0], dist: 108, az: 0.66, pol: 1.23, shift: 0.18, follow: 0 },
-  { s: 1.5, target: [0, 22.5, 0], dist: 104, az: 0.42, pol: 1.3, shift: 0.17, follow: 0 },
-  { s: 1.92, target: [1, 25.5, 0], dist: 92, az: 0.5, pol: 1.3, shift: 0.17, follow: 0 },
-  { s: 2.2, target: [3, 28.5, 8], dist: 27, az: 1.12, pol: 1.42, shift: 0.1, follow: 0.9 },
-  { s: 2.62, target: [3, 25, 8], dist: 25, az: 1.02, pol: 1.45, shift: 0.1, follow: 0.9 },
-  { s: 2.95, target: [0, 20, 0], dist: 106, az: 0.66, pol: 1.23, shift: 0.18, follow: 0 },
-  { s: 3.5, target: [0, 20, 0], dist: 104, az: 0.96, pol: 1.19, shift: 0.18, follow: 0 },
-  { s: 4, target: [0, 20, 0], dist: 104, az: 0.78, pol: 1.22, shift: 0.18, follow: 0 },
-  { s: 5, target: [0, 20, 0], dist: 118, az: 0.6, pol: 1.25, shift: 0.18, follow: 0 },
+  { s: -1, target: [0, 16.9, 0], dist: 114, az: 1.16, pol: 1.17, shift: 0.18, follow: 0 },
+  { s: 0, target: [0, 16.2, 0], dist: 105, az: 1.0, pol: 1.17, shift: 0.18, follow: 0 },
+  { s: 0.95, target: [0, 15.4, 0], dist: 93, az: 0.66, pol: 1.23, shift: 0.18, follow: 0 },
+  { s: 1.5, target: [0, 17.3, 0], dist: 89, az: 0.42, pol: 1.3, shift: 0.17, follow: 0 },
+  { s: 1.92, target: [1, 19.6, 0], dist: 79, az: 0.5, pol: 1.3, shift: 0.17, follow: 0 },
+  { s: 2.2, target: [3, 18.9, 8], dist: 27, az: 1.12, pol: 1.42, shift: 0.15, follow: 0.9 },
+  { s: 2.62, target: [3, 15.4, 8], dist: 25, az: 1.02, pol: 1.45, shift: 0.15, follow: 0.9 },
+  { s: 2.95, target: [0, 15.4, 0], dist: 91, az: 0.66, pol: 1.23, shift: 0.18, follow: 0 },
+  { s: 3.5, target: [0, 15.4, 0], dist: 89, az: 0.96, pol: 1.19, shift: 0.18, follow: 0 },
+  { s: 4, target: [0, 15.4, 0], dist: 89, az: 0.78, pol: 1.22, shift: 0.18, follow: 0 },
+  { s: 5, target: [0, 15.4, 0], dist: 101, az: 0.6, pol: 1.25, shift: 0.18, follow: 0 },
 ];
 
 export const TALL: Shot[] = [
-  { s: -1, target: [0, 20, 0], dist: 186, az: 1.16, pol: 1.17, shift: 0.17, follow: 0 },
-  { s: 0, target: [0, 20, 0], dist: 176, az: 1.0, pol: 1.17, shift: 0.17, follow: 0 },
-  { s: 0.95, target: [0, 20, 0], dist: 160, az: 0.66, pol: 1.23, shift: 0.17, follow: 0 },
-  { s: 1.5, target: [0, 21, 0], dist: 160, az: 0.42, pol: 1.3, shift: 0.17, follow: 0 },
-  { s: 1.92, target: [0, 23, 0], dist: 152, az: 0.5, pol: 1.3, shift: 0.16, follow: 0 },
-  { s: 2.2, target: [3, 28.5, 8], dist: 34, az: 1.12, pol: 1.42, shift: 0.15, follow: 0.96 },
-  { s: 2.62, target: [3, 25, 8], dist: 32, az: 1.02, pol: 1.45, shift: 0.15, follow: 0.96 },
-  { s: 2.95, target: [0, 20, 0], dist: 158, az: 0.66, pol: 1.23, shift: 0.17, follow: 0 },
-  { s: 3.5, target: [0, 20, 0], dist: 156, az: 0.96, pol: 1.19, shift: 0.17, follow: 0 },
-  { s: 4, target: [0, 20, 0], dist: 156, az: 0.78, pol: 1.22, shift: 0.17, follow: 0 },
-  { s: 5, target: [0, 20, 0], dist: 170, az: 0.6, pol: 1.25, shift: 0.17, follow: 0 },
+  { s: -1, target: [0, 15.4, 0], dist: 160, az: 1.16, pol: 1.17, shift: 0.17, follow: 0 },
+  { s: 0, target: [0, 15.4, 0], dist: 151, az: 1.0, pol: 1.17, shift: 0.17, follow: 0 },
+  { s: 0.95, target: [0, 15.4, 0], dist: 138, az: 0.66, pol: 1.23, shift: 0.17, follow: 0 },
+  { s: 1.5, target: [0, 16.2, 0], dist: 138, az: 0.42, pol: 1.3, shift: 0.17, follow: 0 },
+  { s: 1.92, target: [0, 17.7, 0], dist: 131, az: 0.5, pol: 1.3, shift: 0.16, follow: 0 },
+  { s: 2.2, target: [3, 18.9, 8], dist: 34, az: 1.12, pol: 1.42, shift: 0.15, follow: 0.96 },
+  { s: 2.62, target: [3, 15.4, 8], dist: 32, az: 1.02, pol: 1.45, shift: 0.15, follow: 0.96 },
+  { s: 2.95, target: [0, 15.4, 0], dist: 136, az: 0.66, pol: 1.23, shift: 0.17, follow: 0 },
+  { s: 3.5, target: [0, 15.4, 0], dist: 134, az: 0.96, pol: 1.19, shift: 0.17, follow: 0 },
+  { s: 4, target: [0, 15.4, 0], dist: 134, az: 0.78, pol: 1.22, shift: 0.17, follow: 0 },
+  { s: 5, target: [0, 15.4, 0], dist: 146, az: 0.6, pol: 1.25, shift: 0.17, follow: 0 },
 ];
 
 /** `aim` is how far the camera points at the drone: it lets go later than `follow` does, so as the shot pulls

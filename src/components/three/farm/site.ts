@@ -101,6 +101,4 @@ export const TRAILER = { at: [13.2, 33.8] as P2, way: [Math.cos(0.32), Math.sin(
 export const HOME: P2 = [9.2, 30.4];
 /** A place beside or along the trailer: forward, to its right, in the world. */
 export const byTrailer = (along: number, right: number): P2 => [TRAILER.at[0] + TRAILER.way[0] * along - TRAILER.way[1] * right, TRAILER.at[1] + TRAILER.way[1] * along + TRAILER.way[0] * right];
-/** The reel on the trailer, where the hose starts. */
-export const REEL = { along: -0.95, up: 1.12 } as const;
 export const turned = ({ at, way, long, wide }: { at: P2; way: P2; long: number; wide: number }): P2[] => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]): P2 => [at[0] + (way[0] * a * long - way[1] * b * wide) / 2, at[1] + (way[1] * a * long + way[0] * b * wide) / 2]);

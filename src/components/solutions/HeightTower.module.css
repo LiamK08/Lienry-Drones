@@ -189,14 +189,14 @@ path.limit:not([stroke]) { stroke: var(--color-white); }
   color: var(--color-white);
 }
 @media (max-width: 767.98px) {
-  .numbers span:is([data-m="20"], [data-m="40"], [data-m="60"], [data-m="80"]) { display: none; }
+  .numbers span:is([data-m="5"], [data-m="15"], [data-m="25"], [data-m="35"]) { display: none; }
   .numbers span,
   .limitNote { left: 69.4%; }
   .limitNote { width: 6.375rem; }
 }
 @media (max-width: 349.98px) {
   .limitNote { width: 5.25rem; }
-  .numbers span[data-m="50"] { display: none; }
+  .numbers span[data-m="20"] { display: none; }
 }
 .knob {
   position: absolute;

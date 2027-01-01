@@ -4,23 +4,28 @@ import type { ReactNode } from "react";
 import { Drawing } from "@/components/drawings/kit";
 import styles from "./PartsHub.module.css";
 
-type PartId = "dock" | "tether" | "drone" | "scan" | "software" | "automation";
+type PartId = "trailer" | "hose" | "drone" | "scan" | "software" | "visits";
 
 const HOSE = "M8 41C8 20 27 34 34 23S48 9 63 9";
 
 /** Each part's drawing on its tile: the kit's hand and colours (drawings/kit.tsx), cut down to read at 44px. */
 const GLYPHS: Record<PartId, ReactNode> = {
-  dock: (
+  trailer: (
     <>
-      <path d="M12 42V19l9-10h30l9 10v23z" fill="var(--d-face)" stroke="var(--d-line)" />
-      <path d="M17.5 21h37v11h-37z" fill="var(--d-glass)" stroke="none" />
-      <path d="M28 26.5c1.2-2.6 5.6-4 9.4-3.4 2.6.4 3.8 2.200 4 3.900zM30.500 27v2.800M39 27v2.800M23.500 23.300h6M41.500 23.300h6" fill="var(--d-line)" stroke="var(--d-line)" />
-      <path d="M17.500 32h37" stroke="var(--d-glow)" strokeWidth="2.500" />
-      <path d="M18.500 37h13M40.500 37h13" stroke="var(--d-soft)" />
-      <path d="M8 42h56" stroke="var(--d-line)" strokeWidth="2.250" />
+      <path d="M54 31.500 69 35M54 34.500l13 .5" stroke="var(--d-line)" strokeWidth="2.250" />
+      <path d="M10.500 27l6-12 6 12" stroke="var(--d-line)" strokeWidth="2.250" />
+      <circle cx="16.500" cy="15" r="11" fill="var(--d-face)" stroke="var(--d-line)" />
+      <circle cx="16.500" cy="15" r="6.500" stroke="var(--d-glow)" strokeWidth="3" />
+      <circle cx="16.500" cy="15" r="1.250" fill="var(--d-line)" stroke="none" />
+      <path d="M31 27V14.500h12V27zM45.500 27v-8H53v8z" fill="var(--d-face)" stroke="var(--d-line)" />
+      <path d="M34 18.500h6M34 22h6M28.500 10.500h26" stroke="var(--d-line)" />
+      <path d="M5 27h50v10H5z" fill="var(--d-face)" stroke="var(--d-line)" />
+      <path d="M23 37a9 9 0 0 1 18 0" fill="var(--d-shade)" stroke="var(--d-line)" />
+      <circle cx="32" cy="39.500" r="6" fill="var(--d-face)" stroke="var(--d-line)" strokeWidth="2.250" />
+      <path d="M4 46h64" stroke="var(--d-soft)" />
     </>
   ),
-  tether: (
+  hose: (
     <>
       <path d={HOSE} stroke="var(--d-line)" strokeWidth="8" strokeLinecap="butt" />
       <path d={HOSE} stroke="var(--d-glass)" strokeWidth="5" strokeLinecap="butt" />
@@ -63,7 +68,7 @@ const GLYPHS: Record<PartId, ReactNode> = {
       <path d="M50 20.500h.010M43 27.500h.010M53 34.500h.010" stroke="var(--d-glow)" strokeWidth="5.500" />
     </>
   ),
-  automation: (
+  visits: (
     <>
       <path d="M54.200 21.500A18.500 18.500 0 0 0 20.300 14M17.800 26.500A18.500 18.500 0 0 0 51.700 34" stroke="var(--d-line)" strokeWidth="2.250" />
       <path d="M19.300 6.500v8h8M52.700 41.500v-8h-8" stroke="var(--d-line)" strokeWidth="2.250" />
@@ -74,8 +79,8 @@ const GLYPHS: Record<PartId, ReactNode> = {
 };
 
 /**
- * The tether as a closed loop, in the ring's own units: a hose with two pale edges and its shadow, bubbles in
- * the water moving through it, and the droplet, all dashes on one path that starts at the dock and is 600 long (100 a part), so one
+ * The hose as a closed loop, in the ring's own units: a hose with two pale edges and its shadow, bubbles in
+ * the water moving through it, and the droplet, all dashes on one path that starts at the trailer and is 600 long (100 a part), so one
  * number, `--p`, places the droplet and `--full` says how much of the hose it has filled (PartsHub.module.css).
  */
 function Hose({ d, box, className }: { d: string; box: string; className: string }) {

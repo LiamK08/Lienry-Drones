@@ -16,8 +16,12 @@ export const FACES: Record<"N" | "E" | "S" | "W", { origin: Vec3; along: Vec3; n
   W: { origin: [-W / 2, 0, -D / 2], along: [0, 0, 1], normal: [-1, 0, 0], length: D, bays: BAYS_E },
 };
 
-/** The dock on the roof, by the north-east corner, where the software's scene keeps its reel. */
-export const DOCK: Vec3 = [W / 2 - 3.4, ROOF_Y, D / 2 - 3.4];
+/** Our trailer on the street, off the north-east corner: the middle of it, the way its tow bar points, and the reel the hose leaves from. */
+export const TRAILER = { at: [W / 2 + 5.4, 0, D / 2 + 5.6] as Vec3, way: [0.94, -0.34] as const };
+export const alongside = (along: number, up: number, right: number): Vec3 => [TRAILER.at[0] + TRAILER.way[0] * along - TRAILER.way[1] * right, up, TRAILER.at[2] + TRAILER.way[1] * along + TRAILER.way[0] * right];
+export const REEL: Vec3 = alongside(-1.5, 2, 0);
+/** Where the drone stands behind it, before and after its work. */
+export const HOME: Vec3 = alongside(-6, 0.7, 0.4);
 
 /** A small seeded generator (Lehmer), so the cloud is the same on every visit. */
 export function seeded(seed: number): () => number {
@@ -32,20 +36,20 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
  * drone is followed close to the glass through four passes, two a floor; then the camera pulls back and
  * the rest of the plan clears from the top down.
  */
-export const CLEAN = { near: 0.12, far: 0.66, closeFloors: [8, 7] as const, passes: 4 } as const;
+export const CLEAN = { near: 0.12, far: 0.66, closeFloors: [5, 4] as const, passes: 4 } as const;
 const PASS = (CLEAN.far - CLEAN.near) / CLEAN.passes;
 
 /** When the drone reaches a point of a face (u across it and the pass, upper or lower half of the glass), 0 to 1 in the clean's beat; 2 where it is not in the plan. */
 export function washTime(face: Face, floor: number, u: number, pass: 0 | 1): number {
   if (face === "N") {
     if (floor > CLEAN.closeFloors[0]) return ((FLOORS - 1 - floor) + (1 - u) * 0.9) * (CLEAN.near / 3);
-    const close = CLEAN.closeFloors.indexOf(floor as 8 | 7);
+    const close = CLEAN.closeFloors.indexOf(floor as 5 | 4);
     if (close >= 0) {
       const n = close * 2 + pass;
       // From the east end first, so the last pass ends at the north-east corner.
       return CLEAN.near + (n + (n % 2 ? u : 1 - u)) * PASS;
     }
-    return CLEAN.far + 0.02 + ((6 - floor) + (1 - u) * 0.8) * (0.28 / 7);
+    return CLEAN.far + 0.02 + ((3 - floor) + (1 - u) * 0.8) * (0.28 / 4);
   }
   if (face === "E") return CLEAN.far - 0.02 + ((FLOORS - 1 - floor) + u * 0.8) * (0.32 / FLOORS);
   if (face === "R") return CLEAN.far + 0.02 + u * 0.06;
@@ -59,7 +63,7 @@ export function washPath(t: number): { at: Vec3; close: boolean; dir: number } {
   const z = D / 2 + gap;
   if (t < CLEAN.near) {
     const k = clamp(t / CLEAN.near);
-    return { at: [W / 2 - 0.5 * k, ROOF_Y + 2.4 - (ROOF_Y + 2.4 - y(8, 0)) * k, z + (1 - k) * 2], close: false, dir: -1 };
+    return { at: [W / 2 - 0.5 * k, ROOF_Y + 2.4 - (ROOF_Y + 2.4 - y(CLEAN.closeFloors[0], 0)) * k, z + (1 - k) * 2], close: false, dir: -1 };
   }
   if (t < CLEAN.far) {
     const n = Math.min(CLEAN.passes - 1, Math.floor((t - CLEAN.near) / PASS));
@@ -69,7 +73,7 @@ export function washPath(t: number): { at: Vec3; close: boolean; dir: number } {
   }
   // The pull back: down the corner, a little ahead of the glass clearing behind it.
   const k = clamp((t - CLEAN.far) / (1 - CLEAN.far));
-  return { at: [W / 2 + 2.6 * Math.min(1, k * 5), y(7, 1) * (1 - k) + 2.4 * k, z + 0.6], close: false, dir: 1 };
+  return { at: [W / 2 + 2.6 * Math.min(1, k * 5), y(CLEAN.closeFloors[1], 1) * (1 - k) + 2.4 * k, z + 0.6], close: false, dir: 1 };
 }
 
 /** One pane: where it stands on the building, when it is washed and where it sits in the record. */

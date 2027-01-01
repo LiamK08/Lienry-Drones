@@ -37,7 +37,7 @@ export default function HomesPage() {
       <SafetyBlock {...safety} pad="attached" />
       <OnwardCards id="onward" tone="paper" headline={onwardHead.headline} items={onwardFor("homes")} />
       <FaqCentered items={faqFor("homes")} spacing="page" />
-      <AccentPanel id="closing" headline={close.headline} action={close.action} secondary={close.secondary} band="close" from="trailer" />
+      <AccentPanel id="closing" headline={close.headline} action={close.action} secondary={close.secondary} band="close" />
     </>
   );
 }

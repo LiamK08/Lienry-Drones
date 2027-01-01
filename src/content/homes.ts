@@ -12,7 +12,7 @@ export const homesPage = {
       text: "We come to your house with the drone, the hose and the pump. We fly the clean, pack up and send you the photos and video.",
       lines: { phone: { 380: 4, 553: 3, 768: 2 }, md: 2, lg: 3, xl: 3 },
     },
-    primary: { label: "Register interest", href: "/register-interest?type=homeowner" },
+    primary: { label: "Book a demo", href: "/demo" },
     secondary: { label: "Check your property", href: "/fit-check" },
     // Design facts the rows below state (from 1024), the page's own hero still, and the story its card plays: three
     // areas chosen, one request, and the drone lifts off beside its trailer and washes them one by one.
@@ -89,7 +89,7 @@ export const homesPage = {
   },
   close: {
     headline: "Tell us about your property and we will reply personally",
-    action: { label: "Register interest", href: "/register-interest?type=homeowner" },
+    action: { label: "Book a demo", href: "/demo" },
     secondary: { label: "Check your property", href: "/fit-check" },
   },
 };

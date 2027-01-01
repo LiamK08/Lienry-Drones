@@ -25,8 +25,8 @@ export const privacyPage: {
   headline: "Privacy policy",
   updated: "December 2026",
   summary: [
-    "We collect the details you give us when you register interest, ask for a call or send us your fit check.",
-    "We use them to reply to you and to keep you informed about the pilot program and the service.",
+    "We collect the details you give us when you send a message, book a demo or send us your fit check.",
+    "We use them to reply to you and to keep you informed about our service.",
     "We do not sell your details or share them with advertisers, and the site sets no advertising cookies.",
     "You can ask us what we hold about you, and ask us to correct or delete it.",
   ],
@@ -37,7 +37,7 @@ export const privacyPage: {
     },
     {
       title: "What we collect",
-      body: "When you register interest, ask for a call or send us your fit check result, we collect the details you give us:",
+      body: "When you send a message, book a demo or send us your fit check result, we collect the details you give us:",
       list: [
         "your name;",
         "your email address;",
@@ -45,18 +45,18 @@ export const privacyPage: {
         "your organisation, if you provide it;",
         "the type of property you are asking about, its location and how many there are;",
         "your message;",
-        "for a call, the time you pick, your time zone and whether it is by video or phone;",
+        "for a demo, the time you pick, your time zone and whether it is by video or phone;",
         "for the fit check, your answers and your score; and",
         "which kind of enquiry you selected.",
       ],
     },
     {
       title: "How we use it",
-      body: "We use your details to reply to your enquiry, to keep you informed about the pilot program and the service, and to understand which kinds of properties people are asking about. We do not sell your details and we do not share them with advertisers.",
+      body: "We use your details to reply to your enquiry, to keep you informed about our service, and to understand which kinds of properties people are asking about. We do not sell your details and we do not share them with advertisers.",
     },
     {
       title: "Where it is stored",
-      body: "Enquiries are sent to the email address or service we nominate for handling them. We keep them only as long as we need them to respond to you and to run the pilot program.",
+      body: "Messages and bookings are kept in our own Google account: a private list, our email and our calendar. If you book a demo, we send a calendar invitation to your email address. We keep your details only as long as we need them to reply to you and to do the work.",
     },
     {
       title: "Cookies and analytics",
@@ -66,9 +66,9 @@ export const privacyPage: {
       title: "Your rights",
       body: "In line with the Australian Privacy Principles, you can ask us:",
       list: ["what we hold about you;", "to correct it; or", "to delete it."],
-      close: "Contact us through the enquiry form on the Register interest page.",
-      // Check 24: a link to /register-interest reads exactly "Register interest".
-      link: { label: "Register interest", href: "/register-interest" },
+      close: "Contact us through the form on our contact page.",
+      // Check 24: a link to /register-interest reads exactly "Send a message".
+      link: { label: "Send a message", href: "/register-interest" },
     },
   ],
 };

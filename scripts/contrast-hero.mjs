@@ -17,7 +17,8 @@
 // depth, with the hero's own text passing under the bar. The third is the ground a bar link takes on
 // hover and keyboard focus over the film: a near-white chip with the label in ink.
 //
-// The header carries no buttons over the hero (no pills; CLAUDE.md), so each element is gated on its
+// The header's one button, Book a demo, brings its own solid ground (white on the accent), so the film never
+// reaches its label and it is not measured here (axe reads it, check 36). Every other element is gated on its
 // own fill: text at 4.5:1, the logo and the burger's glyph at 3:1 as graphics.
 //
 // Usage: node scripts/contrast-hero.mjs <frame image> [viewportWidth] [viewportHeight]

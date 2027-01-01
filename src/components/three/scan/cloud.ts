@@ -1,4 +1,4 @@
-import { DOCK, FACES, FLOORS, FLOOR_H, GLASS_H, H, LANTERN, ROOF_Y, SLAB_H, D, W, seeded } from "./world";
+import { FACES, FLOORS, FLOOR_H, GLASS_H, H, LANTERN, ROOF_Y, SLAB_H, D, W, alongside, seeded } from "./world";
 
 /**
  * The point cloud: what a scan of the demo building would return, drawn point by point from the same
@@ -61,7 +61,7 @@ function layers(rnd: () => number, put: Put): [count: number, make: () => void][
     // The parapet.
     out.push([f.length * 62, () => at(rnd() * f.length, -rnd() * 0.35, ROOF_Y + Math.pow(rnd(), 0.6) * 1.1, FRAME)]);
   }
-  // The roof deck, its glazing's edges and the dock.
+  // The roof deck, and its glazing's edges.
   out.push([5200, () => on((rnd() - 0.5) * (W - 0.8), ROOF_Y + rnd() * 0.05, (rnd() - 0.5) * (D - 0.8), INNER)]);
   out.push([
     3000,
@@ -74,15 +74,24 @@ function layers(rnd: () => number, put: Put): [count: number, make: () => void][
       else on(e === 4 ? x : LANTERN.x + (rnd() < 0.5 ? 0.5 : -0.5) * LANTERN.w, ROOF_Y + rnd() * LANTERN.h, e === 4 ? LANTERN.z + 0.5 * LANTERN.d : z, FRAME);
     },
   ]);
+  // Our trailer at the kerb: its tray, the reel over the tail, the pump and the battery cases, two wheels and the tow bar.
+  const boxes = [[-2.4, 2.4, 0.75, 1.25, 1.3], [-0.2, 1, 1.25, 2.1, 0.7], [1.25, 2.1, 1.25, 1.8, 1.05]] as const;
   out.push([
-    2600,
+    3400,
     () => {
-      const side = Math.floor(rnd() * 5);
-      const k = (rnd() - 0.5) * 2.9;
-      const q = (rnd() - 0.5) * 2.9;
-      const y = ROOF_Y + rnd() * 1.35;
-      if (side === 4) on(DOCK[0] + k, ROOF_Y + 1.35, DOCK[2] + q, KIT);
-      else on(DOCK[0] + (side < 2 ? k : side === 2 ? -1.45 : 1.45), y, DOCK[2] + (side < 2 ? (side ? -1.45 : 1.45) : k), KIT);
+      const part = rnd();
+      if (part < 0.6) {
+        const [a0, a1, y0, y1, half] = boxes[part < 0.36 ? 0 : part < 0.5 ? 1 : 2];
+        const face = Math.floor(rnd() * 5);
+        const [a, y, r] = [rnd(), rnd(), rnd() * 2 - 1];
+        return on(...alongside(face === 3 ? a0 : face === 4 ? a1 : a0 + (a1 - a0) * a, face === 0 ? y1 : y0 + (y1 - y0) * y, face === 1 ? half : face === 2 ? -half : r * half), KIT);
+      }
+      const turn = rnd() * Math.PI * 2;
+      const side = rnd() < 0.5 ? -1 : 1;
+      if (part < 0.8) return on(...alongside(-1.5 + Math.cos(turn) * 0.72, 1.95 + Math.sin(turn) * 0.72, side * 0.75 * (rnd() < 0.6 ? 1 : rnd())), KIT);
+      if (part < 0.94) return on(...alongside(Math.cos(turn) * 0.5, 0.52 + Math.sin(turn) * 0.5, side * (1.36 + rnd() * 0.2)), KIT);
+      const out3 = rnd();
+      on(...alongside(2.4 + out3 * 1.7, 0.72, side * 0.7 * (1 - out3)), KIT);
     },
   ]);
   // The street: the rings a turning scanner leaves on flat ground.

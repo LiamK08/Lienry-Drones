@@ -25,14 +25,14 @@ export const calculatorCopy = {
   note: "Uses only the figures you enter, rounded to whole dollars. Not a Lienry quote or estimate.",
   /** The follow-on link under the results, by building type ("" before one is chosen). */
   routes: {
-    "": { label: "Register interest", href: "/register-interest" },
-    House: { label: "Register interest", href: "/register-interest?type=homeowner" },
-    Apartment: { label: "Register interest", href: "/register-interest?type=homeowner" },
+    "": { label: "Send a message", href: "/register-interest" },
+    House: { label: "Book a demo", href: "/demo" },
+    Apartment: { label: "Book a demo", href: "/demo" },
     "Rental property": { label: "I own rentals", href: "/register-interest?type=landlord" },
-    "Apartment building": { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
-    "Commercial building": { label: "Book a pilot conversation", href: "/register-interest?type=commercial" },
-    "Solar farm": { label: "Register interest", href: "/register-interest" },
-    Other: { label: "Register interest", href: "/register-interest" },
+    "Apartment block": { label: "Book a demo", href: "/demo" },
+    "Commercial building": { label: "Book a demo", href: "/demo" },
+    "Solar farm": { label: "Send a message", href: "/register-interest" },
+    Other: { label: "Send a message", href: "/register-interest" },
   },
   /** How each result is worked out (also quoted by the ten-year note), and one line beside the follow-on pill. */
   listing: {

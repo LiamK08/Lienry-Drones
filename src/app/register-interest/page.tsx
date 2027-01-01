@@ -17,7 +17,7 @@ import s from "@/components/forms/EnquiryScene.module.css";
 
 export const metadata: Metadata = pageMetadata(
   "/register-interest",
-  "Tell us about your property. Homeowners, landlords, commercial pilot buildings and investors.",
+  "Tell us about your property. Home owners, landlords, apartment blocks and investors.",
 );
 
 /** Seconds, for the form's plain post (sendEnquiry), as the enquiry route has. The page itself is static. */

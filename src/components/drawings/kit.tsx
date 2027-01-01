@@ -104,30 +104,6 @@ export function Drone({ x = 0, y = 0, scale = 1, facing = "left", lance = true, 
   );
 }
 
-/** The dock from the front, standing on `y`, 120 units wide and 72 tall at scale 1 (its lids reach 116 when
- *  open). Closed, its bay is lit behind the glass; open, the two lids stand up at the sides. */
-export function Dock({ x = 0, y = 0, scale = 1, open = false, parked = false, className }: { x?: number; y?: number; scale?: number; open?: boolean; parked?: boolean; className?: string }) {
-  return (
-    <g className={className} transform={`translate(${x} ${y}) scale(${scale})`} stroke="var(--d-line)">
-      {open ? (
-        <>
-          <path d="M-60-58-75-112l28 5L-34-58zM60-58l15-54-28 5L34-58z" fill="var(--d-face)" />
-          <path d="M-60 0v-58H60V0z" fill="var(--d-face)" />
-        </>
-      ) : (
-        <path d="M-60 0v-56l17-14h86l17 14V0z" fill="var(--d-face)" />
-      )}
-      <path d="M-52-54H52v30H-52z" fill="var(--d-glow)" fillOpacity=".18" stroke="none" />
-      {parked ? <Drone x={0} y={-39.5} scale={0.3} lance={false} /> : null}
-      <path d="M-52-54H52v30H-52z" strokeOpacity=".6" />
-      <path d="M-52-24H52" stroke="var(--d-glow)" strokeWidth="2.5" />
-      <path d="M-54-20h51v15h-51zM3-20h51v15H3z" fill="var(--d-shade)" />
-      <path d="M-49-16h41M-49-12.5h41M-49-9h41M8-16h41M8-12.5h41M8-9h41" strokeOpacity=".55" strokeWidth="1" />
-      <path d="M-62 0H62" strokeWidth="2.5" />
-    </g>
-  );
-}
-
 /** Where things sit on the trailer, in its own units, standing on y = 0 with its tow bar to the right: the hose
  *  leaves the reel at `hose`, straight up; the drone rides with its skids on `rack`. From `left` to `right`, `height`
  *  tall (`packed` with the drone aboard). */

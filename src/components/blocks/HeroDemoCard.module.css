@@ -4,8 +4,8 @@
 
    In seconds: 0 finished. 1.5 the drone leaves. 2.1 to 3.7 it looks along the rows, and what it washed last time
    shows as it stands now, debris shaded (on the house, three taps choose three areas instead). 4.8 the pointer
-   presses. 5.3, 6.85 and 8.4 three passes of 1.2s, each front moving with the drone's own nozzle. 10.3 home (in the
-   roof dock on a tower; at a house or an array landed beside the trailer, the hose reeled in), and recorded.
+   presses. 5.3, 6.85 and 8.4 three passes of 1.2s, each front moving with the drone's own nozzle. 10.3 home (landed beside
+   the trailer, the hose reeled in), and recorded.
 
    A scene is 340 by 190 units, and its points are numbers in those units: h home, s and t the look's start and end,
    r where it waits for the press, then a-b, c-d and e-f the three passes. */
@@ -37,8 +37,8 @@
 }
 .facade {
   background: radial-gradient(70% 90% at 78% 8%, #24567f 0%, transparent 70%), var(--color-night);
-  --hx: 80; --hy: 30; --sx: 42; --sy: 112; --tx: 270; --ty: 112; --rx: 302; --ry: 70;
-  --ax: 308; --ay: 70; --bx: 80; --by: 70; --cx: 4; --cy: 116; --dx: 232; --dy: 116; --ex: 308; --ey: 162; --fx: 80; --fy: 162;
+  --hx: 234; --hy: 172; --sx: 42; --sy: 60; --tx: 270; --ty: 60; --rx: 302; --ry: 46;
+  --ax: 308; --ay: 45; --bx: 80; --by: 45; --cx: 4; --cy: 91; --dx: 232; --dy: 91; --ex: 308; --ey: 134; --fx: 80; --fy: 134;
 }
 .home {
   background: linear-gradient(180deg, var(--color-accent-on-night), var(--color-accent));
@@ -58,16 +58,6 @@
   transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px));
   animation: fly 12s infinite both;
 }
-.hoseX {
-  transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--hx) - var(--hx)) / 100));
-  animation: feed 12s infinite both;
-}
-/* In its dock the drone is inside the box. */
-.facade .drone {
-  opacity: 0;
-  animation-name: fly, leave;
-}
-
 /* From the trailer: the hose, from the reel (k) to the belly. A unit curve stretched between the two on the drone's own
    clock, so its end never leaves the drone. */
 .hose {
@@ -75,7 +65,7 @@
   animation: reel-feed 12s infinite both;
 }
 /* What shows only in the air: the hose off its reel, and the rotors turning. On the ground the blades rest. At a house
-   the drone waits beside the trailer for the press; at an array it is up from the look on. */
+   the drone waits beside the trailer for the press; on a block and at an array it is up from the look on. */
 .aloft {
   opacity: 0;
   animation: aloft 12s infinite both;
@@ -83,10 +73,10 @@
 .landed {
   animation: landed 12s infinite both;
 }
-.array .aloft {
+:is(.facade, .array) .aloft {
   animation-name: aloft-early;
 }
-.array .landed {
+:is(.facade, .array) .landed {
   animation-name: landed-early;
 }
 .trailer [data-reel] circle:nth-of-type(2) {
@@ -94,7 +84,7 @@
   transform-origin: center;
   animation: unwind 12s infinite both;
 }
-.array .trailer [data-reel] circle:nth-of-type(2) {
+:is(.facade, .array) .trailer [data-reel] circle:nth-of-type(2) {
   animation-name: unwind-early;
 }
 .turn {
@@ -210,27 +200,6 @@
   80.00% { transform: translate(calc(var(--fx) * 1px), calc(var(--fy) * 1px)); animation-timing-function: var(--ease-instrument); }
   85.83% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)); }
   100.00% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)); }
-}
-@keyframes feed {
-  0.00% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--hx) - var(--hx)) / 100)); }
-  12.50% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--hx) - var(--hx)) / 100)); animation-timing-function: var(--ease-instrument); }
-  17.50% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--sx) - var(--hx)) / 100)); animation-timing-function: var(--sweep); }
-  30.83% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--tx) - var(--hx)) / 100)); animation-timing-function: var(--ease-instrument); }
-  35.00% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--rx) - var(--hx)) / 100)); }
-  40.42% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--rx) - var(--hx)) / 100)); animation-timing-function: var(--ease-instrument); }
-  44.17% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--ax) - var(--hx)) / 100)); animation-timing-function: var(--sweep); }
-  54.17% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--bx) - var(--hx)) / 100)); animation-timing-function: var(--ease-instrument); }
-  57.08% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--cx) - var(--hx)) / 100)); animation-timing-function: var(--sweep); }
-  67.08% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--dx) - var(--hx)) / 100)); animation-timing-function: var(--ease-instrument); }
-  70.00% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--ex) - var(--hx)) / 100)); animation-timing-function: var(--sweep); }
-  80.00% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--fx) - var(--hx)) / 100)); animation-timing-function: var(--ease-instrument); }
-  85.83% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--hx) - var(--hx)) / 100)); }
-  100.00% { transform: translate(calc(var(--hx) * 1px), calc(var(--hy) * 1px)) scaleX(calc((var(--hx) - var(--hx)) / 100)); }
-}
-@keyframes leave {
-  0.00%, 12.50% { opacity: 0; }
-  13.50%, 84.17% { opacity: 1; }
-  85.83%, 100.00% { opacity: 0; }
 }
 @keyframes reel-feed {
   0.00% { transform: translate(calc(var(--kx) * 1px), calc(var(--ky) * 1px)) scale(calc((var(--hx) - var(--kx)) / 100), calc((var(--hy) + 4 - var(--ky)) / 100)); }

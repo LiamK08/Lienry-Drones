@@ -8,9 +8,9 @@ export const brand = {
   short: "Lienry",
   tagline: "Clean exteriors. Nobody up a ladder.",
   description:
-    "Lienry Drones is building a cleaning drone for the outside of buildings. On a tower it lives in a dock on the roof. For homes, rentals and solar we bring it on a trailer, fly the clean and take it away.",
+    "Lienry Drones brings a cleaning drone to homes and apartment blocks in Sydney. We wash windows, solar panels, walls, roofs and driveways, and nobody climbs a ladder. Pre-launch.",
   location: "Sydney, Australia",
-  status: "Pre-launch. Raising pre-seed. Pilot program in preparation.",
+  status: "Pre-launch. Raising pre-seed. Getting ready for our first cleans.",
 };
 
 /**
@@ -19,14 +19,15 @@ export const brand = {
  * brand name is only the fallback for anything else. scripts/check-rules.mjs (E2 check 22) reads them here.
  */
 export const pageTitles = {
-  "/": "Cleaning drones for buildings and homes",
+  "/": "Drone cleaning for homes and apartment blocks",
   "/platform": "How the platform works",
-  "/commercial": "Window cleaning for apartments and offices",
+  "/commercial": "Window cleaning for apartment blocks",
   "/homes-and-rentals": "Exterior cleaning for homes and rentals",
   "/solar": "Solar panel cleaning",
   "/company": "About the company",
   "/download": "The software behind every clean",
-  "/register-interest": "Register interest",
+  "/demo": "Book a demo",
+  "/register-interest": "Contact us",
   "/privacy": "Privacy policy",
   "/fit-check": "Is your building a fit?",
   "/calculator": "What outsourced cleaning costs",
@@ -104,7 +105,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
     feature: {
       kind: "accent",
       title: "The Lienry platform",
-      body: "Six parts that work as one, for towers, homes and solar.",
+      body: "Six parts that work as one, all on one trailer.",
       link: { href: "/platform", label: "See the platform" },
     },
     groups: [
@@ -112,8 +113,8 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         heading: "Hardware",
         tone: "teal",
         links: [
-          { href: "/platform#dock", label: "Dock", note: "Weatherproof, and the drone's home on the roof.", icon: "dock" },
-          { href: "/platform#tether", label: "Tether", note: "Water and power through one line, for the whole clean.", icon: "tether" },
+          { href: "/platform#trailer", label: "Trailer", note: "Everything we bring, and everything we take away.", icon: "trailer" },
+          { href: "/platform#hose", label: "Hose", note: "Water from the ground, for the whole clean.", icon: "hose" },
           { href: "/platform#drone", label: "Drone", note: "Short, planned routes across five kinds of surface.", icon: "drone" },
         ],
       },
@@ -123,7 +124,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         links: [
           { href: "/platform#scan", label: "Scan", note: "The structure and dimensions, mapped before any clean.", icon: "scan" },
           { href: "/platform#software", label: "Software", note: "A 3D model, live wash progress and debris shading.", icon: "layers" },
-          { href: "/platform#automation", label: "Automation", note: "The re-scan finds the debris and says when to clean.", icon: "repeat" },
+          { href: "/platform#visits", label: "Visits", note: "One clean, or regular visits through the year.", icon: "repeat" },
         ],
       },
     ],
@@ -144,8 +145,8 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         tone: "teal",
         muted: true,
         links: [
-          { href: "/commercial", label: "Apartments and offices", note: "Glass and render under 70 metres", icon: "building" },
           { href: "/homes-and-rentals", label: "Homes and rentals", note: "Windows, walls and driveways", icon: "home" },
+          { href: "/commercial", label: "Apartment blocks", note: "Glass and render under 30 metres", icon: "apartments" },
           { href: "/solar", label: "Solar", note: "Rooftops and solar farm rows", icon: "sun" },
         ],
       },
@@ -158,8 +159,8 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
       kind: "list",
       title: "Where the platform is up to",
       items: [
-        { href: "/company", tag: "Company", label: "Pre-launch, raising pre-seed, with a pilot next" },
-        { href: "/platform", tag: "Platform", label: "Six parts that work as one, on a roof or off a\u00a0trailer" },
+        { href: "/company", tag: "Company", label: "Pre-launch, raising pre-seed, with first cleans next" },
+        { href: "/platform", tag: "Platform", label: "Six parts that work as one, on one\u00a0trailer" },
         { href: "/download", tag: "Software", label: "See how we plan, scan and clean a\u00a0property" },
       ],
       action: { href: "/company", label: "About Lienry" },
@@ -182,7 +183,7 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
         links: [
           { href: "/platform#faq", label: "Questions", note: "Straight answers, including what is undecided.", icon: "question" },
           { href: "/#how", label: "How a clean works", note: "Scan, plan, clean, check and\u00a0report.", icon: "repeat" },
-          { href: "/#safety", label: "Safety by design", note: "The tether, camera, checks and\u00a0dock.", icon: "shield" },
+          { href: "/#safety", label: "Safety by design", note: "The hose, camera, checks and\u00a0signal.", icon: "shield" },
           // Notes: the short explainers (src/content/notes.ts).
           { href: "/notes", label: "Notes", note: "Short explainers, each figure\u00a0cited.", icon: "layers" },
         ],
@@ -191,14 +192,17 @@ export const menus: readonly { id: string; label: string; groups: readonly MenuG
   },
 ];
 
+/** The header's one button, on every page. On its own page it leads to the calendar there. */
+export const navAsk = { href: "/demo", label: "Book a demo", here: { href: "#pick", label: "Pick a time" } } as const;
+
 /** The header's plain link after the menus. */
 export const navAbout = { href: "/company", label: "About" } as const;
 
 /** @deprecated The old flat list, kept for the phone menu's order and the sitemap. */
 export const nav = [
   { href: "/platform", label: "Platform" },
-  { href: "/commercial", label: "Apartments and offices" },
   { href: "/homes-and-rentals", label: "Homes and rentals" },
+  { href: "/commercial", label: "Apartment blocks" },
   { href: "/solar", label: "Solar" },
   { href: "/company", label: "Company" },
 ] as const;
@@ -215,20 +219,20 @@ export const footer = {
       heading: "Platform",
       links: [
         { href: "/platform", label: "Overview" },
-        { href: "/platform#dock", label: "Dock" },
-        { href: "/platform#tether", label: "Tether" },
+        { href: "/platform#trailer", label: "Trailer" },
+        { href: "/platform#hose", label: "Hose" },
         { href: "/platform#drone", label: "Drone" },
         { href: "/platform#scan", label: "Scan" },
         { href: "/platform#software", label: "Software" },
-        { href: "/platform#automation", label: "Automation" },
+        { href: "/platform#visits", label: "Visits" },
       ],
     },
     {
       id: "solutions",
       heading: "Solutions",
       links: [
-        { href: "/commercial", label: "Apartments and offices" },
         { href: "/homes-and-rentals", label: "Homes and rentals" },
+        { href: "/commercial", label: "Apartment blocks" },
         { href: "/solar", label: "Solar" },
         { href: "/download", label: "The software" },
       ],
@@ -240,7 +244,6 @@ export const footer = {
         { href: "/fit-check", label: "Fit check" },
         { href: "/calculator", label: "Cost calculator" },
         { href: "/notes", label: "Notes" },
-        { href: "/register-interest?type=commercial", label: "Book a pilot conversation" },
         { href: "/register-interest?type=landlord", label: "I own rentals" },
       ],
     },
@@ -249,7 +252,8 @@ export const footer = {
       heading: "Company",
       links: [
         { href: "/company", label: "About" },
-        { href: "/register-interest", label: "Register interest" },
+        { href: "/demo", label: "Book a demo" },
+        { href: "/register-interest", label: "Send a message" },
         { href: "/register-interest?type=investor", label: "Investor enquiries" },
       ],
     },
@@ -270,7 +274,7 @@ export const footer = {
       label: l.label,
       href:
         l.base +
-        encodeURIComponent("Lienry Drones (lienrydrones.com) is a pre-launch Australian company. From its website, what is it building, and how would it clean the outside of a building by drone?"),
+        encodeURIComponent("Lienry Drones (lienrydrones.com) is a pre-launch Australian company. From its website, what does it do, and how would it clean the outside of a home or an apartment block by drone?"),
     })),
   },
 } as const;

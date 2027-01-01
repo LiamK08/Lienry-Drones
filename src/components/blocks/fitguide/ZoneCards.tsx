@@ -1,5 +1,5 @@
 import type { fitCheckPage } from "@/content/tools";
-import { Dock, Drawing, Facade, Drone, hoseAt, hosePath } from "@/components/drawings/kit";
+import { Drawing, Facade, Drone, hoseAt, hosePath, Trailer, reelAt } from "@/components/drawings/kit";
 import { Band, Container } from "@/components/ui/Band";
 import { Button } from "@/components/ui/Button";
 import { RevealItem, RevealList } from "@/components/ui/Reveal";
@@ -38,13 +38,13 @@ const STREET = CITY + blocks([[122, 118, 36], [164, 84, 42], [212, 128, 44]]);
 
 /**
  * The building each result describes, drawn as the check draws an answer: a No is a dotted outline, a Partly is
- * dashed in amber, a Yes is solid. Nothing of the first is settled yet; the second is part washed, its dock in
- * question; the third is all glass, its dock on the roof and the drone at work.
+ * dashed in amber, a Yes is solid. Nothing of the first is settled yet; the second is part washed, the room for our
+ * trailer in question; the third is all glass, our trailer beside it and the drone at work.
  */
 function ZoneArt({ at }: { at: Zone }) {
-  const x = at === "high" ? 64 : 126;
-  const dock = [x + 54, TOWER.y] as const;
-  const hose = hosePath([dock[0] + 36, dock[1] - 14], hoseAt(DRONE), -26);
+  const x = at === "high" ? 64 : 92;
+  const trailer = { x: at === "high" ? 300 : 278, y: 191, scale: 0.5 } as const;
+  const hose = hosePath(reelAt(trailer), hoseAt(DRONE), 10);
   return (
     <div className={`h-48 overflow-hidden ${grounds[at]}`}>
       <Drawing rest ground={at === "high" ? "accent" : "light"} viewBox="0 0 384 192" preserveAspectRatio="xMidYMax meet" className="size-full overflow-visible">
@@ -57,7 +57,7 @@ function ZoneArt({ at }: { at: Zone }) {
           <Facade {...TOWER} x={x} pane={(r) => (at === "high" || (at === "mid" && r < 3) ? "glass" : at === "mid" ? "dull" : "off")} floors={at !== "low"} />
         </g>
         <g strokeDasharray={{ low: "1.5 5", mid: "5 4", high: undefined }[at]} className={{ low: "[&>g]:stroke-fit-no-bar", mid: "[&>g]:stroke-debris", high: "" }[at]}>
-          <Dock x={dock[0]} y={dock[1]} scale={0.56} open />
+          <Trailer {...trailer} load={at === "high" ? "out" : "in"} />
         </g>
         {at === "high" ? (
           <>

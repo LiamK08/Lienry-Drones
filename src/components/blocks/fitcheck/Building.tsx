@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useRef, type CSSProperties, type ReactNode } from "react";
-import { Dock, Drawing, Facade, Drone, type Pane } from "@/components/drawings/kit";
+import { Drawing, Facade, Drone, Trailer, type Pane } from "@/components/drawings/kit";
 import { type Answer, type Answers } from "./model";
 import { useFlight } from "./useFlight";
-import { BAY, DOCK, DRONE, F, FLOORS, G, GAP, LOBBY, ROW, S, SUN, VIEW, X, hoseTo, panesPath } from "./plan";
+import { BAY, DRONE, F, FLOORS, G, GAP, LOBBY, ROW, S, SUN, TRAILER, VIEW, X, hoseTo, panesPath } from "./plan";
 import s from "./Building.module.css";
 
 type State = Answer | "plot";
@@ -18,7 +18,7 @@ function Part({ id, state, asking = false, solid = false, className = "", childr
   );
 }
 
-// The floors over the 70 metre mark when the answer is No, and those in glass when it is only half of it.
+// The floors over the 30 metre mark when the answer is No, and those in glass when it is only half of it.
 const OVER = 3;
 const HALF = 4;
 const SPLIT = F.y + OVER * ROW;
@@ -77,7 +77,7 @@ const paneStep = (r: number, c: number) => ({ "--r": r, "--c": c }) as CSSProper
 /**
  * The visitor's building, drawing itself as they answer. It stands from the first paint as a faint plot, with
  * the part being asked about brighter; each answer then draws its own part (400 to 700ms, Building.module.css):
- * the tower and its height line, the dock on the roof, the hose and the water in it, the glass, the year round
+ * the building and its height line, our trailer in front of it, the hose and the water in it, the glass, the year round
  * the sun, the rope and seat that go, and the photos and film the drone goes up for. A Yes is solid, a Partly dashed in
  * the fit check's amber, a No leaves a soft outline. On the result (`work`) the drone washes the building from
  * the roof down, over and over, while `run` holds (useFlight). Decoration: the answers and the score are in the
@@ -90,12 +90,12 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
   const at = (id: string) => ({ id, state: st(id), asking: asking === id || lit === id });
   const height = st("height");
   const surfaces = st("surfaces");
-  // It goes up for the photos; on the result it washes, wherever the dock has a spot.
-  const flies = work && st("dock") !== "no";
+  // It goes up for the photos; on the result it washes, wherever our trailer has a spot.
+  const flies = work && st("trailer") !== "no";
   const up = flies || st("photos") === "yes" || st("photos") === "partly";
   const stands = height !== "plot";
   const base = height === "partly" || height === "no" ? SPLIT : F.y;
-  // The floors in glass: from the 70 metre mark down when the building is taller, the upper half on a Partly.
+  // The floors in glass: from the 30 metre mark down when the building is taller, the upper half on a Partly.
   const glassFrom = height === "no" ? OVER : 0;
   const glassTo = surfaces === "partly" ? glassFrom + HALF : FLOORS;
   const glass: (r: number) => Pane = (r) => (r >= glassFrom && r < glassTo ? "glass" : "off");
@@ -177,15 +177,17 @@ export function Building({ answers, asking, lit, work = false, run = true }: { a
         <path d="M127 358h44v7h-44zM178 366l2 13h11l2-13zM178 366c1-10 14-10 15 0" />
       </Part>
 
-      <Part {...at("dock")} solid className={s.dock}>
-        <path className={s.foot} d={`M${DOCK.x - 62} ${DOCK.y + 5}h124l16-7h-124z`} />
-        <Dock {...DOCK} open parked={st("dock") === "yes" && !up} />
-      </Part>
-
       <Part {...at("supply")} solid className={s.hose}>
         <path data-hose="" d={hose} />
         <path data-hose="" className={s.core} d={hose} />
         <path data-hose="" className={s.water} d={hose} />
+      </Part>
+
+      {/* Our trailer on the ground in front, over the hose's end: the drone stands beside it until it goes up. */}
+      <Part {...at("trailer")} solid className={s.trailer}>
+        <path className={s.foot} d={`M${TRAILER.x - 100} ${TRAILER.y + 4}h172l12-7h-172z`} />
+        <Trailer {...TRAILER} load={up ? "out" : "in"} />
+        {st("trailer") === "yes" && !up ? <Drone x={TRAILER.x + 128} y={TRAILER.y - 62 * 0.36} scale={0.36} lance={false} /> : null}
       </Part>
 
       <Part {...at("photos")} id="drone" state={flies ? "yes" : st("photos")} solid className={s.drone}>

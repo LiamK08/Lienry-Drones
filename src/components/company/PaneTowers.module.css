@@ -54,7 +54,7 @@
   opacity: 1;
 }
 
-/* Whiter than the docks: the drones are what the eye follows. */
+/* Whiter than the trailers: the drones are what the eye follows. */
 .drone {
   --d-line: var(--color-white);
   stroke-width: 1.2;

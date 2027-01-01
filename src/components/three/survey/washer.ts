@@ -71,8 +71,8 @@ export function makeWasher({ sun, add, shape, line }: Kit, { away: AWAY, lance, 
 
   return {
     at,
-    /** `flow`: the water as it lands, nothing while the drone moves on. `way`: the hose's places. `off`: out of the washed face, straight back at the drone where nothing is said; `part`: the way the water spreads along it; `roll`: how far it leans to its side. */
-    fly(m: Moment, { k, px, dpr, eye }: Frame, { x, y, z, heading }: Flying & { y: number }, { flow, way, off, part, roll = 0 }: { flow: () => Water | null; way: (tail: P3) => P3[]; off?: P3; part?: P3; roll?: number }) {
+    /** `flow`: the water as it lands, nothing while the drone moves on. `way`: the hose's places, and `shown` how much of it is seen. `off`: out of the washed face, straight back at the drone where nothing is said; `part`: the way the water spreads along it; `roll`: how far it leans to its side. */
+    fly(m: Moment, { k, px, dpr, eye }: Frame, { x, y, z, heading }: Flying & { y: number }, { flow, way, shown = 1, off, part, roll = 0 }: { flow: () => Water | null; shown?: number; way: (tail: P3) => P3[]; off?: P3; part?: P3; roll?: number }) {
       const near = smooth(m.scan, -0.35, 0.05);
       seen.value = near * smooth(k, 0.12, 0.4);
       craft.visible = seen.value > 0.004;
@@ -91,7 +91,7 @@ export function makeWasher({ sun, add, shape, line }: Kit, { away: AWAY, lance, 
       ring.visible = halo.uOn.value > 0;
 
       const on = m.lines && away ? 1 : 0;
-      hose.on = sheath.on = on * smooth(m.clean, AWAY[0], AWAY[0] + 0.2) * (1 - smooth(m.clean, AWAY[1] - 0.2, AWAY[1]));
+      hose.on = sheath.on = on * shown * smooth(m.clean, AWAY[0], AWAY[0] + 0.2) * (1 - smooth(m.clean, AWAY[1] - 0.2, AWAY[1]));
       const [nx, nz] = [Math.sin(heading), -Math.cos(heading)];
       if (on) {
         const run = way([x - nx * 0.3, y - 0.12, z - nz * 0.3]);

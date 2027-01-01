@@ -9,7 +9,7 @@ import { DemoTag } from "@/components/ui/DemoTag";
 import { Pager, pagerKeys, stepTrack, usePager } from "@/components/ui/Pager";
 import type { RevealPhase } from "@/components/ui/Reveal";
 import { SectionHead } from "@/components/ui/SectionHead";
-import { Dock, Drawing, Drone, DRONE_AT, House, Trailer, hoseAt, hosePath, reelAt } from "@/components/drawings/kit";
+import { Drawing, Drone, DRONE_AT, House, Trailer, hoseAt, hosePath, reelAt } from "@/components/drawings/kit";
 import { MENU_GLYPHS } from "@/components/site/menuGlyphs";
 import { DroneGlyph } from "@/components/home/DroneGlyph";
 import { PanelTexture, type Motif } from "@/components/home/PanelTexture";
@@ -168,8 +168,8 @@ function Route({ live }: { live: boolean }) {
   );
 }
 
-// What the rings carry, in the menu glyphs' hand on their 24 grid: the tether's water and power on the inner
-// ring, and on the outer what the roof dock works with (no app: our team runs it from a desktop).
+// What the rings carry, in the menu glyphs' hand on their 24 grid: the hose's water and the drone's batteries on the
+// inner ring, and on the outer what they work with (no app: our team runs it from a desktop).
 const parts = {
   water: {
     base: <path d="M5.62 15.1h12.76a6.45 6.45 0 0 1-12.76 0z" />,
@@ -213,10 +213,10 @@ function Ring({ cls, items }: { cls: string; items: { name: keyof typeof parts; 
   );
 }
 
-/** What the roof dock supplies: rings on the water, with no white screen; the rings are the coded screen. */
+/** What comes on the trailer: rings on the water, with no white screen; the rings are the coded screen. */
 function Supply() {
   return (
-    <div data-ui="" data-demo="" role="img" aria-label="What the roof dock connects: water and power on the tether to the drone, with the software and the obstacle camera around it. Demo data." className={`${s.supply} absolute inset-x-0 bottom-0 text-accent`}>
+    <div data-ui="" data-demo="" role="img" aria-label="What works around the drone: water through the hose and spare batteries from the trailer, with the software and the obstacle camera around them. Demo data." className={`${s.supply} absolute inset-x-0 bottom-0 text-accent`}>
       <DemoTag solid className="absolute top-0 right-6 lg:right-8" />
       <span data-part="rings" className={s.centre}>
         <Ring cls={s.outer} items={[{ name: "desktop", from: 52 }, { name: "camera", from: 232 }]} />
@@ -229,14 +229,15 @@ function Supply() {
   );
 }
 
-/** Between cleans: the dock on the roof, the drone in its lit bay, and the sun on its way round to the next one. */
+/** Between visits: the trailer packed, the drone aboard, and the sun on its way round to the next one. */
 function Between({ live }: { live: boolean }) {
   const p = rowPanels.betweenCleans;
   return (
     <>
       <Drawing viewBox="-165 -122 330 123" rest={!live} className={`${s.picture} h-auto w-full`}>
         <path d="M-150 0A150 112 0 0 1 150 0" strokeWidth="2.4" strokeDasharray="0 9" stroke="var(--d-soft)" />
-        <Dock scale={1.24} parked />
+        <path d="M-165 0H165" stroke="var(--d-line)" />
+        <Trailer x={-20} y={0} scale={0.98} load="packed" />
       </Drawing>
       <Screen label={p.label} title={p.title} sub={p.sub} className="-mx-2 h-[12.5rem] lg:mx-0">
         <span className="mt-4 flex gap-2">

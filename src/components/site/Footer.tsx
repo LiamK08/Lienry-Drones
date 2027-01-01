@@ -7,8 +7,8 @@ import { Wordmark } from "@/components/ui/Wordmark";
 import { HomeLink } from "@/components/site/HomeLink";
 import s from "./Footer.module.css";
 
-// The round pictures that drift across the top of the footer, the brightest of the renders (none of the night
-// docks: on this ground they were holes). Each one's still, its diameter and how far it sits below the row's top
+// The round pictures that drift across the top of the footer, the brightest of the renders (none of the dark
+// ones: on this ground they were holes). Each one's still, its diameter and how far it sits below the row's top
 // edge from 768 (54% of both below that) and, where the subject is off centre, its crop.
 const CIRCLES: readonly { id: string; d: number; y: number; pos?: string }[] = [
   { id: "p1-tower", d: 19, y: 0, pos: "50% 42%" },

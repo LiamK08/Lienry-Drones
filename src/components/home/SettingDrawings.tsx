@@ -5,7 +5,7 @@ import { Drawing, Drone, DRONE_AT, hoseAt, type Ground } from "@/components/draw
 import kit from "@/components/drawings/kit.module.css";
 import s from "./SystemCards.module.css";
 
-// The three settings' posters: a tower, a house and a solar field, each seen through a real lens (a point in
+// The three settings' posters: an apartment block, a house and a solar field, each seen through a real lens (a point in
 // metres in, a point on the card out), with the drawing kit's drone at work in it. Every scene is one box of 384 by
 // 700, the whole card at 1440: its picture fills the top, and what runs on below fades to a trace behind the words.
 
@@ -46,28 +46,6 @@ function sheet(at: Lens, o: P3, along: P3, down: P3) {
     cell: (a0: number, a1: number, b0: number, b1: number) => face(at, p(a0, b0), p(a1, b0), p(a1, b1), p(a0, b1)),
     run: (...pts: P2[]) => line(at, ...pts.map(([a, b]) => p(a, b))),
   };
-}
-
-/** The dock in the round, open: its box, the lit bay and the two lids standing up. */
-function OpenDock({ at, x, y = 0, z, w, d, h, lid }: { at: Lens; x: number; y?: number; z: number; w: number; d: number; h: number; lid: number }) {
-  const [l, r, b, f, t] = [x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + h];
-  const lean = lid * 0.26;
-  const front = sheet(at, [l, t, f], [r, t, f], [l, y, f]);
-  const side = sheet(at, [r, t, f], [r, t, b], [r, y, f]);
-  return (
-    <g stroke="var(--d-line)" fill="var(--d-face)">
-      <path d={face(at, [l, t, b], [r, t, b], [r, t + h * 0.45, b], [l, t + h * 0.45, b])} />
-      <path d={face(at, [l, t, f], [l, t, b], [l - lean, t + lid, b], [l - lean, t + lid, f])} />
-      <path d={face(at, [l, t, f], [r, t, f], [r, t, b], [l, t, b])} />
-      <path d={face(at, [l, t, f], [r, t, f], [r, t, b], [l, t, b])} fill="var(--d-glow)" fillOpacity=".34" stroke="none" />
-      <path d={face(at, [r, y, f], [r, y, b], [r, t, b], [r, t, f])} fill="var(--d-shade)" />
-      <path d={face(at, [l, y, f], [r, y, f], [r, t, f], [l, t, f])} />
-      <path d={`${front.cell(0.06, 0.47, 0.34, 0.84)}${front.cell(0.53, 0.94, 0.34, 0.84)}`} fill="var(--d-shade)" strokeWidth="1" />
-      <path d={side.run([0.12, 0.5], [0.88, 0.5]) + side.run([0.12, 0.68], [0.88, 0.68])} strokeWidth="1" strokeOpacity=".5" />
-      <path d={line(at, [l, t, f], [r, t, f], [r, t, b])} stroke="var(--d-glow)" strokeWidth="2.5" />
-      <path d={face(at, [r, t, f], [r, t, b], [r + lean, t + lid, b], [r + lean, t + lid, f])} />
-    </g>
-  );
 }
 
 /** Where the trailer stands, in metres: its long axis runs along x or z, its tow bar at the `tow` end of it. */
@@ -183,46 +161,7 @@ function LoweredLance({ aim, reach }: { aim: number; reach: number }) {
 type Placed = { x: number; y: number; scale: number };
 
 /**
- * The drone at the end of its hose. It rests at `drone`; its pass starts `wash` away from there. The hose is a curve
- * from `from` (the dock's bay) by way of `bend`: scaled about the dock by the drone's own move, its end never leaves
- * the drone. `fly` is the same curve to the start of the pass, for the drone's way out of the dock.
- */
-function Flight({ from, drone, bend, wash, reach }: { from: P2; drone: Placed; bend: readonly [P2, P2]; wash: P2; reach: number }) {
-  const to = hoseAt(drone);
-  const start: P2 = [r1(to[0] + wash[0]), r1(to[1] + wash[1])];
-  const k: P2 = [(start[0] - from[0]) / (to[0] - from[0]), (start[1] - from[1]) / (to[1] - from[1])];
-  const pull = (p: P2): P2 => [r1(from[0] + (p[0] - from[0]) * k[0]), r1(from[1] + (p[1] - from[1]) * k[1])];
-  const curve = (...p: P2[]) => `M${p[0].join(" ")}C${p.slice(1).map((q) => q.join(" ")).join(" ")}`;
-  const way = [from, pull(bend[0]), pull(bend[1]), start];
-  const vars = {
-    "--dock": `${from[0]}px ${from[1]}px`,
-    "--at": `${r1(to[0])}px ${r1(to[1])}px`,
-    "--kx": k[0].toFixed(4),
-    "--ky": k[1].toFixed(4),
-    "--wx": `${wash[0]}px`,
-    "--wy": `${wash[1]}px`,
-    "--way": `path("${curve(...way.map((p): P2 => [r1(p[0] - start[0]), r1(p[1] - start[1])]))}")`,
-  } as CSSProperties;
-  return (
-    <g style={vars}>
-      <g stroke="var(--d-line)" strokeWidth="2.5">
-        <path className={s.hose} d={curve(from, ...bend, [r1(to[0]), r1(to[1])])} />
-        <path className={s.payout} d={curve(...way)} pathLength={1} />
-      </g>
-      <g className={s.pass} data-pass="">
-        <g className={s.fly}>
-          <g className={s.grow}>
-            <g transform={`translate(${drone.x} ${drone.y}) scale(${drone.scale})`}><Spray reach={reach} /></g>
-            <Drone {...drone} />
-          </g>
-        </g>
-      </g>
-    </g>
-  );
-}
-
-/**
- * The same at a house, where the hose comes up from the trailer. It rests at `drone`; its pass starts `wash` away from there, and it lifts off from
+ * The drone at the end of its hose, which comes up from the trailer. It rests at `drone`; its pass starts `wash` away from there, and it lifts off from
  * `pad`, the ground beside the trailer (where the middle of its skids stands, at `small` of its size). The hose is a
  * curve up from the reel at `from` by way of `bend`: it is scaled about the reel by the drone's own move, so its end
  * never leaves the drone, on the ground, on the way up or at work.
@@ -278,33 +217,43 @@ function Scene({ ground, base, children }: { ground: Ground; base: ReactNode; ch
   );
 }
 
-/* ---- Commercial: a tower at night, from above its roof ------------------------------------------------ */
+/* ---- Apartment blocks: a block at night, from across the street ----------------------------------------- */
 
 export function TowerDrawing() {
-  const at = lens([34, 17, 40], [7, -10, 0], 640, 176, 236);
-  const [W, FLOOR, COLS, DEEP] = [12, 4, 6, 92];
-  const front = sheet(at, [W, -1.5, W], [-W, -1.5, W], [W, -1.5 - FLOOR, W]);
-  const right = sheet(at, [W, -1.5, W], [W, -1.5, -W], [W, -1.5 - FLOOR, W]);
-  const pane = (f: typeof front, r: number, c: number) => f.cell(c / COLS + 0.012, (c + 1) / COLS - 0.012, r + 0.07, r + 0.9);
-  const grid = (f: typeof front) => range(14).map((i) => f.run([0, i + 9], [1, i + 9])).join("") + range(COLS - 1).map((c) => f.run([(c + 1) / COLS, 9], [(c + 1) / COLS, 22])).join("");
-  const dock = at([3, 2.4, 2]);
+  const at = lens([25, 11.5, 27], [1.2, 6.2, 1], 420, 172, 176);
+  const [W, D, FLOOR, FLOORS, COLS, BAYS] = [8.4, 7, 3, 6, 5, 4];
+  const H = FLOOR * FLOORS;
+  const front = sheet(at, [W, H, D], [-W, H, D], [W, H - FLOOR, D]);
+  const right = sheet(at, [W, H, D], [W, H, -D], [W, H - FLOOR, D]);
+  const pane = (f: typeof front, n: number, r: number, c: number) => f.cell(c / n + 0.035, (c + 1) / n - 0.035, r + 0.2, r + 0.86);
+  const slabs = (f: typeof front) => range(FLOORS - 1).map((i) => f.run([0, i + 1], [1, i + 1])).join("");
+  // A balcony to every second bay of the front, floor by floor.
+  const balcony = (r: number, c: number) => {
+    const [x0, x1] = [W - (c / COLS) * 2 * W - 0.25, W - ((c + 1) / COLS) * 2 * W + 0.25];
+    const y = H - (r + 1) * FLOOR + 0.12;
+    return face(at, [x0, y + 1, D + 1.1], [x1, y + 1, D + 1.1], [x1, y, D + 1.1], [x0, y, D + 1.1]) + face(at, [x0, y + 1, D + 1.1], [x0, y + 1, D], [x0, y, D], [x0, y, D + 1.1]);
+  };
+  const stand: Stand = { x: 11.7, z: 11.3, along: "x", tow: 1, size: 1.6 };
+  const reel = reelOn(at, stand);
   return (
     <Scene
       ground="night"
       base={
         <>
-          <path d={face(at, [W, 0, W], [W, 0, -W], [W, -DEEP, -W], [W, -DEEP, W])} fill="var(--d-shade)" stroke="var(--d-line)" />
-          <path d={face(at, [W, 0, W], [-W, 0, W], [-W, -DEEP, W], [W, -DEEP, W])} fill="var(--d-shade)" stroke="var(--d-line)" />
-          <path d={grid(front) + grid(right)} stroke="var(--d-line)" />
-          <path d={range(9).flatMap((r) => range(COLS).flatMap((c) => (r > 3 ? [pane(front, r, c), pane(right, r, c)] : [pane(front, r, c), pane(right, r, c)]))).join("")} fill="var(--d-dull)" />
-          {range(4).flatMap((r) => range(COLS).map((c) => <path key={`${r}${c}`} className={s.clean} style={after(r * 4 + (r % 2 ? COLS - 1 - c : c) * 0.7)} d={pane(right, r, c)} fill="var(--d-glass)" />))}
-          <path d={face(at, [W, 0, W], [W, 0, -W], [-W, 0, -W], [-W, 0, W])} fill="var(--d-face)" stroke="var(--d-line)" />
-          <path d={face(at, [W - 1, 0, W - 1], [W - 1, 0, 1 - W], [1 - W, 0, 1 - W], [1 - W, 0, W - 1])} stroke="var(--d-soft)" strokeWidth="1" />
+          <circle cx="292" cy="96" r="104" fill="var(--color-accent-on-night)" fillOpacity=".5" />
+          <path d={range(9).map((i) => line(at, [-14, 0, 8 + i * 2.6], [22, 0, 8 + i * 2.6])).join("") + range(11).map((i) => line(at, [-10 + i * 3, 0, 7], [-10 + i * 3, 0, 28])).join("")} stroke="var(--d-soft)" strokeWidth="1" />
+          <path d={face(at, [W, H, D], [W, H, -D], [W, 0, -D], [W, 0, D])} fill="var(--d-shade)" stroke="var(--d-line)" />
+          <path d={face(at, [W, H, D], [-W, H, D], [-W, 0, D], [W, 0, D])} fill="var(--d-shade)" stroke="var(--d-line)" />
+          <path d={slabs(front) + slabs(right)} stroke="var(--d-line)" />
+          <path d={range(FLOORS).flatMap((r) => [...range(COLS).map((c) => pane(front, COLS, r, c)), ...range(BAYS).map((c) => pane(right, BAYS, r, c))]).join("")} fill="var(--d-dull)" />
+          {range(FLOORS).flatMap((r) => range(BAYS).map((c) => <path key={`${r}${c}`} className={s.clean} style={after(r * 2.8 + (r % 2 ? BAYS - 1 - c : c) * 0.6)} d={pane(right, BAYS, r, c)} fill="var(--d-glass)" />))}
+          <path d={range(FLOORS - 1).flatMap((r) => [1, 3].map((c) => balcony(r, c))).join("")} fill="var(--d-face)" stroke="var(--d-line)" strokeWidth="1.2" />
+          <path d={face(at, [W + 0.3, H + 0.7, D + 0.3], [W + 0.3, H + 0.7, -D - 0.3], [W + 0.3, H, -D - 0.3], [W + 0.3, H, D + 0.3]) + face(at, [W + 0.3, H + 0.7, D + 0.3], [-W - 0.3, H + 0.7, D + 0.3], [-W - 0.3, H, D + 0.3], [W + 0.3, H, D + 0.3])} fill="var(--d-face)" stroke="var(--d-line)" />
         </>
       }
     >
-      <OpenDock at={at} x={3} z={2} w={8.6} d={6.6} h={2.6} lid={4.6} />
-      <Flight from={dock} drone={{ x: 283, y: 246, scale: 0.66 }} bend={[[dock[0] + 6, 20], [288, 10]]} wash={[0, -62]} reach={66} />
+      <RoundTrailer at={at} stand={stand} />
+      <LiftOff from={reel} drone={{ x: 298, y: 152, scale: 0.56 }} bend={[[reel[0], reel[1] - 50], [326, 226]]} wash={[0, -54]} reach={54} pad={[140, 306]} small={0.7} />
     </Scene>
   );
 }

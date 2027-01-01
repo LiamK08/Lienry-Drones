@@ -34,6 +34,7 @@ const ROUTES = [
   ["solar", "/solar"],
   ["company", "/company"],
   ["download", "/download"],
+  ["demo", "/demo"],
   ["register-interest", "/register-interest?type=commercial"],
   ["privacy", "/privacy"],
   ["fit-check", "/fit-check"],

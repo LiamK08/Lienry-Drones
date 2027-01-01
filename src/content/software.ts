@@ -1,11 +1,11 @@
 /**
- * The demo tower's data, for the site's coded screens (the scan story, the solution pages' cards, the drawn facade
+ * The demo building's data, for the site's coded screens (the scan story, the solution pages' cards, the drawn facade
  * maps). Everything here is illustrative: no real building. The software window has its own example house,
  * apartment block and solar farm (components/three/house, block and farm).
  */
 export type BuildingZoneId = "north" | "east" | "roof" | "shopfront";
 export type SolarZoneId = "row-a" | "row-b" | "row-c" | "row-d";
-/** A zone of the demo tower, or a row of the demo solar array. */
+/** A zone of the demo building, or a row of the demo solar array. */
 export type ZoneId = BuildingZoneId | SolarZoneId;
 
 export type Zone<Id extends ZoneId = ZoneId> = {
@@ -28,7 +28,7 @@ export const zones: Zone<BuildingZoneId>[] = [
 export type Project = { name: string; scanAge: string; nextClean: string; debrisZones: number };
 
 export const project: Project = {
-  name: "Demo building, 12 storeys",
+  name: "Demo building, 9 storeys",
   scanAge: "2 days",
   nextClean: "Thu 07:00",
   debrisZones: 3,
@@ -68,31 +68,25 @@ export const solarProject: Project = {
  */
 export const rowPanels = {
   betweenCleans: {
-    label: "The drone in its dock on the roof between cleans: parked, its tether reeled in, the lids closed, the next clean due on Thursday at 07:00.",
-    title: "Between cleans",
-    sub: "Roof dock",
-    rows: ["In the dock", "Tether reeled in"],
+    label: "Our trailer between visits: the drone packed on top, its hose reeled in, the batteries charged, the next clean on Thursday at 07:00.",
+    title: "Between visits",
+    sub: "Our trailer",
+    rows: ["Packed", "Batteries charged"],
     next: "Next clean",
-    stations: ["Last clean", "Now", "Next clean"],
-    facts: [
-      { term: "Drone", value: "Parked" },
-      { term: "Tether", value: "Reeled in" },
-      { term: "Lids", value: "Closed" },
-    ],
-    status: "Sheltered and ready",
   },
-  /** A week of re-scans, two days apart (0 is Monday): Monday's finds debris (the window's scan is two days old), and Thursday's clean follows. */
-  rescanWeek: {
-    label: "A week on the demo building: a re-scan every two days, debris shaded on Monday and a clean booked for Thursday.",
-    title: "Re-scan schedule",
-    sub: "Every two days",
-    days: ["M", "T", "W", "T", "F", "S", "S"],
+  /** Seven months of visits to the demo building, two months apart (0 is January): each starts with a scan, January's found debris, and March's is next. */
+  visitPlan: {
+    label: "Seven months of visits to the demo building: one every two months, each starting with a scan. January's scan found debris, and the next visit is in March.",
+    title: "Regular visits",
+    sub: "Every two months",
+    days: ["J", "F", "M", "A", "M", "J", "J"],
     scans: [0, 2, 4, 6],
     debris: 0,
-    clean: 3,
-    found: { term: "Debris shaded", value: `${project.debrisZones} zones` },
-    next: "Next clean",
-    status: "Next re-scan Wednesday",
+    clean: 2,
+    found: { term: "Debris on the last scan", value: `${project.debrisZones} zones` },
+    next: "Next visit",
+    when: "In 3 weeks",
+    status: "Scanned at every visit",
   },
   /** The home page's request panel. */
   request: {
@@ -101,7 +95,7 @@ export const rowPanels = {
     sub: "Rental, Sydney",
     rows: ["Windows", "Solar panels", "Driveway"],
   },
-  /** /homes-and-rentals' trailer row: the pump feeds the hose, the hose feeds the drone. */
+  /** /homes-and-rentals' trailer row, and /commercial's: the pump feeds the hose, the hose feeds the drone. */
   homeTrailer: {
     label: "The trailer at the house: the pump sends water up the hose to the drone, which runs on its batteries.",
     title: "On the trailer",
@@ -110,6 +104,15 @@ export const rowPanels = {
     batteries: "Spare batteries",
     line: "Water only",
     status: "Nothing to install",
+  },
+  blockTrailer: {
+    label: "The trailer beside the block: the pump sends water up the hose to the drone, which runs on its batteries.",
+    title: "On the trailer",
+    sub: "Beside the block",
+    pump: "Pump",
+    batteries: "Spare batteries",
+    line: "Water only",
+    status: "Nothing on the roof",
   },
   /** Five home surfaces, each with one of the software's own presets. The render is being washed. */
   homeSurfaces: {

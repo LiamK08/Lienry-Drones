@@ -1,8 +1,9 @@
-/* One pixel of the 1920px render is --u across; --bay is where the top of the lit bay stands in the band. */
+/* One pixel of the 3168px render is --u across; --cx is the pixel of it that stands on the band's middle, and --at
+   how far down the band the drone (at 850 in the render) flies. */
 .band {
   --u: 0.42px;
-  --cx: 800;
-  --bay: 107px;
+  --cx: 1500;
+  --at: 196px;
 }
 
 .scene {
@@ -14,21 +15,21 @@
 
 .frame {
   position: absolute;
-  top: calc(var(--bay) - 517 * var(--u));
+  top: calc(var(--at) - 850 * var(--u));
   left: calc(50% - var(--cx) * var(--u));
-  width: calc(1920 * var(--u));
-  height: calc(1440 * var(--u));
+  width: calc(3168 * var(--u));
+  height: calc(1344 * var(--u));
 }
 
-/* The bay's light, as exposure over its part of the render: dodging by a soft pool lifts what is lit there and
-   leaves black black. Before the scene arrives the bay is unlit; the light comes up as it does, then breathes. */
+/* The light on the house, as exposure over its part of the render: dodging by a soft pool lifts what is lit there and
+   leaves black black. Before the scene arrives the doors are dim; the light comes up as it does, then breathes. */
 .light,
 .unlit {
   position: absolute;
-  left: 19%;
-  top: 27%;
+  left: 27%;
+  top: 14%;
   width: 40%;
-  height: 40%;
+  height: 90%;
 }
 
 .light {
@@ -43,7 +44,7 @@
 
 .glow {
   height: 100%;
-  background: radial-gradient(closest-side, rgb(104 118 128) 0%, rgb(80 92 102) 45%, rgb(30 36 42) 78%, rgb(0 0 0) 100%);
+  background: radial-gradient(closest-side, rgb(72 84 94) 0%, rgb(54 64 72) 45%, rgb(20 25 30) 78%, rgb(0 0 0) 100%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -84,7 +85,7 @@
   }
 }
 
-.rain {
+.water {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -123,9 +124,12 @@
 
 @media (min-width: 48rem) {
   .band {
-    --u: 0.85px;
-    --cx: 955;
-    --bay: 300px;
+    --u: 0.66px;
+    --cx: 1540;
+    --at: 336px;
+  }
+  .side {
+    background: linear-gradient(to bottom, rgb(17 26 34 / 0.68) 0, rgb(17 26 34 / 0.6) 220px, rgb(17 26 34 / 0) 380px);
   }
   .foot {
     top: 480px;
@@ -155,16 +159,19 @@
 
 @media (min-width: 75rem) {
   .band {
-    --u: 1px;
-    --cx: 960;
-    --bay: 360px;
+    --u: 0.86px;
+    --cx: 1850;
+    --at: 590px;
   }
+  /* Down from the top too: the line stands on the house's pale boards. */
   .side {
-    background: linear-gradient(to right, rgb(17 26 34 / 0) calc(50% + 24px), rgb(17 26 34 / 0.66) calc(50% + 130px));
+    background:
+      linear-gradient(to bottom, rgb(17 26 34 / 0.68) 0, rgb(17 26 34 / 0.62) 340px, rgb(17 26 34 / 0) 540px),
+      linear-gradient(to right, rgb(17 26 34 / 0) calc(50% + 24px), rgb(17 26 34 / 0.66) calc(50% + 130px), rgb(17 26 34 / 0.66) calc(50% + 820px), rgb(17 26 34) calc(50% + 1040px));
   }
   .foot {
-    top: 640px;
-    background: linear-gradient(to bottom, rgb(17 26 34 / 0) 0, rgb(17 26 34 / 0.72) 90px, rgb(17 26 34) 200px);
+    top: 690px;
+    background: linear-gradient(to bottom, rgb(17 26 34 / 0) 0, rgb(17 26 34 / 0.78) 120px, rgb(17 26 34) 290px);
   }
   .grid {
     display: grid;
